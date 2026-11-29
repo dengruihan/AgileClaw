@@ -301,19 +301,18 @@ export function buildNovitaVideoGenerationProvider(): VideoGenerationProvider {
       const configuredBase = normalizeOptionalString(providerConfig?.baseUrl)
         ?.replace(/\/+$/, "")
         .replace(/\/openai\/v1$/, "");
-      const { baseUrl, headers, allowPrivateNetwork, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: configuredBase ?? DEFAULT_BASE_URL,
-          defaultBaseUrl: DEFAULT_BASE_URL,
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-            "Content-Type": "application/json",
-          },
-          provider: "novita",
-          capability: "video",
-          transport: "http",
-          request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: configuredBase ?? DEFAULT_BASE_URL,
+        defaultBaseUrl: DEFAULT_BASE_URL,
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        provider: "novita",
+        capability: "video",
+        transport: "http",
+        request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
+      });
       const endpoint = `/v3/async/${model}`;
       const { response, release } = await postJsonRequest({
         url: `${baseUrl}${endpoint}`,
@@ -321,7 +320,6 @@ export function buildNovitaVideoGenerationProvider(): VideoGenerationProvider {
         body,
         timeoutMs: timeoutMs(),
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
       let taskId: string;
@@ -351,7 +349,6 @@ export function buildNovitaVideoGenerationProvider(): VideoGenerationProvider {
         deadline,
         defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
         maxAttempts: 120,
         pollIntervalMs: 5_000,

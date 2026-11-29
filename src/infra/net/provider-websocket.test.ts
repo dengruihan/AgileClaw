@@ -3,13 +3,11 @@ import { createServer as createHttpServer } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import net, { type AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
-import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "../../../packages/gateway-client/src/websocket.js";
 import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../../test/helpers/tls-fixture.js";
 import { openProviderWebSocket } from "./provider-websocket.js";
-import * as ssrf from "./ssrf.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 
@@ -63,18 +61,6 @@ function configureProxyEnvironment(proxyUrl: string, noProxy = "") {
   }
   vi.stubEnv("NO_PROXY", noProxy);
   vi.stubEnv("no_proxy", noProxy);
-}
-
-function resolveProviderToLoopback() {
-  const resolveHostname = ssrf.resolvePinnedHostnameWithPolicy;
-  vi.spyOn(ssrf, "resolvePinnedHostnameWithPolicy").mockImplementation((hostname, params) =>
-    resolveHostname(
-      hostname,
-      hostname === "provider.example"
-        ? { ...params, lookupFn: async () => [{ address: "127.0.0.1", family: 4 }] }
-        : params,
-    ),
-  );
 }
 
 async function createLocalWebSocketServer(options: { tls?: boolean } = {}) {
@@ -144,29 +130,28 @@ describe("openProviderWebSocket", () => {
     await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
   });
 
-  it.each(["explicit-proxy", "env-proxy"] as const)(
-    "rejects private target DNS before connecting through configured %s",
+  it.each(["explicit-proxy", "env-proxy", "ambient env proxy"] as const)(
+    "routes the handshake through %s without resolving provider DNS locally",
     async (mode) => {
       const proxy = await createStalledHandshakeServer("connect");
       configureProxyEnvironment(proxy.url);
-      resolveProviderToLoopback();
-      const opening = openProviderWebSocket({
-        allowPrivateNetwork: false,
+      const socket = await openProviderWebSocket({
         baseUrl: "wss://provider.example/audio",
         dispatcherPolicy:
           mode === "explicit-proxy"
             ? { mode, proxyUrl: proxy.url, allowPrivateProxy: true }
-            : { mode },
+            : mode === "env-proxy"
+              ? { mode }
+              : undefined,
         timeoutMs: 1000,
-        trustConfiguredBaseUrlOrigin: false,
         url: "wss://provider.example/audio",
-      }).then((socket) => {
-        socket.on("error", () => {});
-        socket.terminate();
-        return socket;
       });
-      await expect(opening).rejects.toThrow(/private|loopback|blocked/iu);
-      expect(proxy.connectionCount()).toBe(0);
+      socket.on("error", () => {});
+      const peer = await withTestTimeout(proxy.received, 2000, "Proxy did not receive CONNECT");
+      const closed = once(peer, "close", { signal: AbortSignal.timeout(2000) });
+      socket.terminate();
+      await closed;
+      expect(proxy.connectionCount()).toBe(1);
     },
   );
 
@@ -188,13 +173,10 @@ describe("openProviderWebSocket", () => {
     if (managed) {
       vi.stubEnv("OPENCLAW_PROXY_ACTIVE", "1");
     }
-    resolveProviderToLoopback();
     const socket = await openProviderWebSocket({
-      allowPrivateNetwork: false,
       baseUrl: "wss://provider.example/audio",
       dispatcherPolicy,
       timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
       url: "wss://provider.example/audio",
     });
     socket.on("error", () => {});
@@ -205,78 +187,16 @@ describe("openProviderWebSocket", () => {
     expect(proxy.connectionCount()).toBe(1);
   });
 
-  it.each([
-    { name: "ambient", managed: false, dispatcherPolicy: undefined },
-    { name: "managed", managed: true, dispatcherPolicy: { mode: "env-proxy" } },
-  ] as const)(
-    "checks target DNS when NO_PROXY bypasses a $name proxy",
-    async ({ managed, dispatcherPolicy }) => {
-      const proxy = await createStalledHandshakeServer("connect");
-      configureProxyEnvironment(proxy.url, "provider.example");
-      if (managed) {
-        vi.stubEnv("OPENCLAW_PROXY_ACTIVE", "1");
-      }
-      resolveProviderToLoopback();
-      await expect(
-        openProviderWebSocket({
-          allowPrivateNetwork: false,
-          baseUrl: "wss://provider.example/audio",
-          dispatcherPolicy,
-          timeoutMs: 1000,
-          trustConfiguredBaseUrlOrigin: false,
-          url: "wss://provider.example/audio",
-        }),
-      ).rejects.toThrow(/private|loopback|blocked/iu);
-      expect(proxy.connectionCount()).toBe(0);
-    },
-  );
-
-  it("checks target DNS when only ALL_PROXY is configured", async () => {
-    const proxy = await createStalledHandshakeServer("connect");
-    configureProxyEnvironment(proxy.url);
-    for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]) {
-      vi.stubEnv(name, undefined);
-    }
-    resolveProviderToLoopback();
-    const opening = openProviderWebSocket({
-      allowPrivateNetwork: false,
-      baseUrl: "wss://provider.example/audio",
-      timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
-      url: "wss://provider.example/audio",
-    }).then((socket) => {
-      socket.on("error", () => {});
-      socket.terminate();
-      return socket;
-    });
-    await expect(opening).rejects.toThrow(/private|loopback|blocked/iu);
-    expect(proxy.connectionCount()).toBe(0);
-  });
-
-  it("keeps DNS preparation and the handshake within one connection deadline", async () => {
+  it("keeps the handshake within one connection deadline", async () => {
     const server = await createStalledHandshakeServer("upgrade");
-    const lookupStarted = createDeferred();
-    const releaseLookup = createDeferred();
-    const resolveHostname = ssrf.resolvePinnedHostnameWithPolicy;
-    vi.spyOn(ssrf, "resolvePinnedHostnameWithPolicy").mockImplementationOnce(async (...args) => {
-      lookupStarted.resolve();
-      await releaseLookup.promise;
-      return await resolveHostname(...args);
-    });
     vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
     const url = server.url.replace("http:", "ws:");
-    const opening = openProviderWebSocket({
-      allowPrivateNetwork: true,
+    const socket = await openProviderWebSocket({
       baseUrl: url,
       dispatcherPolicy: { mode: "direct" },
       timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
       url,
     });
-    await lookupStarted.promise;
-    await vi.advanceTimersByTimeAsync(600);
-    releaseLookup.resolve();
-    const socket = await opening;
     const errors: Error[] = [];
     socket.on("error", (error) => errors.push(error));
     const peer = await server.received;
@@ -284,7 +204,7 @@ describe("openProviderWebSocket", () => {
       () => "closed",
       (error: unknown) => error,
     );
-    await vi.advanceTimersByTimeAsync(399);
+    await vi.advanceTimersByTimeAsync(999);
     expect(socket.readyState).toBe(socket.CONNECTING);
     await vi.advanceTimersByTimeAsync(1);
     expect(errors).toHaveLength(1);
@@ -298,12 +218,10 @@ describe("openProviderWebSocket", () => {
       const controller = new AbortController();
       vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
       const socket = await openProviderWebSocket({
-        allowPrivateNetwork: true,
         baseUrl: "wss://127.0.0.1/audio",
         dispatcherPolicy: { mode: "explicit-proxy", proxyUrl: proxy.url },
         signal: controller.signal,
         timeoutMs: 1000,
-        trustConfiguredBaseUrlOrigin: false,
         url: "wss://127.0.0.1/audio",
       });
       socket.on("error", () => {});
@@ -324,33 +242,40 @@ describe("openProviderWebSocket", () => {
     },
   );
 
-  it.each([
-    { name: "private", allowPrivateNetwork: false },
-    { name: "pre-aborted", allowPrivateNetwork: true, signal: AbortSignal.abort() },
-  ])("does not open a $name socket", async (testCase) => {
+  it("does not open a pre-aborted socket", async () => {
     const server = await createLocalWebSocketServer();
     await expect(
       openProviderWebSocket({
-        allowPrivateNetwork: testCase.allowPrivateNetwork,
         baseUrl: server.url,
         headers: { authorization: "Token test" },
-        ...(testCase.signal ? { signal: testCase.signal } : {}),
+        signal: AbortSignal.abort(),
         timeoutMs: 1000,
-        trustConfiguredBaseUrlOrigin: false,
         url: server.url,
       }),
-    ).rejects.toThrow(/private|loopback|blocked|aborted/iu);
+    ).rejects.toThrow(/aborted/iu);
     expect(server.requestHeaders).toHaveLength(0);
+  });
+
+  it("opens a loopback provider endpoint socket without an IP policy", async () => {
+    const server = await createLocalWebSocketServer();
+    const socket = await openProviderWebSocket({
+      baseUrl: server.url,
+      headers: { authorization: "Token test" },
+      timeoutMs: 1000,
+      url: server.url,
+    });
+    await once(socket, "open");
+    expect(server.requestHeaders[0]?.authorization).toBe("Token test");
+    socket.close();
+    await once(socket, "close");
   });
 
   it("opens an allowed socket with resolved request headers", async () => {
     const server = await createLocalWebSocketServer();
     const socket = await openProviderWebSocket({
-      allowPrivateNetwork: true,
       baseUrl: server.url,
       headers: { authorization: "Token configured", "x-provider": "deepgram" },
       timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
       url: server.url,
     });
     await once(socket, "open");
@@ -363,11 +288,9 @@ describe("openProviderWebSocket", () => {
   it("applies target TLS settings to the WebSocket handshake", async () => {
     const server = await createLocalWebSocketServer({ tls: true });
     const socket = await openProviderWebSocket({
-      allowPrivateNetwork: true,
       baseUrl: server.url,
       dispatcherPolicy: { mode: "direct", connect: { rejectUnauthorized: false } },
       timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
       url: server.url,
     });
     await once(socket, "open");
@@ -378,24 +301,16 @@ describe("openProviderWebSocket", () => {
 
   it("routes the WebSocket handshake through an explicit proxy", async () => {
     const target = await createLocalWebSocketServer();
-    const connectSpy = vi.spyOn(net, "connect");
     const proxy = await createConnectProxy("localhost");
     const socket = await openProviderWebSocket({
-      allowPrivateNetwork: true,
       baseUrl: target.url,
       dispatcherPolicy: { mode: "explicit-proxy", proxyUrl: proxy.url },
       timeoutMs: 1000,
-      trustConfiguredBaseUrlOrigin: false,
       url: target.url,
     });
     await once(socket, "open");
     expect(proxy.connectCount()).toBe(1);
     expect(target.requestHeaders).toHaveLength(1);
-    expect(
-      connectSpy.mock.calls.some(
-        ([options]) => typeof asOptionalRecord(options)?.lookup === "function",
-      ),
-    ).toBe(true);
     socket.close();
     await once(socket, "close");
   });

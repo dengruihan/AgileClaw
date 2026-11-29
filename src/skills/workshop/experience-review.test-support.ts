@@ -274,7 +274,6 @@ export async function createExperienceReviewCandidate(
             agentRuntime: { id: "openclaw" },
             apiKey: options.apiKey ?? { source: "env", provider: "default", id: "OPENAI_API_KEY" },
             baseUrl: options.baseUrl ?? "https://api.openai.com/v1",
-            ...(options.baseUrl ? { request: { allowPrivateNetwork: true } } : {}),
             models: [
               {
                 id: modelId,

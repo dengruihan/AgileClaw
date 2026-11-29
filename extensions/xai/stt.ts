@@ -22,20 +22,19 @@ async function transcribeXaiAudio(
   params: AudioTranscriptionRequest,
 ): Promise<AudioTranscriptionResult> {
   const fetchFn = params.fetchFn ?? fetch;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveProviderHttpRequestConfig({
-      baseUrl: resolveXaiSttBaseUrl(params.baseUrl),
-      defaultBaseUrl: XAI_BASE_URL,
-      headers: params.headers,
-      request: params.request,
-      defaultHeaders: {
-        Authorization: `Bearer ${params.apiKey}`,
-      },
-      provider: "xai",
-      api: "xai-stt",
-      capability: "audio",
-      transport: "media-understanding",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+    baseUrl: resolveXaiSttBaseUrl(params.baseUrl),
+    defaultBaseUrl: XAI_BASE_URL,
+    headers: params.headers,
+    request: params.request,
+    defaultHeaders: {
+      Authorization: `Bearer ${params.apiKey}`,
+    },
+    provider: "xai",
+    api: "xai-stt",
+    capability: "audio",
+    transport: "media-understanding",
+  });
 
   const language = normalizeOptionalString(params.language);
   const form = buildAudioTranscriptionFormData({
@@ -54,7 +53,6 @@ async function transcribeXaiAudio(
     timeoutMs: params.timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn,
-    allowPrivateNetwork,
     dispatcherPolicy,
     auditContext: "xai stt",
   });

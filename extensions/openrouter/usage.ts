@@ -1,4 +1,5 @@
 import {
+  fetchProviderEndpoint,
   readProviderJsonResponse,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
@@ -9,13 +10,8 @@ import {
   parseProviderUsageNonNegativeNumber,
   type ProviderUsageSnapshot,
 } from "openclaw/plugin-sdk/provider-usage";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
-import {
-  OPENROUTER_BASE_URL,
-  resolveOpenRouterApiBaseUrl,
-  resolveOpenRouterSsrfPolicy,
-} from "./provider-catalog.js";
+import { OPENROUTER_BASE_URL, resolveOpenRouterApiBaseUrl } from "./provider-catalog.js";
 
 const OPENROUTER_USAGE_RESPONSE_MAX_BYTES = 1024 * 1024;
 
@@ -61,15 +57,14 @@ async function fetchEndpoint(params: {
   path: "credits" | "key";
   baseUrl: string;
   headers: Headers;
-  ssrfPolicy: ReturnType<typeof resolveOpenRouterSsrfPolicy>;
   dispatcherPolicy: ReturnType<typeof resolveProviderHttpRequestConfig>["dispatcherPolicy"];
   timeoutMs: number;
   signal?: AbortSignal;
   fetchFn: typeof fetch;
 }): Promise<EndpointResult> {
-  let guardedResponse: Awaited<ReturnType<typeof fetchWithSsrFGuard>>;
+  let guardedResponse: Awaited<ReturnType<typeof fetchProviderEndpoint>>;
   try {
-    guardedResponse = await fetchWithSsrFGuard({
+    guardedResponse = await fetchProviderEndpoint({
       url: `${params.baseUrl}/${params.path}`,
       // Ambient proxy fetch wrappers replace dispatchers, so configured provider transport wins.
       ...(params.dispatcherPolicy
@@ -81,10 +76,8 @@ async function fetchEndpoint(params: {
       },
       timeoutMs: params.timeoutMs,
       signal: params.signal,
-      // The shared guard controls redirects manually; zero hops preserves fail-closed usage auth.
+      // Redirects stay manual; zero hops preserves fail-closed usage auth.
       maxRedirects: 0,
-      policy: params.ssrfPolicy,
-      auditContext: "openrouter-usage",
     });
   } catch {
     return { ok: false, reason: "transport" };
@@ -137,7 +130,6 @@ export async function fetchOpenRouterUsage(params: {
   const request = {
     baseUrl: requestConfig.baseUrl,
     headers: requestConfig.headers,
-    ssrfPolicy: resolveOpenRouterSsrfPolicy(requestConfig, params.request),
     dispatcherPolicy: requestConfig.dispatcherPolicy,
     timeoutMs: params.timeoutMs,
     signal: params.signal,

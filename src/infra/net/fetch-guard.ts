@@ -10,13 +10,13 @@ import {
 } from "../fetch-headers.js";
 import { cancelUnreadResponseBody } from "../http-body.js";
 import {
+  resolveConfiguredLocalOriginManagedProxyRoute,
   shouldUseConfiguredLocalOriginManagedProxyBypass,
   shouldResolveConfiguredLocalOriginManagedProxyBypass,
   type ConfiguredLocalOriginManagedProxyBypass,
 } from "./configured-local-origin-bypass.js";
 import { captureGuardedFetchRequestAuthority } from "./fetch-request-authority.js";
 import { responseWithAbortSignal } from "./guarded-body-stream.js";
-import { PinnedDispatcherPool, type PinnedDispatcherLease } from "./pinned-dispatcher-pool.js";
 import { shouldUseEnvHttpProxyForUrl } from "./proxy-env.js";
 import { retainSafeHeadersForCrossOriginRedirect as retainSafeRedirectHeaders } from "./redirect-headers.js";
 import {
@@ -36,7 +36,6 @@ import {
   SsrFBlockedError,
   type SsrFPolicy,
 } from "./ssrf.js";
-import { resolveUndiciAutoSelectFamilyConnectOptions } from "./undici-family-policy.js";
 import { globalUndiciStreamTimeoutMs } from "./undici-global-dispatcher.js";
 import {
   createHttp1Agent,
@@ -96,8 +95,6 @@ export type GuardedFetchOptions = {
    */
   dangerouslyAllowEnvProxyWithoutPinnedDns?: boolean;
   auditContext?: string;
-  /** Internal opt-in for reusing freshly revalidated, direct pinned dispatchers. */
-  dispatcherPool?: PinnedDispatcherPool;
 };
 
 export type GuardedFetchResult = {
@@ -105,7 +102,6 @@ export type GuardedFetchResult = {
   finalUrl: string;
   release: () => Promise<void>;
   refreshTimeout?: () => void;
-  dispatcherReused?: boolean;
 };
 
 export class GuardedFetchRedirectError extends Error {
@@ -124,6 +120,29 @@ type GuardedFetchInternalOptions = GuardedFetchOptions & {
   managedProxyBypass?: ConfiguredLocalOriginManagedProxyBypass;
   /** Preserve ambient Undici env-proxy routing for each eligible URL while keeping strict checks otherwise. */
   useEnvProxyForEligibleUrls?: boolean;
+  /** Operator-configured provider endpoint transport: dispatcher policy without IP-policy checks. */
+  endpointTransport?: "operator";
+  /** Configured loopback origin for managed-proxy routing; never resolved. */
+  configuredLocalOriginBaseUrl?: string;
+};
+
+/** Operator-configured provider endpoint fetch. No resolved-IP policy is applied. */
+export type ProviderEndpointFetchOptions = {
+  url: string;
+  init?: RequestInit;
+  fetchImpl?: FetchLike;
+  dispatcherPolicy?: PinnedDispatcherPolicy;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  maxRedirects?: number;
+  /** Scheme assertion, enforced on every hop. Transport behavior, not IP policy. */
+  requireHttps?: boolean;
+  /**
+   * Configured loopback origin for managed-proxy routing (proxy.loopbackMode).
+   * Only a route decision: the endpoint transport never resolves the target.
+   */
+  configuredLocalOriginBaseUrl?: string;
+  capture?: GuardedFetchOptions["capture"];
 };
 
 type GuardedFetchConfiguredLocalOriginOptions = GuardedFetchOptions & {
@@ -411,6 +430,21 @@ export async function fetchConfiguredLocalOriginWithSsrFGuard({
   });
 }
 
+/**
+ * Fetches one operator-configured provider endpoint.
+ *
+ * Providers are addressed by configuration the operator authored, so this transport skips
+ * resolved-IP policy checks entirely. It keeps the shared transport behavior: timeout and
+ * caller-abort handling, the configured proxy/TLS dispatcher, env/managed proxy routing,
+ * redirect rewriting (cross-origin unsafe body replay stays refused), capture admission,
+ * and dispatcher release. Model-chosen URLs must keep using `fetchWithSsrFGuard`.
+ */
+export async function fetchProviderEndpoint(
+  params: ProviderEndpointFetchOptions,
+): Promise<GuardedFetchResult> {
+  return await fetchWithSsrFGuardInternal({ ...params, endpointTransport: "operator" });
+}
+
 async function fetchWithSsrFGuardInternal(
   params: GuardedFetchInternalOptions,
 ): Promise<GuardedFetchResult> {
@@ -485,17 +519,23 @@ async function fetchWithSsrFGuardInternal(
     }
 
     let dispatcher: Dispatcher | null = null;
-    let dispatcherLease: PinnedDispatcherLease | undefined;
     let response: Response | undefined;
     const requestController = new AbortController();
     const releaseDispatcher = async () => {
       // Release only this hop's transport, including capture tees, before returning its pool lease.
       requestController.abort();
       await cancelUnreadResponseBody(response);
-      await (dispatcherLease ? dispatcherLease.release() : closeDispatcher(dispatcher));
+      await closeDispatcher(dispatcher);
     };
-    // Resolve inside the redirect loop so exact-origin trust never carries across origins.
-    const policyForUrl = resolveSsrFPolicyForUrl(parsedUrl, params.policy);
+    // Per-hop policy resolution keeps exact-origin trust from carrying across redirects.
+    const operatorProviderEndpoint = params.endpointTransport === "operator";
+    const operatorConfiguredLocalOrigin: ConfiguredLocalOriginManagedProxyBypass | undefined =
+      operatorProviderEndpoint && params.configuredLocalOriginBaseUrl
+        ? { kind: "configured-local-origin", baseUrl: params.configuredLocalOriginBaseUrl }
+        : undefined;
+    const policyForUrl = operatorProviderEndpoint
+      ? undefined
+      : resolveSsrFPolicyForUrl(parsedUrl, params.policy);
     const dispatcherPolicy = params.resolveDispatcherPolicy?.(parsedUrl) ?? params.dispatcherPolicy;
     const resolvePinnedHostname = async () =>
       await resolvePinnedHostnameWithPolicy(parsedUrl.hostname, {
@@ -507,21 +547,25 @@ async function fetchWithSsrFGuardInternal(
       const usesTrustedExplicitProxyMode =
         mode === GUARDED_FETCH_MODE.TRUSTED_EXPLICIT_PROXY &&
         dispatcherPolicy?.mode === "explicit-proxy";
-      assertExplicitProxySupportsPinnedDns(
-        parsedUrl,
-        dispatcherPolicy,
-        usesTrustedExplicitProxyMode ? false : params.pinDns,
-      );
-      await assertExplicitProxyAllowed(
-        dispatcherPolicy,
-        params.lookupFn,
-        params.policy,
-        signal,
-        usesTrustedExplicitProxyMode,
-      );
-      const isStrictManagedProxyActive =
-        mode === GUARDED_FETCH_MODE.STRICT && isManagedProxyActive();
+      if (!operatorProviderEndpoint) {
+        assertExplicitProxySupportsPinnedDns(
+          parsedUrl,
+          dispatcherPolicy,
+          usesTrustedExplicitProxyMode ? false : params.pinDns,
+        );
+        await assertExplicitProxyAllowed(
+          dispatcherPolicy,
+          params.lookupFn,
+          params.policy,
+          signal,
+          usesTrustedExplicitProxyMode,
+        );
+      }
+      const isStrictManagedProxyActive = operatorProviderEndpoint
+        ? isManagedProxyActive()
+        : mode === GUARDED_FETCH_MODE.STRICT && isManagedProxyActive();
       const shouldCheckManagedProxyBypass =
+        !operatorProviderEndpoint &&
         isStrictManagedProxyActive &&
         shouldResolveConfiguredLocalOriginManagedProxyBypass({
           url: parsedUrl,
@@ -531,10 +575,20 @@ async function fetchWithSsrFGuardInternal(
         isStrictManagedProxyActive &&
         (shouldUseEnvHttpProxyForUrl(parsedUrl.toString()) || shouldCheckManagedProxyBypass);
       const canUseTrustedEnvProxy =
+        !operatorProviderEndpoint &&
         (mode === GUARDED_FETCH_MODE.TRUSTED_ENV_PROXY ||
           (params.useEnvProxyForEligibleUrls === true && !canUseManagedProxy)) &&
         !dispatcherPolicy &&
         shouldUseEnvHttpProxyForUrl(parsedUrl.toString());
+      // A configured loopback provider origin keeps its proxy.loopbackMode routing
+      // (proxy, direct, or blocked) even though the endpoint transport never resolves it.
+      const operatorManagedProxyRoute =
+        isStrictManagedProxyActive && operatorConfiguredLocalOrigin
+          ? resolveConfiguredLocalOriginManagedProxyRoute({
+              url: parsedUrl,
+              managedProxyBypass: operatorConfiguredLocalOrigin,
+            })
+          : undefined;
       const canUseMockedFetchWithoutDns =
         isUsingMockedFetch &&
         params.lookupFn === undefined &&
@@ -547,11 +601,31 @@ async function fetchWithSsrFGuardInternal(
 
       // Trusted env-proxy, managed proxy, and pinDns=false can skip local DNS
       // pinning, so keep the pre-DNS hostname/IP policy checks from the pinned path.
-      if (canUseTrustedEnvProxy || canUseManagedProxy || params.pinDns === false) {
+      if (
+        !operatorProviderEndpoint &&
+        (canUseTrustedEnvProxy || canUseManagedProxy || params.pinDns === false)
+      ) {
         assertHostnameAllowedWithPolicy(parsedUrl.hostname, policyForUrl);
       }
 
-      if (canUseTrustedEnvProxy) {
+      if (operatorProviderEndpoint) {
+        // Operator-configured provider endpoints keep proxy/TLS routing but never
+        // resolve or inspect target addresses.
+        const proxiedDispatcher = (options?: { noProxy: string }) =>
+          createHttp1EnvHttpProxyAgent(options, timeoutMs);
+        const directDispatcher = () =>
+          createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs) ?? null;
+        dispatcher =
+          operatorManagedProxyRoute === "direct"
+            ? directDispatcher()
+            : operatorManagedProxyRoute === "proxy"
+              ? // proxy.loopbackMode "proxy" must not inherit an ambient NO_PROXY bypass.
+                proxiedDispatcher({ noProxy: "" })
+              : canUseManagedProxy
+                ? proxiedDispatcher()
+                : (directDispatcher() ??
+                  (shouldUseEnvHttpProxyForUrl(parsedUrl.toString()) ? proxiedDispatcher() : null));
+      } else if (canUseTrustedEnvProxy) {
         dispatcher = createHttp1EnvHttpProxyAgent(undefined, timeoutMs);
       } else if (canUseManagedProxy) {
         if (shouldCheckManagedProxyBypass) {
@@ -591,36 +665,7 @@ async function fetchWithSsrFGuardInternal(
         dispatcher = createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs);
       } else {
         const pinned = await resolvePinnedHostname();
-        if (
-          params.dispatcherPool &&
-          mode === GUARDED_FETCH_MODE.STRICT &&
-          dispatcherPolicy === undefined
-        ) {
-          const familyConnect = resolveUndiciAutoSelectFamilyConnectOptions();
-          const key = JSON.stringify({
-            origin: parsedUrl.origin,
-            addresses: [...pinned.addresses].toSorted(),
-            timeoutMs: timeoutMs ?? null,
-            familyConnect: familyConnect ?? null,
-            policy: policyForUrl ?? null,
-          });
-          dispatcherLease = params.dispatcherPool.acquire({
-            key,
-            groupKey: parsedUrl.origin,
-            createDispatcher: () =>
-              createPinnedDispatcher(
-                pinned,
-                familyConnect ? { mode: "direct", connect: familyConnect } : undefined,
-                policyForUrl,
-                timeoutMs,
-              ),
-          });
-          dispatcher = dispatcherLease
-            ? dispatcherLease.dispatcher
-            : createPinnedDispatcher(pinned, undefined, policyForUrl, timeoutMs);
-        } else {
-          dispatcher = createPinnedDispatcher(pinned, dispatcherPolicy, policyForUrl, timeoutMs);
-        }
+        dispatcher = createPinnedDispatcher(pinned, dispatcherPolicy, policyForUrl, timeoutMs);
       }
 
       const init: DispatcherAwareRequestInit = {
@@ -744,7 +789,6 @@ async function fetchWithSsrFGuardInternal(
         finalUrl: currentUrl,
         release: async () => finishRequest(releaseDispatcher),
         refreshTimeout: refresh,
-        dispatcherReused: dispatcherLease?.reused,
       };
     } catch (err) {
       if (err instanceof SsrFBlockedError) {

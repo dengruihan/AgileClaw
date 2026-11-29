@@ -32,7 +32,7 @@ import {
   type AnthropicTransportOptions,
 } from "./anthropic-transport-options.js";
 import { createAssistantOutput } from "./assistant-output.js";
-import { buildGuardedModelFetch } from "./host-policy.js";
+import { buildModelFetch } from "./host-policy.js";
 import { resolveOpencodeSessionHeaders } from "./session-affinity.js";
 import {
   createWritableTransportEventStream,
@@ -306,8 +306,8 @@ function createAnthropicTransportClient(params: {
   // the OpenAI SDK compatibility sanitizer can stall before the text block.
   const fetch =
     isKimiAnthropicProvider(model.provider) && options?.thinkingEnabled === true
-      ? buildGuardedModelFetch(model, undefined, { sanitizeSse: false })
-      : buildGuardedModelFetch(model);
+      ? buildModelFetch(model, undefined, { sanitizeSse: false })
+      : buildModelFetch(model);
   const copilot = model.provider === "github-copilot";
   if (copilot || usesFoundryBearerAuth(resolveModelHeaderSentinels(model))) {
     const betaFeatures = needsInterleavedBeta ? ["interleaved-thinking-2025-05-14"] : [];

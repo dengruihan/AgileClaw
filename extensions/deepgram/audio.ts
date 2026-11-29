@@ -71,7 +71,7 @@ export async function transcribeDeepgramAudio(
     return await transcribeDeepgramFluxAudio({ request: params, requestConfig, model });
   }
   const fetchFn = params.fetchFn ?? fetch;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } = requestConfig;
+  const { baseUrl, headers, dispatcherPolicy } = requestConfig;
 
   const url = new URL(`${baseUrl}/listen`);
   url.searchParams.set("model", model);
@@ -95,7 +95,6 @@ export async function transcribeDeepgramAudio(
     timeoutMs: params.timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn,
-    allowPrivateNetwork,
     dispatcherPolicy,
   });
 

@@ -44,7 +44,6 @@ test("A2A completes correlated tasks under message-tool-only source policy", asy
                 baseUrl: `${model.baseUrl}/v1`,
                 apiKey: "a2a-model-test-token",
                 api: "openai-responses",
-                request: { allowPrivateNetwork: true },
                 models: [
                   {
                     id: "a2a-proof",

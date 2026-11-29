@@ -2,8 +2,6 @@ import type { MusicGenerationRequest } from "openclaw/plugin-sdk/music-generatio
 import { expectExplicitMusicGenerationCapabilities } from "openclaw/plugin-sdk/provider-test-contracts";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  expectAllowPrivateNetworkPolicy,
-  expectMinimaxGuardedFetchCall,
   getMinimaxProviderHttpMocks,
   installMinimaxProviderHttpMockCleanup,
   loadMinimaxMusicGenerationProviderModule,
@@ -398,7 +396,6 @@ describe("minimax music generation provider", () => {
 
   it("retries guarded music URL downloads while preserving request policy", async () => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-MiniMax-Music-Policy": "enabled" },
     };
     mockMusicResponse({
@@ -432,12 +429,6 @@ describe("minimax music generation provider", () => {
       }),
     );
 
-    expectAllowPrivateNetworkPolicy(
-      expectMinimaxGuardedFetchCall(0, "https://example.com/retry.mp3").options,
-    );
-    expectAllowPrivateNetworkPolicy(
-      expectMinimaxGuardedFetchCall(1, "https://example.com/retry.mp3").options,
-    );
     expect(result.tracks).toHaveLength(1);
     expect(
       executeProviderOperationWithRetryMock.mock.calls.map(
@@ -448,7 +439,6 @@ describe("minimax music generation provider", () => {
 
   it("routes portal music generation through minimax-portal auth and HTTP config", async () => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-MiniMax-Music-Policy": "enabled" },
     };
     mockMusicGenerationResponse({
@@ -489,11 +479,7 @@ describe("minimax music generation provider", () => {
     expect(httpConfigParams.transport).toBe("http");
     expect(httpConfigParams.request).toEqual(requestOverrides);
     const postParams = mockCallArg(postJsonRequestMock);
-    expect(postParams.allowPrivateNetwork).toBe(true);
     expect((postParams.headers as Headers).get("x-minimax-music-policy")).toBe("enabled");
     expect(postParams.url).toBe("https://api.minimaxi.com/v1/music_generation");
-    expectAllowPrivateNetworkPolicy(
-      expectMinimaxGuardedFetchCall(0, "https://example.com/portal.mp3").options,
-    );
   });
 });

@@ -1,19 +1,15 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "openclaw/plugin-sdk/fetch-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/provider-http";
 import {
   buildUsageErrorSnapshot,
   type ProviderUsageSnapshot,
 } from "openclaw/plugin-sdk/provider-usage";
 import { readResponseWithLimit } from "openclaw/plugin-sdk/response-limit-runtime";
-import {
-  fetchWithSsrFGuard,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "openclaw/plugin-sdk/ssrf-runtime";
 import { asFiniteNumberInRange, asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { normalizeClawRouterRootUrl } from "./provider-catalog.js";
 
 const CLAWROUTER_USAGE_RESPONSE_MAX_BYTES = 1024 * 1024;
 
-type ClawRouterUsageFetchGuard = typeof fetchWithSsrFGuard;
+type ClawRouterUsageFetchGuard = typeof fetchProviderEndpoint;
 
 type ClawRouterBudget = {
   configured?: unknown;
@@ -98,26 +94,21 @@ export async function fetchClawRouterUsage(params: {
   /** Test-only seam; production keeps the shared SSRF guard owning transport. */
   fetchGuard?: ClawRouterUsageFetchGuard;
 }): Promise<ProviderUsageSnapshot> {
-  // Operator-configured baseUrl can redirect anywhere. The guard owns transport and
-  // rechecks every hop; env proxy mode preserves provider-usage proxy support while
-  // direct and NO_PROXY requests retain pinned DNS.
+  // The operator-configured provider endpoint is not IP-policy gated; the endpoint
+  // transport keeps proxy routing, timeouts, and response release.
   const rootUrl = normalizeClawRouterRootUrl(params.baseUrl);
-  const fetchGuard = params.fetchGuard ?? fetchWithSsrFGuard;
-  const { response, release } = await fetchGuard(
-    withTrustedEnvProxyGuardedFetchMode({
-      url: `${rootUrl}/v1/usage`,
-      init: {
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${params.token}`,
-        },
+  const fetchGuard = params.fetchGuard ?? fetchProviderEndpoint;
+  const { response, release } = await fetchGuard({
+    url: `${rootUrl}/v1/usage`,
+    init: {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${params.token}`,
       },
-      timeoutMs: params.timeoutMs,
-      signal: params.signal,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(rootUrl),
-      auditContext: "clawrouter.usage",
-    }),
-  );
+    },
+    timeoutMs: params.timeoutMs,
+    signal: params.signal,
+  });
   try {
     if (!response.ok) {
       // A capture clone can keep cancellation pending. Let finally release the

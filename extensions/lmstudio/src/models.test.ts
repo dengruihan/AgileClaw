@@ -3,7 +3,7 @@ import {
   SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
   SELF_HOSTED_DEFAULT_MAX_TOKENS,
 } from "openclaw/plugin-sdk/provider-setup";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import { LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH } from "./defaults.js";
 import {
@@ -21,13 +21,19 @@ import {
   resolveLmstudioServerBase,
 } from "./models.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const { fetchProviderEndpointMock, fetchProviderEndpointActual } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
+  fetchProviderEndpointActual: {
+    current: undefined as undefined | ((params: unknown) => Promise<unknown>),
+  },
+}));
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
+  fetchProviderEndpointActual.current = actual.fetchProviderEndpoint;
   return {
     ...actual,
-    fetchWithSsrFGuard: (...args: unknown[]) => fetchWithSsrFGuardMock(...args),
+    fetchProviderEndpoint: (...args: unknown[]) => fetchProviderEndpointMock(...args),
   };
 });
 
@@ -99,8 +105,13 @@ describe("lmstudio-models", () => {
     const loadBody = parseJsonRequestBody(loadInit) as { context_length: number };
     expect(loadBody.context_length).toBe(contextLength);
   };
+  beforeEach(() => {
+    fetchProviderEndpointMock.mockImplementation((params) =>
+      fetchProviderEndpointActual.current!(params),
+    );
+  });
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -116,7 +127,7 @@ describe("lmstudio-models", () => {
     expect(resolveLmstudioInferenceBase("localhost:1234/api/v1")).toBe("http://localhost:1234/v1");
   });
 
-  it("marks configured LM Studio endpoints as trusted private-network model targets", () => {
+  it("normalizes configured LM Studio inference base URLs", () => {
     expect(
       normalizeLmstudioProviderConfig({
         baseUrl: "http://192.168.1.10:1234",
@@ -124,7 +135,6 @@ describe("lmstudio-models", () => {
       }),
     ).toEqual({
       baseUrl: "http://192.168.1.10:1234/v1",
-      request: { allowPrivateNetwork: true },
       models: [],
     });
 
@@ -132,7 +142,6 @@ describe("lmstudio-models", () => {
       normalizeLmstudioProviderConfig({
         baseUrl: "http://gpu-box.local:1234/v1",
         request: {
-          allowPrivateNetwork: false,
           headers: { "X-Proxy-Auth": "token" },
         },
         models: [],
@@ -140,7 +149,6 @@ describe("lmstudio-models", () => {
     ).toEqual({
       baseUrl: "http://gpu-box.local:1234/v1",
       request: {
-        allowPrivateNetwork: false,
         headers: { "X-Proxy-Auth": "token" },
       },
       models: [],
@@ -434,26 +442,8 @@ describe("lmstudio-models", () => {
     expect(models).toEqual([expect.objectContaining({ id: "qwen3-8b-instruct" })]);
   });
 
-  it("caps oversized direct fetch timeouts before discovering models", async () => {
-    const timeoutController = new AbortController();
-    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutController.signal);
-    const fetchMock = vi.fn(async (_url: string | URL, _init?: RequestInit) =>
-      Response.json({ models: [] }),
-    );
-
-    const result = await fetchLmstudioModels({
-      baseUrl: "http://localhost:1234/v1",
-      timeoutMs: Number.MAX_SAFE_INTEGER,
-      fetchImpl: asFetch(fetchMock),
-    });
-
-    expect(result.reachable).toBe(true);
-    expect(timeoutSpy).toHaveBeenCalledWith(MAX_TIMER_TIMEOUT_MS);
-    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(timeoutController.signal);
-  });
-
   it("caps oversized guarded-fetch timeouts before discovering models", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(JSON.stringify({ models: [] }), { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -461,11 +451,10 @@ describe("lmstudio-models", () => {
     const result = await fetchLmstudioModels({
       baseUrl: "http://localhost:1234/v1",
       timeoutMs: Number.MAX_SAFE_INTEGER,
-      ssrfPolicy: {},
     });
 
     expect(result.reachable).toBe(true);
-    expect(fetchWithSsrFGuardMock.mock.calls[0]?.[0]).toMatchObject({
+    expect(fetchProviderEndpointMock.mock.calls[0]?.[0]).toMatchObject({
       timeoutMs: MAX_TIMER_TIMEOUT_MS,
     });
   });
@@ -543,6 +532,7 @@ describe("lmstudio-models", () => {
     expect(loadInit).toEqual({
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      redirect: "manual",
       signal: expect.any(AbortSignal),
       body: expect.any(String),
     });
@@ -771,6 +761,7 @@ describe("lmstudio-models", () => {
         Authorization: "Bearer lm-token",
         "Content-Type": "application/json",
       },
+      redirect: "manual",
       body: expect.any(String),
     });
     const loadBody = parseJsonRequestBody(loadInit) as { context_length: number };

@@ -14,7 +14,7 @@ import { readProviderJsonResponse } from "openclaw/plugin-sdk/provider-http";
 import { applyAgentDefaultModelPrimary } from "openclaw/plugin-sdk/provider-onboard";
 import type { RuntimeEnv } from "openclaw/plugin-sdk/runtime";
 import { WizardCancelledError, type WizardPrompter } from "openclaw/plugin-sdk/setup";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   OLLAMA_CLOUD_BASE_URL,
   OLLAMA_CLOUD_DEFAULT_MODELS,
@@ -25,7 +25,6 @@ import {
 import { OLLAMA_DEFAULT_API_KEY } from "./discovery-shared.js";
 import { readProviderBaseUrl } from "./provider-base-url.js";
 import {
-  buildOllamaBaseUrlSsrFPolicy,
   buildOllamaProvider,
   capLocalOllamaProviderContext,
   enrichOllamaModelsWithContext,
@@ -112,15 +111,13 @@ export async function checkOllamaCloudAuth(
 ): Promise<{ signedIn: boolean; signinUrl?: string }> {
   try {
     const apiBase = resolveOllamaApiBase(baseUrl);
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${apiBase}/api/me`,
       init: {
         method: "POST",
       },
-      // Guard-owned timeoutMs also bounds DNS/proxy preflight; init.signal does not.
+      // The transport deadline also covers pre-connect phases; init.signal does not.
       timeoutMs: 5000,
-      policy: buildOllamaBaseUrlSsrFPolicy(apiBase),
-      auditContext: "ollama-setup.me",
     });
     try {
       if (response.status === 401) {

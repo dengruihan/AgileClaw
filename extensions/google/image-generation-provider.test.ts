@@ -80,7 +80,6 @@ function fetchRequest(fetchMock: ReturnType<typeof vi.fn>): {
 }
 
 function postJsonRequestOptions(spy: unknown): {
-  allowPrivateNetwork?: boolean;
   pinDns?: boolean;
   ssrfPolicy?: { allowRfc2544BenchmarkRange?: boolean };
 } {
@@ -89,7 +88,6 @@ function postJsonRequestOptions(spy: unknown): {
     throw new Error("Expected postJsonRequest options");
   }
   return options as {
-    allowPrivateNetwork?: boolean;
     pinDns?: boolean;
     ssrfPolicy?: { allowRfc2544BenchmarkRange?: boolean };
   };
@@ -438,22 +436,6 @@ describe("Google image-generation provider", () => {
     await generateImage({ prompt: "draw a fox" });
 
     expect(postJsonRequestOptions(postJsonRequestSpy).pinDns).toBe(false);
-  });
-
-  it("honors configured private-network opt-in for Google image generation", async () => {
-    mockGoogleApiKeyAuth();
-    installGoogleFetchMock();
-    const postJsonRequestSpy = vi.spyOn(providerHttp, "postJsonRequest");
-
-    await generateImage({
-      prompt: "draw a fox",
-      cfg: googleImageConfig({
-        baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-        request: { allowPrivateNetwork: true },
-      }),
-    });
-
-    expect(postJsonRequestOptions(postJsonRequestSpy).allowPrivateNetwork).toBe(true);
   });
 
   it.each([

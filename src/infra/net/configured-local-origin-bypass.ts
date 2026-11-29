@@ -41,23 +41,38 @@ export function shouldResolveConfiguredLocalOriginManagedProxyBypass(params: {
   return parseHttpUrl(params.url.toString())?.origin.toLowerCase() === baseUrl.origin.toLowerCase();
 }
 
+/**
+ * Route a configured local provider origin through the managed proxy, bypass it,
+ * or deny it per proxy.loopbackMode. Returns undefined when the request URL is
+ * not the configured loopback origin.
+ */
+export function resolveConfiguredLocalOriginManagedProxyRoute(params: {
+  url: URL;
+  managedProxyBypass: ConfiguredLocalOriginManagedProxyBypass | undefined;
+}): "direct" | "proxy" | undefined {
+  if (!shouldResolveConfiguredLocalOriginManagedProxyBypass(params)) {
+    return undefined;
+  }
+  const loopbackMode = getActiveManagedProxyLoopbackMode();
+  if (loopbackMode === "proxy") {
+    return "proxy";
+  }
+  if (loopbackMode === "block" && isLoopbackManagedProxyBypassHost(params.url.hostname)) {
+    throw new SsrFBlockedError(
+      "proxy: configured local provider loopback connections are blocked by proxy.loopbackMode",
+    );
+  }
+  return "direct";
+}
+
 /** Return whether a configured local provider origin may bypass the managed proxy. */
 export function shouldUseConfiguredLocalOriginManagedProxyBypass(params: {
   url: URL;
   managedProxyBypass: ConfiguredLocalOriginManagedProxyBypass | undefined;
   resolvedAddresses: readonly string[];
 }): boolean {
-  if (!shouldResolveConfiguredLocalOriginManagedProxyBypass(params)) {
+  if (resolveConfiguredLocalOriginManagedProxyRoute(params) !== "direct") {
     return false;
-  }
-  const loopbackMode = getActiveManagedProxyLoopbackMode();
-  if (loopbackMode === "proxy") {
-    return false;
-  }
-  if (loopbackMode === "block" && isLoopbackManagedProxyBypassHost(params.url.hostname)) {
-    throw new SsrFBlockedError(
-      "proxy: configured local provider loopback connections are blocked by proxy.loopbackMode",
-    );
   }
   return (
     params.resolvedAddresses.length > 0 &&

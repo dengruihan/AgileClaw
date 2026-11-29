@@ -62,7 +62,6 @@ type ElevenLabsTtsRequestParams = {
 
 function prepareElevenLabsTtsRequest(params: ElevenLabsTtsRequestParams & { stream: boolean }): {
   url: URL;
-  normalizedBaseUrl: string;
   acceptHeader?: string;
   body: string;
 } {
@@ -100,7 +99,6 @@ function prepareElevenLabsTtsRequest(params: ElevenLabsTtsRequestParams & { stre
   const acceptHeader = resolveElevenLabsAcceptHeader(outputFormat);
   return {
     url,
-    normalizedBaseUrl,
     acceptHeader,
     body: JSON.stringify({
       text,
@@ -120,14 +118,13 @@ function prepareElevenLabsTtsRequest(params: ElevenLabsTtsRequestParams & { stre
 }
 
 async function requestElevenLabsTts(params: ElevenLabsTtsRequestParams, stream: boolean) {
-  const { url, normalizedBaseUrl, acceptHeader, body } = prepareElevenLabsTtsRequest({
+  const { url, acceptHeader, body } = prepareElevenLabsTtsRequest({
     ...params,
     stream,
   });
   const { assertOkOrThrowProviderError } = await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
-  const result = await fetchWithSsrFGuard({
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const result = await fetchProviderEndpoint({
     url: url.toString(),
     init: {
       method: "POST",
@@ -139,8 +136,6 @@ async function requestElevenLabsTts(params: ElevenLabsTtsRequestParams, stream: 
       body,
     },
     timeoutMs: params.timeoutMs,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(normalizedBaseUrl),
-    auditContext: stream ? "elevenlabs.tts.stream" : "elevenlabs.tts",
   });
   try {
     await assertOkOrThrowProviderError(result.response, "ElevenLabs API error");

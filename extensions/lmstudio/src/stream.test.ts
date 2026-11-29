@@ -75,14 +75,7 @@ function expectEnsureLoadedFields(fields: Record<string, unknown>) {
   );
   const record = requireRecord(params, "ensureLmstudioModelLoaded params");
   for (const [key, value] of Object.entries(fields)) {
-    if (key === "ssrfPolicy") {
-      expectRecordFields(
-        requireRecord(record.ssrfPolicy, "ssrfPolicy"),
-        value as Record<string, unknown>,
-      );
-    } else {
-      expect(record[key]).toEqual(value);
-    }
+    expect(record[key]).toEqual(value);
   }
 }
 
@@ -327,7 +320,6 @@ describe("lmstudio stream wrapper", () => {
       modelKey: "qwen3-8b-instruct",
       requestedContextLength: 131072,
       apiKey: "lmstudio-token",
-      ssrfPolicy: { allowedHostnames: ["lmstudio.internal"] },
     });
   });
 
@@ -374,7 +366,6 @@ describe("lmstudio stream wrapper", () => {
       modelKey: "qwen3-8b-instruct",
       requestedContextLength: undefined,
       apiKey: "lmstudio-token",
-      ssrfPolicy: { allowedHostnames: ["lmstudio.internal"] },
     });
   });
 

@@ -160,7 +160,6 @@ describe("plugin background completion transport", () => {
               api: "openai-completions",
               apiKey: PINNED_KEY,
               baseUrl: `http://127.0.0.1:${address.port}/v1`,
-              request: { allowPrivateNetwork: true },
               models: [providerModel("primary-model"), providerModel("fallback-model")],
             },
           },

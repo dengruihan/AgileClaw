@@ -3,49 +3,45 @@ import { describe, expect, it } from "vitest";
 import { withRemoteHttpResponse } from "./remote-http.js";
 
 describe("package withRemoteHttpResponse", () => {
-  function makeFetchDeps({ useEnvProxy = false }: { useEnvProxy?: boolean } = {}) {
+  function makeFetchDeps() {
     const calls: unknown[] = [];
+    const released = { count: 0 };
     return {
       calls,
-      fetchWithSsrFGuardImpl: async (params: unknown) => {
+      released,
+      fetchProviderEndpointImpl: async (params: unknown) => {
         calls.push(params);
         return {
           response: new Response("ok", { status: 200 }),
           finalUrl: "https://memory.example/v1",
-          release: async () => {},
+          release: async () => {
+            released.count += 1;
+          },
         };
       },
-      shouldUseEnvHttpProxyForUrlImpl: () => useEnvProxy,
     };
   }
 
-  it("uses trusted env proxy mode when the target will use EnvHttpProxyAgent", async () => {
-    const deps = makeFetchDeps({ useEnvProxy: true });
-
-    await withRemoteHttpResponse({
-      url: "https://memory.example/v1/embeddings",
-      onResponse: async () => undefined,
-      ...deps,
-    });
-
-    expect(deps.calls[0]).toHaveProperty("url", "https://memory.example/v1/embeddings");
-    expect(deps.calls[0]).toHaveProperty("mode", "trusted_env_proxy");
-  });
-
-  it("keeps strict guarded fetch mode when proxy env would not proxy the target", async () => {
+  it("routes remote provider calls through the provider endpoint transport", async () => {
     const deps = makeFetchDeps();
 
     await withRemoteHttpResponse({
-      url: "https://internal.corp.example/v1/embeddings",
+      url: "https://memory.example/v1/embeddings",
+      init: { method: "POST" },
       onResponse: async () => undefined,
       ...deps,
     });
 
-    expect(deps.calls).toHaveLength(1);
-    expect(deps.calls[0]).not.toHaveProperty("mode");
+    expect(deps.calls[0]).toEqual({
+      url: "https://memory.example/v1/embeddings",
+      fetchImpl: undefined,
+      init: { method: "POST" },
+      signal: undefined,
+    });
+    expect(deps.released.count).toBe(1);
   });
 
-  it("passes abort signals to the guarded fetch", async () => {
+  it("passes abort signals to the provider endpoint fetch", async () => {
     const deps = makeFetchDeps();
     const controller = new AbortController();
 
@@ -57,5 +53,21 @@ describe("package withRemoteHttpResponse", () => {
     });
 
     expect(deps.calls[0]).toHaveProperty("signal", controller.signal);
+  });
+
+  it("releases the transport even when the response handler throws", async () => {
+    const deps = makeFetchDeps();
+
+    await expect(
+      withRemoteHttpResponse({
+        url: "https://memory.example/v1/embeddings",
+        onResponse: async () => {
+          throw new Error("handler failed");
+        },
+        ...deps,
+      }),
+    ).rejects.toThrow("handler failed");
+
+    expect(deps.released.count).toBe(1);
   });
 });

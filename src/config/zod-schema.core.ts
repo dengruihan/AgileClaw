@@ -213,6 +213,8 @@ const ConfiguredProviderRequestFields = {
 
 const ConfiguredProviderRequestSchema = z.strictObject(ConfiguredProviderRequestFields).optional();
 
+// Accepted so configs authored before the provider endpoint cutover keep booting; every
+// provider transport ignores it and Doctor strips it from the authored file.
 const ConfiguredModelProviderRequestSchema = z
   .strictObject({
     ...ConfiguredProviderRequestFields,

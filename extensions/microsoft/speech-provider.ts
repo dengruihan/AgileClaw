@@ -104,19 +104,16 @@ async function listMicrosoftVoices(
   // The shipped 2026.9.6 host lacks async diagnostics; remove optionality when the minimum advances.
   const captureHost: Partial<Pick<typeof proxyCaptureSdk, "captureHttpExchangeAsync">> =
     proxyCaptureSdk;
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
   const url =
     "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list" +
     `?trustedclienttoken=${TRUSTED_CLIENT_TOKEN}`;
   const headers = buildMicrosoftVoiceHeaders();
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       headers,
     },
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname("https://speech.platform.bing.com"),
-    auditContext: "microsoft.speech.voices",
     timeoutMs,
   });
   try {

@@ -14,13 +14,13 @@ import {
 import { pullOllamaModel } from "./setup-pull.js";
 import { checkOllamaCloudAuth } from "./setup.runtime.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+    fetchProviderEndpoint: fetchProviderEndpointMock,
   };
 });
 
@@ -43,7 +43,7 @@ async function expectReleaseWithoutWaitingForCapture(params: {
   const response = new Response(source, { status: params.status });
   const captureClone = response.clone();
   const release = vi.fn(async () => {});
-  fetchWithSsrFGuardMock.mockResolvedValueOnce({
+  fetchProviderEndpointMock.mockResolvedValueOnce({
     response,
     finalUrl: "http://127.0.0.1:11434/api/test",
     release,
@@ -92,7 +92,7 @@ async function waitForSocketClose(closed: Promise<void> | undefined): Promise<vo
 
 describe("Ollama setup response cleanup", () => {
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
   });
 
   it.each([
@@ -150,7 +150,7 @@ describe("Ollama setup response cleanup", () => {
     const firstRelease = vi.fn(() => firstCleanup.promise);
     const siblingRelease = vi.fn(() => siblingCleanup.promise);
     for (const release of [firstRelease, siblingRelease]) {
-      fetchWithSsrFGuardMock.mockResolvedValueOnce({
+      fetchProviderEndpointMock.mockResolvedValueOnce({
         response: jsonResponse({ capabilities: ["completion"] }),
         finalUrl: "http://127.0.0.1:11434/api/show",
         release,
@@ -253,7 +253,7 @@ describe("Ollama setup response cleanup", () => {
       socket.once("close", () => sockets.delete(socket));
     });
 
-    fetchWithSsrFGuardMock.mockImplementation(
+    fetchProviderEndpointMock.mockImplementation(
       async (params: { url: string; init?: RequestInit; signal?: AbortSignal }) => ({
         response: await globalThis.fetch(params.url, {
           ...params.init,

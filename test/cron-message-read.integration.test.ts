@@ -535,7 +535,6 @@ describe("scheduled message actions", () => {
               [embedded.providerId]: {
                 ...embedded.config,
                 apiKey: modelToken,
-                request: { allowPrivateNetwork: true },
               },
               anthropic: {
                 api: "anthropic-messages",

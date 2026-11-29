@@ -175,7 +175,6 @@ describe("Gateway profile failure recovery", () => {
                   [provider.providerId]: {
                     ...provider.config,
                     apiKey: undefined,
-                    request: { allowPrivateNetwork: true },
                   },
                 },
               },
@@ -499,7 +498,6 @@ describe("Gateway configured catalog authentication", () => {
                   ...provider.config,
                   apiKey: credential,
                   models,
-                  request: { allowPrivateNetwork: true },
                 },
               },
             },

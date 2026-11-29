@@ -212,7 +212,7 @@ describe("xiaomi provider plugin", () => {
       ],
     });
     const release = vi.fn(async () => undefined);
-    const guardedFetch = vi.spyOn(ssrfRuntime, "fetchWithSsrFGuard").mockResolvedValue({
+    const guardedFetch = vi.spyOn(ssrfRuntime, "fetchProviderEndpoint").mockResolvedValue({
       response,
       finalUrl: "https://token-plan-cn.xiaomimimo.com/v1/models",
       release,

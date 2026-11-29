@@ -1,6 +1,5 @@
 import type { ProviderConfig } from "@github/copilot-sdk";
 import { isNonSecretApiKeyMarker } from "openclaw/plugin-sdk/provider-auth";
-import { isBlockedHostnameOrIp } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   filterStringRecord,
   normalizeOptionalString,
@@ -11,8 +10,8 @@ const COPILOT_BYOK_PROVIDER_ERROR =
   "[copilot-attempt] BYOK requires an OpenAI-compatible or Anthropic model api and a non-empty baseUrl";
 const COPILOT_BYOK_TRANSPORT_POLICY_ERROR =
   "[copilot-attempt] BYOK does not support OpenClaw provider request proxy, TLS, or private-network policy overrides";
-const COPILOT_BYOK_ENDPOINT_POLICY_ERROR =
-  "[copilot-attempt] BYOK endpoint is blocked by OpenClaw SSRF policy";
+const COPILOT_BYOK_ENDPOINT_URL_ERROR =
+  "[copilot-attempt] BYOK endpoint must be an http(s) URL without embedded credentials";
 
 const CREDENTIAL_QUERY_PARAM_NAMES = new Set([
   "accesstoken",
@@ -59,7 +58,6 @@ export type CopilotModelProviderInput = {
   requestAuthMode?: string;
   requestProxy?: unknown;
   requestTls?: unknown;
-  requestAllowPrivateNetwork?: unknown;
   contextTokens?: number;
   contextWindow?: number;
   maxTokens?: number;
@@ -90,7 +88,7 @@ export function resolveCopilotProvider(params: {
   if (!baseUrl) {
     throw new Error(COPILOT_BYOK_PROVIDER_ERROR);
   }
-  assertByokEndpointHostAllowed(baseUrl);
+  assertByokEndpointUrlAllowed(baseUrl);
   if (hasUnsupportedTransportPolicy(params.model)) {
     throw new Error(COPILOT_BYOK_TRANSPORT_POLICY_ERROR);
   }
@@ -149,15 +147,12 @@ export function isCopilotByokUnsupportedProviderError(error: unknown): boolean {
     error instanceof Error &&
     (error.message === COPILOT_BYOK_PROVIDER_ERROR ||
       error.message === COPILOT_BYOK_TRANSPORT_POLICY_ERROR ||
-      error.message === COPILOT_BYOK_ENDPOINT_POLICY_ERROR)
+      error.message === COPILOT_BYOK_ENDPOINT_URL_ERROR)
   );
 }
 
 export function supportsCopilotByokProviderShape(
-  model: Pick<
-    CopilotModelProviderInput,
-    "api" | "baseUrl" | "requestProxy" | "requestTls" | "requestAllowPrivateNetwork"
-  >,
+  model: Pick<CopilotModelProviderInput, "api" | "baseUrl" | "requestProxy" | "requestTls">,
 ): boolean {
   const baseUrl = normalizeOptionalString(model.baseUrl);
   if (!baseUrl || hasUnsupportedTransportPolicy(model)) {
@@ -169,7 +164,7 @@ export function supportsCopilotByokProviderShape(
       baseUrl,
       undefined,
     );
-    assertByokEndpointHostAllowed(baseUrl);
+    assertByokEndpointUrlAllowed(baseUrl);
     return true;
   } catch {
     return false;
@@ -177,39 +172,30 @@ export function supportsCopilotByokProviderShape(
 }
 
 function hasUnsupportedTransportPolicy(
-  model: Pick<
-    CopilotModelProviderInput,
-    "requestProxy" | "requestTls" | "requestAllowPrivateNetwork"
-  >,
+  model: Pick<CopilotModelProviderInput, "requestProxy" | "requestTls">,
 ): boolean {
-  return (
-    model.requestProxy !== undefined ||
-    model.requestTls !== undefined ||
-    model.requestAllowPrivateNetwork !== undefined
-  );
+  return model.requestProxy !== undefined || model.requestTls !== undefined;
 }
 
-function assertByokEndpointHostAllowed(baseUrl: string): void {
+function assertByokEndpointUrlAllowed(baseUrl: string): void {
   let url: URL;
   try {
     url = new URL(baseUrl);
   } catch {
     throw new Error(COPILOT_BYOK_PROVIDER_ERROR);
   }
-  if (url.protocol !== "https:") {
-    throw new Error(COPILOT_BYOK_ENDPOINT_POLICY_ERROR);
+  // The endpoint is operator-configured, so loopback, LAN, and private DNS
+  // targets are valid; only unusable schemes and credential-bearing URLs are not.
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error(COPILOT_BYOK_ENDPOINT_URL_ERROR);
   }
   if (url.username || url.password) {
-    throw new Error(COPILOT_BYOK_ENDPOINT_POLICY_ERROR);
+    throw new Error(COPILOT_BYOK_ENDPOINT_URL_ERROR);
   }
   for (const key of url.searchParams.keys()) {
     if (CREDENTIAL_QUERY_PARAM_NAMES.has(normalizeCredentialQueryParamName(key))) {
-      throw new Error(COPILOT_BYOK_ENDPOINT_POLICY_ERROR);
+      throw new Error(COPILOT_BYOK_ENDPOINT_URL_ERROR);
     }
-  }
-  const hostname = url.hostname.toLowerCase().replace(/\.+$/, "");
-  if (isBlockedHostnameOrIp(hostname)) {
-    throw new Error(COPILOT_BYOK_ENDPOINT_POLICY_ERROR);
   }
 }
 

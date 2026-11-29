@@ -286,21 +286,20 @@ export function buildXaiVideoGenerationProvider(): VideoGenerationProvider {
         timeoutMs: req.timeoutMs,
         label: "xAI video generation",
       });
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl:
-            normalizeOptionalString(req.cfg?.models?.providers?.xai?.baseUrl) ??
-            DEFAULT_XAI_VIDEO_BASE_URL,
-          defaultBaseUrl: DEFAULT_XAI_VIDEO_BASE_URL,
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-            "Content-Type": "application/json",
-          },
-          request: sanitizeConfiguredModelProviderRequest(req.cfg?.models?.providers?.xai?.request),
-          provider: "xai",
-          capability: "video",
-          transport: "http",
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl:
+          normalizeOptionalString(req.cfg?.models?.providers?.xai?.baseUrl) ??
+          DEFAULT_XAI_VIDEO_BASE_URL,
+        defaultBaseUrl: DEFAULT_XAI_VIDEO_BASE_URL,
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        request: sanitizeConfiguredModelProviderRequest(req.cfg?.models?.providers?.xai?.request),
+        provider: "xai",
+        capability: "video",
+        transport: "http",
+      });
       // Per-submit idempotency key prevents accidental double-charging if
       // the request is replayed. Polls intentionally reuse `headers` without it.
       const submitHeaders = new Headers(headers);
@@ -314,7 +313,6 @@ export function buildXaiVideoGenerationProvider(): VideoGenerationProvider {
           defaultTimeoutMs: XAI_VIDEO_DEFAULT_TIMEOUT_MS,
         }),
         fetchFn,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
       try {
@@ -355,7 +353,6 @@ export function buildXaiVideoGenerationProvider(): VideoGenerationProvider {
                 defaultTimeoutMs: XAI_VIDEO_DEFAULT_TIMEOUT_MS,
               }),
               defaultTimeoutMs: XAI_VIDEO_DEFAULT_TIMEOUT_MS,
-              allowPrivateNetwork,
               dispatcherPolicy,
               fetchFn,
             });
@@ -384,7 +381,6 @@ export function buildXaiVideoGenerationProvider(): VideoGenerationProvider {
             defaultTimeoutMs: XAI_VIDEO_DEFAULT_TIMEOUT_MS,
           }),
           defaultTimeoutMs: XAI_VIDEO_DEFAULT_TIMEOUT_MS,
-          allowPrivateNetwork,
           dispatcherPolicy,
           fetchFn,
           maxBytes: resolveGeneratedMediaMaxBytes(req.cfg, "video"),

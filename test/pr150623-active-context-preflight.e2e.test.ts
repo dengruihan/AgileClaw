@@ -127,7 +127,6 @@ function createTestConfig(baseUrl: string): OpenClawConfig {
           baseUrl,
           apiKey: "test-token-placeholder",
           api: "anthropic-messages",
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: "preflight-proof",

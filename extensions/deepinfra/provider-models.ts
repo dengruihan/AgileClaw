@@ -1,10 +1,8 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "openclaw/plugin-sdk/fetch-runtime";
 import { isProviderApiKeyConfigured } from "openclaw/plugin-sdk/provider-auth";
 import { fetchLiveProviderModelRows } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { getCachedLiveCatalogValue } from "openclaw/plugin-sdk/provider-catalog-shared";
 import type { ModelDefinitionConfig } from "openclaw/plugin-sdk/provider-model-shared";
 import { createSubsystemLogger } from "openclaw/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asPositiveSafeInteger, isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import {
   DEEPINFRA_BASE_URL,
@@ -229,8 +227,6 @@ async function loadDeepInfraSurfaces(): Promise<DeepInfraDiscoveredCatalog> {
         providerId: "deepinfra",
         endpoint: DEEPINFRA_MODELS_URL,
         timeoutMs: DISCOVERY_TIMEOUT_MS,
-        auditContext: "deepinfra-model-discovery",
-        fetchGuard: (params) => fetchWithSsrFGuard(withTrustedEnvProxyGuardedFetchMode(params)),
       });
       const seenIds = new Set<string>();
       const surfaceModels: DeepInfraSurfaceModel[] = [];
@@ -259,8 +255,6 @@ async function discoverDeepInfraPricing() {
         providerId: "deepinfra",
         endpoint: DEEPINFRA_PRICING_URL,
         timeoutMs: DISCOVERY_TIMEOUT_MS,
-        auditContext: "deepinfra-pricing-discovery",
-        fetchGuard: (params) => fetchWithSsrFGuard(withTrustedEnvProxyGuardedFetchMode(params)),
         readRows: (body) => {
           if (!Array.isArray(body)) {
             throw new Error("Native DeepInfra pricing response must be an array");

@@ -56,11 +56,6 @@ export type OpenAiCompatibleImageProviderOptions = {
     providerConfig?: ModelProviderConfig;
     defaultBaseUrl: string;
   }) => string;
-  resolveAllowPrivateNetwork?: (params: {
-    baseUrl: string;
-    req: ImageGenerationRequest;
-    providerConfig?: ModelProviderConfig;
-  }) => boolean | undefined;
   useConfiguredRequest?: boolean;
   defaultTimeoutMs?: number;
   resolveCount?: (params: {
@@ -144,20 +139,9 @@ export function createOpenAiCompatibleImageGenerationProvider(
         }) ??
         normalizeOptionalString(providerConfig?.baseUrl) ??
         options.defaultBaseUrl;
-      const allowPrivateNetwork = options.resolveAllowPrivateNetwork?.({
-        baseUrl: resolvedBaseUrl,
-        req,
-        providerConfig,
-      });
-      const {
-        baseUrl,
-        allowPrivateNetwork: resolvedAllowPrivateNetwork,
-        headers,
-        dispatcherPolicy,
-      } = resolveProviderHttpRequestConfig({
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
         baseUrl: resolvedBaseUrl,
         defaultBaseUrl: options.defaultBaseUrl,
-        allowPrivateNetwork,
         request: options.useConfiguredRequest
           ? sanitizeConfiguredModelProviderRequest(providerConfig?.request)
           : undefined,
@@ -193,8 +177,6 @@ export function createOpenAiCompatibleImageGenerationProvider(
         headers: new Headers(headers),
         timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork: resolvedAllowPrivateNetwork,
-        ssrfPolicy: req.ssrfPolicy,
         dispatcherPolicy,
       };
       if (requestBody.kind === "multipart") {

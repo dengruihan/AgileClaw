@@ -8,7 +8,7 @@ import {
   type ModelProviderConfig,
 } from "openclaw/plugin-sdk/provider-model-shared";
 import type { ModelDefinitionConfig } from "openclaw/plugin-sdk/provider-onboard";
-import { fetchWithSsrFGuard, type LookupFn } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   isHostedOllamaCloud,
   OLLAMA_CLOUD_DEFAULT_MODELS,
@@ -58,26 +58,6 @@ const OLLAMA_TAGS_TIMEOUT_MS = 5000;
 const MAX_OLLAMA_DISCOVERY_PROBES = OLLAMA_CONTEXT_ENRICH_LIMIT * 4;
 const MAX_OLLAMA_SHOW_CACHE_ENTRIES = 256;
 const ollamaModelShowInfoCache = new Map<string, Promise<OllamaModelShowInfo>>();
-const OLLAMA_ALWAYS_BLOCKED_HOSTNAMES = new Set(["metadata.google.internal"]);
-
-export function buildOllamaBaseUrlSsrFPolicy(baseUrl: string) {
-  const trimmed = baseUrl.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  const parsed = URL.parse(trimmed);
-  if (
-    !parsed ||
-    (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
-    OLLAMA_ALWAYS_BLOCKED_HOSTNAMES.has(parsed.hostname)
-  ) {
-    return undefined;
-  }
-  return {
-    hostnameAllowlist: [parsed.hostname],
-    allowPrivateNetwork: true,
-  };
-}
 
 export function resolveOllamaApiBase(configuredBaseUrl?: string): string {
   if (!configuredBaseUrl) {
@@ -202,18 +182,16 @@ export async function readOllamaModelShowInfo(
   if (opts?.apiKey) {
     headers.Authorization = `Bearer ${opts.apiKey}`;
   }
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url: `${normalizedApiBase}/api/show`,
     init: {
       method: "POST",
       headers,
       body: JSON.stringify({ model: modelName }),
     },
-    // Guard-owned timeoutMs also bounds DNS/proxy preflight; init.signal does not.
+    // The transport deadline also covers pre-connect phases; init.signal does not.
     timeoutMs: Math.min(opts?.timeoutMs ?? OLLAMA_SHOW_TIMEOUT_MS, OLLAMA_SHOW_TIMEOUT_MS),
     ...(opts?.signal ? { signal: opts.signal } : {}),
-    policy: buildOllamaBaseUrlSsrFPolicy(normalizedApiBase),
-    auditContext,
   });
   try {
     if (!response.ok) {
@@ -475,10 +453,9 @@ export function capLocalOllamaProviderContext(provider: ModelProviderConfig): Mo
   };
 }
 
-/** Optional test hooks so discovery can exercise the real guarded-fetch owner. */
+/** Optional test hooks so discovery can exercise the real provider endpoint transport. */
 type OllamaModelsFetchDeps = {
   fetchImpl?: typeof fetch;
-  lookupFn?: LookupFn;
 };
 
 async function fetchOllamaModelRows(params: {
@@ -490,20 +467,17 @@ async function fetchOllamaModelRows(params: {
   try {
     const apiBase = resolveOllamaApiBase(params.baseUrl);
     const auditContext = `ollama-provider-models.${params.endpoint}`;
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${apiBase}/api/${params.endpoint}`,
       init: {
         headers: params.opts?.apiKey
           ? { Authorization: `Bearer ${params.opts.apiKey}` }
           : undefined,
       },
-      // Guard-owned timeoutMs also bounds DNS/proxy preflight; init.signal does not.
+      // The transport deadline also covers pre-connect phases; init.signal does not.
       timeoutMs: Math.min(params.opts?.timeoutMs ?? OLLAMA_TAGS_TIMEOUT_MS, OLLAMA_TAGS_TIMEOUT_MS),
       ...(params.opts?.signal ? { signal: params.opts.signal } : {}),
-      policy: buildOllamaBaseUrlSsrFPolicy(apiBase),
-      auditContext,
       ...(params.deps?.fetchImpl ? { fetchImpl: params.deps.fetchImpl } : {}),
-      ...(params.deps?.lookupFn ? { lookupFn: params.deps.lookupFn } : {}),
     });
     try {
       if (!response.ok) {

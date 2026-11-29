@@ -56,7 +56,7 @@ vi.mock("openclaw/plugin-sdk/secret-input-runtime", async (importOriginal) => {
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: guardedFetchMock,
+  fetchProviderEndpoint: guardedFetchMock,
 }));
 
 vi.mock("./src/setup.runtime.js", async (importOriginal) => ({

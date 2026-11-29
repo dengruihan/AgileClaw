@@ -365,7 +365,6 @@ describe("sessions_send across prepared runtime reload", () => {
         baseUrl: provider.baseUrl,
         apiKey: "test-token-placeholder",
         api: "openai-responses" as const,
-        request: { allowPrivateNetwork: true },
         models: [modelDefinition("model-a"), modelDefinition("model-b")],
       };
       const cfg = {

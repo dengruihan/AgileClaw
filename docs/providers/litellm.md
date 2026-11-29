@@ -127,9 +127,9 @@ LiteLLM can back the `image_generate` tool through OpenAI-compatible `/images/ge
 }
 ```
 
-Loopback LiteLLM URLs (`http://localhost:4000`, `127.0.0.1`, `::1`, `host.docker.internal`) work
-without a global private-network override. For a LAN-hosted proxy, set
-`models.providers.litellm.request.allowPrivateNetwork: true` because the API key is sent to that host.
+Loopback LiteLLM URLs (`http://localhost:4000`, `127.0.0.1`, `::1`, `host.docker.internal`) and
+LAN-hosted proxies work without any global private-network override: the configured provider
+`baseUrl` is not resolved-IP gated.
 
 ## Advanced
 

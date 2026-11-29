@@ -16,7 +16,6 @@ export async function prepareGatewayShutdownRuntime() {
     { stopGmailWatcher },
     { stopCronMaintenance },
     { disposeAllCodeModeRuns },
-    { closeProviderTransportDispatcherPool },
     { prepareActivePluginRegistryShutdown },
     { waitForPluginCacheRetirement },
     { loadSubagentSessionCleanupRuntime },
@@ -32,7 +31,6 @@ export async function prepareGatewayShutdownRuntime() {
     import("../hooks/gmail-watcher.js"),
     import("../cron/maintenance.js"),
     import("../agents/code-mode-state.js"),
-    import("../agents/provider-transport-dispatcher-pool.js"),
     import("../plugins/runtime.js"),
     import("../plugins/plugin-cache.js"),
     import("../agents/subagents/registry/subagent-session-cleanup.js"),
@@ -54,7 +52,6 @@ export async function prepareGatewayShutdownRuntime() {
     stopGmailWatcher,
     stopCronMaintenance,
     disposeAllCodeModeRuns,
-    closeProviderTransportDispatcherPool,
     waitForPluginCacheRetirement,
   };
 }

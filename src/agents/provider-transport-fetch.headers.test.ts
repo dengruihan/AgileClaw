@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { mintSecretSentinel } from "../secrets/sentinel.js";
 import {
-  buildGuardedModelFetch,
+  buildModelFetch,
   ensureModelProviderLocalServiceMock,
-  fetchWithSsrFGuardMock,
+  fetchProviderEndpointMock,
   installProviderTransportFetchTestHooks,
-  latestGuardedFetchParams,
+  latestProviderEndpointFetchParams,
 } from "./provider-transport-fetch.test-harness.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
@@ -16,9 +16,10 @@ const model = makeProviderModelFixture<"openai-responses">({
   baseUrl: "https://api.openai.com/v1",
 });
 const url = `${model.baseUrl}/responses`;
-const egressHeaders = () => new Headers(fetchWithSsrFGuardMock.mock.lastCall?.[0]?.init?.headers);
+const egressHeaders = () =>
+  new Headers(fetchProviderEndpointMock.mock.lastCall?.[0]?.init?.headers);
 
-describe("buildGuardedModelFetch headers", () => {
+describe("buildModelFetch headers", () => {
   installProviderTransportFetchTestHooks();
 
   it.each(["Request", "custom iterator"] as const)(
@@ -41,7 +42,7 @@ describe("buildGuardedModelFetch headers", () => {
           ? new Request(url, { method: "POST", headers, body: '{"stream":true}' })
           : undefined;
       await (
-        await buildGuardedModelFetch(model)(request ?? url, request ? undefined : { headers })
+        await buildModelFetch(model)(request ?? url, request ? undefined : { headers })
       ).text();
       expect(egressHeaders().get(header)).toBe(`${prefix}${secret}`);
       expect(headers.get(header)).toBe(original);
@@ -50,7 +51,7 @@ describe("buildGuardedModelFetch headers", () => {
           new Headers(ensureModelProviderLocalServiceMock.mock.lastCall?.[1]).get(header),
         ).toBe(original);
         expect(request.headers.get(header)).toBe(original);
-        const init = fetchWithSsrFGuardMock.mock.lastCall?.[0]?.init;
+        const init = fetchProviderEndpointMock.mock.lastCall?.[0]?.init;
         expect(init.method).toBe("POST");
         await expect(new Response(init.body).text()).resolves.toBe('{"stream":true}');
       }
@@ -59,19 +60,21 @@ describe("buildGuardedModelFetch headers", () => {
 
   it("escapes resolved query credentials without changing URL structure", async () => {
     const sentinel = mintSecretSentinel("gemini&scope=two+#%", { label: "gemini-query" });
-    await (await buildGuardedModelFetch(model)(`${url}?key=${sentinel}`)).text();
-    expect(latestGuardedFetchParams().url).toBe(`${url}?key=gemini%26scope%3Dtwo%2B%23%25`);
+    await (await buildModelFetch(model)(`${url}?key=${sentinel}`)).text();
+    expect(latestProviderEndpointFetchParams().url).toBe(
+      `${url}?key=gemini%26scope%3Dtwo%2B%23%25`,
+    );
   });
 
   it("rejects unregistered sentinels before guarded fetch", async () => {
     const unknown = "oc-sent-v2.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.end";
     await expect(
-      buildGuardedModelFetch(model)(url, {
+      buildModelFetch(model)(url, {
         headers: { Authorization: `Bearer ${unknown}` },
       }),
     ).rejects.toThrow(
       `Secret sentinel ${unknown} is not registered in this process; refusing to send request`,
     );
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 });

@@ -15,9 +15,9 @@ vi.mock("openclaw/plugin-sdk/proxy-capture", () => ({
   isDebugProxyGlobalFetchPatchInstalled: () => false,
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: mocks.fetch,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname: () => undefined,
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: mocks.fetch,
 }));
 
 beforeEach(() => {

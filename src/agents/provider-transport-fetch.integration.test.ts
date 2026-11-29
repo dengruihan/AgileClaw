@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { redactSensitiveText } from "../logging/redact.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
 import { mintSecretSentinel } from "../secrets/sentinel.js";
-import { buildGuardedModelFetch } from "./provider-transport-fetch.js";
+import { buildModelFetch } from "./provider-transport-fetch.js";
 
 describe("guarded model fetch secret sentinel integration", () => {
   afterEach(() => {
@@ -36,7 +36,7 @@ describe("guarded model fetch secret sentinel integration", () => {
       const secret = "integration-provider-secret";
       const sentinel = mintSecretSentinel(secret, { label: "model-auth:integration" });
 
-      const response = await buildGuardedModelFetch(model)(`${baseUrl}/responses`, {
+      const response = await buildModelFetch(model)(`${baseUrl}/responses`, {
         method: "POST",
         headers: { Authorization: `Bearer ${sentinel}` },
         body: "{}",

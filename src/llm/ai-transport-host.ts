@@ -5,7 +5,7 @@ import { configureProviderErrorRedactor } from "@openclaw/ai/diagnostics";
 import { resolveOpenAIStrictToolSetting } from "../agents/openai-strict-tool-setting.js";
 import { unwrapModelHeaderSentinelsForProviderEgress } from "../agents/provider-secret-egress.js";
 import {
-  buildGuardedModelFetch,
+  buildModelFetch,
   resolveModelRequestTimeoutMs,
 } from "../agents/provider-transport-fetch.js";
 import {
@@ -35,7 +35,7 @@ configureAiTransportHost({
   observePendingProviderWork: (pending) => {
     void trackAsyncWork(() => pending).catch(() => {});
   },
-  buildModelFetch: buildGuardedModelFetch,
+  buildModelFetch,
   unwrapModelTransportSentinels: unwrapModelHeaderSentinelsForProviderEgress,
   resolveSecretSentinel: (value) => {
     const swapped = swapSecretSentinelsInText(value);

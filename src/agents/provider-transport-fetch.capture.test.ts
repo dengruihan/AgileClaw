@@ -7,14 +7,13 @@ import { Stream } from "openai/core/streaming";
 import { describe, expect, it, vi } from "vitest";
 import { createOpenAIResponsesAssistantOutput } from "../../packages/ai/src/transports/openai-responses-replay-messages-internal.js";
 import { processResponsesStream } from "../../packages/ai/src/transports/openai-responses-stream-internal.js";
-import { buildGuardedModelFetch } from "../plugin-sdk/provider-transport-runtime.js";
+import { buildModelFetch } from "../plugin-sdk/provider-transport-runtime.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { finalizeDebugProxyCaptureAsync } from "../proxy-capture/runtime.js";
 import { createDebugProxyCaptureReaderAsync } from "../proxy-capture/store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { closeOpenClawStateDatabaseAsync } from "../state/openclaw-state-db-cache.js";
-import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 
 const model: Model<"openai-responses"> = {
   id: "gpt-5",
@@ -107,15 +106,12 @@ describe("managed provider response capture", () => {
           },
           async (baseUrl) => {
             const localModel = { ...model, baseUrl: `${baseUrl}/v1` };
-            const response = await buildGuardedModelFetch(localModel, 20_000)(
-              `${baseUrl}/v1/responses`,
-              {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ model: model.id, stream: true, input: "fixture" }),
-                signal: controller.signal,
-              },
-            );
+            const response = await buildModelFetch(localModel, 20_000)(`${baseUrl}/v1/responses`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ model: model.id, stream: true, input: "fixture" }),
+              signal: controller.signal,
+            });
             try {
               const sdk = Stream.fromSSEResponse(response, controller);
               async function* observed() {
@@ -219,7 +215,6 @@ describe("managed provider response capture", () => {
       } finally {
         await finalizeDebugProxyCaptureAsync();
         await lease.release();
-        await closeProviderTransportDispatcherPool();
         await closeOpenClawStateDatabaseAsync();
         vi.unstubAllEnvs();
         await fs.rm(root, { recursive: true, force: true });

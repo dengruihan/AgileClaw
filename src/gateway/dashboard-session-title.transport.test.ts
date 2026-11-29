@@ -80,7 +80,6 @@ async function withTitleProvider(
                 apiKey: "test-key",
                 api: "openai-completions",
                 agentRuntime: { id: "openclaw" },
-                request: { allowPrivateNetwork: true },
                 models: [primaryModel, model].map((id): ModelDefinitionConfig => ({
                   id,
                   name: id,

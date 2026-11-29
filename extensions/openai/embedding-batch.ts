@@ -67,7 +67,6 @@ async function submitOpenAiBatch(params: {
   return await postJsonWithRetry<OpenAiBatchStatus>({
     url: resolveEmbeddingEndpointUrl(params.openAi.baseUrl, "batches"),
     headers: buildBatchHeaders(params.openAi, { json: true }),
-    ssrfPolicy: params.openAi.ssrfPolicy,
     fetchImpl: params.openAi.fetchImpl,
     body: {
       input_file_id: inputFileId,
@@ -91,7 +90,6 @@ async function fetchOpenAiBatchResource<T>(params: {
 }): Promise<T> {
   return await withRemoteHttpResponse({
     url: resolveEmbeddingEndpointUrl(params.openAi.baseUrl, params.path),
-    ssrfPolicy: params.openAi.ssrfPolicy,
     fetchImpl: params.openAi.fetchImpl,
     signal: params.signal,
     init: {

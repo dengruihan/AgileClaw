@@ -117,7 +117,6 @@ describe("openrouter speech provider", () => {
     expect(resolveProviderHttpRequestConfigMock.mock.calls[0]?.[0]).toEqual({
       baseUrl: "https://openrouter.ai/api/v1",
       defaultBaseUrl: "https://openrouter.ai/api/v1",
-      allowPrivateNetwork: false,
       defaultHeaders: {
         Authorization: "Bearer sk-openrouter",
         "Content-Type": "application/json",
@@ -148,7 +147,6 @@ describe("openrouter speech provider", () => {
       },
       timeoutMs: 12_345,
       fetchFn: fetch,
-      allowPrivateNetwork: false,
       dispatcherPolicy: undefined,
     });
     expect(result.audioBuffer).toEqual(Buffer.from([1, 2, 3]));

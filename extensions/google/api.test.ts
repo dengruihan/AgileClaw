@@ -213,7 +213,6 @@ describe("google generative ai helpers", () => {
       transport: "media-understanding",
     });
     expect(oauthConfig.baseUrl).toBe("https://generativelanguage.googleapis.com/v1beta");
-    expect(oauthConfig.allowPrivateNetwork).toBe(false);
     const oauthHeaders = Object.fromEntries(new Headers(oauthConfig.headers).entries());
     expect(oauthHeaders).toMatchObject({
       authorization: "Bearer oauth-token",
@@ -227,7 +226,6 @@ describe("google generative ai helpers", () => {
       transport: "http",
     });
     expect(apiKeyConfig.baseUrl).toBe("https://generativelanguage.googleapis.com/v1beta");
-    expect(apiKeyConfig.allowPrivateNetwork).toBe(false);
     const apiKeyHeaders = Object.fromEntries(new Headers(apiKeyConfig.headers).entries());
     expect(apiKeyHeaders).toMatchObject({
       "content-type": "application/json",
@@ -288,14 +286,5 @@ describe("google generative ai helpers", () => {
         transport: "http",
       }),
     ).toThrow("Google Generative AI baseUrl must use https://generativelanguage.googleapis.com");
-
-    const config = resolveGoogleGenerativeAiHttpRequestConfig({
-      apiKey: "api-key-123",
-      baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-      capability: "image",
-      transport: "http",
-      request: { allowPrivateNetwork: true },
-    });
-    expect(config.allowPrivateNetwork).toBe(true);
   });
 });

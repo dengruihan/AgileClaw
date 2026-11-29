@@ -12,28 +12,24 @@ import { withProviderAcceptanceObserver } from "openclaw/plugin-sdk/provider-tra
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetGoogleVertexAdcState } from "./google-oauth.test-support.js";
 
-const {
-  buildGuardedModelFetchMock,
-  guardedFetchMock,
-  googleAuthGetAccessTokenMock,
-  googleAuthMock,
-} = vi.hoisted(() => {
-  const googleAuthGetAccessTokenMockLocal = vi.fn();
-  return {
-    buildGuardedModelFetchMock: vi.fn(),
-    guardedFetchMock: vi.fn(),
-    googleAuthGetAccessTokenMock: googleAuthGetAccessTokenMockLocal,
-    googleAuthMock: vi.fn(function GoogleAuthMock() {
-      return {
-        getAccessToken: googleAuthGetAccessTokenMockLocal,
-      };
-    }),
-  };
-});
+const { buildModelFetchMock, guardedFetchMock, googleAuthGetAccessTokenMock, googleAuthMock } =
+  vi.hoisted(() => {
+    const googleAuthGetAccessTokenMockLocal = vi.fn();
+    return {
+      buildModelFetchMock: vi.fn(),
+      guardedFetchMock: vi.fn(),
+      googleAuthGetAccessTokenMock: googleAuthGetAccessTokenMockLocal,
+      googleAuthMock: vi.fn(function GoogleAuthMock() {
+        return {
+          getAccessToken: googleAuthGetAccessTokenMockLocal,
+        };
+      }),
+    };
+  });
 
 vi.mock("openclaw/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
-  buildGuardedModelFetch: buildGuardedModelFetchMock,
+  buildModelFetch: buildModelFetchMock,
 }));
 
 vi.mock("google-auth-library", () => ({
@@ -464,11 +460,11 @@ describe("google transport stream", () => {
   });
 
   beforeEach(() => {
-    buildGuardedModelFetchMock.mockReset();
+    buildModelFetchMock.mockReset();
     guardedFetchMock.mockReset();
     googleAuthGetAccessTokenMock.mockReset();
     googleAuthMock.mockClear();
-    buildGuardedModelFetchMock.mockReturnValue(guardedFetchMock);
+    buildModelFetchMock.mockReturnValue(guardedFetchMock);
     resetGoogleVertexAdcState();
   });
 
@@ -775,7 +771,7 @@ describe("google transport stream", () => {
     );
     const result = await stream.result();
 
-    expect(buildGuardedModelFetchMock).toHaveBeenCalledWith(model);
+    expect(buildModelFetchMock).toHaveBeenCalledWith(model);
     const guardedCall = requireMockCall(guardedFetchMock, 0, "guarded fetch");
     expect(guardedCall[0]).toBe(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse",
@@ -986,7 +982,7 @@ describe("google transport stream", () => {
         if (!address || typeof address === "string") {
           throw new Error("Missing Google loopback server address");
         }
-        buildGuardedModelFetchMock.mockReturnValue(fetch);
+        buildModelFetchMock.mockReturnValue(fetch);
         const model =
           provider === "google"
             ? buildGeminiModel({

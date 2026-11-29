@@ -6,12 +6,8 @@ import {
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildLitellmImageGenerationProvider } from "./image-generation-provider.js";
 
-const {
-  resolveApiKeyForProviderMock,
-  postJsonRequestMock,
-  postMultipartRequestMock,
-  resolveProviderHttpRequestConfigMock,
-} = getProviderHttpMocks();
+const { resolveApiKeyForProviderMock, postJsonRequestMock, postMultipartRequestMock } =
+  getProviderHttpMocks();
 
 installProviderHttpMockCleanup();
 
@@ -34,13 +30,6 @@ function generate(overrides: Partial<ImageGenerationRequest> = {}) {
   });
 }
 
-function generateAt(baseUrl: string, request?: { allowPrivateNetwork: boolean }) {
-  postJsonRequestMock.mockImplementation(pngResponse);
-  return generate({
-    cfg: { models: { providers: { litellm: { baseUrl, request, models: [] } } } },
-  });
-}
-
 function mockObjectArg(mock: unknown, index = -1): Record<string, unknown> {
   const calls = (mock as { mock?: { calls?: Array<Array<unknown>> } }).mock?.calls ?? [];
   const call = index < 0 ? calls.at(index) : calls[index];
@@ -60,14 +49,13 @@ describe("litellm image generation provider", () => {
     postMultipartRequestMock.mockReset();
   });
 
-  it("defaults to the loopback proxy and allows private network for localhost", async () => {
+  it("defaults to the loopback proxy", async () => {
     postJsonRequestMock.mockImplementation(pngResponse);
 
     await generate();
 
     expect(mockObjectArg(postJsonRequestMock)).toMatchObject({
       url: "http://localhost:4000/images/generations",
-      allowPrivateNetwork: true,
     });
   });
 
@@ -147,66 +135,5 @@ describe("litellm image generation provider", () => {
     resolveApiKeyForProviderMock.mockResolvedValueOnce({ apiKey: "" });
 
     await expect(generate()).rejects.toThrow("LiteLLM API key missing");
-  });
-
-  it("auto-allows private network for loopback-style baseUrls", async () => {
-    const cases = [
-      "http://127.255.255.254:4000",
-      "http://[::1]:4000",
-      "http://[0:0:0:0:0:0:0:1]:4000",
-      "http://host.docker.internal:4000",
-      "https://localhost:4000",
-      "https://LOCALHOST:4000",
-      "http://proxy.localhost:4000",
-    ] as const;
-    for (const baseUrl of cases) {
-      await generateAt(baseUrl);
-      expect(
-        mockObjectArg(resolveProviderHttpRequestConfigMock),
-        `expected allowPrivateNetwork=true for ${baseUrl}`,
-      ).toHaveProperty("allowPrivateNetwork", true);
-    }
-  });
-
-  it("requires explicit private-network opt-in for LAN and internal baseUrls", async () => {
-    const cases = [
-      "http://192.168.5.10:4000",
-      "http://printer.local:4000",
-      "http://127.evil.com:4000",
-      "http://[::ffff:127.0.0.1]:4000",
-    ] as const;
-    for (const baseUrl of cases) {
-      await generateAt(baseUrl);
-      expect(
-        mockObjectArg(resolveProviderHttpRequestConfigMock),
-        `expected no automatic allowPrivateNetwork for ${baseUrl}`,
-      ).toHaveProperty("allowPrivateNetwork", undefined);
-      expect(mockObjectArg(postJsonRequestMock).allowPrivateNetwork).toBe(false);
-    }
-  });
-
-  it("honors explicit private-network opt-in for a non-loopback hostname", async () => {
-    await generateAt("http://127.evil.com:4000", { allowPrivateNetwork: true });
-
-    const config = mockObjectArg(resolveProviderHttpRequestConfigMock);
-    expect(config.allowPrivateNetwork).toBeUndefined();
-    expect(config.request).toEqual({ allowPrivateNetwork: true });
-    expect(mockObjectArg(postJsonRequestMock).allowPrivateNetwork).toBe(true);
-  });
-
-  it("does not allow private network for public hosts that embed private strings in the URL", async () => {
-    // Only the parsed hostname can grant the loopback exemption.
-    const cases = [
-      "https://evil.example.com/?target=host.docker.internal",
-      "https://evil.example.com/host.docker.internal/foo",
-      "https://public-api.openai.com/v1",
-    ] as const;
-    for (const baseUrl of cases) {
-      await generateAt(baseUrl);
-      expect(
-        mockObjectArg(resolveProviderHttpRequestConfigMock),
-        `expected allowPrivateNetwork=false for ${baseUrl}`,
-      ).toHaveProperty("allowPrivateNetwork", undefined);
-    }
   });
 });

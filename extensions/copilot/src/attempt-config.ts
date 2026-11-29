@@ -324,8 +324,6 @@ export function resolveModelRef(params: AttemptParamsLike): ModelRef {
       requestAuthMode: readNonEmptyString(requestTransport?.auth?.mode ?? rawRequest?.auth?.mode),
       requestProxy: requestTransport?.proxy ?? rawRequest?.proxy,
       requestTls: requestTransport?.tls ?? rawRequest?.tls,
-      requestAllowPrivateNetwork:
-        requestTransport?.allowPrivateNetwork ?? rawRequest?.allowPrivateNetwork,
       contextTokens: model.contextTokens,
       contextWindow: model.contextWindow,
       maxTokens: model.maxTokens,

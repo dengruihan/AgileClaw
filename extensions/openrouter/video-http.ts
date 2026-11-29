@@ -23,11 +23,13 @@ export async function fetchOpenRouterVideoGet(params: {
   baseUrl: string;
   headers: Headers;
   timeoutMs: number;
-  allowPrivateNetwork: boolean;
   dispatcherPolicy: OpenRouterVideoDispatcherPolicy;
   auditContext: string;
 }): Promise<GuardedFetchResult> {
   const url = resolveOpenRouterVideoUrl(params.url, params.baseUrl);
+  // An absolute result URL points at provider output, not the configured
+  // endpoint, so it keeps the default resolved-IP policy.
+  const isResultUrl = URL.parse(url)?.origin !== URL.parse(params.baseUrl)?.origin;
   return await fetchWithTimeoutGuarded(
     url,
     {
@@ -37,7 +39,7 @@ export async function fetchOpenRouterVideoGet(params: {
     params.timeoutMs,
     fetch,
     {
-      ...(params.allowPrivateNetwork ? { ssrfPolicy: { allowPrivateNetwork: true } } : {}),
+      ...(isResultUrl ? { resultUrl: true } : {}),
       ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
       auditContext: params.auditContext,
     },

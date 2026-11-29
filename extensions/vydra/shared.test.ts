@@ -12,8 +12,7 @@ describe("downloadVydraAsset", () => {
   let server: http.Server | undefined;
   const dripTimers = new Set<ReturnType<typeof setTimeout>>();
 
-  const requestPolicyFor = (url: string, allowPrivateNetwork = false) => ({
-    allowPrivateNetwork,
+  const requestPolicyFor = (url: string) => ({
     headers: new Headers(),
     headerOrigin: new URL(url).origin,
   });
@@ -78,18 +77,27 @@ describe("downloadVydraAsset", () => {
     const headersReceived = createDeferred<void>();
     const startedAt = performance.now();
     let settled = false;
+    // Result URLs keep the default SSRF policy, so the public hostname clears the
+    // hostname check and the drip server keeps the real socket shape under test.
+    const publicUrl = "https://cdn.vydra.example/generated/test.png";
     try {
       const download = downloadVydraAsset({
-        url: `http://127.0.0.1:${port}/generated/test.png`,
+        url: publicUrl,
         kind: "image",
         timeoutMs,
-        fetchFn: async (input, init) => {
-          const response = await fetchWithRuntimeDispatcher(input, init);
+        fetchFn: async (_input, init) => {
+          const { dispatcher: _dispatcher, ...rest } = (init ?? {}) as RequestInit & {
+            dispatcher?: unknown;
+          };
+          const response = await fetchWithRuntimeDispatcher(
+            `http://127.0.0.1:${port}/generated/test.png`,
+            rest,
+          );
           headersReceived.resolve();
           return response;
         },
         maxBytes: 1024 * 1024,
-        requestPolicy: requestPolicyFor(`http://127.0.0.1:${port}`, true),
+        requestPolicy: requestPolicyFor(publicUrl),
       });
       void download.then(
         () => {

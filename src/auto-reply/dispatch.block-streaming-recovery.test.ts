@@ -281,7 +281,6 @@ it.each([
               baseUrl: `http://127.0.0.1:${address.port}/v1`,
               apiKey: "synthetic-test-key",
               api: fallback ? "openai-responses" : "openai-completions",
-              request: { allowPrivateNetwork: true },
               models: [
                 {
                   id: "answer",
@@ -300,7 +299,6 @@ it.each([
                     baseUrl: `http://127.0.0.1:${address.port}/v1`,
                     apiKey: "synthetic-backup-key",
                     api: "openai-responses" as const,
-                    request: { allowPrivateNetwork: true },
                     models: [
                       {
                         id: "backup",

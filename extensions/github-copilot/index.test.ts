@@ -15,7 +15,7 @@ import type {
   ProviderAuthResult,
 } from "openclaw/plugin-sdk/plugin-entry";
 import { createTestPluginApi } from "openclaw/plugin-sdk/plugin-test-api";
-import type { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import type { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { markdownToIR } from "openclaw/plugin-sdk/text-chunking";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { runGitHubCopilotDeviceFlow } from "./login.js";
@@ -23,7 +23,7 @@ import manifest from "./openclaw.plugin.json" with { type: "json" };
 import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
 
 const mocks = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn<typeof fetchWithSsrFGuard>(async (params) => ({
+  fetchProviderEndpoint: vi.fn<typeof fetchProviderEndpoint>(async (params) => ({
     response: await fetch(params.url, params.init),
     finalUrl: params.url,
     release: vi.fn(async () => {}),
@@ -38,7 +38,7 @@ vi.mock("openclaw/plugin-sdk/ssrf-runtime", async () => {
   );
   return {
     ...actual,
-    fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
+    fetchProviderEndpoint: mocks.fetchProviderEndpoint,
   };
 });
 
@@ -61,7 +61,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
-  mocks.fetchWithSsrFGuard.mockImplementation(async (params) => ({
+  mocks.fetchProviderEndpoint.mockImplementation(async (params) => ({
     response: await fetch(params.url, params.init),
     finalUrl: params.url,
     release: vi.fn(async () => {}),
@@ -626,7 +626,7 @@ describe("github-copilot plugin", () => {
     ).rejects.toThrow("models.providers.github-copilot.apiKey");
 
     expect(mocks.resolveCopilotRuntimeAuth).not.toHaveBeenCalled();
-    expect(mocks.fetchWithSsrFGuard).not.toHaveBeenCalled();
+    expect(mocks.fetchProviderEndpoint).not.toHaveBeenCalled();
   });
 
   it("exposes xhigh and max thinking for the bundled Claude Opus 5 model", () => {
@@ -1143,7 +1143,7 @@ describe("github-copilot plugin", () => {
     const agentDir = await createAgentDir();
     let current = true;
     const dispatch = vi.fn();
-    mocks.fetchWithSsrFGuard.mockImplementation(async (params) => {
+    mocks.fetchProviderEndpoint.mockImplementation(async (params) => {
       await Promise.resolve();
       current = false;
       params.beforeRequest?.();
@@ -1193,7 +1193,7 @@ describe("github-copilot plugin", () => {
         writeExistingCopilotTokenProfile(agentDir);
       }
       const fetchMock = buildDeviceFlowFetchMock(domain, "connected-token");
-      mocks.fetchWithSsrFGuard.mockImplementation(async (params) => ({
+      mocks.fetchProviderEndpoint.mockImplementation(async (params) => ({
         response: await fetchMock(params.url, params.init),
         finalUrl: params.url,
         release: async () => {},
@@ -1433,7 +1433,7 @@ describe("github-copilot plugin", () => {
 
   it("rejects unsafe GitHub device code lifetimes before polling", async () => {
     const release = vi.fn(async () => {});
-    mocks.fetchWithSsrFGuard.mockImplementation(async () => ({
+    mocks.fetchProviderEndpoint.mockImplementation(async () => ({
       response: new Response(
         '{"device_code":"device-code-stub","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","expires_in":1e309,"interval":0}',
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -1453,7 +1453,7 @@ describe("github-copilot plugin", () => {
   it("rejects GitHub device code expiries outside the Date timestamp range before polling", async () => {
     const release = vi.fn(async () => {});
     const nowSpy = vi.spyOn(Date, "now").mockReturnValue(MAX_DATE_TIMESTAMP_MS);
-    mocks.fetchWithSsrFGuard.mockImplementation(async () => ({
+    mocks.fetchProviderEndpoint.mockImplementation(async () => ({
       response: new Response(
         '{"device_code":"device-code-stub","user_code":"ABCD-1234","verification_uri":"https://github.com/login/device","expires_in":1,"interval":0}',
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -1480,7 +1480,7 @@ describe("github-copilot plugin", () => {
       const release = vi.fn(async () => {});
       const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
       let accessTokenPolls = 0;
-      mocks.fetchWithSsrFGuard.mockImplementation(async (params) => {
+      mocks.fetchProviderEndpoint.mockImplementation(async (params) => {
         if (params.url === "https://github.com/login/device/code") {
           return {
             response: new Response(

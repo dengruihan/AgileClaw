@@ -123,7 +123,7 @@ describe("scripts/e2e/lib/fixtures/mock-openai-config.mjs", () => {
       api: "openai-responses",
       apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
       baseUrl: "http://127.0.0.1:18181/v1",
-      request: { allowPrivateNetwork: true, timeoutMs: 10_000 },
+      request: { timeoutMs: 10_000 },
     });
     expect(cfg.models.providers.openai.models).toEqual([
       expect.objectContaining({

@@ -25,7 +25,7 @@ vi.mock("openclaw/plugin-sdk/provider-auth-runtime", async (importOriginal) => (
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: mocks.downloadFetch,
+  fetchProviderEndpoint: mocks.downloadFetch,
 }));
 
 vi.mock("./managed-server.js", async (importOriginal) => ({

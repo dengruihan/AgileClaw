@@ -246,13 +246,13 @@ Comfy supports shared top-level connection settings plus per-capability workflow
 
 ### Shared keys
 
-| Key                   | Type                   | Description                                                                           |
-| --------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| `mode`                | `"local"` or `"cloud"` | Connection mode. Defaults to `"local"`.                                               |
-| `baseUrl`             | string                 | Defaults to `http://127.0.0.1:8188` for local or `https://cloud.comfy.org` for cloud. |
-| `apiKey`              | string or SecretRef    | Optional cloud key, alternative to `COMFY_API_KEY` / `COMFY_CLOUD_API_KEY` env vars.  |
-| `allowPrivateNetwork` | boolean                | Allow a private/LAN `baseUrl` in cloud mode or a local private-DNS FQDN.              |
-| `headers`             | object                 | Extra request headers; each value accepts a string or SecretRef.                      |
+| Key                   | Type                   | Description                                                                                                 |
+| --------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `mode`                | `"local"` or `"cloud"` | Connection mode. Defaults to `"local"`.                                                                     |
+| `baseUrl`             | string                 | Defaults to `http://127.0.0.1:8188` for local or `https://cloud.comfy.org` for cloud.                       |
+| `apiKey`              | string or SecretRef    | Optional cloud key, alternative to `COMFY_API_KEY` / `COMFY_CLOUD_API_KEY` env vars.                        |
+| `allowPrivateNetwork` | boolean                | Opt-in for public-looking private-DNS FQDNs in `local` mode; loopback and single-label hosts never need it. |
+| `headers`             | object                 | Extra request headers; each value accepts a string or SecretRef.                                            |
 
 Use `headers.Authorization` for a ComfyUI instance behind HTTP authentication.
 Prefer a [secret reference](/gateway/config-secrets-env#secrets) for credentials.
@@ -263,7 +263,11 @@ header SecretRef fails before any request is sent. Reflected header values are
 redacted from response errors.
 
 <Note>
-In `local` mode, loopback/private IP literals and single-label service names such as `http://comfyui:8188` work without `allowPrivateNetwork`. Public-looking private-DNS FQDNs such as `https://comfy.local.example.com` require `allowPrivateNetwork: true`. Private-origin trust stays scoped to the configured scheme, hostname, and port; local redirects cannot leave the configured hostname, while cloud redirects to public CDNs are checked with the default SSRF policy.
+In `local` mode, loopback/private IP literals and single-label service names such as
+`http://comfyui:8188` work without `allowPrivateNetwork`. Public-looking private-DNS FQDNs such as
+`https://comfy.local.example.com` use the ComfyUI plugin's own `allowPrivateNetwork` flag. That flag
+belongs to the ComfyUI capability config; it is not the retired
+`models.providers.*.request.allowPrivateNetwork` key, and other provider endpoints do not need it.
 </Note>
 
 ### Per-capability keys

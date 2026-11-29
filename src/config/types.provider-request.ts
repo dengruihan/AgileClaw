@@ -9,8 +9,14 @@ type ModelProvidersInput = NonNullable<
   NonNullable<z.input<typeof ModelsConfigSchema>>["providers"]
 >;
 
-/** Model-provider request overrides plus the private-network opt-in used by model transports. */
-export type ConfiguredModelProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;
+/** Configured request overrides shared by model, media, and tool providers. */
+export type ConfiguredProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;
 
-/** Shared provider request overrides used by model providers and media/tool providers. */
-export type ConfiguredProviderRequest = Omit<ConfiguredModelProviderRequest, "allowPrivateNetwork">;
+/**
+ * Model-scoped request overrides.
+ *
+ * `allowPrivateNetwork` is retired: provider endpoints are operator-configured and no longer
+ * resolved-IP gated. The schema still accepts it so pre-cutover configs keep booting, the
+ * runtime config drops it, and Doctor strips it from the authored file.
+ */
+export type ConfiguredModelProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;

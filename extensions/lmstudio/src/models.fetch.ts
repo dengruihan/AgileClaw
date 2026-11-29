@@ -8,7 +8,7 @@ import {
 } from "openclaw/plugin-sdk/provider-http";
 import type { ModelDefinitionConfig } from "openclaw/plugin-sdk/provider-model-shared";
 import { readResponseTextPrefix } from "openclaw/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asPositiveSafeInteger, isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH } from "./defaults.js";
 import {
@@ -65,40 +65,20 @@ async function fetchLmstudioEndpoint(params: {
   init?: RequestInit;
   timeoutMs: number;
   fetchImpl?: typeof fetch;
-  ssrfPolicy?: SsrFPolicy;
-  auditContext: string;
   signal?: AbortSignal;
 }): Promise<{ response: Response; release: () => Promise<void> }> {
   params.signal?.throwIfAborted();
-  const timeoutMs = resolveTimerTimeoutMs(params.timeoutMs, 1);
-  let response: Response;
-  let release: () => Promise<void>;
-  if (params.ssrfPolicy) {
-    const guarded = await fetchWithSsrFGuard({
-      url: params.url,
-      init: params.init,
-      timeoutMs,
-      signal: params.signal,
-      fetchImpl: params.fetchImpl,
-      policy: params.ssrfPolicy,
-      auditContext: params.auditContext,
-    });
-    response = guarded.response;
-    release = guarded.release;
-  } else {
-    const fetchFn = params.fetchImpl ?? fetch;
-    response = await fetchFn(params.url, {
-      ...params.init,
-      signal: params.signal
-        ? AbortSignal.any([params.signal, AbortSignal.timeout(timeoutMs)])
-        : AbortSignal.timeout(timeoutMs),
-    });
-    release = async () => undefined;
-  }
+  const { response, release } = await fetchProviderEndpoint({
+    url: params.url,
+    init: params.init,
+    timeoutMs: resolveTimerTimeoutMs(params.timeoutMs, 1),
+    signal: params.signal,
+    fetchImpl: params.fetchImpl,
+  });
   return {
     response,
     release: async () => {
-      // A capture tee must not delay the guard's bounded dispatcher release.
+      // A capture tee must not delay the bounded dispatcher release.
       if (!response.bodyUsed) {
         void response.body?.cancel().catch(() => undefined);
       }
@@ -125,7 +105,6 @@ export async function fetchLmstudioModels(params: {
   baseUrl?: string;
   apiKey?: string;
   headers?: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   timeoutMs?: number;
   signal?: AbortSignal;
   /** Injectable fetch implementation; defaults to the global fetch. */
@@ -145,8 +124,6 @@ export async function fetchLmstudioModels(params: {
       timeoutMs,
       signal: params.signal,
       fetchImpl: params.fetchImpl,
-      ssrfPolicy: params.ssrfPolicy,
-      auditContext: "lmstudio-model-discovery",
     });
     try {
       if (!response.ok) {
@@ -214,7 +191,6 @@ type LmstudioModelLoadParams = {
   baseUrl?: string;
   apiKey?: string;
   headers?: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   modelKey: string;
   requestedContextLength?: number;
   timeoutMs?: number;
@@ -247,7 +223,6 @@ export async function prepareLmstudioModelForInference(
     baseUrl,
     apiKey: params.apiKey,
     headers: params.headers,
-    ssrfPolicy: params.ssrfPolicy,
     timeoutMs,
     signal: params.signal,
     fetchImpl: params.fetchImpl,
@@ -307,8 +282,6 @@ export async function prepareLmstudioModelForInference(
       timeoutMs,
       signal: params.signal,
       fetchImpl: params.fetchImpl,
-      ssrfPolicy: params.ssrfPolicy,
-      auditContext: "lmstudio-model-load",
     });
     try {
       if (!response.ok) {

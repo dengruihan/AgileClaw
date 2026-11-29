@@ -9,12 +9,13 @@ import { createOllamaWebSearchProvider as createContractOllamaWebSearchProvider 
 import { createLazyOllamaWebSearchProvider } from "./web-search-provider-registration.js";
 import { createOllamaWebSearchProvider } from "./web-search-provider.js";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 type OllamaProviderConfigOverride = Partial<{
@@ -91,14 +92,14 @@ function searchResponse(
 }
 
 function mockLocalMissesThenCloudSearch() {
-  fetchWithSsrFGuardMock
+  fetchProviderEndpointMock
     .mockResolvedValueOnce(guardedResponse("not found", { status: 404 }))
     .mockResolvedValueOnce(guardedResponse("not found", { status: 404 }))
     .mockResolvedValueOnce(searchResponse());
 }
 
 function mockSuccessfulSearchResponse() {
-  fetchWithSsrFGuardMock.mockResolvedValue(guardedResponse({ results: [] }));
+  fetchProviderEndpointMock.mockResolvedValue(guardedResponse({ results: [] }));
 }
 
 async function runOllamaWebSearch(
@@ -128,12 +129,10 @@ type GuardedRequest = {
     signal?: AbortSignal;
   };
   timeoutMs?: number;
-  policy: Record<string, unknown>;
-  auditContext: string;
 };
 
 function fetchRequest(index = 0): GuardedRequest {
-  const request = fetchWithSsrFGuardMock.mock.calls.at(index)?.at(0);
+  const request = fetchProviderEndpointMock.mock.calls.at(index)?.at(0);
   if (!request || typeof request !== "object") {
     throw new Error(`expected guarded fetch request ${index}`);
   }
@@ -145,7 +144,6 @@ function expectOllamaWebSearchRequest(params: {
   query?: string;
   maxResults?: number;
   headers?: Record<string, string>;
-  policy: Record<string, unknown>;
 }) {
   const request = fetchRequest();
   expect(request).toEqual({
@@ -159,8 +157,6 @@ function expectOllamaWebSearchRequest(params: {
       }),
     },
     timeoutMs: 15_000,
-    policy: params.policy,
-    auditContext: "ollama-web-search.search",
   });
   // The deadline must be guard-owned so it also bounds DNS/proxy preflight.
   expect(request.init.signal).toBeUndefined();
@@ -185,16 +181,12 @@ function expectHostedRequest(apiKey: string) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    policy: {
-      allowPrivateNetwork: true,
-      hostnameAllowlist: ["ollama.com"],
-    },
   });
 }
 
 async function expectConfiguredRefFailure(input: SecretInput, message: string) {
   await expect(runOllamaWebSearch(createOllamaConfig({ apiKey: input }))).rejects.toThrow(message);
-  expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+  expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
 }
 
 async function expectSetupNote(config: OpenClawConfig, message: string) {
@@ -205,7 +197,7 @@ async function expectSetupNote(config: OpenClawConfig, message: string) {
 
 describe("ollama web search provider", () => {
   beforeEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
   });
 
   it("registers a keyless web search provider", () => {
@@ -252,7 +244,7 @@ describe("ollama web search provider", () => {
       const controller = new AbortController();
       const reason = new Error("Ollama caller canceled");
       const firstRelease = vi.fn(async () => controller.abort(reason));
-      fetchWithSsrFGuardMock
+      fetchProviderEndpointMock
         .mockResolvedValueOnce(guardedResponse("not found", { status: 404 }, firstRelease))
         .mockResolvedValueOnce(searchResponse());
       const tool = createOllamaWebSearchProvider().createTool({ config: createOllamaConfig() });
@@ -267,7 +259,7 @@ describe("ollama web search provider", () => {
         tool.execute({ query: "ollama cancellation" }, { signal: controller.signal }),
       ).rejects.toBe(reason);
       const expectedCalls = phase === "before dispatch" ? 0 : 1;
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(expectedCalls);
+      expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(expectedCalls);
       expect(firstRelease).toHaveBeenCalledTimes(expectedCalls);
       if (phase === "between attempts") {
         expect(fetchRequest().url).toBe("http://ollama.local:11434/api/experimental/web_search");
@@ -305,7 +297,7 @@ describe("ollama web search provider", () => {
 
   it("maps generic search args into the local Ollama proxy endpoint", async () => {
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValue(
+    fetchProviderEndpointMock.mockResolvedValue(
       searchResponse(
         {
           title: "OpenClaw",
@@ -322,10 +314,6 @@ describe("ollama web search provider", () => {
       url: "http://ollama.local:11434/api/experimental/web_search",
       query: "openclaw docs",
       maxResults: 3,
-      policy: {
-        allowPrivateNetwork: true,
-        hostnameAllowlist: ["ollama.local"],
-      },
     });
     expect(result.query).toBe("openclaw docs");
     expect(result.provider).toBe("ollama");
@@ -335,7 +323,7 @@ describe("ollama web search provider", () => {
   });
 
   it("tries the future local direct endpoint when the local proxy endpoint is missing", async () => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guardedResponse("not found", { status: 404 }))
       .mockResolvedValueOnce(searchResponse({ title: "Legacy" }));
 
@@ -344,14 +332,14 @@ describe("ollama web search provider", () => {
     expect(result.count).toBe(1);
     expectSingleSearchResultUrl(result.results, "https://example.com");
 
-    expect(fetchWithSsrFGuardMock.mock.calls.map((call) => call[0].url)).toEqual([
+    expect(fetchProviderEndpointMock.mock.calls.map((call) => call[0].url)).toEqual([
       "http://ollama.local:11434/api/experimental/web_search",
       "http://ollama.local:11434/api/web_search",
     ]);
   });
 
   it("uses only the hosted endpoint for Ollama Cloud base URLs", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(searchResponse());
+    fetchProviderEndpointMock.mockResolvedValueOnce(searchResponse());
 
     const result = await runOllamaWebSearch(
       createOllamaConfig({
@@ -361,7 +349,7 @@ describe("ollama web search provider", () => {
     );
 
     expect(result.count).toBe(1);
-    expect(fetchWithSsrFGuardMock.mock.calls).toHaveLength(1);
+    expect(fetchProviderEndpointMock.mock.calls).toHaveLength(1);
     expect(fetchRequest().url).toBe("https://ollama.com/api/web_search");
     expectHostedRequest("cloud-config-secret");
   });
@@ -377,7 +365,7 @@ describe("ollama web search provider", () => {
       const cloudHeaders = fetchRequest(2).init?.headers;
       expect(firstHeaders?.Authorization).toBeUndefined();
       expect(cloudHeaders?.Authorization).toBe("Bearer cloud-secret");
-      expect(fetchWithSsrFGuardMock.mock.calls.map((call) => call[0].url)).toEqual(
+      expect(fetchProviderEndpointMock.mock.calls.map((call) => call[0].url)).toEqual(
         LOCAL_THEN_CLOUD_URLS,
       );
       expect(fetchRequest(2).url).toBe("https://ollama.com/api/web_search");
@@ -390,7 +378,7 @@ describe("ollama web search provider", () => {
       const refEnvVar = "OLLAMA_WEB_SEARCH_REF";
       const resolvedKey = "resolved-ref-value";
       await withEnvAsync({ [refEnvVar]: resolvedKey }, async () => {
-        fetchWithSsrFGuardMock.mockResolvedValueOnce(searchResponse());
+        fetchProviderEndpointMock.mockResolvedValueOnce(searchResponse());
 
         const result = await runOllamaWebSearch(
           createOllamaConfig({
@@ -418,7 +406,7 @@ describe("ollama web search provider", () => {
       );
 
       expect(result.count).toBe(1);
-      expect(fetchWithSsrFGuardMock.mock.calls.map((call) => call[0].url)).toEqual(
+      expect(fetchProviderEndpointMock.mock.calls.map((call) => call[0].url)).toEqual(
         LOCAL_THEN_CLOUD_URLS,
       );
       // Selected-host attempts carry the configured key; the cloud fallback carries the ambient key.
@@ -455,7 +443,7 @@ describe("ollama web search provider", () => {
     { status: 403, message: "unavailable" },
     { status: 429, message: "Ollama web search failed (429)" },
   ])("preserves status and guidance for HTTP $status", async ({ status, message }) => {
-    fetchWithSsrFGuardMock.mockResolvedValue(guardedResponse("", { status }));
+    fetchProviderEndpointMock.mockResolvedValue(guardedResponse("", { status }));
     await expect(runOllamaWebSearch({}, "latest openclaw release")).rejects.toMatchObject({
       status,
       statusCode: status,
@@ -464,7 +452,7 @@ describe("ollama web search provider", () => {
   });
 
   it("surfaces API-key guidance for hosted Ollama 401 responses", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValue(guardedResponse("", { status: 401 }));
+    fetchProviderEndpointMock.mockResolvedValue(guardedResponse("", { status: 401 }));
 
     await expect(
       runOllamaWebSearch(createOllamaConfig({ baseUrl: "https://ollama.com" })),
@@ -478,7 +466,7 @@ describe("ollama web search provider", () => {
   });
 
   it("reports malformed Ollama web search JSON with a stable provider error", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedResponse("{ nope"));
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedResponse("{ nope"));
 
     await expect(runOllamaWebSearch(createOllamaConfig())).rejects.toThrow(
       "Ollama web search: malformed JSON response",
@@ -493,7 +481,7 @@ describe("ollama web search provider", () => {
       headers: { "content-type": "application/json" },
     });
     const jsonSpy = vi.spyOn(streamed.response, "json").mockRejectedValue(new Error("unbounded"));
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: streamed.response,
       release: vi.fn(async () => {}),
     });
@@ -508,7 +496,7 @@ describe("ollama web search provider", () => {
   });
 
   it("warns when Ollama is not reachable during setup without cancelling", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error("connect failed"));
+    fetchProviderEndpointMock.mockRejectedValueOnce(new Error("connect failed"));
 
     await expectSetupNote(
       createOllamaConfig(),
@@ -533,7 +521,7 @@ describe("ollama web search provider", () => {
       },
     },
   ])("does not require a local daemon when $name selects hosted search", async ({ config }) => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guardedResponse({ models: [] }))
       .mockResolvedValueOnce(guardedResponse({ error: "not signed in" }, { status: 401 }));
 
@@ -544,7 +532,7 @@ describe("ollama web search provider", () => {
 
     expect(next).toBe(config);
     expect(notes).toEqual([]);
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -567,7 +555,7 @@ describe("ollama web search provider", () => {
             "Hosted Ollama Web Search requires an API key. Set OLLAMA_API_KEY or configure models.providers.ollama.apiKey.",
         },
       ]);
-      expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     });
   });
 
@@ -584,7 +572,7 @@ describe("ollama web search provider", () => {
 
       expect(next).toBe(config);
       expect(notes).toEqual([]);
-      expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     });
   });
 
@@ -602,7 +590,7 @@ describe("ollama web search provider", () => {
   });
 
   it("warns when ollama signin is missing during setup without cancelling", async () => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guardedResponse({ models: [] }))
       .mockResolvedValueOnce(
         guardedResponse(

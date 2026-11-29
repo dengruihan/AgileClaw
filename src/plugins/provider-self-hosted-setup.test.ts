@@ -5,16 +5,19 @@ import { discoverOpenAICompatibleLocalModels } from "./provider-self-hosted-disc
 import { configureOpenAICompatibleSelfHostedProviderNonInteractive } from "./provider-self-hosted-setup.js";
 import type { ProviderAuthMethodNonInteractiveContext } from "./types.js";
 
-const { fetchWithSsrFGuardMock, upsertAuthProfileWithLockOrThrow, loggerWarnMock } = vi.hoisted(
+const { fetchProviderEndpointMock, upsertAuthProfileWithLockOrThrow, loggerWarnMock } = vi.hoisted(
   () => ({
-    fetchWithSsrFGuardMock: vi.fn(),
+    fetchProviderEndpointMock: vi.fn(),
     upsertAuthProfileWithLockOrThrow: vi.fn(async () => undefined),
     loggerWarnMock: vi.fn(),
   }),
 );
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 vi.mock("../agents/auth-profiles/upsert-with-lock.js", () => ({
@@ -168,7 +171,7 @@ async function discoverSingleCatalogModel(
   options?: { contextWindow?: number },
 ) {
   const release = vi.fn(async () => undefined);
-  fetchWithSsrFGuardMock.mockResolvedValueOnce({
+  fetchProviderEndpointMock.mockResolvedValueOnce({
     response: new Response(JSON.stringify({ data: [row] }), { status: 200 }),
     finalUrl: "https://provider.example/v1/models",
     release,
@@ -189,7 +192,7 @@ async function discoverSingleCatalogModel(
 describe("discoverOpenAICompatibleLocalModels", () => {
   it("retains valid models when a provider catalog contains malformed entries", async () => {
     const release = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(
         JSON.stringify({
           data: [
@@ -218,14 +221,14 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       { id: "valid-a", contextWindow: 32_768 },
       { id: "valid-b", contextWindow: 65_536 },
     ]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
     expect(release).toHaveBeenCalledOnce();
   });
 
   it("rejects a non-array model catalog", async () => {
     const data = {};
     const release = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ data }), { status: 200 }),
       finalUrl: "http://127.0.0.1:8000/v1/models",
       release,
@@ -253,7 +256,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     }));
     let activePropsRequests = 0;
     let maximumPropsRequests = 0;
-    fetchWithSsrFGuardMock.mockImplementation(async ({ url }: { url: string }) => {
+    fetchProviderEndpointMock.mockImplementation(async ({ url }: { url: string }) => {
       if (url.endsWith("/models")) {
         return {
           response: new Response(JSON.stringify({ data }), { status: 200 }),
@@ -286,7 +289,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     expect(models[200]).toMatchObject({ id: "local/model-200", contextWindow: 32_768 });
     expect(models[200]).not.toHaveProperty("contextTokens");
     expect(maximumPropsRequests).toBeLessThanOrEqual(8);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(201);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(201);
     expect(release).toHaveBeenCalledTimes(201);
   });
 
@@ -296,7 +299,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       id: `Qwen/model-${index}`,
       meta: { n_ctx_train: 32_768 },
     }));
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ data }), { status: 200 }),
       finalUrl: "http://127.0.0.1:8000/v1/models",
       release,
@@ -312,13 +315,13 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     expect(models).toHaveLength(500);
     expect(models[0]).toMatchObject({ id: "Qwen/model-0", contextWindow: 32_768 });
     expect(models[499]).toMatchObject({ id: "Qwen/model-499", contextWindow: 32_768 });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
     expect(release).toHaveBeenCalledOnce();
   });
 
   it("labels malformed discovery JSON in the warning", async () => {
     const release = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response("not valid json {", { status: 200 }),
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release,
@@ -344,7 +347,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       0xff,
       ...new TextEncoder().encode('"}]}'),
     ]);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(body, { status: 200 }),
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release,
@@ -363,18 +366,18 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     expect(release).toHaveBeenCalledOnce();
   });
 
-  it("uses guarded fetch pinned to the configured self-hosted provider", async () => {
+  it("uses the provider endpoint transport for the configured self-hosted provider", async () => {
     const release = vi.fn(async () => undefined);
     const propsRelease = vi.fn(async () => undefined);
     const propsResponse = cancelTrackedResponse({ status: 404 });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ data: [{ id: "Qwen/Qwen3-32B" }] }), {
         status: 200,
       }),
       finalUrl: "http://127.0.0.1:8000/v1/models",
       release,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: propsResponse.response,
       finalUrl: "http://127.0.0.1:8000/props",
       release: propsRelease,
@@ -388,21 +391,19 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     });
 
     expect(models).toEqual([expectedModel("Qwen/Qwen3-32B")]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenNthCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
         url: "http://127.0.0.1:8000/v1/models",
         init: { headers: { Authorization: "Bearer self-hosted-test-key" } },
-        policy: { allowedOrigins: ["http://127.0.0.1:8000"] },
         timeoutMs: 5000,
       }),
     );
-    expect(fetchWithSsrFGuardMock).toHaveBeenNthCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
         url: "http://127.0.0.1:8000/props",
         init: { headers: { Authorization: "Bearer self-hosted-test-key" } },
-        policy: { allowedOrigins: ["http://127.0.0.1:8000"] },
         timeoutMs: 2500,
       }),
     );
@@ -465,7 +466,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
   it("cancels model discovery error bodies before falling back", async () => {
     const release = vi.fn(async () => undefined);
     const response = cancelTrackedResponse({ status: 503, statusText: "Service Unavailable" });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: response.response,
       finalUrl: "http://127.0.0.1:8000/v1/models",
       release,
@@ -486,7 +487,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
   it("uses llama.cpp nested /props n_ctx as the runtime context cap", async () => {
     const modelsRelease = vi.fn(async () => undefined);
     const propsRelease = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(
         JSON.stringify({
           data: [
@@ -501,7 +502,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release: modelsRelease,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ default_generation_settings: { n_ctx: 65_536 } }), {
         status: 200,
       }),
@@ -518,12 +519,11 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     expect(models).toEqual([
       expectedModel("qwen3.6-mxfp4-moe", { contextWindow: 262_144, contextTokens: 65_536 }),
     ]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenNthCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
         url: "http://127.0.0.1:8080/props",
         init: { headers: undefined },
-        policy: { allowedOrigins: ["http://127.0.0.1:8080"] },
         timeoutMs: 2500,
       }),
     );
@@ -535,7 +535,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     const modelsRelease = vi.fn(async () => undefined);
     const firstPropsRelease = vi.fn(async () => undefined);
     const secondPropsRelease = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(
         JSON.stringify({
           data: [
@@ -554,14 +554,14 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release: modelsRelease,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ default_generation_settings: { n_ctx: 65_536 } }), {
         status: 200,
       }),
       finalUrl: "http://127.0.0.1:8080/props?model=qwen%2Frouter-a&autoload=false",
       release: firstPropsRelease,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ default_generation_settings: { n_ctx: 32_768 } }), {
         status: 200,
       }),
@@ -579,21 +579,19 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       expectedModel("qwen/router-a", { contextWindow: 262_144, contextTokens: 65_536 }),
       expectedModel("qwen/router-b", { contextWindow: 131_072, contextTokens: 32_768 }),
     ]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenNthCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
         url: "http://127.0.0.1:8080/props?model=qwen%2Frouter-a&autoload=false",
         init: { headers: undefined },
-        policy: { allowedOrigins: ["http://127.0.0.1:8080"] },
         timeoutMs: 2500,
       }),
     );
-    expect(fetchWithSsrFGuardMock).toHaveBeenNthCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenNthCalledWith(
       3,
       expect.objectContaining({
         url: "http://127.0.0.1:8080/props?model=qwen%2Frouter-b&autoload=false",
         init: { headers: undefined },
-        policy: { allowedOrigins: ["http://127.0.0.1:8080"] },
         timeoutMs: 2500,
       }),
     );
@@ -605,7 +603,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
   it("keeps top-level llama.cpp /props n_ctx as a compatibility fallback", async () => {
     const modelsRelease = vi.fn(async () => undefined);
     const propsRelease = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(
         JSON.stringify({
           data: [
@@ -620,7 +618,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release: modelsRelease,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ n_ctx: 65_536 }), { status: 200 }),
       finalUrl: "http://127.0.0.1:8080/props",
       release: propsRelease,
@@ -641,7 +639,7 @@ describe("discoverOpenAICompatibleLocalModels", () => {
 
   it("preserves explicit configured context windows ahead of llama.cpp /props", async () => {
     const release = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(
         JSON.stringify({
           data: [{ id: "qwen3.6-mxfp4-moe", meta: { n_ctx_train: 262_144 } }],
@@ -661,14 +659,14 @@ describe("discoverOpenAICompatibleLocalModels", () => {
 
     expect(models).toEqual([expectedModel("qwen3.6-mxfp4-moe", { contextWindow: 65_536 })]);
     expect(models[0]).not.toHaveProperty("contextTokens");
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(1);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(1);
     expect(release).toHaveBeenCalledOnce();
   });
 
   it("bounds an unbounded /models discovery stream instead of buffering it", async () => {
     const release = vi.fn(async () => undefined);
     const oversized = createUnboundedJsonStream();
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(oversized.body, { status: 200 }),
       finalUrl: "http://127.0.0.1:8000/v1/models",
       release,
@@ -694,14 +692,14 @@ describe("discoverOpenAICompatibleLocalModels", () => {
     const modelsRelease = vi.fn(async () => undefined);
     const propsRelease = vi.fn(async () => undefined);
     const oversized = createUnboundedJsonStream();
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ data: [{ id: "qwen3.6-mxfp4-moe" }] }), {
         status: 200,
       }),
       finalUrl: "http://127.0.0.1:8080/v1/models",
       release: modelsRelease,
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(oversized.body, { status: 200 }),
       finalUrl: "http://127.0.0.1:8080/props",
       release: propsRelease,

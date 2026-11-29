@@ -242,21 +242,20 @@ export function buildDeepInfraVideoGenerationProvider(options?: {
         timeoutMs: req.timeoutMs,
         label: "DeepInfra video generation",
       });
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: resolveDeepInfraVideoBaseUrl(req),
-          defaultBaseUrl: DEEPINFRA_BASE_URL,
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-            "Content-Type": "application/json",
-          },
-          provider: "deepinfra",
-          capability: "video",
-          transport: "http",
-          request: sanitizeConfiguredModelProviderRequest(
-            req.cfg?.models?.providers?.deepinfra?.request,
-          ),
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: resolveDeepInfraVideoBaseUrl(req),
+        defaultBaseUrl: DEEPINFRA_BASE_URL,
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        provider: "deepinfra",
+        capability: "video",
+        transport: "http",
+        request: sanitizeConfiguredModelProviderRequest(
+          req.cfg?.models?.providers?.deepinfra?.request,
+        ),
+      });
 
       const { response, release } = await postJsonRequest({
         url: `${baseUrl}/videos`,
@@ -267,7 +266,6 @@ export function buildDeepInfraVideoGenerationProvider(options?: {
           defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
         }),
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
       let submitted: DeepInfraVideoJob;
@@ -304,7 +302,6 @@ export function buildDeepInfraVideoGenerationProvider(options?: {
               pollIntervalMs: POLL_INTERVAL_MS,
               requestFailedMessage: "DeepInfra video status request failed",
               timeoutMessage: `DeepInfra video generation job ${jobId} did not finish in time`,
-              allowPrivateNetwork,
               dispatcherPolicy,
               auditContext: "deepinfra-video-status",
               isComplete: (payload) => payload.status === "succeeded",

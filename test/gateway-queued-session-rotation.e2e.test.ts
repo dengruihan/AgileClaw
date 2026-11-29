@@ -227,7 +227,6 @@ describe("Gateway queued session rotation", () => {
               baseUrl: `${modelServer.baseUrl}/v1`,
               apiKey: "secret-token",
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [
                 {
                   id: "queued-rotation",
@@ -328,7 +327,6 @@ describe("Gateway queued session rotation", () => {
               baseUrl: `${modelServer.baseUrl}/v1`,
               apiKey: "secret-token",
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [
                 {
                   id: "queued-rotation",

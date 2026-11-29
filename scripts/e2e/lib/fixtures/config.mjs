@@ -65,7 +65,6 @@ function writeOpenAiWebSearchMinimalConfig() {
           api: "openai-responses",
           baseUrl: "https://api.openai.com/v1",
           apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: "gpt-5",

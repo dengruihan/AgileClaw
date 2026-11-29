@@ -1,18 +1,18 @@
 import { request as httpRequest } from "node:http";
-// Copilot BYOK proxy tests verify SDK-local transport is guarded outbound fetch.
+// Copilot BYOK proxy tests verify SDK-local transport forwards to the configured endpoint.
 import { expectDefined } from "@openclaw/normalization-core";
-import type { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import type { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCopilotByokProxy } from "./byok-proxy.js";
 import { resolveCopilotProvider } from "./provider-bridge.js";
 
 const ssrfRuntimeMock = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
 }));
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: ssrfRuntimeMock.fetchWithSsrFGuard,
+  fetchProviderEndpoint: ssrfRuntimeMock.fetchProviderEndpoint,
 }));
 
 function getProxyCredentialHeader(headers: Record<string, string>): [string, string] {
@@ -43,13 +43,13 @@ function createProvider(
 
 describe("createCopilotByokProxy", () => {
   afterEach(() => {
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockReset();
+    ssrfRuntimeMock.fetchProviderEndpoint.mockReset();
     vi.restoreAllMocks();
   });
 
-  it("presents a loopback SDK endpoint and forwards through guarded fetch", async () => {
+  it("presents a loopback SDK endpoint and forwards through the endpoint transport", async () => {
     const release = vi.fn(async () => undefined);
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+    ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
       response: new Response("ok", {
         status: 201,
         headers: {
@@ -87,10 +87,8 @@ describe("createCopilotByokProxy", () => {
       expect(response.headers.get("content-length")).toBeNull();
       expect(response.headers.get("x-upstream")).toBe("yes");
       expect(await response.text()).toBe("ok");
-      expect(ssrfRuntimeMock.fetchWithSsrFGuard).toHaveBeenCalledWith(
+      expect(ssrfRuntimeMock.fetchProviderEndpoint).toHaveBeenCalledWith(
         expect.objectContaining({
-          auditContext: "copilot-byok-provider",
-          requireHttps: true,
           url: "https://proxy.example/v1/responses?routing=blue&trace=request",
           init: expect.objectContaining({
             method: "POST",
@@ -110,10 +108,10 @@ describe("createCopilotByokProxy", () => {
   });
 
   it("preserves binary request bytes across a redirect", async () => {
-    const { fetchWithSsrFGuard } = await vi.importActual<
+    const { fetchProviderEndpoint } = await vi.importActual<
       typeof import("openclaw/plugin-sdk/ssrf-runtime")
     >("openclaw/plugin-sdk/ssrf-runtime");
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockImplementation(fetchWithSsrFGuard);
+    ssrfRuntimeMock.fetchProviderEndpoint.mockImplementation(fetchProviderEndpoint);
     const clientFetch = globalThis.fetch;
     const received: Buffer[] = [];
     const upstreamFetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
@@ -144,7 +142,7 @@ describe("createCopilotByokProxy", () => {
   it.each(["GET", "HEAD", "POST"])(
     "forwards an empty %s request without a body",
     async (method) => {
-      ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+      ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
         response: new Response(null, { status: 204 }),
         release: vi.fn(async () => undefined),
       });
@@ -152,10 +150,10 @@ describe("createCopilotByokProxy", () => {
       try {
         const response = await fetch(`${proxy?.provider.provider?.baseUrl}/responses`, { method });
         expect(response.status).toBe(204);
-        expect(ssrfRuntimeMock.fetchWithSsrFGuard).toHaveBeenCalledWith(
+        expect(ssrfRuntimeMock.fetchProviderEndpoint).toHaveBeenCalledWith(
           expect.objectContaining({ init: expect.objectContaining({ method }) }),
         );
-        expect(ssrfRuntimeMock.fetchWithSsrFGuard.mock.calls[0]?.[0].init.body).toBeUndefined();
+        expect(ssrfRuntimeMock.fetchProviderEndpoint.mock.calls[0]?.[0].init.body).toBeUndefined();
       } finally {
         await proxy?.close();
       }
@@ -163,7 +161,7 @@ describe("createCopilotByokProxy", () => {
   );
 
   it("injects resolved bearer auth when the SDK request omits Authorization", async () => {
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+    ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
       response: new Response("ok", { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -190,7 +188,7 @@ describe("createCopilotByokProxy", () => {
       });
 
       expect(response.status).toBe(200);
-      expect(ssrfRuntimeMock.fetchWithSsrFGuard).toHaveBeenCalledWith(
+      expect(ssrfRuntimeMock.fetchProviderEndpoint).toHaveBeenCalledWith(
         expect.objectContaining({
           url: "https://tokenplan.example/v1/chat/completions",
           init: expect.objectContaining({
@@ -208,7 +206,7 @@ describe("createCopilotByokProxy", () => {
 
   it("aborts in-flight upstream fetches when the proxy closes", async () => {
     let upstreamSignal: AbortSignal | undefined;
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockImplementation(async ({ init }: any) => {
+    ssrfRuntimeMock.fetchProviderEndpoint.mockImplementation(async ({ init }: any) => {
       upstreamSignal = init.signal;
       await new Promise((_, reject) => {
         upstreamSignal?.addEventListener("abort", () => reject(new Error("upstream aborted")), {
@@ -249,8 +247,8 @@ describe("createCopilotByokProxy", () => {
         },
         cancel,
       });
-      ssrfRuntimeMock.fetchWithSsrFGuard
-        .mockImplementationOnce(async ({ init }: Parameters<typeof fetchWithSsrFGuard>[0]) => {
+      ssrfRuntimeMock.fetchProviderEndpoint
+        .mockImplementationOnce(async ({ init }: Parameters<typeof fetchProviderEndpoint>[0]) => {
           upstreamSignal = init?.signal ?? undefined;
           return { response: new Response(body), release };
         })
@@ -296,7 +294,7 @@ describe("createCopilotByokProxy", () => {
   );
 
   it("accepts Azure SDK paths that are rebuilt from the proxy origin", async () => {
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+    ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
       response: new Response("azure-ok", { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -335,9 +333,8 @@ describe("createCopilotByokProxy", () => {
 
       expect(response.status).toBe(200);
       expect(await response.text()).toBe("azure-ok");
-      expect(ssrfRuntimeMock.fetchWithSsrFGuard).toHaveBeenCalledWith(
+      expect(ssrfRuntimeMock.fetchProviderEndpoint).toHaveBeenCalledWith(
         expect.objectContaining({
-          requireHttps: true,
           url: "https://example.openai.azure.com/openai/v1/responses?trace=request",
           init: expect.objectContaining({
             headers: expect.objectContaining({
@@ -349,7 +346,7 @@ describe("createCopilotByokProxy", () => {
           }),
         }),
       );
-      const call = ssrfRuntimeMock.fetchWithSsrFGuard.mock.calls[0]?.[0] as
+      const call = ssrfRuntimeMock.fetchProviderEndpoint.mock.calls[0]?.[0] as
         | { init?: { headers?: Record<string, string> } }
         | undefined;
       expect(call?.init?.headers).not.toHaveProperty(proxyCredentialHeader);
@@ -359,7 +356,7 @@ describe("createCopilotByokProxy", () => {
   });
 
   it("rejects nonce-less Azure SDK paths before reading the request body", async () => {
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+    ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
       response: new Response("unexpected", { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -406,14 +403,14 @@ describe("createCopilotByokProxy", () => {
         },
       );
       expect(wrongCredential.status).toBe(404);
-      expect(ssrfRuntimeMock.fetchWithSsrFGuard).not.toHaveBeenCalled();
+      expect(ssrfRuntimeMock.fetchProviderEndpoint).not.toHaveBeenCalled();
     } finally {
       await proxy?.close();
     }
   });
 
   it("does not inject bearer auth on nonce-less Azure SDK paths", async () => {
-    ssrfRuntimeMock.fetchWithSsrFGuard.mockResolvedValue({
+    ssrfRuntimeMock.fetchProviderEndpoint.mockResolvedValue({
       response: new Response("azure-ok", { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -439,7 +436,7 @@ describe("createCopilotByokProxy", () => {
       });
 
       expect(response.status).toBe(200);
-      const call = ssrfRuntimeMock.fetchWithSsrFGuard.mock.calls[0]?.[0] as
+      const call = ssrfRuntimeMock.fetchProviderEndpoint.mock.calls[0]?.[0] as
         | { init?: { headers?: Record<string, string> } }
         | undefined;
       expect(call?.init?.headers).not.toHaveProperty("authorization");

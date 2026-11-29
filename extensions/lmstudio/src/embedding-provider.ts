@@ -2,7 +2,6 @@ import { createAsyncLock } from "openclaw/plugin-sdk/async-lock-runtime";
 import { toErrorObject } from "openclaw/plugin-sdk/error-runtime";
 import { createSubsystemLogger } from "openclaw/plugin-sdk/logging-core";
 import {
-  buildRemoteBaseUrlPolicy,
   createRemoteEmbeddingProvider,
   embeddingProviderOwnsDestination,
   normalizeEmbeddingModelWithPrefixes,
@@ -12,7 +11,7 @@ import {
 import { resolveMemorySecretInputString } from "openclaw/plugin-sdk/memory-core-host-secret";
 import type { OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
 import { findNormalizedProviderKey } from "openclaw/plugin-sdk/provider-model-metadata";
-import { formatErrorMessage, type SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
+import { formatErrorMessage } from "openclaw/plugin-sdk/ssrf-runtime";
 import { LMSTUDIO_DEFAULT_EMBEDDING_MODEL, LMSTUDIO_PROVIDER_ID } from "./defaults.js";
 import {
   fetchLmstudioModels,
@@ -39,7 +38,6 @@ const log = createSubsystemLogger("memory/embeddings");
 type LmstudioEmbeddingClient = {
   baseUrl: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   model: string;
 };
 type MemoryCoreAcquireLocalService = OpenClawPluginApi["runtime"]["llm"]["acquireLocalService"];
@@ -129,14 +127,12 @@ async function resolveLmstudioEmbeddingModelKey(params: {
   baseUrl: string;
   apiKey?: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   model: string;
 }): Promise<string> {
   const discovered = await fetchLmstudioModels({
     baseUrl: params.baseUrl,
     apiKey: params.apiKey,
     headers: params.headers,
-    ssrfPolicy: params.ssrfPolicy,
   });
   if (!discovered.reachable || (discovered.status !== undefined && discovered.status >= 400)) {
     return params.model;
@@ -191,12 +187,10 @@ export async function createLmstudioEmbeddingProvider(
       json: true,
       headers: headerOverrides,
     }) ?? {};
-  const ssrfPolicy = buildRemoteBaseUrlPolicy(baseUrl);
   const client: LmstudioEmbeddingClient = {
     baseUrl,
     model,
     headers,
-    ssrfPolicy,
   };
   const requestedContextLength = resolveEmbeddingPreloadContextLength({
     model,
@@ -246,7 +240,6 @@ export async function createLmstudioEmbeddingProvider(
           baseUrl,
           apiKey,
           headers: headerOverrides,
-          ssrfPolicy,
           modelKey: client.model,
           requestedContextLength,
           timeoutMs: 120_000,
@@ -315,7 +308,6 @@ export async function createLmstudioEmbeddingProvider(
           baseUrl,
           apiKey,
           headers: headerOverrides,
-          ssrfPolicy,
           model,
         });
       });

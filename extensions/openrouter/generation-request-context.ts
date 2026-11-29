@@ -28,7 +28,6 @@ export async function resolveOpenRouterGenerationRequestContext(params: {
   return resolveProviderHttpRequestConfig({
     baseUrl: params.cfg.models?.providers?.openrouter?.baseUrl,
     defaultBaseUrl: OPENROUTER_BASE_URL,
-    allowPrivateNetwork: false,
     defaultHeaders: {
       Authorization: `Bearer ${auth.apiKey}`,
       ...(params.jsonContentType ? { "Content-Type": "application/json" } : {}),

@@ -5,7 +5,6 @@ import {
 } from "./embeddings-remote-client.js";
 import { fetchRemoteEmbeddingVectors } from "./embeddings-remote-fetch.js";
 import type { EmbeddingProvider, EmbeddingProviderOptions } from "./embeddings.types.js";
-import type { SsrFPolicy } from "./openclaw-runtime-network.js";
 
 // Remote embedding provider factory for OpenAI-compatible embeddings APIs.
 
@@ -13,7 +12,6 @@ import type { SsrFPolicy } from "./openclaw-runtime-network.js";
 export type RemoteEmbeddingClient = {
   baseUrl: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   fetchImpl?: typeof fetch;
   model: string;
 };
@@ -43,7 +41,6 @@ export function createRemoteEmbeddingProvider(params: {
     return await fetchRemoteEmbeddingVectors({
       url,
       headers: client.headers,
-      ssrfPolicy: client.ssrfPolicy,
       fetchImpl: client.fetchImpl,
       signal,
       body: {
@@ -92,12 +89,12 @@ export async function resolveRemoteEmbeddingClient(params: {
   defaultBaseUrl: string;
   normalizeModel: (model: string) => string;
 }): Promise<RemoteEmbeddingClient> {
-  const { baseUrl, headers, ssrfPolicy } = await resolveRemoteEmbeddingBearerClient({
+  const { baseUrl, headers } = await resolveRemoteEmbeddingBearerClient({
     provider: params.provider,
     capability: params.capability,
     options: params.options,
     defaultBaseUrl: params.defaultBaseUrl,
   });
   const model = params.normalizeModel(params.options.model);
-  return { baseUrl, headers, ssrfPolicy, model };
+  return { baseUrl, headers, model };
 }

@@ -44,7 +44,5 @@ export type ProviderRequestTransportOverrides = {
   tls?: ProviderRequestTlsOverride;
 };
 
-/** Model-scoped transport overrides, including private-network policy. */
-export type ModelProviderRequestTransportOverrides = ProviderRequestTransportOverrides & {
-  allowPrivateNetwork?: boolean;
-};
+/** Model-scoped transport overrides (canonical shape; no private-network opt-in exists). */
+export type ModelProviderRequestTransportOverrides = ProviderRequestTransportOverrides;

@@ -21,10 +21,7 @@ export type MinimaxBaseResp = {
   status_msg?: string;
 };
 
-export type MinimaxRequestPolicy = Pick<
-  Parameters<typeof postJsonRequest>[0],
-  "allowPrivateNetwork" | "dispatcherPolicy"
->;
+export type MinimaxRequestPolicy = Pick<Parameters<typeof postJsonRequest>[0], "dispatcherPolicy">;
 
 export function resolveMinimaxMediaBaseUrl(
   cfg: Parameters<typeof resolveApiKeyForProvider>[0]["cfg"],
@@ -51,15 +48,10 @@ export function normalizeMinimaxHexAudio(data: string, label: string): string {
   return normalized;
 }
 
-function resolveMinimaxGuardedRequestOptions(
+function resolveMinimaxTransportOptions(
   policy: MinimaxRequestPolicy,
 ): Parameters<typeof fetchWithTimeoutGuarded>[4] | undefined {
-  return policy.allowPrivateNetwork || policy.dispatcherPolicy
-    ? {
-        ...(policy.allowPrivateNetwork ? { ssrfPolicy: { allowPrivateNetwork: true } } : {}),
-        ...(policy.dispatcherPolicy ? { dispatcherPolicy: policy.dispatcherPolicy } : {}),
-      }
-    : undefined;
+  return policy.dispatcherPolicy ? { dispatcherPolicy: policy.dispatcherPolicy } : undefined;
 }
 
 export async function fetchMinimaxResponse(params: {
@@ -71,6 +63,8 @@ export async function fetchMinimaxResponse(params: {
   requestFailedMessage: string;
   policy: MinimaxRequestPolicy;
   retry?: TransientProviderRetryConfig;
+  /** The URL came from a provider response payload, so it keeps the default SSRF policy. */
+  resultUrl?: boolean;
 }) {
   return await executeProviderOperationWithRetry({
     provider: "minimax",
@@ -86,7 +80,10 @@ export async function fetchMinimaxResponse(params: {
           ? timeoutMs
           : undefined,
         params.fetchFn,
-        resolveMinimaxGuardedRequestOptions(params.policy),
+        {
+          ...resolveMinimaxTransportOptions(params.policy),
+          ...(params.resultUrl ? { resultUrl: true } : {}),
+        },
       );
       try {
         await assertOkOrThrowHttpError(result.response, params.requestFailedMessage);

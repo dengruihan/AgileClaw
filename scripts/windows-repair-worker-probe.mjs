@@ -143,7 +143,6 @@ function repairConfig(baseUrl) {
           baseUrl: `${baseUrl}/v1`,
           apiKey: "synthetic-repair-key",
           api: "openai-responses",
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: "repair-model",

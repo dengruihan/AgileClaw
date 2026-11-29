@@ -89,7 +89,6 @@ describe("scripts/e2e/lib/fixture.mjs config commands", () => {
     expect(config.models.providers.openai).toMatchObject({
       api: "openai-responses",
       baseUrl: "https://api.openai.com/v1",
-      request: { allowPrivateNetwork: true },
     });
     expect(config.tools.web.search).toEqual({ enabled: true, maxResults: 3 });
     expect(config.plugins.entries.openai).toEqual({ enabled: true });

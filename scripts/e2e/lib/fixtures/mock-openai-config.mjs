@@ -48,7 +48,6 @@ export function applyMockOpenAiModelConfig(cfg, params) {
         apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
         api: "openai-responses",
         agentRuntime: { id: "openclaw" },
-        request: { ...cfg.models?.providers?.openai?.request, allowPrivateNetwork: true },
         models: modelRefs.map((ref) => ({
           id: ref.split("/").at(-1),
           name: ref.split("/").at(-1),

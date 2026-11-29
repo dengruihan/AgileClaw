@@ -10,7 +10,7 @@ import {
   readProviderJsonResponse,
   type ProviderOperationDeadline,
 } from "openclaw/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint, fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
@@ -327,16 +327,39 @@ function validateFalVideoReferenceInputs(req: VideoGenerationRequest, model: str
   }
 }
 
+function isFalConfiguredOrigin(url: string, queueBaseUrl: string): boolean {
+  const configuredOrigin = URL.parse(queueBaseUrl)?.origin;
+  return configuredOrigin !== undefined && URL.parse(url)?.origin === configuredOrigin;
+}
+
+function withoutCredentialHeaders(init: RequestInit | undefined): RequestInit | undefined {
+  if (!init?.headers) {
+    return init;
+  }
+  const headers = new Headers(init.headers);
+  headers.delete("authorization");
+  return { ...init, headers };
+}
+
 async function fetchFalJson(params: {
   url: string;
   init?: RequestInit;
   timeoutMs: number;
-  dispatcherPolicy: Parameters<typeof fetchWithSsrFGuard>[0]["dispatcherPolicy"];
-  auditContext: string;
+  dispatcherPolicy: Parameters<typeof fetchProviderEndpoint>[0]["dispatcherPolicy"];
   errorContext: string;
+  /** Configured fal queue base; a queue URL on another origin is provider output. */
+  queueBaseUrl: string;
 }): Promise<unknown> {
-  const { errorContext, ...request } = params;
-  const { response, release } = await fetchWithSsrFGuard(request);
+  const { errorContext, queueBaseUrl, ...request } = params;
+  // Queue URLs on the configured origin are the operator's own endpoint. Anything
+  // else came from the submit response, so it keeps the default resolved-IP policy
+  // and never receives the operator credential.
+  const { response, release } = isFalConfiguredOrigin(params.url, queueBaseUrl)
+    ? await fetchProviderEndpoint(request)
+    : await fetchWithSsrFGuard({
+        ...request,
+        init: withoutCredentialHeaders(request.init),
+      });
   try {
     await assertOkOrThrowHttpError(response, errorContext);
     try {
@@ -357,7 +380,8 @@ async function waitForFalQueueResult(params: {
   responseUrl: string;
   headers: Headers;
   deadline: ProviderOperationDeadline;
-  dispatcherPolicy: Parameters<typeof fetchWithSsrFGuard>[0]["dispatcherPolicy"];
+  dispatcherPolicy: Parameters<typeof fetchProviderEndpoint>[0]["dispatcherPolicy"];
+  queueBaseUrl: string;
 }) {
   let lastStatus = "unknown";
   for (;;) {
@@ -375,8 +399,8 @@ async function waitForFalQueueResult(params: {
         },
         timeoutMs: requestTimeoutMs,
         dispatcherPolicy: params.dispatcherPolicy,
-        auditContext: "fal-video-status",
         errorContext: "fal video status request failed",
+        queueBaseUrl: params.queueBaseUrl,
       }),
     );
     const status = payload.status?.toUpperCase();
@@ -398,8 +422,8 @@ async function waitForFalQueueResult(params: {
             DEFAULT_HTTP_TIMEOUT_MS,
           ),
           dispatcherPolicy: params.dispatcherPolicy,
-          auditContext: "fal-video-result",
           errorContext: "fal video result request failed",
+          queueBaseUrl: params.queueBaseUrl,
         }),
       );
     }
@@ -501,8 +525,8 @@ export function buildFalVideoGenerationProvider(): VideoGenerationProvider {
           },
           timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
           dispatcherPolicy,
-          auditContext: "fal-video-submit",
           errorContext: "fal video generation failed",
+          queueBaseUrl,
         }),
       );
       const statusUrl = submitted.status_url;
@@ -524,6 +548,7 @@ export function buildFalVideoGenerationProvider(): VideoGenerationProvider {
         headers,
         deadline: operationDeadline,
         dispatcherPolicy,
+        queueBaseUrl,
       });
       const videoPayload = payload.response || readFalVideoPayload(payload);
       const entry = videoPayload.video?.url

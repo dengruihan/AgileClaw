@@ -136,7 +136,6 @@ describe("deepinfra video generation provider", () => {
         },
         timeoutMs: 60_000,
         fetchFn: fetch,
-        allowPrivateNetwork: false,
         dispatcherPolicy: undefined,
       });
 
@@ -165,9 +164,8 @@ describe("deepinfra video generation provider", () => {
     }
   });
 
-  it("applies configured request policy to OpenAI-compatible video requests", async () => {
+  it("applies configured transport policy to OpenAI-compatible video requests", async () => {
     const requestPolicy = {
-      allowPrivateNetwork: true,
       headers: { "X-DeepInfra-Route": "video-policy" },
     };
     const dispatcherPolicy = { mode: "env-proxy" as const };
@@ -178,7 +176,6 @@ describe("deepinfra video generation provider", () => {
       }
       return {
         baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-        allowPrivateNetwork: params.request?.allowPrivateNetwork === true,
         headers,
         dispatcherPolicy,
       };
@@ -220,7 +217,6 @@ describe("deepinfra video generation provider", () => {
       postJsonRequestMock,
       "DeepInfra video submit request",
     );
-    expect(Reflect.get(postRequest ?? {}, "allowPrivateNetwork")).toBe(true);
     expect(Reflect.get(postRequest ?? {}, "dispatcherPolicy")).toBe(dispatcherPolicy);
     const postRequestHeaders = Reflect.get(postRequest ?? {}, "headers");
     expect(postRequestHeaders).toBeInstanceOf(Headers);

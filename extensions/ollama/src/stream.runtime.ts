@@ -35,7 +35,7 @@ import {
   parseTerminalToolCallArguments,
   sortPromptCacheToolsByName,
 } from "openclaw/plugin-sdk/provider-transport-runtime";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeOptionalString,
@@ -50,7 +50,7 @@ import {
 import { normalizeOllamaWireModelId } from "./model-id.js";
 import { applyOllamaThinkingFloor } from "./model-reasoning.js";
 import { resolveOllamaBaseUrlForRun } from "./provider-base-url.js";
-import { buildOllamaBaseUrlSsrFPolicy, isOllamaCloudModel } from "./provider-models.js";
+import { isOllamaCloudModel } from "./provider-models.js";
 import {
   createOllamaVisibleContentSanitizer,
   sanitizeOllamaFinalVisibleContent,
@@ -813,7 +813,6 @@ function createRawOllamaStreamFn(
   localService?: OllamaLocalService,
 ): StreamFn {
   const chatUrl = resolveOllamaChatUrl(baseUrl);
-  const ssrfPolicy = buildOllamaBaseUrlSsrFPolicy(chatUrl);
 
   return (model, context, options?: OllamaStreamOptions) => {
     const stream = createAssistantMessageEventStream();
@@ -912,7 +911,7 @@ function createRawOllamaStreamFn(
             acquisitionDeadline?.signal,
           )
           .finally(acquisitionDeadline?.cleanup);
-        const guardedFetch = await fetchWithSsrFGuard({
+        const guardedFetch = await fetchProviderEndpoint({
           url: chatUrl,
           init: {
             method: "POST",
@@ -920,10 +919,8 @@ function createRawOllamaStreamFn(
             // Applied after payload hooks, so a `false` from any writer gets the model's floor.
             body: JSON.stringify(applyOllamaThinkingFloor(requestBody, model.id)),
           },
-          policy: ssrfPolicy,
           ...(options?.signal ? { signal: options.signal } : {}),
           timeoutMs: requestTimeoutMs,
-          auditContext: "ollama-stream.chat",
         }).catch((error: unknown) => {
           localServiceLease?.release();
           throw error;

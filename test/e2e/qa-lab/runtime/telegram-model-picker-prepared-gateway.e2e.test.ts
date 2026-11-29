@@ -154,7 +154,6 @@ function pickerConfig(apiRoot: string, modelId: string): OpenClawConfig {
           baseUrl: apiRoot,
           api: "openai-responses",
           apiKey: "picker-key",
-          request: { allowPrivateNetwork: true },
           models: [configuredModel(modelId)],
         },
       },

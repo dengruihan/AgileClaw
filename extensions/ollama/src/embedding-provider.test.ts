@@ -6,31 +6,25 @@ import { createStreamingResponse } from "../../test-support/streaming-error-resp
 import { createOllamaEmbeddingProvider } from "./embedding-provider.js";
 import { ollamaMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
 
-const { fetchConfiguredLocalOriginWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchConfiguredLocalOriginWithSsrFGuardMock: vi.fn(
-    async ({ init, url }: { init?: RequestInit; url: string }) => ({
-      response: await fetch(url, init),
-      release: async () => {},
-    }),
-  ),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(async ({ init, url }: { init?: RequestInit; url: string }) => ({
+    response: await fetch(url, init),
+    release: async () => {},
+  })),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: vi.fn(),
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
   formatErrorMessage: coerceErrorMessage,
-  ssrfPolicyFromHttpBaseUrlAllowedOrigin: (baseUrl: string) => {
-    const parsed = new URL(baseUrl);
-    return { allowedOrigins: [parsed.origin] };
-  },
 }));
 
-// Import-resolution gating for this private helper is covered in sdk-alias.test.ts.
-vi.mock("openclaw/plugin-sdk/ssrf-runtime-internal", () => ({
-  fetchConfiguredLocalOriginWithSsrFGuard: fetchConfiguredLocalOriginWithSsrFGuardMock,
+vi.mock("openclaw/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/provider-http")>()),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 beforeEach(() => {
-  fetchConfiguredLocalOriginWithSsrFGuardMock.mockClear();
+  fetchProviderEndpointMock.mockClear();
 });
 
 afterEach(() => {
@@ -126,8 +120,8 @@ function readEmbeddingRequestBody(init: RequestInit | undefined): { input?: unkn
   return JSON.parse(init.body) as { input?: unknown };
 }
 
-function firstGuardedFetchCall(): Record<string, unknown> {
-  const call = fetchConfiguredLocalOriginWithSsrFGuardMock.mock.calls[0]?.[0];
+function firstProviderEndpointCall(): Record<string, unknown> {
+  const call = fetchProviderEndpointMock.mock.calls[0]?.[0];
   if (!call || typeof call !== "object") {
     throw new Error("expected guarded fetch call");
   }
@@ -296,7 +290,7 @@ describe("ollama embedding provider", () => {
         }`,
       );
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(fetchConfiguredLocalOriginWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     },
   );
 
@@ -356,11 +350,8 @@ describe("ollama embedding provider", () => {
     await expect(provider.embedBatch(["a", "bb", "ccc"])).resolves.toHaveLength(3);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(inputs).toEqual([["a", "bb", "ccc"]]);
-    expect(firstGuardedFetchCall()).toMatchObject({
+    expect(firstProviderEndpointCall()).toMatchObject({
       url: "http://127.0.0.1:11434/api/embed",
-      policy: { allowedOrigins: ["http://127.0.0.1:11434"] },
-      configuredLocalOriginBaseUrl: "http://127.0.0.1:11434",
-      auditContext: "ollama-memory-embedding",
     });
   });
 

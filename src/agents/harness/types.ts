@@ -48,7 +48,6 @@ export type AgentHarnessSupportContext = {
       auth?: { mode?: unknown };
       proxy?: unknown;
       tls?: unknown;
-      allowPrivateNetwork?: unknown;
     };
   };
   requestedRuntime: import("../agent-runtime-id.js").EmbeddedAgentRuntime;

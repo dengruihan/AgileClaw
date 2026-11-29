@@ -201,7 +201,6 @@ async function main() {
           providers: {
             openai: {
               baseUrl: `${mock.baseUrl}/v1`,
-              request: { allowPrivateNetwork: true },
               models: [],
             },
           },
@@ -228,7 +227,6 @@ async function main() {
             openai: {
               baseUrl: `${mock.baseUrl}/backend-api/codex`,
               api: "openai-chatgpt-responses",
-              request: { allowPrivateNetwork: true },
               models: [],
             },
           },

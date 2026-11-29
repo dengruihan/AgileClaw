@@ -3,12 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withTestTimeout } from "../../../test/helpers/promise.js";
 import { mockFirstObjectArg } from "../../test-utils/mock-call-assertions.js";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
-vi.mock("../../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("../../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../../infra/net/fetch-guard.js")>(
+    "../../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import {
@@ -37,7 +40,7 @@ function makeLocalPreflightParams(
 }
 
 function mockReachableResponse(status = 200) {
-  fetchWithSsrFGuardMock.mockResolvedValueOnce({
+  fetchProviderEndpointMock.mockResolvedValueOnce({
     response: { status },
     release: vi.fn(async () => {}),
   });
@@ -45,7 +48,7 @@ function mockReachableResponse(status = 200) {
 
 describe("preflightCronModelProvider", () => {
   beforeEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     resetCronModelProviderPreflightCacheForTest();
   });
 
@@ -69,7 +72,7 @@ describe("preflightCronModelProvider", () => {
       });
 
       expect(result).toEqual({ status: "available" });
-      expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     },
   );
 
@@ -102,7 +105,7 @@ describe("preflightCronModelProvider", () => {
     });
 
     expect(result).toEqual({ status: "available" });
-    const request = mockFirstObjectArg(fetchWithSsrFGuardMock);
+    const request = mockFirstObjectArg(fetchProviderEndpointMock);
     expect(request.url).toBe(`http://${host}:8000/v1/models`);
     expect(request.timeoutMs).toBe(2500);
   });
@@ -116,7 +119,7 @@ describe("preflightCronModelProvider", () => {
     const release = vi.fn(async () => {
       cleanupOrder.push("release");
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: { status: 200, bodyUsed: false, body: { cancel } },
       release,
     });
@@ -147,7 +150,7 @@ describe("preflightCronModelProvider", () => {
     expect(cached).toEqual({ status: "available" });
     expect(cancel).toHaveBeenCalledOnce();
     expect(release).toHaveBeenCalledOnce();
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
     expect(cleanupOrder).toEqual(["cancel", "release"]);
   });
 
@@ -156,7 +159,7 @@ describe("preflightCronModelProvider", () => {
       throw new Error("provider response was already closed");
     });
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: { status: 401, bodyUsed: false, body: { cancel } },
       release,
     });
@@ -171,7 +174,7 @@ describe("preflightCronModelProvider", () => {
   it("does not cancel a response body that has already been consumed", async () => {
     const cancel = vi.fn(async () => {});
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: { status: 200, bodyUsed: true, body: { cancel } },
       release,
     });
@@ -186,7 +189,7 @@ describe("preflightCronModelProvider", () => {
   it("cancels and releases every response during concurrent local-provider probes", async () => {
     const cancel = vi.fn(async () => {});
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockImplementation(async () => ({
+    fetchProviderEndpointMock.mockImplementation(async () => ({
       response: { status: 200, bodyUsed: false, body: { cancel } },
       release,
     }));
@@ -216,13 +219,13 @@ describe("preflightCronModelProvider", () => {
     );
 
     expect(results).toEqual(Array.from({ length: 32 }, () => ({ status: "available" })));
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(32);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(32);
     expect(cancel).toHaveBeenCalledTimes(32);
     expect(release).toHaveBeenCalledTimes(32);
   });
 
   it("marks unreachable local Ollama endpoints unavailable and caches the result", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+    fetchProviderEndpointMock.mockRejectedValueOnce(new Error("ECONNREFUSED"));
 
     const cfg = {
       models: {
@@ -268,15 +271,15 @@ describe("preflightCronModelProvider", () => {
     expect(second.model).toBe("llama3.3:70b");
     expect(second.baseUrl).toBe("http://localhost:11434");
     expect(second.retryAfterMs).toBe(300000);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(1);
-    const request = mockFirstObjectArg(fetchWithSsrFGuardMock);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(1);
+    const request = mockFirstObjectArg(fetchProviderEndpointMock);
     expect(request.url).toBe("http://localhost:11434/api/tags");
-    expect(request.auditContext).toBe("cron-model-provider-preflight");
+    expect(request).not.toHaveProperty("policy");
   });
 
   it.each([false, true])("reprobes after a client timeout (nested: %s)", async (nested) => {
     const timeout = new DOMException("request timed out", "TimeoutError");
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(
+    fetchProviderEndpointMock.mockRejectedValueOnce(
       nested ? new TypeError("fetch failed", { cause: timeout }) : timeout,
     );
     mockReachableResponse();
@@ -312,7 +315,7 @@ describe("preflightCronModelProvider", () => {
   it("reports a nested guarded-fetch deadline separately from endpoint failures", async () => {
     const timeoutError = new Error("request timed out");
     timeoutError.name = "TimeoutError";
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(
+    fetchProviderEndpointMock.mockRejectedValueOnce(
       new TypeError("fetch failed", { cause: timeoutError }),
     );
 
@@ -338,7 +341,7 @@ describe("preflightCronModelProvider", () => {
       name: "AbortError",
       code: "ABORT_ERR",
     });
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(abortError);
+    fetchProviderEndpointMock.mockRejectedValueOnce(abortError);
 
     const result = await preflightCronModelProvider(makeLocalPreflightParams("ollama"));
 
@@ -365,7 +368,7 @@ describe("preflightCronModelProvider", () => {
       errors[index]!.cause = errors[index + 1];
     }
     errors.at(-1)!.cause = errors[0];
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(errors[0]);
+    fetchProviderEndpointMock.mockRejectedValueOnce(errors[0]);
 
     const result = await preflightCronModelProvider(makeLocalPreflightParams("ollama"));
 
@@ -380,7 +383,9 @@ describe("preflightCronModelProvider", () => {
   });
 
   it("bounds long diagnostics without splitting UTF-16 surrogate pairs", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error(`${"x".repeat(992)}😀truncated-detail`));
+    fetchProviderEndpointMock.mockRejectedValueOnce(
+      new Error(`${"x".repeat(992)}😀truncated-detail`),
+    );
 
     const result = await preflightCronModelProvider(makeLocalPreflightParams("ollama"));
 
@@ -396,10 +401,12 @@ describe("preflightCronModelProvider", () => {
   });
 
   it("retries an unavailable endpoint after the cache ttl", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error("ECONNREFUSED")).mockResolvedValueOnce({
-      response: { status: 200 },
-      release: vi.fn(async () => {}),
-    });
+    fetchProviderEndpointMock
+      .mockRejectedValueOnce(new Error("ECONNREFUSED"))
+      .mockResolvedValueOnce({
+        response: { status: 200 },
+        release: vi.fn(async () => {}),
+      });
 
     const cfg = {
       models: {
@@ -428,6 +435,6 @@ describe("preflightCronModelProvider", () => {
 
     expect(first.status).toBe("unavailable");
     expect(second).toEqual({ status: "available" });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(2);
   });
 });

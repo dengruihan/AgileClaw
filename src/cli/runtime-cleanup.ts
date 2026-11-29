@@ -1,8 +1,5 @@
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
-import {
-  hasProviderTransportDispatcherPool,
-  stopActiveManagedProviderLocalServices,
-} from "../agents/provider-runtime-lifecycle.js";
+import { stopActiveManagedProviderLocalServices } from "../agents/provider-runtime-lifecycle.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
 import type { CliHarnessCleanup } from "./runtime-cleanup-scope.js";
 
@@ -78,13 +75,6 @@ export async function closeCliResources(cleanup?: CliHarnessCleanup): Promise<vo
       }
     },
     "provider-local-services": stopActiveManagedProviderLocalServices,
-    "provider-transport-dispatchers": async () => {
-      if (hasProviderTransportDispatcherPool()) {
-        const { closeProviderTransportDispatcherPool } =
-          await import("../agents/provider-transport-dispatcher-pool.js");
-        await closeProviderTransportDispatcherPool();
-      }
-    },
     "mcp-loopback": async () => {
       const { getActiveMcpLoopbackRuntime } =
         await import("../gateway/mcp-http.loopback-runtime.js");

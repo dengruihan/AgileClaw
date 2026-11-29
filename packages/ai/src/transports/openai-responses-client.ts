@@ -12,7 +12,7 @@ import {
   getFirstStreamEventTimeoutHandler,
   getFirstStreamEventTimeoutMs,
 } from "../utils/stream-first-event-timeout.js";
-import { buildGuardedModelFetch } from "./host-policy.js";
+import { buildModelFetch } from "./host-policy.js";
 import { prepareModelRequestBody } from "./model-request-body.js";
 import { emitModelTransportDebug } from "./model-transport-debug.js";
 import { formatModelTransportDebugBaseUrl } from "./model-transport-url.js";
@@ -145,7 +145,7 @@ export function createOpenAIResponsesClient(
     baseURL: resolveOpenAIClientBaseUrl(model),
     dangerouslyAllowBrowser: true,
     defaultHeaders,
-    fetch: fetchOverride ?? buildGuardedModelFetch(model),
+    fetch: fetchOverride ?? buildModelFetch(model),
     ...buildOpenAISdkClientOptions(model),
   });
 }
@@ -696,7 +696,7 @@ function createAzureOpenAIClient(
     dangerouslyAllowBrowser: true,
     defaultHeaders,
     baseURL,
-    fetch: fetchOverride ?? buildGuardedModelFetch(model),
+    fetch: fetchOverride ?? buildModelFetch(model),
     ...buildOpenAISdkClientOptions(model),
   };
 

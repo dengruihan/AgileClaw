@@ -113,7 +113,6 @@ function createTestConfig(baseUrl: string): OpenClawConfig {
           baseUrl: `${baseUrl}/v1`,
           apiKey: "test-token-placeholder",
           api: "openai-responses",
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: "no-op-proof",

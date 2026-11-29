@@ -10,9 +10,7 @@ import {
   hasMemoryRuntimeMock,
   listRegisteredAgentHarnessesMock,
   disposeRegisteredAgentHarnessesMock,
-  hasProviderTransportDispatcherPoolMock,
   stopManagedProviderLocalServicesMock,
-  closeProviderTransportDispatcherPoolMock,
   getActiveMcpLoopbackRuntimeMock,
   closeMcpLoopbackServerMock,
   buildProgramMock,
@@ -37,16 +35,12 @@ describe("runCli exit behavior", () => {
   it("completes asynchronous teardown before returning to the outer entrypoint", async () => {
     const order: string[] = [];
     listRegisteredAgentHarnessesMock.mockReturnValueOnce([{ harness: { id: "copilot" } }]);
-    hasProviderTransportDispatcherPoolMock.mockReturnValueOnce(true);
     disposeRegisteredAgentHarnessesMock.mockImplementationOnce(async () => {
       order.push("harnesses");
     });
     stopManagedProviderLocalServicesMock.mockImplementationOnce(async () => {
       await Promise.resolve();
       order.push("provider-local-services");
-    });
-    closeProviderTransportDispatcherPoolMock.mockImplementationOnce(async () => {
-      order.push("provider-transport-dispatchers");
     });
     getActiveMcpLoopbackRuntimeMock.mockReturnValueOnce({ port: 1234 });
     closeMcpLoopbackServerMock.mockImplementationOnce(async () => {
@@ -60,13 +54,7 @@ describe("runCli exit behavior", () => {
 
     await runCli(cliArgs("models", "status", "--probe"));
 
-    expect(order).toEqual([
-      "harnesses",
-      "provider-local-services",
-      "provider-transport-dispatchers",
-      "mcp-loopback",
-      "memory",
-    ]);
+    expect(order).toEqual(["harnesses", "provider-local-services", "mcp-loopback", "memory"]);
     expect(flushExitAfterOneShotOutputMock).not.toHaveBeenCalled();
   });
 

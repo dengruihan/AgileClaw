@@ -23,7 +23,7 @@ import {
 } from "openclaw/plugin-sdk/provider-http";
 import {
   buildAssistantMessage,
-  buildGuardedModelFetch,
+  buildModelFetch,
   consumeGoogleGenerateContentStream,
   projectGoogleMessages,
   requiresGoogleToolCallId,
@@ -755,7 +755,7 @@ type GoogleSseAttempt =
   | { type: "timeout" };
 
 async function openGoogleSseAttempt(params: {
-  guardedFetch: ReturnType<typeof buildGuardedModelFetch>;
+  guardedFetch: ReturnType<typeof buildModelFetch>;
   url: string;
   headers: Record<string, string>;
   request: GoogleGenerateContentRequest;
@@ -825,7 +825,7 @@ async function openGoogleSseChunks(params: {
   kind: CanonicalGoogleTransportApi;
   model: GoogleTransportModel;
   options: GoogleTransportOptions | undefined;
-  guardedFetch: ReturnType<typeof buildGuardedModelFetch>;
+  guardedFetch: ReturnType<typeof buildModelFetch>;
   url: string;
   headers: Record<string, string>;
   request: GoogleGenerateContentRequest;
@@ -993,7 +993,7 @@ function createGoogleTransportStreamFn(kind: CanonicalGoogleTransportApi): Strea
       });
       try {
         const apiKey = options?.apiKey ?? getEnvApiKey(model.provider) ?? undefined;
-        const guardedFetch = buildGuardedModelFetch(canonicalModel);
+        const guardedFetch = buildModelFetch(canonicalModel);
         const providerContext = supportsGoogleNativeVideo(model)
           ? await resolveProviderContext(context, options)
           : context;

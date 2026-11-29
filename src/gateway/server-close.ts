@@ -219,7 +219,6 @@ export type GatewayCloseParams = {
   drainRetainedOpenAiEmbeddingProviders: () => Promise<void>;
   stopGmailWatcher: () => Promise<void>;
   disposeAllCodeModeRuns: () => Promise<void> | void;
-  closeProviderTransportDispatcherPool: () => Promise<void>;
   cron: { stop: () => void; stopAndDrain?: () => Promise<void> };
   stopCronMaintenance?: () => Promise<void>;
   heartbeatRunner: HeartbeatRunner;
@@ -439,11 +438,6 @@ async function closeGatewayResources(
         const { shutdownVaultService } = await import("../vault/vault-service.js");
         await shutdownVaultService();
       },
-      warnings,
-    );
-    await shutdownStep(
-      "provider-transport-dispatchers",
-      () => params.closeProviderTransportDispatcherPool(),
       warnings,
     );
     await measureCloseStep("bundle-runtimes", async () => {

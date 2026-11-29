@@ -1,16 +1,18 @@
 import { emitModelTransportDebug } from "@openclaw/ai/diagnostics";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
-import { buildGuardedModelFetch } from "./provider-transport-fetch.js";
+import { buildModelFetch } from "./provider-transport-fetch.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
-const { fetchWithSsrFGuardMock, log } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock, log } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
   log: { info: vi.fn(), debug: vi.fn(), warn: vi.fn() },
 }));
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 vi.mock("../infra/net/proxy-env.js", () => ({
@@ -25,12 +27,15 @@ vi.mock("./provider-local-service.js", () => ({
   ensureModelProviderLocalService: async () => undefined,
 }));
 
-vi.mock("./provider-request-config.js", () => ({
+vi.mock("./provider-request-config.js", async () => ({
+  ...(await vi.importActual<typeof import("./provider-request-config.js")>(
+    "./provider-request-config.js",
+  )),
   buildProviderRequestDispatcherPolicy: () => undefined,
   getModelProviderRequestRouteFacts: () => undefined,
   getModelProviderRequestTransport: () => undefined,
   mergeModelProviderRequestOverrides: () => undefined,
-  resolveProviderRequestPolicyConfig: () => ({ allowPrivateNetwork: false }),
+  resolveProviderRequestPolicyConfig: () => ({}),
 }));
 
 const model = makeProviderModelFixture<"openai-responses">({
@@ -95,7 +100,7 @@ describe("emitModelTransportDebug", () => {
 
 describe("guarded model fetch logging", () => {
   beforeEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     log.info.mockClear();
     log.debug.mockClear();
     log.warn.mockClear();
@@ -107,7 +112,6 @@ describe("guarded model fetch logging", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await closeProviderTransportDispatcherPool();
   });
 
   it.each([
@@ -121,7 +125,7 @@ describe("guarded model fetch logging", () => {
     async ({ status, elapsedMs, level }) => {
       let now = 1_000;
       const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
-      fetchWithSsrFGuardMock.mockImplementationOnce(async () => {
+      fetchProviderEndpointMock.mockImplementationOnce(async () => {
         now += elapsedMs;
         return {
           response: new Response("ok", { status }),
@@ -131,7 +135,7 @@ describe("guarded model fetch logging", () => {
       });
 
       try {
-        const response = await buildGuardedModelFetch(model)(requestUrl, { method: "POST" });
+        const response = await buildModelFetch(model)(requestUrl, { method: "POST" });
         await response.text();
 
         expect(log.debug).toHaveBeenCalledWith(expect.stringContaining("[model-fetch] start "));
@@ -146,9 +150,9 @@ describe("guarded model fetch logging", () => {
   );
 
   it("keeps transport failures at warning level", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error("network down"));
+    fetchProviderEndpointMock.mockRejectedValueOnce(new Error("network down"));
 
-    await expect(buildGuardedModelFetch(model)(requestUrl)).rejects.toThrow("network down");
+    await expect(buildModelFetch(model)(requestUrl)).rejects.toThrow("network down");
 
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("[model-fetch] error "));
     expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("message=network down"));

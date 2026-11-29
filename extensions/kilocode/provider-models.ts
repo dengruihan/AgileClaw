@@ -4,7 +4,6 @@ import {
 } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { buildManifestModelProviderConfig } from "openclaw/plugin-sdk/provider-catalog-shared";
 import type { ModelDefinitionConfig } from "openclaw/plugin-sdk/provider-model-shared";
-import { ssrfPolicyFromHttpBaseUrlAllowedHostname } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asPositiveSafeInteger,
   isRecord,
@@ -187,7 +186,6 @@ export async function discoverKilocodeModels(
     timeoutMs: DISCOVERY_TIMEOUT_MS,
     ttlMs: 0,
     readRows: readGatewayModelRows,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(KILOCODE_BASE_URL),
     auditContext: "kilocode.model_discovery",
     projectRows: projectKilocodeModels,
   });

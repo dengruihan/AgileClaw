@@ -350,8 +350,6 @@ function computeSessionKey(
               requestAuthMode,
               requestProxy: requestTransport?.proxy ?? modelObj.request?.proxy,
               requestTls: requestTransport?.tls ?? modelObj.request?.tls,
-              requestAllowPrivateNetwork:
-                requestTransport?.allowPrivateNetwork ?? modelObj.request?.allowPrivateNetwork,
               contextTokens: modelObj.contextTokens,
               contextWindow: modelObj.contextWindow,
               maxTokens: modelObj.maxTokens,
@@ -776,7 +774,6 @@ export function createCopilotAgentHarness(
           baseUrl: ctx.modelProvider?.baseUrl,
           requestProxy: ctx.modelProvider?.request?.proxy,
           requestTls: ctx.modelProvider?.request?.tls,
-          requestAllowPrivateNetwork: ctx.modelProvider?.request?.allowPrivateNetwork,
         })
       ) {
         return {

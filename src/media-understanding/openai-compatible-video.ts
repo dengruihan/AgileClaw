@@ -31,21 +31,20 @@ export async function describeOpenAiCompatibleVideo(
   const mime = resolveMediaUnderstandingString(params.mime, "video/mp4");
   const prompt = resolveMediaUnderstandingString(params.prompt, params.defaultPrompt);
   const errorPrefix = `${params.providerLabel} video description`;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveProviderHttpRequestConfig({
-      baseUrl: params.baseUrl,
-      defaultBaseUrl: params.defaultBaseUrl,
-      headers: params.headers,
-      request: params.request,
-      defaultHeaders: {
-        "content-type": "application/json",
-        ...buildOpenAiCompatibleAuthHeaders(params),
-      },
-      provider: params.provider,
-      api: "openai-completions",
-      capability: "video",
-      transport: "media-understanding",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+    baseUrl: params.baseUrl,
+    defaultBaseUrl: params.defaultBaseUrl,
+    headers: params.headers,
+    request: params.request,
+    defaultHeaders: {
+      "content-type": "application/json",
+      ...buildOpenAiCompatibleAuthHeaders(params),
+    },
+    provider: params.provider,
+    api: "openai-completions",
+    capability: "video",
+    transport: "media-understanding",
+  });
 
   const { response, release } = await postJsonRequest({
     url: `${baseUrl}/chat/completions`,
@@ -59,7 +58,6 @@ export async function describeOpenAiCompatibleVideo(
     timeoutMs: params.timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn,
-    allowPrivateNetwork,
     dispatcherPolicy,
   });
 

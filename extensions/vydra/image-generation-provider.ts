@@ -48,7 +48,6 @@ export function buildVydraImageGenerationProvider(): ImageGenerationProvider {
           model: "text-to-image",
         },
         timeoutMs: req.timeoutMs,
-        ssrfPolicy: req.ssrfPolicy,
       });
       return {
         images: [generated.asset],

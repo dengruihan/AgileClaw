@@ -16,7 +16,6 @@ const createGatewayCloseTestDeps = createGatewayCloseTestDepsFactory({
   drainRetainedEmbeddingProviders: async () => {},
   stopGmailWatcher: async () => {},
   disposeAllCodeModeRuns: async () => {},
-  closeProviderTransportDispatcherPool: async () => {},
 });
 
 afterEach(async () => {

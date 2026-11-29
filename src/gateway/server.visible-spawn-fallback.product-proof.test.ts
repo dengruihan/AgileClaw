@@ -231,7 +231,6 @@ function providerConfig(baseUrl: string, ids: string[]) {
     baseUrl,
     apiKey: "synthetic-key",
     api: "openai-responses" as const,
-    request: { allowPrivateNetwork: true },
     models: ids.map((id) => ({
       id,
       name: id,

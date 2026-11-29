@@ -9,41 +9,45 @@ import {
   stopManagedProviderLocalServices,
 } from "./provider-local-service.js";
 import { registerProviderStreamForModel } from "./provider-stream.js";
-import { buildGuardedModelFetch } from "./provider-transport-fetch.js";
+import { buildModelFetch } from "./provider-transport-fetch.js";
 
-const { fetchWithSsrFGuard, prepare, providerStream, reconcile, runtimeHandle } = vi.hoisted(() => {
-  const prepareMock = vi.fn(async (_auth?: { mode: string; authFlow?: string }) => undefined);
-  const reconcileMock = vi.fn(async () => undefined);
-  return {
-    fetchWithSsrFGuard: vi.fn(),
-    prepare: prepareMock,
-    providerStream: vi.fn(),
-    reconcile: reconcileMock,
-    runtimeHandle: {
-      provider: "test-provider",
-      modelId: "test-model",
-      plugin: {
-        reconcileLocalService: reconcileMock,
-        wrapStreamFn: ({
-          streamFn,
-          auth,
-        }: {
-          streamFn: typeof providerStream;
-          auth?: { mode: string; authFlow?: string };
-        }) => {
-          return async (...args: Parameters<typeof providerStream>) => {
-            await prepareMock(auth);
-            return streamFn(...args);
-          };
+const { fetchProviderEndpoint, prepare, providerStream, reconcile, runtimeHandle } = vi.hoisted(
+  () => {
+    const prepareMock = vi.fn(async (_auth?: { mode: string; authFlow?: string }) => undefined);
+    const reconcileMock = vi.fn(async () => undefined);
+    return {
+      fetchProviderEndpoint: vi.fn(),
+      prepare: prepareMock,
+      providerStream: vi.fn(),
+      reconcile: reconcileMock,
+      runtimeHandle: {
+        provider: "test-provider",
+        modelId: "test-model",
+        plugin: {
+          reconcileLocalService: reconcileMock,
+          wrapStreamFn: ({
+            streamFn,
+            auth,
+          }: {
+            streamFn: typeof providerStream;
+            auth?: { mode: string; authFlow?: string };
+          }) => {
+            return async (...args: Parameters<typeof providerStream>) => {
+              await prepareMock(auth);
+              return streamFn(...args);
+            };
+          },
         },
       },
-    },
-  };
-});
+    };
+  },
+);
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard,
-  withTrustedEnvProxyGuardedFetchMode: vi.fn((params) => params),
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint,
 }));
 
 vi.mock("../plugins/provider-runtime.js", () => ({
@@ -62,7 +66,7 @@ vi.mock("../plugins/provider-hook-runtime.js", async (importOriginal) => {
 
 describe("provider stream lifecycle registration", () => {
   beforeEach(() => {
-    fetchWithSsrFGuard.mockReset().mockResolvedValue({
+    fetchProviderEndpoint.mockReset().mockResolvedValue({
       response: new Response("ok"),
       finalUrl: "http://127.0.0.1:19432/v1/responses",
       release: vi.fn(async () => undefined),
@@ -128,7 +132,7 @@ describe("provider stream lifecycle registration", () => {
         throw reconcileError;
       }
     });
-    fetchWithSsrFGuard.mockImplementation(async () => {
+    fetchProviderEndpoint.mockImplementation(async () => {
       events.push("provider-request");
       return {
         response: new Response("ok"),
@@ -137,10 +141,10 @@ describe("provider stream lifecycle registration", () => {
       };
     });
     providerStream.mockImplementation(async (requestModel) => {
-      const response = await buildGuardedModelFetch(requestModel)(
-        "http://127.0.0.1:19432/v1/responses",
-        { method: "POST", body: "{}" },
-      );
+      const response = await buildModelFetch(requestModel)("http://127.0.0.1:19432/v1/responses", {
+        method: "POST",
+        body: "{}",
+      });
       await response.text();
       return createAssistantMessageEventStream();
     });

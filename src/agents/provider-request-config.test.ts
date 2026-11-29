@@ -1,6 +1,6 @@
 // Verifies provider request transport config normalization and sanitization.
 import { describe, expect, it } from "vitest";
-import type { ConfiguredProviderRequest } from "../config/types.provider-request.js";
+import type { ConfiguredModelProviderRequest } from "../config/types.provider-request.js";
 import type { SecretRef } from "../config/types.secrets.js";
 import type { PluginMetadataSnapshotOwnerMaps } from "../plugins/plugin-metadata-snapshot.types.js";
 import {
@@ -16,7 +16,6 @@ import {
   sanitizeConfiguredModelProviderRequest,
   sanitizeConfiguredProviderRequest,
 } from "./provider-request-config.js";
-import { resolveProviderTransportSsrFPolicy } from "./provider-transport-fetch.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
 function buildProviderMetadataOwners(
@@ -420,6 +419,19 @@ describe("provider request config", () => {
     ).toThrow(/request\.(headers\.X-Tenant|auth\.token|tls\.cert): unresolved SecretRef/i);
   });
 
+  it("keeps the retired private-network field readable without feeding transport", () => {
+    // Published plugin readers still name this field; config validation rejects it and no
+    // request path consumes it after the provider endpoint cutover.
+    const request: ConfiguredModelProviderRequest = {
+      allowPrivateNetwork: true,
+      headers: { "X-Tenant": "acme" },
+    };
+
+    expect(sanitizeConfiguredModelProviderRequest(request)).toEqual({
+      headers: { "X-Tenant": "acme" },
+    });
+  });
+
   it("keeps model-provider transport overrides once the llm path can carry them", () => {
     expect(
       sanitizeConfiguredModelProviderRequest({
@@ -440,35 +452,6 @@ describe("provider request config", () => {
         url: "http://proxy.internal:8443",
       },
     });
-  });
-
-  it("preserves request.allowPrivateNetwork for operator-trusted LAN/overlay model bases", () => {
-    expect(sanitizeConfiguredModelProviderRequest({ allowPrivateNetwork: true })).toEqual({
-      allowPrivateNetwork: true,
-    });
-    expect(sanitizeConfiguredModelProviderRequest({ allowPrivateNetwork: false })).toEqual({
-      allowPrivateNetwork: false,
-    });
-    expect(
-      sanitizeConfiguredProviderRequest({
-        allowPrivateNetwork: true,
-      } as ConfiguredProviderRequest),
-    ).toBeUndefined();
-  });
-
-  it("merges allowPrivateNetwork with later override winning", () => {
-    expect(
-      mergeModelProviderRequestOverrides(
-        { allowPrivateNetwork: true },
-        { allowPrivateNetwork: false },
-      ),
-    ).toEqual({ allowPrivateNetwork: false });
-    expect(
-      mergeModelProviderRequestOverrides(
-        { allowPrivateNetwork: false },
-        { allowPrivateNetwork: true },
-      ),
-    ).toEqual({ allowPrivateNetwork: true });
   });
 
   it("merges configured request overrides with later entries winning", () => {
@@ -629,7 +612,7 @@ describe("provider request config", () => {
     expect(Object.getPrototypeOf(resolved ?? {})).toBeNull();
   });
 
-  it("unifies policy, capabilities, headers, base URL, and private-network posture", () => {
+  it("unifies capabilities, headers, and base URL", () => {
     const resolved = resolveProviderRequestPolicyConfig({
       provider: "openai",
       api: "openai-responses",
@@ -651,8 +634,6 @@ describe("provider request config", () => {
     });
 
     expect(resolved.baseUrl).toBe("https://api.openai.com/v1");
-    expect(resolved.allowPrivateNetwork).toBe(false);
-    expect(resolved.trustConfiguredBaseUrlOrigin).toBe(false);
     expect(resolved.capabilities.endpointClass).toBe("openai-public");
     expect(resolved.capabilities.allowsResponsesStore).toBe(true);
     expect(resolved.headers?.authorization).toBe("Bearer test-key");
@@ -698,7 +679,7 @@ describe("provider request config", () => {
       baseUrl: "https://openrouter.ai/api/v1",
       owners: undefined,
     },
-  ])("keeps $name outbound headers and SSRF policy byte-identical", (testCase) => {
+  ])("keeps $name outbound headers byte-identical", (testCase) => {
     const model = makeProviderModelFixture({
       provider: testCase.provider,
       api: testCase.api,
@@ -723,56 +704,7 @@ describe("provider request config", () => {
       ...common,
       routeFacts: getModelProviderRequestRouteFacts(preparedModel),
     });
-    const ssrfPolicy = (resolved: typeof before) =>
-      resolveProviderTransportSsrFPolicy({
-        baseUrl: testCase.baseUrl,
-        url: `${testCase.baseUrl}/responses`,
-        allowPrivateNetwork: resolved.allowPrivateNetwork,
-        trustConfiguredBaseUrlOrigin: resolved.trustConfiguredBaseUrlOrigin,
-      });
-
     expect(JSON.stringify(after.headers)).toBe(JSON.stringify(before.headers));
-    expect(JSON.stringify(ssrfPolicy(after))).toBe(JSON.stringify(ssrfPolicy(before)));
-  });
-
-  it("does not convert implicit loopback model requests into broad private-network trust", () => {
-    const resolved = resolveProviderRequestPolicyConfig({
-      provider: "local-agent-proxy",
-      api: "openai-completions",
-      baseUrl: "http://127.0.0.1:3000/v1",
-      capability: "llm",
-      transport: "stream",
-    });
-
-    expect(resolved.allowPrivateNetwork).toBe(false);
-    expect(resolved.trustConfiguredBaseUrlOrigin).toBe(true);
-  });
-
-  it("keeps explicit private-network denial for loopback model requests", () => {
-    const resolved = resolveProviderRequestPolicyConfig({
-      provider: "local-agent-proxy",
-      api: "openai-completions",
-      baseUrl: "http://127.0.0.1:3000/v1",
-      capability: "llm",
-      transport: "stream",
-      request: { allowPrivateNetwork: false },
-    });
-
-    expect(resolved.allowPrivateNetwork).toBe(false);
-    expect(resolved.trustConfiguredBaseUrlOrigin).toBe(false);
-  });
-
-  it("does not auto-allow non-loopback private model-provider hosts", () => {
-    const resolved = resolveProviderRequestPolicyConfig({
-      provider: "local-agent-proxy",
-      api: "openai-completions",
-      baseUrl: "http://192.168.1.20:3000/v1",
-      capability: "llm",
-      transport: "stream",
-    });
-
-    expect(resolved.allowPrivateNetwork).toBe(false);
-    expect(resolved.trustConfiguredBaseUrlOrigin).toBe(true);
   });
 
   it.each([
@@ -797,7 +729,7 @@ describe("provider request config", () => {
       baseUrl: "http://anthropic-proxy.lan:8080",
       expectedEndpointClass: "custom",
     },
-  ])("classifies $provider configured baseUrl as exact-origin trusted endpoint class", (entry) => {
+  ])("classifies $provider configured baseUrl endpoint class", (entry) => {
     const resolved = resolveProviderRequestPolicyConfig({
       provider: entry.provider,
       api: entry.api ?? (entry.provider === "ollama" ? "ollama" : "openai-completions"),
@@ -807,6 +739,5 @@ describe("provider request config", () => {
     });
 
     expect(resolved.capabilities.endpointClass).toBe(entry.expectedEndpointClass);
-    expect(resolved.trustConfiguredBaseUrlOrigin).toBe(true);
   });
 });

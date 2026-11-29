@@ -223,7 +223,7 @@ describe("onboard auth provider config merges", () => {
               authHeader: true,
               headers: { authorization: "stale-header" },
               request: {
-                allowPrivateNetwork: true,
+                proxy: { mode: "env-proxy" },
                 auth: { mode: "authorization-bearer", token: "stale-token" },
                 headers: { "x-stale-auth": "stale-request-header" },
               },
@@ -248,7 +248,7 @@ describe("onboard auth provider config merges", () => {
     expect(next.models?.providers?.custom?.auth).toBeUndefined();
     expect(next.models?.providers?.custom?.authHeader).toBeUndefined();
     expect(next.models?.providers?.custom?.headers).toBeUndefined();
-    expect(next.models?.providers?.custom?.request).toEqual({ allowPrivateNetwork: true });
+    expect(next.models?.providers?.custom?.request).toEqual({ proxy: { mode: "env-proxy" } });
     expect(next.models?.providers?.custom?.timeoutSeconds).toBe(900);
   });
 

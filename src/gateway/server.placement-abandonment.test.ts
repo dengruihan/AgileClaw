@@ -214,7 +214,6 @@ it.for(cases)(
             [provider.providerId]: {
               ...provider.config,
               agentRuntime: { id: "openclaw" },
-              request: { allowPrivateNetwork: true },
             },
           },
         },

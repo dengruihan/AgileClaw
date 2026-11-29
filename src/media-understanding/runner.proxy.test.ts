@@ -33,9 +33,9 @@ vi.mock("../infra/net/proxy-fetch.js", () => ({
   resolveProxyFetchFromEnv: proxyFetchMocks.resolveProxyFetchFromEnv,
 }));
 
-async function runAudio(request?: { allowPrivateNetwork: boolean }) {
+async function runAudio() {
   let seenRequest: AudioTranscriptionRequest | undefined;
-  const openai = { baseUrl: "https://audio.example/v1", apiKey: "test-key", request, models: [] };
+  const openai = { baseUrl: "https://audio.example/v1", apiKey: "test-key", models: [] };
   await withAudioFixture("openclaw-audio-proxy", async ({ ctx, media, cache }) => {
     const result = await runCapability({
       capability: "audio",
@@ -73,9 +73,5 @@ describe("runCapability proxy fetch passthrough", () => {
     await withEnvAsync({ HTTPS_PROXY: "http://proxy.test:8080" }, async () => {
       expect((await runAudio()).fetchFn).toBe(proxyFetchMocks.proxyFetch);
     });
-  });
-
-  it("passes allowPrivateNetwork to audio provider when set in providerConfig.request", async () => {
-    expect((await runAudio({ allowPrivateNetwork: true })).request?.allowPrivateNetwork).toBe(true);
   });
 });

@@ -138,7 +138,6 @@ async function startConnectProxy(upstreamBaseUrl: string): Promise<{
 async function generateLocalVideo(params: {
   baseUrl: string;
   request?: {
-    allowPrivateNetwork?: boolean;
     headers?: Record<string, string>;
     proxy?: { mode: "env-proxy" };
   };
@@ -170,7 +169,6 @@ describe("deepinfra video generation provider transport", () => {
       const result = await generateLocalVideo({
         baseUrl: `${baseUrl}/v1/openai`,
         request: {
-          allowPrivateNetwork: true,
           headers: { "X-DeepInfra-Trace": "transport-proof" },
         },
       });
@@ -202,7 +200,6 @@ describe("deepinfra video generation provider transport", () => {
         await expect(
           generateLocalVideo({
             baseUrl: `${baseUrl}/v1/openai`,
-            request: { allowPrivateNetwork: true },
           }),
         ).rejects.toThrow("DeepInfra video response: malformed video response");
         expect(requests).toHaveLength(1);
@@ -228,7 +225,6 @@ describe("deepinfra video generation provider transport", () => {
             await generateLocalVideo({
               baseUrl: `${baseUrl}/v1/openai`,
               request: {
-                allowPrivateNetwork: true,
                 proxy: { mode: "env-proxy" },
               },
             });
@@ -240,27 +236,6 @@ describe("deepinfra video generation provider transport", () => {
       } finally {
         await proxy.stop();
       }
-    });
-  });
-
-  it.each([
-    ["default", undefined],
-    ["explicit false", { allowPrivateNetwork: false }],
-  ])("blocks loopback before transport with %s private-network policy", async (_label, request) => {
-    const requests: CapturedRequest[] = [];
-    await withServer(createDeepInfraHandler(requests), async (baseUrl) => {
-      await expect(
-        generateLocalVideo({
-          baseUrl: `${baseUrl}/v1/openai`,
-          request,
-        }),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          name: "SsrFBlockedError",
-          message: expect.stringContaining("private/internal/special-use IP address"),
-        }),
-      );
-      expect(requests).toHaveLength(0);
     });
   });
 });

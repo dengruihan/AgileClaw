@@ -76,6 +76,47 @@ const LEGACY_DEFAULT_MODEL_MIGRATION = defineLegacyConfigMigration({
   },
 });
 
+function findRetiredProviderPrivateNetworkRequest(
+  requestValue: unknown,
+): Record<string, unknown> | undefined {
+  const request = getRecord(requestValue);
+  return request && Object.hasOwn(request, "allowPrivateNetwork") ? request : undefined;
+}
+
+function hasRetiredProviderPrivateNetworkOptIn(value: unknown): boolean {
+  const providers = getRecord(value);
+  if (!providers) {
+    return false;
+  }
+  return Object.values(providers).some((providerValue) =>
+    Boolean(findRetiredProviderPrivateNetworkRequest(getRecord(providerValue)?.request)),
+  );
+}
+
+/**
+ * Provider request endpoints are operator-configured; the retired private-network opt-in no
+ * longer changes transport behavior, so existing configs keep loading once the key is gone.
+ */
+function stripRetiredProviderPrivateNetworkOptIn(
+  raw: Record<string, unknown>,
+  changes: string[],
+): void {
+  const providers = getRecord(getRecord(raw.models)?.providers);
+  if (!providers) {
+    return;
+  }
+  for (const [providerId, providerValue] of Object.entries(providers)) {
+    const request = findRetiredProviderPrivateNetworkRequest(getRecord(providerValue)?.request);
+    if (!request) {
+      continue;
+    }
+    delete request.allowPrivateNetwork;
+    changes.push(
+      `Removed models.providers.${providerId}.request.allowPrivateNetwork (provider endpoints are no longer IP-policy gated).`,
+    );
+  }
+}
+
 export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS = [
   LEGACY_DEFAULT_MODEL_MIGRATION,
   defineLegacyConfigMigration({
@@ -123,6 +164,19 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS = [
       delete models.pricing;
       changes.push("Removed models.pricing (pricing now ships with the hosted model catalog).");
     },
+  }),
+  defineLegacyConfigMigration({
+    id: "models.providers.*.request.allowPrivateNetwork-retired",
+    describe: "Remove the retired provider private-network request opt-in",
+    legacyRules: [
+      {
+        path: ["models", "providers"],
+        message:
+          'models.providers.*.request.allowPrivateNetwork is retired because provider endpoints are not IP-policy gated; run "openclaw doctor --fix" to remove it.',
+        match: (value) => hasRetiredProviderPrivateNetworkOptIn(value),
+      },
+    ],
+    apply: stripRetiredProviderPrivateNetworkOptIn,
   }),
   defineLegacyConfigMigration({
     id: "models.providers.*.models.*.compat->provider-catalog",

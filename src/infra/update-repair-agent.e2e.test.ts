@@ -340,7 +340,6 @@ describe("update repair with a local model provider", () => {
                       baseUrl: `${baseUrl}/v1`,
                       apiKey: "synthetic-repair-key",
                       api: "openai-responses",
-                      request: { allowPrivateNetwork: true },
                       models: [
                         {
                           id: "repair-model",

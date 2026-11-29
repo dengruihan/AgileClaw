@@ -232,14 +232,13 @@ export async function synthesizeGoogleTtsPcmOnce(params: {
     await import("openclaw/plugin-sdk/provider-http");
   const { resolveGoogleGenerativeAiHttpRequestConfig } = await import("./http-request.js");
   const { canonicalizeGoogleProviderBase64 } = await import("./base64.js");
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveGoogleGenerativeAiHttpRequestConfig({
-      apiKey: params.apiKey,
-      baseUrl: params.baseUrl,
-      request: params.request,
-      capability: "audio",
-      transport: "http",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveGoogleGenerativeAiHttpRequestConfig({
+    apiKey: params.apiKey,
+    baseUrl: params.baseUrl,
+    request: params.request,
+    capability: "audio",
+    transport: "http",
+  });
 
   const { response: res, release } = await postJsonRequest({
     url: interactions
@@ -277,7 +276,6 @@ export async function synthesizeGoogleTtsPcmOnce(params: {
     timeoutMs: params.timeoutMs,
     fetchFn: fetch,
     pinDns: false,
-    allowPrivateNetwork,
     dispatcherPolicy,
   });
 

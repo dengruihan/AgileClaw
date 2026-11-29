@@ -10,7 +10,7 @@ import {
 } from "openclaw/plugin-sdk/llm";
 import { createProviderHttpError } from "openclaw/plugin-sdk/provider-http";
 import {
-  buildGuardedModelFetch,
+  buildModelFetch,
   buildAssistantMessage,
   createEmptyTransportUsage,
   failTransportStream,
@@ -292,7 +292,7 @@ export function createRadiusStreamFn(): StreamFunction<string, RadiusStreamOptio
           payload = replacement;
         }
         options.signal?.throwIfAborted();
-        const guardedFetch = buildGuardedModelFetch(model, options.timeoutMs, {
+        const guardedFetch = buildModelFetch(model, options.timeoutMs, {
           sanitizeSse: false,
         });
         response = await guardedFetch(`${model.baseUrl.replace(/\/+$/u, "")}/messages`, {

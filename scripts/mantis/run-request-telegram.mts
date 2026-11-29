@@ -73,7 +73,6 @@ function telegramCandidateConfig(alias: string, testerId: string, plan?: Telegra
           api: "openai-completions",
           baseUrl: "http://proof-bridge:8080/provider/v1",
           apiKey: alias,
-          request: { allowPrivateNetwork: true },
           models: [
             { id: "gpt-5.5", name: "QA mock", api: "openai-completions", contextWindow: 128000 },
           ],

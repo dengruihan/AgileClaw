@@ -2,7 +2,6 @@ import { expectExplicitVideoGenerationCapabilities } from "openclaw/plugin-sdk/p
 import type { VideoGenerationRequest } from "openclaw/plugin-sdk/video-generation";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  expectAllowPrivateNetworkPolicy,
   expectMinimaxGuardedFetchCall,
   getMinimaxProviderHttpMocks,
   installMinimaxProviderHttpMockCleanup,
@@ -174,7 +173,6 @@ describe("minimax video generation provider", () => {
     "downloads via file_id with a $name filename when status omits video_url",
     async ({ filename, expectedFileName }) => {
       const requestOverrides = {
-        allowPrivateNetwork: true,
         headers: { "X-MiniMax-Video-Policy": "enabled" },
       };
       mockVideoTask("task-456", { file_id: "file-9" });
@@ -218,16 +216,11 @@ describe("minimax video generation provider", () => {
         "https://api.minimax.io/v1/query/video_generation?task_id=task-456",
       );
       expect((statusFetch.init.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
-      expectAllowPrivateNetworkPolicy(statusFetch.options);
       const metadataFetch = expectMinimaxGuardedFetchCall(
         1,
         "https://api.minimax.io/v1/files/retrieve?file_id=file-9",
       );
       expect((metadataFetch.init.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
-      expectAllowPrivateNetworkPolicy(metadataFetch.options);
-      expectAllowPrivateNetworkPolicy(
-        expectMinimaxGuardedFetchCall(2, "https://example.com/download.mp4").options,
-      );
       expect(result.videos).toHaveLength(1);
       expect(result.videos[0]).toMatchObject({
         buffer: Buffer.from("webm-bytes"),
@@ -242,7 +235,6 @@ describe("minimax video generation provider", () => {
 
   it("retries guarded video status polling while preserving request policy", async () => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-MiniMax-Video-Policy": "enabled" },
     };
     postJsonRequestMock.mockResolvedValue({
@@ -289,13 +281,11 @@ describe("minimax video generation provider", () => {
       "https://api.minimax.io/v1/query/video_generation?task_id=task-retry",
     );
     expect((firstPoll.init.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
-    expectAllowPrivateNetworkPolicy(firstPoll.options);
     const secondPoll = expectMinimaxGuardedFetchCall(
       1,
       "https://api.minimax.io/v1/query/video_generation?task_id=task-retry",
     );
     expect((secondPoll.init.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
-    expectAllowPrivateNetworkPolicy(secondPoll.options);
     expect(result.videos).toHaveLength(1);
     expect(
       executeProviderOperationWithRetryMock.mock.calls.map(
@@ -338,7 +328,6 @@ describe("minimax video generation provider", () => {
 
   it("routes portal video generation through minimax-portal auth and HTTP config", async () => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-MiniMax-Video-Policy": "enabled" },
     };
     mockVideoTask("task-portal", { video_url: "https://example.com/portal.mp4" });
@@ -378,7 +367,6 @@ describe("minimax video generation provider", () => {
     expect(httpConfigParams.transport).toBe("http");
     expect(httpConfigParams.request).toEqual(requestOverrides);
     const postParams = mockCallArg(postJsonRequestMock);
-    expect(postParams.allowPrivateNetwork).toBe(true);
     expect((postParams.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
     expect(postParams.url).toBe("https://api.minimaxi.com/v1/video_generation");
     const statusFetch = expectMinimaxGuardedFetchCall(
@@ -386,9 +374,5 @@ describe("minimax video generation provider", () => {
       "https://api.minimaxi.com/v1/query/video_generation?task_id=task-portal",
     );
     expect((statusFetch.init.headers as Headers).get("x-minimax-video-policy")).toBe("enabled");
-    expectAllowPrivateNetworkPolicy(statusFetch.options);
-    expectAllowPrivateNetworkPolicy(
-      expectMinimaxGuardedFetchCall(1, "https://example.com/portal.mp4").options,
-    );
   });
 });

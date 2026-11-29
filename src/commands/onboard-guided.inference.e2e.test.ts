@@ -89,7 +89,6 @@ describe("guided onboarding inference composition", () => {
                 baseUrl: `${mockOpenAi.baseUrl}/v1`,
                 apiKey: "OPENAI_API_KEY",
                 api: "openai-responses",
-                request: { allowPrivateNetwork: true },
                 models: [
                   {
                     id: "gpt-5.6",

@@ -3,13 +3,10 @@
 import "openclaw/plugin-sdk/image-generation";
 import "openclaw/plugin-sdk/media-generation-runtime";
 import type { OpenClawConfig } from "openclaw/plugin-sdk/config-contracts";
-import type { AuthProfileStore } from "openclaw/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import {
-  createCodexApiKeyAuthStore,
   createCodexOAuthAuthStore,
-  createCodexTokenAuthStore,
   createMixedCodexAuthStore,
   createMixedOpenAIAuthStore,
   openAIImageConfig,
@@ -52,9 +49,6 @@ const {
     new Headers(params.headers).forEach((value, key) => headers.set(key, value));
     return {
       baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-      allowPrivateNetwork: Boolean(
-        params.allowPrivateNetwork ?? params.request?.allowPrivateNetwork,
-      ),
       headers,
       dispatcherPolicy: undefined,
     };
@@ -254,98 +248,6 @@ describe("openai image generation provider", () => {
 
   beforeEach(mockGeneratedPngResponse);
 
-  it.each(["none", "codex", "api-key"] as const)(
-    "selects an image-capable credential with SIWC first and %s configured",
-    async (additional) => {
-      vi.stubEnv("OPENAI_API_KEY", "");
-      const store: AuthProfileStore = {
-        version: 1,
-        profiles: {
-          "openai:siwc": {
-            type: "oauth",
-            provider: "openai",
-            authFlow: "chatgpt-token-sharing",
-            access: "siwc-access",
-            refresh: "siwc-refresh",
-            expires: Date.now() + 3_600_000,
-          },
-          ...(additional === "codex"
-            ? createCodexTokenAuthStore().profiles
-            : additional === "api-key"
-              ? createCodexApiKeyAuthStore().profiles
-              : {}),
-        },
-      };
-      const realAuth = await vi.importActual<
-        typeof import("openclaw/plugin-sdk/provider-auth-runtime")
-      >("openclaw/plugin-sdk/provider-auth-runtime");
-      resolveApiKeyForProviderMock.mockImplementation((params) =>
-        realAuth.resolveApiKeyForProvider({ ...params, provider: "openai", store }),
-      );
-      if (additional === "api-key") {
-        mockGeneratedPngResponse();
-      } else {
-        mockCodexImageStream();
-      }
-      const request = generateOpenAIImage("Draw an avatar", {
-        authStore: store,
-        cfg: { auth: { order: { openai: Object.keys(store.profiles) } } },
-      });
-      if (additional === "none") {
-        await expect(request).rejects.toThrow("OpenAI API key or Codex OAuth missing");
-        expect(postJsonRequestMock).not.toHaveBeenCalled();
-        expect(postMultipartRequestMock).not.toHaveBeenCalled();
-        return;
-      }
-      expect((await request).images).toHaveLength(1);
-      const call = jsonRequestCall();
-      expect(new Headers(call.headers).get("authorization")).toBe(
-        `Bearer ${additional === "codex" ? "codex-token" : "codex-api-key"}`,
-      );
-      expect(call.url).toBe(
-        additional === "codex"
-          ? "https://chatgpt.com/backend-api/codex/responses"
-          : "https://api.openai.com/v1/images/generations",
-      );
-    },
-  );
-
-  it.each([false, true])(
-    "sets private-network permission from browser opt-in: %s",
-    async (allow) => {
-      const cfg = openAIImageConfig({
-        baseUrl: "http://127.0.0.1:44080/v1",
-        ...(allow ? { apiKey: "local-noauth" } : {}),
-      });
-      if (allow) {
-        cfg.browser = { ssrfPolicy: { dangerouslyAllowPrivateNetwork: true } };
-      }
-      const result = await generateOpenAIImage("Private endpoint", {
-        cfg,
-        ssrfPolicy: { allowRfc2544BenchmarkRange: true },
-      });
-      expect(jsonRequestCall()).toMatchObject({
-        url: "http://127.0.0.1:44080/v1/images/generations",
-        allowPrivateNetwork: allow,
-        ssrfPolicy: { allowRfc2544BenchmarkRange: true },
-      });
-      expect(result.images).toHaveLength(1);
-    },
-  );
-
-  it("allows loopback for the synthetic mock-openai provider", async () => {
-    await provider.generateImage({
-      provider: "mock-openai",
-      model: "gpt-image-2",
-      prompt: "QA lighthouse",
-      cfg: openAIImageConfig({ baseUrl: "http://127.0.0.1:44080/v1" }),
-    });
-    expect(jsonRequestCall()).toMatchObject({
-      url: "http://127.0.0.1:44080/v1/images/generations",
-      allowPrivateNetwork: true,
-    });
-  });
-
   it("uses a model-specific QA image endpoint without changing the text provider route", async () => {
     mockGeneratedPngResponse();
     vi.stubEnv("OPENCLAW_QA_ALLOW_LOCAL_IMAGE_PROVIDER", "1");
@@ -378,7 +280,6 @@ describe("openai image generation provider", () => {
 
     expect(httpConfigCall().baseUrl).toBe("http://127.0.0.1:44080/v1");
     expect(jsonRequestCall().url).toBe("http://127.0.0.1:44080/v1/images/generations");
-    expect(jsonRequestCall().allowPrivateNetwork).toBe(true);
   });
 
   it("serializes a direct JPEG generation request and decodes its image", async () => {
@@ -591,7 +492,7 @@ describe("openai image generation provider", () => {
     expect(result.model).toBe("gpt-image-1.5");
   });
 
-  it("serializes multipart edits with reference names, geometry, output options, and SSRF policy", async () => {
+  it("serializes multipart edits with reference names, geometry, and output options", async () => {
     const result = await generateOpenAIImage("Edit as WebP", {
       model: "gpt-image-2-2026-04-21",
       count: 2,
@@ -616,8 +517,6 @@ describe("openai image generation provider", () => {
     const request = multipartRequestCall();
     expect(request).toMatchObject({
       url: "http://127.0.0.1:44080/v1/images/edits",
-      allowPrivateNetwork: false,
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
       dispatcherPolicy: undefined,
       fetchFn: fetch,
     });
@@ -708,14 +607,12 @@ describe("openai image generation provider", () => {
         baseUrl: "https://api.openai.com/v1",
         api: "openai-responses",
         headers: { "X-Test-OpenAI": "direct" },
-        request: { allowPrivateNetwork: true },
       }),
       authStore: createCodexOAuthAuthStore(),
     });
     expect(resolveApiKeyForProviderMock).toHaveBeenCalledOnce();
     expect(httpConfigCall()).toMatchObject({
       api: "openai-responses",
-      request: { allowPrivateNetwork: true },
     });
     expect(jsonRequestCall().url).toBe("https://api.openai.com/v1/images/generations");
     expect(jsonRequestCall().headers?.get("X-Test-OpenAI")).toBe("direct");
@@ -861,20 +758,14 @@ describe("openai image generation provider", () => {
         cfg: openAIImageConfig({
           baseUrl: "http://127.0.0.1:44220/backend-api/codex",
           api: "openai-chatgpt-responses",
-          request: { allowPrivateNetwork: true },
         }),
         authStore: createCodexOAuthAuthStore(),
         ssrfPolicy: { allowRfc2544BenchmarkRange: true },
         outputFormat: "png",
         providerOptions: { openai: { background: "transparent", outputCompression: 55 } },
       });
-      expect(sanitizeConfiguredModelProviderRequestMock).toHaveBeenCalledWith({
-        allowPrivateNetwork: true,
-      });
       expect(jsonRequestCall()).toMatchObject({
         url: "http://127.0.0.1:44220/backend-api/codex/responses",
-        allowPrivateNetwork: true,
-        ssrfPolicy: { allowRfc2544BenchmarkRange: true },
       });
       expect(jsonRequestCall().body).toHaveProperty("tools", [
         {

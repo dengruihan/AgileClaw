@@ -11,7 +11,7 @@ const NVIDIA_FEATURED_MODELS_URL =
   "https://assets.ngc.nvidia.com/products/api-catalog/featured-models.json";
 
 const ssrfRuntimeMocks = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
   ssrfPolicyFromHttpBaseUrlAllowedHostname: vi.fn((baseUrl: string) => ({
     allowedHostnames: [new URL(baseUrl).hostname],
   })),
@@ -25,14 +25,14 @@ type RegisteredModelCatalogProvider = Parameters<
 
 afterEach(() => {
   clearLiveCatalogCacheForTests();
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockReset();
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockReset();
   ssrfRuntimeMocks.ssrfPolicyFromHttpBaseUrlAllowedHostname.mockClear();
 });
 
 function mockFeaturedCatalogResponse(payload: unknown, status = 200) {
   const featured =
     (payload as { "featured-models"?: Array<{ model: string }> })["featured-models"] ?? [];
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockImplementation(async ({ url }: { url: string }) => ({
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockImplementation(async ({ url }: { url: string }) => ({
     response: Response.json(
       url === NVIDIA_FEATURED_MODELS_URL
         ? payload
@@ -92,7 +92,7 @@ describe("nvidia provider hooks", () => {
           },
         ],
       });
-      for (const [request] of ssrfRuntimeMocks.fetchWithSsrFGuard.mock.calls) {
+      for (const [request] of ssrfRuntimeMocks.fetchProviderEndpoint.mock.calls) {
         expect(new Headers(request.init.headers).has("authorization")).toBe(false);
       }
     },

@@ -186,7 +186,6 @@ describe("minimax image-generation provider", () => {
     });
     const resolveHttpConfig = vi.spyOn(providerHttp, "resolveProviderHttpRequestConfig");
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-MiniMax-Image-Policy": "enabled" },
     };
 
@@ -223,7 +222,6 @@ describe("minimax image-generation provider", () => {
     );
     const request = postJsonRequest.mock.calls[0]?.[0];
     expect(request?.url).toBe("https://api.minimaxi.com/v1/image_generation");
-    expect(request?.allowPrivateNetwork).toBe(true);
     expect(new Headers(request?.headers).get("x-minimax-image-policy")).toBe("enabled");
   });
 

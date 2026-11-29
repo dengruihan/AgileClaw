@@ -7,7 +7,7 @@ const NVIDIA_FEATURED_MODELS_URL =
 const NVIDIA_MODELS_URL = "https://integrate.api.nvidia.com/v1/models";
 
 const ssrfRuntimeMocks = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
   ssrfPolicyFromHttpBaseUrlAllowedHostname: vi.fn((baseUrl: string) => ({
     allowedHostnames: [new URL(baseUrl).hostname],
   })),
@@ -22,7 +22,7 @@ const catalogResponses = new Map<
 
 afterEach(() => {
   clearLiveCatalogCacheForTests();
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockReset();
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockReset();
   ssrfRuntimeMocks.ssrfPolicyFromHttpBaseUrlAllowedHostname.mockClear();
   catalogResponses.clear();
 });
@@ -49,7 +49,7 @@ function mockFeaturedCatalogResponse(payload: unknown, status = 200, inventoryId
     });
     catalogResponses.set(url, responses);
   }
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockImplementation(async ({ url }: { url: string }) => {
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockImplementation(async ({ url }: { url: string }) => {
     const response = catalogResponses.get(url)?.shift();
     if (!response) {
       throw new Error(`Unexpected catalog request: ${url}`);
@@ -65,7 +65,7 @@ function mockInventoryAndFeatured(params: {
   inventoryStatus?: number;
   featuredStatus?: number;
 }) {
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockImplementation(async ({ url }: { url: string }) => ({
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockImplementation(async ({ url }: { url: string }) => ({
     response:
       url === NVIDIA_MODELS_URL
         ? Response.json(
@@ -244,19 +244,16 @@ describe("nvidia provider catalog", () => {
       maxTokens: 8192,
       compat: { requiresStringContent: true },
     });
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).toHaveBeenCalledWith({
-      auditContext: "nvidia-featured-model-catalog",
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).toHaveBeenCalledWith({
       init: { headers: expect.any(Headers) },
-      lookupFn: expect.any(Function),
-      policy: { allowedHostnames: ["assets.ngc.nvidia.com"] },
+      requireHttps: true,
       signal: expect.any(AbortSignal),
       timeoutMs: expect.any(Number),
       url: NVIDIA_FEATURED_MODELS_URL,
-      requireHttps: true,
     });
     // getCachedLiveProviderModelRows forwards the budget remaining after elapsed
     // time, so only the bound is stable; pinning 10_000 fails once a millisecond passes.
-    const guardedRequest = ssrfRuntimeMocks.fetchWithSsrFGuard.mock.calls.find(
+    const guardedRequest = ssrfRuntimeMocks.fetchProviderEndpoint.mock.calls.find(
       ([request]) => request.url === NVIDIA_FEATURED_MODELS_URL,
     )?.[0];
     expect(guardedRequest?.timeoutMs).toBeGreaterThan(0);
@@ -377,7 +374,7 @@ describe("nvidia provider catalog", () => {
     expect(second.models).toMatchObject([
       { id: "z-ai/glm-5.2", name: "Updated GLM 5.2", contextWindow: 262144 },
     ]);
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).toHaveBeenCalledTimes(3);
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).toHaveBeenCalledTimes(3);
   });
 
   it("applies bundled Ultra defaults when featured catalog returns Ultra", async () => {

@@ -1,5 +1,5 @@
 // Inworld voice list timeout proof.
-// fetchWithSsrFGuard treats a vi.fn fetch stub as hermetic (no DNS pinning, no
+// fetchProviderEndpoint treats a vi.fn fetch stub as hermetic (no DNS pinning, no
 // dispatcher) and passes its timeout abort signal via init.signal, so a
 // never-resolving signal-honoring stub plus fake timers exercises the real
 // abort path with no live sockets or wall-clock bounds to flake on loaded CI.

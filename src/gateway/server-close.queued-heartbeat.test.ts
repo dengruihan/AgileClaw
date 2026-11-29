@@ -23,7 +23,6 @@ const createGatewayCloseTestDeps = createGatewayCloseTestDepsFactory({
   disposeAllBundleLspRuntimes: async () => {},
   drainRetainedEmbeddingProviders: async () => {},
   stopGmailWatcher: async () => {},
-  closeProviderTransportDispatcherPool: async () => {},
 });
 
 afterEach(() => vi.useRealTimers());

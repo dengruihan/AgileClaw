@@ -5,7 +5,7 @@ import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
 const resolveFirstGithubTokenMock = vi.hoisted(() => vi.fn());
 const resolveCopilotRuntimeAuthMock = vi.hoisted(() => vi.fn());
 const resolveConfiguredSecretInputStringMock = vi.hoisted(() => vi.fn());
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("./auth.js", () => ({
   resolveFirstGithubToken: resolveFirstGithubTokenMock,
@@ -20,8 +20,11 @@ vi.mock("./runtime-auth.js", () => ({
   resolveCopilotRuntimeAuth: resolveCopilotRuntimeAuthMock,
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async () => ({
+  ...(await vi.importActual<typeof import("openclaw/plugin-sdk/ssrf-runtime")>(
+    "openclaw/plugin-sdk/ssrf-runtime",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import { cancelTrackedTextResponse } from "../test-support/streaming-error-response.js";
@@ -63,7 +66,7 @@ function mockDiscoveryResponse(spec: {
           headers: { "Content-Type": "application/json" },
         })
       : new Response(spec.text ?? "", { status });
-  fetchWithSsrFGuardMock.mockImplementationOnce(async () => ({
+  fetchProviderEndpointMock.mockImplementationOnce(async () => ({
     response,
     release: vi.fn(async () => {}),
   }));
@@ -90,7 +93,7 @@ function firstCopilotRuntimeAuthRequest() {
 }
 
 function firstDiscoveryRequest() {
-  const [call] = fetchWithSsrFGuardMock.mock.calls;
+  const [call] = fetchProviderEndpointMock.mock.calls;
   if (!call) {
     throw new Error("expected GitHub Copilot discovery request");
   }
@@ -124,7 +127,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
     resolveConfiguredSecretInputStringMock.mockReset();
     resolveFirstGithubTokenMock.mockReset();
     resolveCopilotRuntimeAuthMock.mockReset();
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
   });
 
   it("registers the expected adapter metadata", () => {
@@ -215,7 +218,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
     );
     expect(resolveFirstGithubTokenMock).not.toHaveBeenCalled();
     expect(resolveCopilotRuntimeAuthMock).not.toHaveBeenCalled();
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     mockDiscoveryResponse({
       ok: true,
       json: buildModelsResponse([
@@ -265,7 +268,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
   });
 
   it("wraps invalid discovery JSON as a setup error", async () => {
-    fetchWithSsrFGuardMock.mockImplementationOnce(async () => ({
+    fetchProviderEndpointMock.mockImplementationOnce(async () => ({
       response: new Response("not-valid-json{{{", {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -284,7 +287,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
       headers: { "content-type": "text/plain" },
     });
     const textSpy = vi.spyOn(tracked.response, "text").mockRejectedValue(new Error("unbounded"));
-    fetchWithSsrFGuardMock.mockImplementationOnce(async () => ({
+    fetchProviderEndpointMock.mockImplementationOnce(async () => ({
       response: tracked.response,
       release: vi.fn(async () => {}),
     }));
@@ -456,7 +459,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
 
     expect(resolveFirstGithubTokenMock).not.toHaveBeenCalled();
     expect(resolveCopilotRuntimeAuthMock).not.toHaveBeenCalled();
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it("does not exchange auth, discover models, or embed after an unavailable owner credential", async () => {
@@ -473,7 +476,7 @@ describe("githubCopilotMemoryEmbeddingProviderAdapter", () => {
     ).rejects.toThrow("github-copilot:github.tokenRef is unresolved");
 
     expect(resolveCopilotRuntimeAuthMock).not.toHaveBeenCalled();
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

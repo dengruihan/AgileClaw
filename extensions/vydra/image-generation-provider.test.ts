@@ -71,13 +71,14 @@ describe("vydra image-generation provider", () => {
     );
   });
 
-  it("passes request SSRF policy through image creation, polling, and download", async () => {
+  it("keeps provider credentials on the configured endpoint and guards result downloads", async () => {
     const fetchMock = stubFetch(
       jsonResponse({ jobId: "job-123", status: "queued" }),
       jsonResponse({
         jobId: "job-123",
         status: "completed",
-        resultUrls: ["https://198.18.0.11/generated/test.png"],
+        // Result URLs are provider output, so they keep the default SSRF policy.
+        resultUrls: ["https://cdn.vydra.example/generated/test.png"],
       }),
       binaryResponse("png-data", "image/png"),
     );
@@ -94,7 +95,6 @@ describe("vydra image-generation provider", () => {
           },
         },
       },
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
     });
     const createCall = fetchCall(fetchMock);
     expect(createCall[0]).toBe("https://198.18.0.10/api/v1/models/grok-imagine");
@@ -105,7 +105,7 @@ describe("vydra image-generation provider", () => {
     expect(pollCall[1].method).toBe("GET");
     expect(new Headers(pollCall[1].headers).get("x-vydra-policy")).toBe("cross-origin");
     const downloadCall = fetchCall(fetchMock, 2);
-    expect(downloadCall[0]).toBe("https://198.18.0.11/generated/test.png");
+    expect(downloadCall[0]).toBe("https://cdn.vydra.example/generated/test.png");
     const downloadHeaders = new Headers(downloadCall[1].headers);
     expect(downloadHeaders.get("authorization")).toBeNull();
     expect(downloadHeaders.get("x-vydra-policy")).toBeNull();

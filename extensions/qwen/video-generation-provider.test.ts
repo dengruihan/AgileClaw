@@ -89,7 +89,6 @@ function expectPostJsonRequest(
   expect(request.timeoutMs).toBeLessThanOrEqual(120_000);
   expect(request.timeoutMs).toBeGreaterThanOrEqual(120_000 - expected.elapsedMs);
   expect(request.fetchFn).toBe(globalThis.fetch);
-  expect(request.allowPrivateNetwork).toBe(false);
   expect(request.dispatcherPolicy).toBeUndefined();
   expect(request.headers).toBeInstanceOf(Headers);
   expect(Array.from((request.headers as Headers).entries())).toEqual([

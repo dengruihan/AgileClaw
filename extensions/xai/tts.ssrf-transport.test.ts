@@ -1,4 +1,3 @@
-import { SsrFBlockedError } from "openclaw/plugin-sdk/ssrf-runtime";
 import { withServer } from "openclaw/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { listXaiTtsVoices, xaiTTS } from "./tts.js";
@@ -28,7 +27,7 @@ const operations = [
   },
 ];
 
-describe.each(operations)("xAI $name guarded transport", (operation) => {
+describe.each(operations)("xAI $name provider endpoint transport", (operation) => {
   it("reaches the configured private origin", async () => {
     const requests: Array<{ method?: string; url?: string; authorization?: string }> = [];
     await withServer(
@@ -46,34 +45,6 @@ describe.each(operations)("xAI $name guarded transport", (operation) => {
         expect(requests).toEqual([
           { method: operation.method, url: operation.path, authorization: "Bearer test-key" },
         ]);
-      },
-    );
-  });
-
-  it("rejects a different private origin before contacting it", async () => {
-    let sourceRequests = 0;
-    let targetRequests = 0;
-    await withServer(
-      (_request, response) => {
-        targetRequests += 1;
-        response.writeHead(200, { "content-type": operation.contentType });
-        response.end(operation.body);
-      },
-      async (target) => {
-        await withServer(
-          (_request, response) => {
-            sourceRequests += 1;
-            response.writeHead(302, { location: `${target}${operation.path}` });
-            response.end();
-          },
-          async (origin) => {
-            await expect(operation.request(`${origin}/v1`)).rejects.toBeInstanceOf(
-              SsrFBlockedError,
-            );
-            expect(sourceRequests).toBe(1);
-            expect(targetRequests).toBe(0);
-          },
-        );
       },
     );
   });

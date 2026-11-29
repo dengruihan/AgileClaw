@@ -308,7 +308,6 @@ async function fetchDashscopeGuardedResponse(params: {
   bodyReadOptions: ReturnType<typeof createDashscopeBodyReadOptions>;
   failureLabel: string;
   fetchFn: typeof fetch;
-  allowPrivateNetwork?: boolean;
   dispatcherPolicy?: Parameters<typeof postJsonRequest>[0]["dispatcherPolicy"];
 }) {
   const retryController = new AbortController();
@@ -344,7 +343,7 @@ async function fetchDashscopeGuardedResponse(params: {
           timeoutMs,
           params.fetchFn,
           {
-            ...(params.allowPrivateNetwork ? { ssrfPolicy: { allowPrivateNetwork: true } } : {}),
+            ...(params.stage === "download" ? { resultUrl: true } : {}),
             ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
           },
         );
@@ -384,6 +383,7 @@ export async function pollDashscopeVideoTaskUntilComplete(params: {
   deadline?: ProviderOperationDeadline;
   fetchFn: typeof fetch;
   baseUrl: string;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
   dispatcherPolicy?: Parameters<typeof postJsonRequest>[0]["dispatcherPolicy"];
   defaultTimeoutMs?: number;
@@ -409,7 +409,6 @@ export async function pollDashscopeVideoTaskUntilComplete(params: {
       bodyReadOptions,
       failureLabel: `${params.providerLabel} video-generation task poll failed`,
       fetchFn: params.fetchFn,
-      allowPrivateNetwork: params.allowPrivateNetwork,
       dispatcherPolicy: params.dispatcherPolicy,
     });
     let payload: DashscopeVideoGenerationResponse;
@@ -464,6 +463,7 @@ export async function runDashscopeVideoGenerationTask(params: {
   baseUrl: string;
   timeoutMs?: number;
   fetchFn: typeof fetch;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
   dispatcherPolicy?: Parameters<typeof postJsonRequest>[0]["dispatcherPolicy"];
   defaultTimeoutMs?: number;
@@ -499,7 +499,6 @@ export async function runDashscopeVideoGenerationTask(params: {
     },
     timeoutMs: resolveProviderOperationTimeoutMs({ deadline, defaultTimeoutMs }),
     fetchFn: params.fetchFn,
-    allowPrivateNetwork: params.allowPrivateNetwork,
     dispatcherPolicy: params.dispatcherPolicy,
   });
 
@@ -529,7 +528,6 @@ export async function runDashscopeVideoGenerationTask(params: {
     headers: params.headers,
     fetchFn: params.fetchFn,
     baseUrl: params.baseUrl,
-    allowPrivateNetwork: params.allowPrivateNetwork,
     dispatcherPolicy: params.dispatcherPolicy,
     defaultTimeoutMs,
   });
@@ -542,7 +540,6 @@ export async function runDashscopeVideoGenerationTask(params: {
     urls,
     deadline,
     fetchFn: params.fetchFn,
-    allowPrivateNetwork: params.allowPrivateNetwork,
     dispatcherPolicy: params.dispatcherPolicy,
     defaultTimeoutMs,
     maxBytes: resolveGeneratedMediaMaxBytes(params.req.cfg, "video"),
@@ -584,6 +581,7 @@ export async function downloadDashscopeGeneratedVideos(params: {
   timeoutMs?: ProviderOperationTimeoutMs;
   deadline?: ProviderOperationDeadline;
   fetchFn: typeof fetch;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
   dispatcherPolicy?: Parameters<typeof postJsonRequest>[0]["dispatcherPolicy"];
   defaultTimeoutMs?: number;
@@ -620,7 +618,6 @@ export async function downloadDashscopeGeneratedVideos(params: {
       bodyReadOptions,
       failureLabel: `${params.providerLabel} generated video download failed`,
       fetchFn: params.fetchFn,
-      allowPrivateNetwork: params.allowPrivateNetwork,
       dispatcherPolicy: params.dispatcherPolicy,
     });
     let buffer: Buffer;

@@ -8,7 +8,6 @@ function downloadVideo(fetchFn: typeof fetch) {
     defaultTimeoutMs: 5_000,
     fetchFn,
     maxBytes: 10 * 1024 * 1024,
-    allowPrivateNetwork: false,
   });
 }
 
@@ -41,13 +40,21 @@ describe("downloadXaiVideo", () => {
         response.write('{"error":"still streaming');
       },
       async (baseUrl) => {
+        // Result downloads keep the default SSRF policy, so the public hostname
+        // clears the hostname check while the local server keeps the real socket.
         await expect(
           downloadXaiVideo({
-            url: `${baseUrl}/generated.mp4`,
+            url: "https://cdn.xai.example/generated.mp4",
             defaultTimeoutMs: 5_000,
-            fetchFn: fetch,
+            // A mocked fetch keeps the guard hermetic (no DNS) while the local
+            // server still provides a real socket for the close assertion.
+            fetchFn: vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+              const { dispatcher: _dispatcher, ...rest } = (init ?? {}) as RequestInit & {
+                dispatcher?: unknown;
+              };
+              return await fetch(`${baseUrl}/generated.mp4`, rest);
+            }),
             maxBytes: 10 * 1024 * 1024,
-            allowPrivateNetwork: true,
           }),
         ).rejects.toThrow("xAI generated video download: malformed video response");
 

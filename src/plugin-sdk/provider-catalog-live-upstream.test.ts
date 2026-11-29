@@ -53,7 +53,6 @@ describe("shared upstream provider metadata catalogs", () => {
       url: endpoint,
       requireHttps: true,
       timeoutMs: 15_000,
-      auditContext: "upstream-provider-catalog-discovery",
     });
     expect(
       new Headers(fetchGuard.mock.calls[0]?.[0].init?.headers).get("authorization"),

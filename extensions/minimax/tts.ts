@@ -59,8 +59,7 @@ export async function minimaxTTS(params: {
   const safeTimeoutMs = resolveTimerTimeoutMs(timeoutMs, 1);
   const { assertOkOrThrowProviderError, readProviderJsonObjectResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
   const { assertMinimaxBaseResp, normalizeMinimaxHexAudio } =
     await import("./media-provider-runtime.js");
 
@@ -68,7 +67,7 @@ export async function minimaxTTS(params: {
   const timeout = setTimeout(() => controller.abort(), safeTimeoutMs);
 
   try {
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${baseUrl}/v1/t2a_v2`,
       init: {
         method: "POST",
@@ -95,8 +94,6 @@ export async function minimaxTTS(params: {
         signal: controller.signal,
       },
       timeoutMs: safeTimeoutMs,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(baseUrl),
-      auditContext: "minimax.tts",
     });
     try {
       await assertOkOrThrowProviderError(response, "MiniMax TTS API error");

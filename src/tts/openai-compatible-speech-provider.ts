@@ -163,7 +163,7 @@ export function createOpenAiCompatibleSpeechProvider<
       return normalized;
     }
     const canonical = trimTrailingBaseUrl(options.defaultBaseUrl, options.defaultBaseUrl);
-    // Hosted aliases share the canonical endpoint and its SSRF policy.
+    // Hosted aliases share the canonical endpoint and its transport policy.
     const aliases = [canonical, ...(policy.aliases ?? [])];
     return !policy.allowCustom ||
       aliases.some((entry) => trimTrailingBaseUrl(entry, canonical) === normalized)
@@ -298,10 +298,9 @@ export function createOpenAiCompatibleSpeechProvider<
         readProviderBinaryResponse,
         resolveProviderHttpRequestConfig,
       } = await import("../plugin-sdk/provider-http.js");
-      const { allowPrivateNetwork, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+      const { headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
         baseUrl,
         defaultBaseUrl: options.defaultBaseUrl,
-        allowPrivateNetwork: false,
         defaultHeaders: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
@@ -327,7 +326,6 @@ export function createOpenAiCompatibleSpeechProvider<
         },
         timeoutMs: req.timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
 

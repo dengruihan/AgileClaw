@@ -7,10 +7,10 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readResponseWithLimit } from "../http-body.js";
 import {
   fetchConfiguredLocalOriginWithSsrFGuard,
+  fetchProviderEndpoint,
   fetchWithSsrFGuard,
   type GuardedFetchOptions,
 } from "./fetch-guard.js";
-import { PinnedDispatcherPool } from "./pinned-dispatcher-pool.js";
 import type { DispatcherAwareRequestInit } from "./runtime-fetch.js";
 import {
   ensureGlobalUndiciStreamTimeouts,
@@ -733,6 +733,54 @@ describe("proxy routing and trust", () => {
   });
 });
 
+describe("provider endpoint configured local-origin routing", () => {
+  it.each([
+    { mode: "gateway-only", noProxy: "127.0.0.1", routing: "direct" },
+    { mode: "proxy", noProxy: "", routing: "proxy" },
+    { mode: "block", noProxy: "", routing: "blocked" },
+  ])("keeps $mode loopbackMode routing for configured provider origins", async (testCase) => {
+    managedProxy(testCase.mode);
+    vi.stubEnv("NO_PROXY", testCase.noProxy);
+    vi.stubEnv("no_proxy", testCase.noProxy);
+    const fetchImpl = fetchStub();
+    const request = () =>
+      fetchProviderEndpoint({
+        url: `${localBase}/api/embed`,
+        configuredLocalOriginBaseUrl: localBase,
+        fetchImpl,
+      });
+
+    if (testCase.routing === "blocked") {
+      await expect(request()).rejects.toThrow("blocked by proxy.loopbackMode");
+      expect(fetchImpl).not.toHaveBeenCalled();
+      return;
+    }
+
+    const result = await request();
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    await result.release();
+    expect(envHttpProxyAgentCtor).toHaveBeenCalledTimes(testCase.routing === "proxy" ? 1 : 0);
+  });
+
+  it("proxies a configured loopback origin under proxy mode despite ambient NO_PROXY", async () => {
+    managedProxy("proxy");
+    vi.stubEnv("NO_PROXY", "127.0.0.1");
+    vi.stubEnv("no_proxy", "127.0.0.1");
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: DispatcherAwareRequestInit) =>
+      dispatchAttached(input, init),
+    );
+
+    const result = await fetchProviderEndpoint({
+      url: `${localBase}/api/embed`,
+      configuredLocalOriginBaseUrl: localBase,
+      fetchImpl,
+    });
+    await result.release();
+
+    expectDispatch(proxyAgentCtor, "http://127.0.0.1:11434", "/api/embed", "GET");
+  });
+});
+
 describe("configured local-origin bypass", () => {
   it.each([
     { mode: "", routing: "direct" },
@@ -883,25 +931,20 @@ describe("configured local-origin bypass", () => {
 });
 
 describe("request lifecycle", () => {
-  it("blocks a private DNS rebind before consulting a warm dispatcher", async () => {
+  it("blocks a private DNS rebind on a repeated request", async () => {
     installRuntime();
-    const pool = new PinnedDispatcherPool({ maxEntries: 2, idleTtlMs: 60_000 });
     const lookupFn = vi
       .fn()
       .mockResolvedValueOnce([publicAddress])
       .mockResolvedValueOnce([{ address: "127.0.0.1", family: 4 }]);
     const fetchImpl = fetchStub();
-    try {
-      const first = await guardedRequest(fetchImpl, { lookupFn, dispatcherPool: pool });
-      await first.release();
-      await expect(guardedRequest(fetchImpl, { lookupFn, dispatcherPool: pool })).rejects.toThrow(
-        /private|internal|blocked/i,
-      );
-      expect(fetchImpl).toHaveBeenCalledOnce();
-      expect(agentCtor).toHaveBeenCalledOnce();
-    } finally {
-      await pool.closeAll();
-    }
+    const first = await guardedRequest(fetchImpl, { lookupFn });
+    await first.release();
+    await expect(guardedRequest(fetchImpl, { lookupFn })).rejects.toThrow(
+      /private|internal|blocked/i,
+    );
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(agentCtor).toHaveBeenCalledOnce();
   });
 
   it("inherits the global stream timeout and checks authority after DNS", async () => {

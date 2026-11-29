@@ -5,6 +5,7 @@ import {
 } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { normalizeOpenRouterModelReasoning } from "openclaw/plugin-sdk/provider-catalog-shared";
 import {
+  fetchProviderEndpoint,
   normalizeBaseUrl,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
@@ -13,10 +14,6 @@ import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
 } from "openclaw/plugin-sdk/provider-model-shared";
-import {
-  fetchWithSsrFGuard,
-  ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   asPositiveSafeInteger,
@@ -78,21 +75,6 @@ export function resolveOpenRouterApiBaseUrl(baseUrl: string | undefined): string
     throw new Error("Invalid OpenRouter API base URL");
   }
   return normalized;
-}
-
-export function resolveOpenRouterSsrfPolicy(
-  requestConfig: Pick<
-    ReturnType<typeof resolveProviderHttpRequestConfig>,
-    "baseUrl" | "allowPrivateNetwork"
-  >,
-  request?: ModelProviderConfig["request"],
-) {
-  // Explicit deny must override the configured-origin trust used by normal proxy requests.
-  return requestConfig.allowPrivateNetwork
-    ? { allowPrivateNetwork: true }
-    : request?.allowPrivateNetwork === false
-      ? {}
-      : ssrfPolicyFromHttpBaseUrlAllowedOrigin(requestConfig.baseUrl);
 }
 
 export function isOpenRouterProxyReasoningUnsupportedModel(modelId: string | undefined): boolean {
@@ -232,7 +214,7 @@ export async function buildOpenrouterLiveProvider(params: {
     apiKey: params.apiKey,
     discoveryApiKey: params.discoveryApiKey,
     fetchGuard: async (fetchParams) =>
-      await (params.fetchGuard ?? fetchWithSsrFGuard)({
+      await (params.fetchGuard ?? fetchProviderEndpoint)({
         ...fetchParams,
         ...(requestConfig.dispatcherPolicy
           ? { dispatcherPolicy: requestConfig.dispatcherPolicy }
@@ -240,8 +222,6 @@ export async function buildOpenrouterLiveProvider(params: {
       }),
     signal: params.signal,
     ttlMs: OPENROUTER_MODELS_CACHE_TTL_MS,
-    auditContext: "openrouter-model-discovery",
-    policy: resolveOpenRouterSsrfPolicy(requestConfig, params.request),
     // Destination and request policy isolate cached rows between proxy tenants and auth overrides.
     cacheKeyParts: [
       "openrouter",

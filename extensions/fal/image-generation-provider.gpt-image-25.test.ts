@@ -6,8 +6,10 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
+// Generation posts use the provider endpoint transport; result downloads stay guarded.
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: fetchWithSsrFGuardMock,
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -105,8 +107,6 @@ describe("fal GPT Image 2.5", () => {
       expect(request.url).toBe(
         `https://fal.run/${mode === "generate" ? model : model.replace("/text-to-image", "/edit")}`,
       );
-      expect(request.auditContext).toBe("fal-image-generate");
-      expect(request.policy).toBeUndefined();
       expect(request.init.method).toBe("POST");
       const headers = new Headers(request.init.headers);
       expect(headers.get("authorization")).toBe("Key fal-test-key");

@@ -581,7 +581,7 @@ describe("provider model route adapter", () => {
 
   it.each([
     ["provider headers", { headers: { "x-route": "custom" } }, {}],
-    ["provider request", { request: { allowPrivateNetwork: true } }, {}],
+    ["provider request", { request: { proxy: { mode: "env-proxy" } } }, {}],
     ["provider local service", { localService: { command: "/custom-provider" } }, {}],
     ["provider auth header", { authHeader: false }, {}],
     ["model headers", {}, { headers: { "x-model-route": "custom" } }],

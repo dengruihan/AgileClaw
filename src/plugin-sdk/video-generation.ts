@@ -101,20 +101,19 @@ export function buildDashscopeVideoGenerationProvider(
       }
 
       const requestBaseUrl = resolveRequestBaseUrl(providerConfig?.baseUrl);
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: requestBaseUrl,
-          defaultBaseUrl: options.defaultBaseUrl,
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-            "Content-Type": "application/json",
-            "X-DashScope-Async": "enable",
-          },
-          provider: options.providerId,
-          capability: "video",
-          transport: "http",
-          request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: requestBaseUrl,
+        defaultBaseUrl: options.defaultBaseUrl,
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+          "Content-Type": "application/json",
+          "X-DashScope-Async": "enable",
+        },
+        provider: options.providerId,
+        capability: "video",
+        transport: "http",
+        request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
+      });
       const aigcBaseUrl = resolveAigcBaseUrl(baseUrl);
 
       return await runDashscopeVideoGenerationTask({
@@ -126,7 +125,6 @@ export function buildDashscopeVideoGenerationProvider(
         baseUrl: aigcBaseUrl,
         timeoutMs: req.timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
         defaultTimeoutMs: DEFAULT_VIDEO_GENERATION_TIMEOUT_MS,
       });

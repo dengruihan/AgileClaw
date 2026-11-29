@@ -135,7 +135,6 @@ export type ModelRefInputObject = {
     auth?: { mode?: unknown };
     proxy?: unknown;
     tls?: unknown;
-    allowPrivateNetwork?: unknown;
   };
   contextTokens?: number;
   contextWindow?: number;

@@ -1,7 +1,13 @@
 /**
  * Runtime SDK subpath for provider transport helpers and stream primitives.
  */
-export { buildGuardedModelFetch } from "../agents/provider-transport-fetch.js";
+export { buildModelFetch } from "../agents/provider-transport-fetch.js";
+/**
+ * @deprecated Use `buildModelFetch`. Provider endpoints are operator-configured and are no
+ * longer resolved-IP gated, so this alias only forwards to the canonical transport. Kept for
+ * published plugins that import the historical name.
+ */
+export { buildModelFetch as buildGuardedModelFetch } from "../agents/provider-transport-fetch.js";
 export { buildOpenAICompletionsParams } from "../agents/openai-transport-stream.js";
 export { buildAssistantMessage } from "../agents/stream-message-shared.js";
 export {

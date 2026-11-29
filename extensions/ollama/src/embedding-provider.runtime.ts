@@ -10,6 +10,7 @@ import {
 } from "openclaw/plugin-sdk/provider-auth";
 import { resolveEnvApiKey } from "openclaw/plugin-sdk/provider-auth-runtime";
 import {
+  fetchProviderEndpoint,
   readProviderJsonResponse,
   readProviderResponseErrorText,
 } from "openclaw/plugin-sdk/provider-http";
@@ -19,12 +20,7 @@ import {
   hasConfiguredSecretInput,
   resolveConfiguredSecretInputString,
 } from "openclaw/plugin-sdk/secret-input-runtime";
-import {
-  formatErrorMessage,
-  ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-  type SsrFPolicy,
-} from "openclaw/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime-internal";
+import { formatErrorMessage } from "openclaw/plugin-sdk/ssrf-runtime";
 import { DEFAULT_OLLAMA_EMBEDDING_MODEL, OLLAMA_CLOUD_BASE_URL } from "./defaults.js";
 import { normalizeOllamaWireModelId } from "./model-id.js";
 import { readProviderBaseUrl } from "./provider-base-url.js";
@@ -54,7 +50,6 @@ type OllamaEmbeddingOptions = {
 export type OllamaEmbeddingClient = {
   baseUrl: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   model: string;
   outputDimensionality?: number;
   localServiceTarget?: Parameters<MemoryCoreAcquireLocalService>[0];
@@ -327,7 +322,6 @@ async function resolveOllamaEmbeddingClient(
   return {
     baseUrl,
     headers,
-    ssrfPolicy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(baseUrl),
     model,
     outputDimensionality: options.dimensions,
     ...(localService && baseUrlOrigin !== "remote-config"
@@ -356,11 +350,9 @@ export async function createOllamaEmbeddingProvider(
         : undefined;
     let json: Awaited<ReturnType<typeof readOllamaEmbeddingJsonResponse>>;
     try {
-      const { response, release } = await fetchConfiguredLocalOriginWithSsrFGuard({
+      const { response, release } = await fetchProviderEndpoint({
         url: embedUrl,
-        policy: client.ssrfPolicy,
         configuredLocalOriginBaseUrl: client.baseUrl,
-        auditContext: "ollama-memory-embedding",
         signal,
         init: {
           method: "POST",

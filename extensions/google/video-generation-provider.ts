@@ -9,7 +9,7 @@ import {
   waitProviderOperationPollInterval,
 } from "openclaw/plugin-sdk/provider-http";
 import { readResponseWithLimit } from "openclaw/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint, fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import {
   selectSupportedVideoDuration,
@@ -309,7 +309,7 @@ async function requestGoogleVideoJson(params: {
         }),
       );
       try {
-        const { response, release } = await fetchWithSsrFGuard({
+        const { response, release } = await fetchProviderEndpoint({
           url: params.url,
           init: {
             method: params.method,

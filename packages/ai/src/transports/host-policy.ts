@@ -5,7 +5,7 @@ import {
   type AiTransportHost,
 } from "../host.js";
 
-export function buildGuardedModelFetch(
+export function buildModelFetch(
   model: Model,
   timeoutMs?: number,
   options?: { sanitizeSse?: boolean },

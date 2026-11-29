@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import type { ResolvedCopilotProvider } from "./provider-bridge.js";
 
 const LOOPBACK_HOST = "127.0.0.1";
@@ -113,7 +113,7 @@ async function handleProxyRequest(
     upstreamBearerAuthorization: string | undefined;
   },
 ): Promise<void> {
-  let guarded: Awaited<ReturnType<typeof fetchWithSsrFGuard>> | undefined;
+  let guarded: Awaited<ReturnType<typeof fetchProviderEndpoint>> | undefined;
   const upstreamAbort = new AbortController();
   params.activeFetches.add(upstreamAbort);
   const abortUpstream = () => upstreamAbort.abort();
@@ -136,7 +136,7 @@ async function handleProxyRequest(
       return;
     }
     const body = req.method === "GET" || req.method === "HEAD" ? undefined : await readBody(req);
-    guarded = await fetchWithSsrFGuard({
+    guarded = await fetchProviderEndpoint({
       url: target.url.toString(),
       init: {
         method: req.method,
@@ -149,8 +149,6 @@ async function handleProxyRequest(
         signal: upstreamAbort.signal,
         ...(body ? { body } : {}),
       },
-      auditContext: "copilot-byok-provider",
-      requireHttps: true,
     });
     res.writeHead(
       guarded.response.status,

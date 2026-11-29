@@ -166,7 +166,6 @@ async function runAccountHistoryProof(compactionMode: "client" | "server-endpoin
             baseUrl: `http://127.0.0.1:${address.port}/v1`,
             apiKey: "test-token-placeholder",
             api: "openai-responses",
-            request: { allowPrivateNetwork: true },
             models: [
               {
                 id: "history-proof",

@@ -114,7 +114,6 @@ function buildMinimaxImageProvider(providerId: string): ImageGenerationProvider 
       const baseUrl = resolveMinimaxImageBaseUrl(req.cfg, providerId);
       const {
         baseUrl: resolvedBaseUrl,
-        allowPrivateNetwork,
         headers,
         dispatcherPolicy,
       } = resolveProviderHttpRequestConfig({
@@ -156,7 +155,6 @@ function buildMinimaxImageProvider(providerId: string): ImageGenerationProvider 
         body,
         timeoutMs: req.timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork,
         ssrfPolicy: req.ssrfPolicy,
         dispatcherPolicy,
       });

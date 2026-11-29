@@ -2,15 +2,15 @@ import { jsonResponse } from "openclaw/plugin-sdk/test-env";
 import { createRequireRecord } from "openclaw/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname: (baseUrl: string) => ({
-    allowedHostnames: [new URL(baseUrl).hostname],
-  }),
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async () => ({
+  ...(await vi.importActual<typeof import("openclaw/plugin-sdk/ssrf-runtime")>(
+    "openclaw/plugin-sdk/ssrf-runtime",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import { buildKilocodeProvider, buildKilocodeProviderWithDiscovery } from "./api.js";
@@ -73,7 +73,7 @@ function makeAutoModel(overrides: Record<string, unknown> = {}) {
 
 function stubResponse(response: Response) {
   const release = vi.fn(async () => {});
-  fetchWithSsrFGuardMock.mockResolvedValue({ response, release });
+  fetchProviderEndpointMock.mockResolvedValue({ response, release });
   return release;
 }
 
@@ -81,7 +81,7 @@ function stubModels(data: unknown[]) {
   stubResponse(jsonResponse({ data }));
 }
 
-afterEach(() => fetchWithSsrFGuardMock.mockReset());
+afterEach(() => fetchProviderEndpointMock.mockReset());
 afterAll(() => {
   vi.doUnmock("openclaw/plugin-sdk/ssrf-runtime");
   vi.resetModules();
@@ -100,20 +100,18 @@ describe("discoverKilocodeModels (fetch path)", () => {
     stubModels([makeAutoModel(), makeGatewayModel()]);
     const models = await discoverKilocodeModels();
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const guardedFetch = requireRecord(
-      fetchWithSsrFGuardMock.mock.calls[0]?.[0],
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const endpointFetch = requireRecord(
+      fetchProviderEndpointMock.mock.calls[0]?.[0],
       "guarded fetch params",
     );
-    expect(guardedFetch.url).toBe(KILOCODE_MODELS_URL);
-    const guardedInit = requireRecord(guardedFetch.init, "guarded fetch init");
+    expect(endpointFetch.url).toBe(KILOCODE_MODELS_URL);
+    const guardedInit = requireRecord(endpointFetch.init, "guarded fetch init");
     expect(Object.fromEntries(new Headers(guardedInit.headers as HeadersInit))).toEqual({
       accept: "application/json",
     });
-    expect(guardedFetch.policy).toEqual({ allowedHostnames: ["api.kilo.ai"] });
-    expect(guardedFetch.timeoutMs).toBeGreaterThan(0);
-    expect(guardedFetch.timeoutMs).toBeLessThanOrEqual(5000);
-    expect(guardedFetch.auditContext).toBe("kilocode.model_discovery");
+    expect(endpointFetch.timeoutMs).toBeGreaterThan(0);
+    expect(endpointFetch.timeoutMs).toBeLessThanOrEqual(5000);
     expect(models).toHaveLength(2);
 
     const sonnet = requireModelById(models, "anthropic/claude-sonnet-4");
@@ -184,7 +182,7 @@ describe("discoverKilocodeModels (fetch path)", () => {
   );
 
   it("propagates network errors", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValue(new Error("network error"));
+    fetchProviderEndpointMock.mockRejectedValue(new Error("network error"));
     await expect(discoverKilocodeModels({ discoveryMode: "strict" })).rejects.toThrow(
       "network error",
     );

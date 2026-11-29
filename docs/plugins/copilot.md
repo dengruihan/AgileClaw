@@ -110,11 +110,12 @@ Native provider ids (`openai`, `anthropic`, `google`, `ollama`) stay owned by
 their native runtimes. Use a distinct custom provider id to route an endpoint
 through Copilot BYOK instead.
 
-Copilot BYOK endpoints must be public HTTPS URLs. The harness gives the
-Copilot SDK a per-attempt loopback proxy, then forwards provider traffic
-through OpenClaw's guarded fetch path so DNS pinning and SSRF policy stay
-owned by OpenClaw. Use the native OpenClaw runtime for local Ollama, LM
-Studio, or LAN model servers.
+Copilot BYOK endpoints are trusted as configured, the same as any other
+`models.providers` `baseUrl`: loopback, LAN, tailnet, private-DNS, and fake-IP
+addresses work without an opt-in. The harness gives the Copilot SDK a
+per-attempt loopback proxy, then forwards provider traffic through OpenClaw's
+provider endpoint transport, so proxy/TLS configuration and redirect handling
+stay owned by OpenClaw.
 
 ## BYOK
 

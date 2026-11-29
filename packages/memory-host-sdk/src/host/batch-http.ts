@@ -1,5 +1,4 @@
 import { retryAsync } from "@openclaw/retry";
-import type { SsrFPolicy } from "./openclaw-runtime-network.js";
 import { postJson } from "./post-json.js";
 
 // JSON POST helper for batch APIs with provider-style transient retry.
@@ -8,7 +7,6 @@ import { postJson } from "./post-json.js";
 export async function postJsonWithRetry<T>(params: {
   url: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   fetchImpl?: typeof fetch;
   retryImpl?: typeof retryAsync;
   body: unknown;

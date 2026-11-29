@@ -592,8 +592,6 @@ export async function prepareGatewayLifecycle(params: {
                 shutdownRuntime.drainRetainedOpenAiEmbeddingProviders,
               stopGmailWatcher: shutdownRuntime.stopGmailWatcher,
               disposeAllCodeModeRuns: shutdownRuntime.disposeAllCodeModeRuns,
-              closeProviderTransportDispatcherPool:
-                shutdownRuntime.closeProviderTransportDispatcherPool,
             },
             preparation,
           ),

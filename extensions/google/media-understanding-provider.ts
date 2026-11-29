@@ -43,15 +43,14 @@ async function generateGeminiInlineDataText(params: {
   const fetchFn = params.fetchFn ?? fetch;
   const requestedModel = params.model?.trim();
   const model = requestedModel ? normalizeGoogleModelId(requestedModel) : params.defaultModel;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveGoogleGenerativeAiHttpRequestConfig({
-      apiKey: params.apiKey,
-      baseUrl: params.baseUrl,
-      headers: params.headers,
-      request: params.request,
-      capability: params.defaultMime.startsWith("audio/") ? "audio" : "video",
-      transport: "media-understanding",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveGoogleGenerativeAiHttpRequestConfig({
+    apiKey: params.apiKey,
+    baseUrl: params.baseUrl,
+    headers: params.headers,
+    request: params.request,
+    capability: params.defaultMime.startsWith("audio/") ? "audio" : "video",
+    transport: "media-understanding",
+  });
   const url = `${baseUrl}/models/${model}:generateContent`;
 
   const prompt = params.prompt?.trim() || params.defaultPrompt;
@@ -80,7 +79,6 @@ async function generateGeminiInlineDataText(params: {
     timeoutMs: params.timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn,
-    allowPrivateNetwork,
     dispatcherPolicy,
   });
 

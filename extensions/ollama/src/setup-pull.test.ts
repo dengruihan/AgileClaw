@@ -2,24 +2,24 @@ import type { WizardPrompter } from "openclaw/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pullOllamaModel } from "./setup-pull.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+    fetchProviderEndpoint: fetchProviderEndpointMock,
   };
 });
 
 describe("Ollama onboarding model pulls", () => {
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
   });
 
   it("uses the canonical Ollama model request field and requires its success terminal", async () => {
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response('{"status":"pulling manifest"}\n{"status":"success"}\n'),
       release,
     });
@@ -30,7 +30,7 @@ describe("Ollama onboarding model pulls", () => {
       true,
     );
 
-    const request = fetchWithSsrFGuardMock.mock.calls[0]?.[0] as { init?: { body?: string } };
+    const request = fetchProviderEndpointMock.mock.calls[0]?.[0] as { init?: { body?: string } };
     expect(JSON.parse(request.init?.body ?? "null")).toEqual({ model: "gemma4:e2b" });
     expect(progress.stop).toHaveBeenCalledWith("Downloaded gemma4:e2b");
     expect(release).toHaveBeenCalledOnce();
@@ -45,7 +45,7 @@ describe("Ollama onboarding model pulls", () => {
     { label: "incomplete trailing record", body: '{"status":"success"' },
   ])("does not report a completed model pull for an $label", async ({ body }) => {
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValue({ response: new Response(body), release });
+    fetchProviderEndpointMock.mockResolvedValue({ response: new Response(body), release });
     const progress = { update: vi.fn(), stop: vi.fn() };
     const prompter = { progress: vi.fn(() => progress) } as unknown as WizardPrompter;
 
@@ -60,7 +60,7 @@ describe("Ollama onboarding model pulls", () => {
   });
 
   it("accepts a final success record without a trailing newline", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response('{"status":"success"}'),
       release: vi.fn(async () => {}),
     });
@@ -82,7 +82,7 @@ describe("Ollama onboarding model pulls", () => {
         },
       }),
     );
-    fetchWithSsrFGuardMock.mockResolvedValue({ response, release });
+    fetchProviderEndpointMock.mockResolvedValue({ response, release });
     const progress = { update: vi.fn(), stop: vi.fn() };
     const prompter = {
       progress: vi.fn(() => progress),
@@ -112,7 +112,7 @@ describe("Ollama onboarding model pulls", () => {
       },
     });
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(body, { status: 200 }),
       release,
     });

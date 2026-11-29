@@ -2,17 +2,21 @@ import "openclaw/plugin-sdk/compiled-subprocess-testing";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { buildFishAudioSpeechProvider } from "./speech-provider.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: async (params: { url: string; init?: RequestInit; timeoutMs?: number }) => {
-    fetchWithSsrFGuardMock(params);
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: async (params: {
+    url: string;
+    init?: RequestInit;
+    timeoutMs?: number;
+  }) => {
+    fetchProviderEndpointMock(params);
     return {
       response: await globalThis.fetch(params.url, params.init),
       release: vi.fn(async () => {}),
     };
   },
-  ssrfPolicyFromHttpBaseUrlAllowedHostname: () => undefined,
 }));
 
 function requestBody(init?: RequestInit): Record<string, unknown> {
@@ -39,7 +43,7 @@ describe("Fish Audio speech provider", () => {
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
-    fetchWithSsrFGuardMock.mockClear();
+    fetchProviderEndpointMock.mockClear();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -112,8 +116,8 @@ describe("Fish Audio speech provider", () => {
       fileExtension: ".mp3",
       voiceCompatible: false,
     });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledWith(
-      expect.objectContaining({ timeoutMs: 12_345, auditContext: "fish-audio.tts" }),
+    expect(fetchProviderEndpointMock).toHaveBeenCalledWith(
+      expect.objectContaining({ timeoutMs: 12_345 }),
     );
   });
 
@@ -190,7 +194,7 @@ describe("Fish Audio speech provider", () => {
       locale: "en",
       personalities: ["warm", "warm"],
     });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(3);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(3);
   });
 
   it("fails closed on blank credentials before network access", async () => {
@@ -205,7 +209,7 @@ describe("Fish Audio speech provider", () => {
         target: "audio-file",
       }),
     ).rejects.toThrow("Fish Audio API key missing");
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it.each([

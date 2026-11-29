@@ -11,8 +11,9 @@ import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env
 import { createStreamingErrorResponse } from "../test-support/streaming-error-response.js";
 import { openaiTTS } from "./tts.js";
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: async ({
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: async ({
     url,
     init,
   }: {

@@ -14,7 +14,7 @@ vi.mock("openclaw/plugin-sdk/llm", async (importOriginal) => {
 });
 vi.mock("openclaw/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
-  buildGuardedModelFetch: () => fetchMock,
+  buildModelFetch: () => fetchMock,
 }));
 
 const model: Model = {

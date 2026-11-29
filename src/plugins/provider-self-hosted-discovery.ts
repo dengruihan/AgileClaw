@@ -9,8 +9,7 @@ import {
 } from "../agents/self-hosted-provider-defaults.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { cancelUnreadResponseBody } from "../infra/http-body.js";
-import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
-import { ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "../infra/net/ssrf.js";
+import { fetchProviderEndpoint } from "../infra/net/fetch-guard.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 
@@ -90,7 +89,6 @@ function buildSelfHostedDiscoveryHeaders(params: {
 
 async function fetchSelfHostedDiscoveryJson(params: {
   url: string;
-  origin: string;
   apiKey?: string;
   headers?: Record<string, string>;
   acceptJson?: boolean;
@@ -99,15 +97,13 @@ async function fetchSelfHostedDiscoveryJson(params: {
   readBody: boolean;
   label: string;
 }): Promise<DiscoveryResponse> {
-  let guarded: Awaited<ReturnType<typeof fetchWithSsrFGuard>>;
+  let guarded: Awaited<ReturnType<typeof fetchProviderEndpoint>>;
   try {
-    guarded = await fetchWithSsrFGuard({
+    guarded = await fetchProviderEndpoint({
       url: params.url,
       init: { headers: buildSelfHostedDiscoveryHeaders(params) },
-      policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(params.origin),
       timeoutMs: params.timeoutMs,
       signal: params.signal,
-      auditContext: "self-hosted-provider-discovery",
     });
   } catch (error) {
     return { kind: "unreachable", error };
@@ -162,7 +158,7 @@ function resolveRuntimePropsUrl(params: { serverBaseUrl: string; modelId?: strin
   return url.toString();
 }
 
-/** Guarded model-row discovery for OpenAI-compatible self-hosted servers. */
+/** Model-row discovery for operator-configured OpenAI-compatible self-hosted servers. */
 async function discoverOpenAICompatibleModelRows(
   params: OpenAICompatibleLocalModelsParams,
 ): Promise<OpenAICompatibleModelDiscoveryResult> {
@@ -172,7 +168,6 @@ async function discoverOpenAICompatibleModelRows(
   const timeoutMs = params.timeoutMs ?? 5_000;
   const request = {
     ...params,
-    origin: new URL(serverBaseUrl).origin,
     timeoutMs,
     acceptJson: params.modelsPathOrder === "server-first",
     readBody: true,

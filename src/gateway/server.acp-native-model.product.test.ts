@@ -227,7 +227,6 @@ module.exports = {
           providers: {
             [primary.providerId]: {
               ...primary.config,
-              request: { allowPrivateNetwork: true },
               models: [
                 ...primary.config.models,
                 ...qualified.config.models,

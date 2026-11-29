@@ -6,8 +6,8 @@ const COPILOT_BYOK_PROVIDER_ERROR =
   "[copilot-attempt] BYOK requires an OpenAI-compatible or Anthropic model api and a non-empty baseUrl";
 const COPILOT_BYOK_TRANSPORT_POLICY_ERROR =
   "[copilot-attempt] BYOK does not support OpenClaw provider request proxy, TLS, or private-network policy overrides";
-const COPILOT_BYOK_ENDPOINT_POLICY_ERROR =
-  "[copilot-attempt] BYOK endpoint is blocked by OpenClaw SSRF policy";
+const COPILOT_BYOK_ENDPOINT_URL_ERROR =
+  "[copilot-attempt] BYOK endpoint must be an http(s) URL without embedded credentials";
 
 type ModelInput = Parameters<typeof resolveCopilotProvider>[0]["model"];
 
@@ -254,7 +254,6 @@ describe("resolveCopilotProvider", () => {
     for (const model of [
       { requestProxy: { mode: "env-proxy" } },
       { requestTls: { ca: "ca-pem" } },
-      { requestAllowPrivateNetwork: false },
     ]) {
       expect(() =>
         resolveCopilotProvider({
@@ -264,26 +263,32 @@ describe("resolveCopilotProvider", () => {
     }
   });
 
-  it("rejects BYOK endpoints blocked by OpenClaw SSRF policy", () => {
+  it("rejects unusable or credential-bearing BYOK endpoint URLs", () => {
     for (const baseUrl of [
       "file://public.example/v1",
       "ftp://public.example/v1",
-      "http://proxy.example/v1",
       "https://user:pass@proxy.example/v1",
       "https://proxy.example/v1?api_key=secret",
       "https://proxy.example/v1?x-api-key=secret",
       "https://proxy.example/v1?x-auth-token=secret",
       "https://proxy.example/v1?password=secret",
       "https://proxy.example/v1?client%5Fse%E2%80%8Bcret=secret",
-      "http://169.254.169.254/v1",
-      "http://metadata.google.internal/v1",
-      "http://localhost:11434/v1",
     ]) {
       expect(() =>
         resolveCopilotProvider({
           model: createModel({ baseUrl }),
         }),
-      ).toThrow(COPILOT_BYOK_ENDPOINT_POLICY_ERROR);
+      ).toThrow(COPILOT_BYOK_ENDPOINT_URL_ERROR);
+    }
+  });
+
+  it("accepts loopback and private BYOK endpoints as configured", () => {
+    for (const baseUrl of ["http://127.0.0.1:11434/v1", "http://localhost:1234/v1"]) {
+      expect(
+        resolveCopilotProvider({
+          model: createModel({ baseUrl }),
+        }).provider,
+      ).toMatchObject({ baseUrl });
     }
   });
 
@@ -327,9 +332,15 @@ describe("resolveCopilotProvider", () => {
     expect(
       supportsCopilotByokProviderShape({
         api: "openai-responses",
-        baseUrl: "http://proxy.example/v1",
+        baseUrl: "file:///v1",
       }),
     ).toBe(false);
+    expect(
+      supportsCopilotByokProviderShape({
+        api: "openai-responses",
+        baseUrl: "http://127.0.0.1:11434/v1",
+      }),
+    ).toBe(true);
     expect(
       supportsCopilotByokProviderShape({
         api: "openai-responses",

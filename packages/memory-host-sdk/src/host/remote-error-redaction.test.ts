@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { uploadBatchJsonlFile } from "./batch-upload.js";
 import { fetchRemoteEmbeddingVectors } from "./embeddings-remote-fetch.js";
 import { postJson } from "./post-json.js";
-import { buildRemoteBaseUrlPolicy } from "./remote-http.js";
 
 const API_KEY = "memory/Start~OC_T24_13_UNIQUE_NEEDLE-memoryEnd";
 const SHORT_API_KEY = "t7K4_x";
@@ -99,7 +98,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
       const error = await fetchRemoteEmbeddingVectors({
         url: `${baseUrl}/v1/embeddings/error`,
         headers,
-        ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
         body: { model: "proof", input: ["one"] },
         errorPrefix: "embedding fetch failed",
       }).catch((cause: unknown) => cause);
@@ -114,7 +112,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
         fetchRemoteEmbeddingVectors({
           url: `${baseUrl}/v1/embeddings/ok`,
           headers,
-          ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
           body: { model: "proof", input: ["one"] },
           errorPrefix: "embedding fetch failed",
         }),
@@ -141,7 +138,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
       const error = await fetchRemoteEmbeddingVectors({
         url: `${baseUrl}/v1/embeddings/quoted-error`,
         headers,
-        ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
         body: { model: "proof", input: ["one"] },
         errorPrefix: "embedding fetch failed",
       }).catch((cause: unknown) => cause);
@@ -163,7 +159,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
       postJson({
         url: `${baseUrl}${path}`,
         headers: { Authorization: `Bearer ${API_KEY}` },
-        ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
         body: {},
         errorPrefix: "post failed",
         parse: (payload) => payload,
@@ -192,7 +187,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
     const client = (path: string) => ({
       baseUrl: `${baseUrl}${path}`,
       headers: { Authorization: `bearer ${API_KEY}` },
-      ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
     });
 
     try {
@@ -210,7 +204,6 @@ describe("memory remote error redaction", { concurrent: false }, () => {
         client: {
           baseUrl: `${baseUrl}/quoted-error`,
           headers: { Authorization: `bearer ${SHORT_API_KEY}` },
-          ssrfPolicy: buildRemoteBaseUrlPolicy(baseUrl),
         },
         requests: [{ input: "one" }],
         errorPrefix: "file upload failed",

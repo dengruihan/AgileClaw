@@ -216,15 +216,16 @@ sidebarTitle: "Advanced"
     one `input` request when possible.
 
     When `proxy.enabled=true`, embedding requests to the exact host-local
-    loopback origin derived from the configured `baseUrl` use OpenClaw's
-    guarded direct path instead of the managed forward proxy. The configured
-    hostname must itself be `localhost` or a loopback IP literal — DNS names
-    that merely resolve to loopback still use the managed proxy path. LAN,
-    tailnet, private-network, and public Ollama hosts always stay on the
-    managed proxy path, and redirects to another host/port do not inherit
-    trust. `proxy.loopbackMode: "proxy"` routes loopback traffic through the
-    proxy anyway; `proxy.loopbackMode: "block"` denies it before connecting —
-    see [Managed proxy](/security/network-proxy#gateway-loopback-mode).
+    loopback origin derived from the configured `baseUrl` connect directly
+    through the provider endpoint transport instead of the managed forward
+    proxy. The configured hostname must itself be `localhost` or a loopback IP
+    literal — DNS names that merely resolve to loopback still use the managed
+    proxy path. LAN, tailnet, private-network, and public Ollama hosts always
+    stay on the managed proxy path, and redirects to another host/port do not
+    inherit the bypass. `proxy.loopbackMode: "proxy"` routes loopback traffic
+    through the proxy anyway; `proxy.loopbackMode: "block"` denies it before
+    connecting — see
+    [Managed proxy](/security/network-proxy#gateway-loopback-mode).
 
     | Property | Value |
     | --- | --- |

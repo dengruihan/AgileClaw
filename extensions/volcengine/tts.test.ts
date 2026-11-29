@@ -3,18 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildVolcengineSpeechProvider } from "./speech-provider.js";
 import { volcengineTTS } from "./tts.js";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
 const PROVIDER_RESPONSE_MAX_BYTES = 16 * 1024 * 1024;
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
-}));
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
+  return {
+    ...actual,
+    fetchProviderEndpoint: fetchProviderEndpointMock,
+  };
+});
 
 function requireFirstGuardedFetchCall(): unknown {
-  const [call] = fetchWithSsrFGuardMock.mock.calls;
+  const [call] = fetchProviderEndpointMock.mock.calls;
   if (!call) {
     throw new Error("expected Volcengine guarded fetch call");
   }
@@ -33,7 +37,7 @@ function mockResponse(
   response = Response.json({ code: 0, data: Buffer.from("voice-audio").toString("base64") }),
 ) {
   const release = vi.fn();
-  fetchWithSsrFGuardMock.mockResolvedValue({ response, release });
+  fetchProviderEndpointMock.mockResolvedValue({ response, release });
   return release;
 }
 
@@ -71,7 +75,7 @@ describe("Volcengine speech provider", () => {
   const provider = buildVolcengineSpeechProvider();
 
   beforeEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     for (const key of TTS_ENV_KEYS) {
       vi.stubEnv(key, undefined);
     }
@@ -112,7 +116,7 @@ describe("Volcengine speech provider", () => {
       }),
     ).rejects.toThrow("Volcengine TTS credentials missing");
 
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it("lists voices with locale and gender", async () => {
@@ -187,8 +191,6 @@ describe("Volcengine speech provider", () => {
         }),
       },
       timeoutMs: 1234,
-      policy: { hostnameAllowlist: ["voice.ap-southeast-1.bytepluses.com"] },
-      auditContext: "volcengine.tts",
     });
     expect(release).toHaveBeenCalledTimes(1);
   });
@@ -215,7 +217,7 @@ describe("Volcengine speech provider", () => {
 
 describe("volcengineTTS", () => {
   beforeEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
   });
 
   it("joins streamed Seed Speech audio frames", async () => {

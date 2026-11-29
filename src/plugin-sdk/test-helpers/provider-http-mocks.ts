@@ -22,7 +22,6 @@ type SanitizeConfiguredModelProviderRequestParams = Parameters<
 
 type ResolveProviderHttpRequestConfigResult = {
   baseUrl: string;
-  allowPrivateNetwork: boolean;
   headers: Headers;
   dispatcherPolicy: ReturnType<typeof resolveProviderHttpRequestConfig>["dispatcherPolicy"];
 };
@@ -74,8 +73,6 @@ const providerHttpMocks = vi.hoisted(() => ({
   ),
   resolveProviderHttpRequestConfigMock: vi.fn((params: ResolveProviderHttpRequestConfigParams) => ({
     baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-    allowPrivateNetwork:
-      (params.allowPrivateNetwork ?? params.request?.allowPrivateNetwork) === true,
     headers: new Headers(params.defaultHeaders),
     dispatcherPolicy: undefined,
   })),
@@ -140,7 +137,7 @@ vi.mock("openclaw/plugin-sdk/provider-http", async (importActual) => {
   const timeoutTransport = await vi.importActual<typeof import("../../utils/fetch-timeout.js")>(
     "../../utils/fetch-timeout.js",
   );
-  const guardedTransport = await vi.importActual<typeof import("../../infra/net/fetch-guard.js")>(
+  const endpointTransport = await vi.importActual<typeof import("../../infra/net/fetch-guard.js")>(
     "../../infra/net/fetch-guard.js",
   );
   const { resolveTransientProviderRetryOptions } =
@@ -156,7 +153,7 @@ vi.mock("openclaw/plugin-sdk/provider-http", async (importActual) => {
   installTimeoutTransportMock();
   const installTransportMocks = () => {
     installTimeoutTransportMock();
-    vi.spyOn(guardedTransport, "fetchWithSsrFGuard").mockImplementation(async (params) => ({
+    vi.spyOn(endpointTransport, "fetchProviderEndpoint").mockImplementation(async (params) => ({
       response: await providerHttpMocks.fetchWithTimeoutMock(
         params.url,
         params.init ?? {},

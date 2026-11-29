@@ -289,7 +289,7 @@ agent runtime timeout:
 ```
 
 `timeoutSeconds` covers the model HTTP request: connection setup, headers,
-body streaming, and the total guarded-fetch abort. `params.keep_alive` is
+body streaming, and the total provider request abort. `params.keep_alive` is
 forwarded as top-level `keep_alive` on native `/api/chat` requests; set it per
 model when first-turn load time is the bottleneck.
 

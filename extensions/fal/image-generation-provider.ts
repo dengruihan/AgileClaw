@@ -19,7 +19,7 @@ import {
   type ProviderOperationDeadline,
 } from "openclaw/plugin-sdk/provider-http";
 import { readResponseWithLimit } from "openclaw/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint, fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
@@ -698,7 +698,7 @@ export function buildFalImageGenerationProvider(): ImageGenerationProvider {
       if (hasInputImages) {
         applyFalReferenceImages(requestBody, schema, req.inputImages ?? []);
       }
-      const { response, release } = await fetchWithSsrFGuard({
+      const { response, release } = await fetchProviderEndpoint({
         url: `${baseUrl}/${model}`,
         init: {
           method: "POST",
@@ -713,7 +713,6 @@ export function buildFalImageGenerationProvider(): ImageGenerationProvider {
                 defaultTimeoutMs: deadline.timeoutMs,
               }),
         dispatcherPolicy,
-        auditContext: "fal-image-generate",
       });
       try {
         await assertOkOrThrowHttpError(response, "fal image generation failed");
