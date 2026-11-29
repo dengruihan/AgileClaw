@@ -43,6 +43,7 @@ export async function gradiumTTS(params: {
       }),
     },
     timeoutMs,
+    requireHttps: true,
   });
 
   try {

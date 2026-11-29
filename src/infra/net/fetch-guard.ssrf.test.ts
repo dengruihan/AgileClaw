@@ -7,6 +7,7 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readResponseWithLimit } from "../http-body.js";
 import {
   fetchConfiguredLocalOriginWithSsrFGuard,
+  fetchProviderEndpoint,
   fetchWithSsrFGuard,
   type GuardedFetchOptions,
 } from "./fetch-guard.js";
@@ -729,6 +730,36 @@ describe("proxy routing and trust", () => {
     ]);
     expect(beforeRequest).toHaveBeenCalledTimes(3);
     await result.release();
+  });
+});
+
+describe("provider endpoint configured local-origin routing", () => {
+  it.each([
+    { mode: "gateway-only", noProxy: "127.0.0.1", routing: "direct" },
+    { mode: "proxy", noProxy: "", routing: "proxy" },
+    { mode: "block", noProxy: "", routing: "blocked" },
+  ])("keeps $mode loopbackMode routing for configured provider origins", async (testCase) => {
+    managedProxy(testCase.mode);
+    vi.stubEnv("NO_PROXY", testCase.noProxy);
+    vi.stubEnv("no_proxy", testCase.noProxy);
+    const fetchImpl = fetchStub();
+    const request = () =>
+      fetchProviderEndpoint({
+        url: `${localBase}/api/embed`,
+        configuredLocalOriginBaseUrl: localBase,
+        fetchImpl,
+      });
+
+    if (testCase.routing === "blocked") {
+      await expect(request()).rejects.toThrow("blocked by proxy.loopbackMode");
+      expect(fetchImpl).not.toHaveBeenCalled();
+      return;
+    }
+
+    const result = await request();
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    await result.release();
+    expect(envHttpProxyAgentCtor).toHaveBeenCalledTimes(testCase.routing === "proxy" ? 1 : 0);
   });
 });
 

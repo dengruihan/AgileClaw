@@ -4,7 +4,7 @@ import { fetchRadiusCatalog } from "./catalog.js";
 const fetchGuard = vi.hoisted(() => vi.fn());
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: fetchGuard,
+  fetchProviderEndpoint: fetchGuard,
 }));
 
 const MODEL = {

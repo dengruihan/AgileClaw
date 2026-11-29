@@ -10,7 +10,7 @@ import {
   readProviderJsonResponse,
   type ProviderOperationDeadline,
 } from "openclaw/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint, fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
@@ -331,12 +331,11 @@ async function fetchFalJson(params: {
   url: string;
   init?: RequestInit;
   timeoutMs: number;
-  dispatcherPolicy: Parameters<typeof fetchWithSsrFGuard>[0]["dispatcherPolicy"];
-  auditContext: string;
+  dispatcherPolicy: Parameters<typeof fetchProviderEndpoint>[0]["dispatcherPolicy"];
   errorContext: string;
 }): Promise<unknown> {
   const { errorContext, ...request } = params;
-  const { response, release } = await fetchWithSsrFGuard(request);
+  const { response, release } = await fetchProviderEndpoint(request);
   try {
     await assertOkOrThrowHttpError(response, errorContext);
     try {
@@ -357,7 +356,7 @@ async function waitForFalQueueResult(params: {
   responseUrl: string;
   headers: Headers;
   deadline: ProviderOperationDeadline;
-  dispatcherPolicy: Parameters<typeof fetchWithSsrFGuard>[0]["dispatcherPolicy"];
+  dispatcherPolicy: Parameters<typeof fetchProviderEndpoint>[0]["dispatcherPolicy"];
 }) {
   let lastStatus = "unknown";
   for (;;) {
@@ -375,7 +374,6 @@ async function waitForFalQueueResult(params: {
         },
         timeoutMs: requestTimeoutMs,
         dispatcherPolicy: params.dispatcherPolicy,
-        auditContext: "fal-video-status",
         errorContext: "fal video status request failed",
       }),
     );
@@ -398,7 +396,6 @@ async function waitForFalQueueResult(params: {
             DEFAULT_HTTP_TIMEOUT_MS,
           ),
           dispatcherPolicy: params.dispatcherPolicy,
-          auditContext: "fal-video-result",
           errorContext: "fal video result request failed",
         }),
       );
@@ -501,7 +498,6 @@ export function buildFalVideoGenerationProvider(): VideoGenerationProvider {
           },
           timeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
           dispatcherPolicy,
-          auditContext: "fal-video-submit",
           errorContext: "fal video generation failed",
         }),
       );

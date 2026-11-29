@@ -246,6 +246,7 @@ describe("nvidia provider catalog", () => {
     });
     expect(ssrfRuntimeMocks.fetchProviderEndpoint).toHaveBeenCalledWith({
       init: { headers: expect.any(Headers) },
+      requireHttps: true,
       signal: expect.any(AbortSignal),
       timeoutMs: expect.any(Number),
       url: NVIDIA_FEATURED_MODELS_URL,

@@ -155,6 +155,7 @@ export async function downloadVerifiedFile(params: {
       url: params.url,
       signal: params.signal,
       timeoutMs: DOWNLOAD_TIMEOUT_MS,
+      requireHttps: true,
     });
     try {
       if (!response.ok || !response.body) {

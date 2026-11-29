@@ -352,6 +352,7 @@ export async function createOllamaEmbeddingProvider(
     try {
       const { response, release } = await fetchProviderEndpoint({
         url: embedUrl,
+        configuredLocalOriginBaseUrl: client.baseUrl,
         signal,
         init: {
           method: "POST",

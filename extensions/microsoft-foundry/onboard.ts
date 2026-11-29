@@ -2,7 +2,7 @@ import type { ProviderAuthContext } from "openclaw/plugin-sdk/core";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { expectDefined } from "openclaw/plugin-sdk/expect-runtime";
 import { readResponseTextLimited } from "openclaw/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
@@ -575,7 +575,7 @@ export async function testFoundryConnection(params: {
       tenantId: params.tenantId,
     });
     const testRequest = buildFoundryConnectionTest(params);
-    const { response: res, release } = await fetchWithSsrFGuard({
+    const { response: res, release } = await fetchProviderEndpoint({
       url: testRequest.url,
       init: {
         method: "POST",

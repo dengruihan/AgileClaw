@@ -61,7 +61,9 @@ describe("vydra video-generation provider", () => {
       jsonResponse({
         jobId: "job-policy",
         status: "completed",
-        videoUrl: "https://198.18.0.10/generated/policy.mp4",
+        // Result URLs are provider output, so they keep the default SSRF policy;
+        // only the configured endpoint is trusted.
+        videoUrl: "https://cdn.vydra.example/generated/policy.mp4",
       }),
       binaryResponse("webm-data", "video/webm"),
     );
@@ -97,7 +99,7 @@ describe("vydra video-generation provider", () => {
     ]);
     expect(result.metadata).toEqual({
       jobId: "job-policy",
-      videoUrl: "https://198.18.0.10/generated/policy.mp4",
+      videoUrl: "https://cdn.vydra.example/generated/policy.mp4",
       status: "completed",
     });
     const submitRequest = postJsonRequestSpy.mock.calls[0]?.[0];
@@ -110,16 +112,20 @@ describe("vydra video-generation provider", () => {
     );
     expect(pollHeaders.get("x-vydra-policy")).toBe("video-policy");
     const downloadRequest = fetchWithTimeoutGuardedSpy.mock.calls.find(
-      ([url]) => url === "https://198.18.0.10/generated/policy.mp4",
+      ([url]) => url === "https://cdn.vydra.example/generated/policy.mp4",
     );
     expect(downloadRequest?.[4]).toMatchObject({
       dispatcherPolicy: submitRequest?.dispatcherPolicy,
     });
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1]) {
       const headers = new Headers((fetchCall(fetchMock, index)[1] as RequestInit).headers);
       expect(headers.get("authorization")).toBe("Bearer vydra-test-key");
       expect(headers.get("x-vydra-policy")).toBe("video-policy");
     }
+    // A cross-origin result URL never receives provider credentials.
+    const resultHeaders = new Headers((fetchCall(fetchMock, 2)[1] as RequestInit).headers);
+    expect(resultHeaders.get("authorization")).toBeNull();
+    expect(resultHeaders.get("x-vydra-policy")).toBeNull();
   });
 
   it("requires a remote image url for kling", async () => {

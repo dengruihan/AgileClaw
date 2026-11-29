@@ -11,11 +11,12 @@ import {
 } from "./shared.js";
 
 const hoisted = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: hoisted.fetchWithSsrFGuard,
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: hoisted.fetchProviderEndpoint,
 }));
 
 type FoundryConnectionRequestCase = {
@@ -78,14 +79,14 @@ describe("testFoundryConnection", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    hoisted.fetchWithSsrFGuard.mockReset();
+    hoisted.fetchProviderEndpoint.mockReset();
   });
 
   it.each(foundryConnectionRequestCases)(
-    "sends the $name connection request through the guarded transport",
+    "sends the $name connection request through the endpoint transport",
     async (testCase) => {
       const release = vi.fn(async () => undefined);
-      hoisted.fetchWithSsrFGuard.mockResolvedValue({
+      hoisted.fetchProviderEndpoint.mockResolvedValue({
         response: new Response(null, { status: 200 }),
         release,
       });
@@ -98,7 +99,7 @@ describe("testFoundryConnection", () => {
         api: testCase.api,
       });
 
-      const request = hoisted.fetchWithSsrFGuard.mock.calls[0]?.[0];
+      const request = hoisted.fetchProviderEndpoint.mock.calls[0]?.[0];
       expect(request?.url).toBe(testCase.expectedUrl);
       expect(request?.timeoutMs).toBe(15_000);
       expect(request?.init?.method).toBe("POST");
@@ -121,7 +122,7 @@ describe("testFoundryConnection", () => {
       headers: { "content-type": "text/plain" },
     });
     const textSpy = vi.spyOn(tracked.response, "text").mockRejectedValue(new Error("unbounded"));
-    hoisted.fetchWithSsrFGuard.mockResolvedValue({
+    hoisted.fetchProviderEndpoint.mockResolvedValue({
       response: tracked.response,
       release: async () => {},
     });
@@ -158,7 +159,7 @@ describe("testFoundryConnection", () => {
     async ({ status, expectedPrefix, expectedSuffix }) => {
       const note = vi.fn();
       const prefix = "x".repeat(199);
-      hoisted.fetchWithSsrFGuard.mockResolvedValue({
+      hoisted.fetchProviderEndpoint.mockResolvedValue({
         response: new Response(`${prefix}😀tail`, { status }),
         release: async () => {},
       });

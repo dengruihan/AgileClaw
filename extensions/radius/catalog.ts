@@ -141,6 +141,7 @@ export async function fetchRadiusCatalog(
     endpoint: `${RADIUS_BASE_URL}/config`,
     discoveryApiKey: apiKey,
     signal,
+    requireHttps: true,
     readRows: (body) => [body],
   });
   const config = asOptionalRecord(documents[0]);

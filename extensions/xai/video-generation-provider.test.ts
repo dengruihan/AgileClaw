@@ -338,16 +338,19 @@ describe("xai video generation provider", () => {
       dispatcherPolicy,
       auditContext: "xai-video-status",
     });
+    expect(pollCall?.[4]).not.toHaveProperty("resultUrl");
 
     const downloadOptions = fetchWithTimeoutGuardedMock.mock.calls[1]?.[4] as
       | {
           dispatcherPolicy?: unknown;
           auditContext?: string;
+          resultUrl?: boolean;
         }
       | undefined;
     expect(downloadOptions).toMatchObject({
       dispatcherPolicy,
       auditContext: "xai-video-download",
+      resultUrl: true,
     });
     const downloadInit = fetchWithTimeoutGuardedMock.mock.calls[1]?.[1] as
       | { headers?: Headers; method?: string }

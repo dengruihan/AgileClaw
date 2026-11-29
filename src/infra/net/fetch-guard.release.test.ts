@@ -27,7 +27,7 @@ async function withinDeadline<T>(operation: Promise<T>): Promise<T> {
 
 describe("guarded request release", () => {
   it.each(["unread", "prefix", "overflow", "wrapped", "binary"] as const)(
-    "ends only the %s request while a captured sibling keeps its pooled transport",
+    "ends only the %s request while a captured sibling keeps its transport",
     async (readerKind) => {
       const abandonedClosed = createDeferredCore();
       const heldResponse = createDeferredCore<ServerResponse>();
@@ -203,7 +203,6 @@ describe("guarded request release", () => {
             await abandonedOperation?.catch(() => undefined);
             await heldBody?.catch(() => undefined);
             await Promise.all(releases.map((release) => release()));
-            await pool.closeAll();
           }
         },
       );

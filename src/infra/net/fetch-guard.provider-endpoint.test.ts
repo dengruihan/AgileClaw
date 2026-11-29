@@ -66,6 +66,19 @@ describe("fetchProviderEndpoint", () => {
     },
   );
 
+  it("keeps the requireHttps scheme assertion", async () => {
+    const calls: string[] = [];
+
+    await expect(
+      fetchProviderEndpoint({
+        url: LITERAL_PROVIDER_URLS[0],
+        fetchImpl: recordingFetch(calls),
+        requireHttps: true,
+      }),
+    ).rejects.toThrow("URL must use https");
+    expect(calls).toEqual([]);
+  });
+
   it("keeps the resolved-IP gate for model-chosen URLs", async () => {
     const fetchImpl: typeof fetch = async () => new Response("ok");
 

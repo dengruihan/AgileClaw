@@ -115,6 +115,7 @@ async function resolveHuggingFaceArtifact(
       url: manifestUrl,
       init: { headers: { "user-agent": "llama-cpp" } },
       signal,
+      requireHttps: true,
     });
     try {
       if (!response.ok) {
@@ -145,6 +146,7 @@ async function resolveHuggingFaceArtifact(
       body: JSON.stringify({ paths: [file], expand: false }),
     },
     signal,
+    requireHttps: true,
   });
   let fileInfo: unknown;
   try {
@@ -350,6 +352,7 @@ export async function reconcileManagedLlamaServer(params: {
     }
     const { response, release } = await fetchProviderEndpoint({
       url: `${origin}/models?reload=1`,
+      configuredLocalOriginBaseUrl: origin,
       signal: params.signal,
       timeoutMs: LLAMA_CPP_PRESET_RELOAD_TIMEOUT_MS,
     });
@@ -531,6 +534,7 @@ async function fetchEndpoint(
   try {
     const { response, release } = await fetchProviderEndpoint({
       url,
+      configuredLocalOriginBaseUrl: new URL(url).origin,
       timeoutMs: 2_500,
     });
     try {

@@ -10,8 +10,10 @@ const { fetchGuardMock } = vi.hoisted(() => ({
   fetchGuardMock: vi.fn(),
 }));
 
+// Queue requests use the provider endpoint transport; media downloads stay guarded.
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: fetchGuardMock,
   fetchWithSsrFGuard: fetchGuardMock,
 }));
 

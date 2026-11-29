@@ -43,6 +43,7 @@ export async function fetchXaiVideoResponse(
         resolveXaiVideoFetchTimeoutMs(params.timeoutMs, params.defaultTimeoutMs),
         params.fetchFn,
         {
+          ...(params.stage === "download" ? { resultUrl: true } : {}),
           ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
           auditContext: params.auditContext,
         },

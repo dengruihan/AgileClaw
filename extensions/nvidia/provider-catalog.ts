@@ -82,6 +82,7 @@ async function loadNvidiaLiveModels(
     getCachedLiveProviderModelRows({
       providerId: "nvidia",
       endpoint: NVIDIA_MODELS_URL,
+      requireHttps: true,
       readRows: (payload) => {
         if (!isRecord(payload) || !Array.isArray(payload.data)) {
           throw new Error("NVIDIA model inventory must contain data[]");
@@ -142,6 +143,7 @@ async function loadNvidiaFeaturedModels(): Promise<ModelDefinitionConfig[]> {
     endpoint: NVIDIA_FEATURED_MODELS_URL,
     timeoutMs: FEATURED_MODEL_FETCH_TIMEOUT_MS,
     ttlMs: FEATURED_MODEL_CACHE_TTL_MS,
+    requireHttps: true,
     shouldCacheRows: (modelRows) => parseNvidiaFeaturedModels(modelRows) !== null,
     readRows: (payload) => {
       if (!isRecord(payload) || !Array.isArray(payload["featured-models"])) {

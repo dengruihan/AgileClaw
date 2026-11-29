@@ -44,7 +44,7 @@ async function fetchGeneratedVideoDownload(params: {
     { method: "GET" },
     GENERATED_VIDEO_DOWNLOAD_TIMEOUT_MS,
     fetch,
-    dispatcherPolicy ? { dispatcherPolicy } : {},
+    { resultUrl: true, ...(dispatcherPolicy ? { dispatcherPolicy } : {}) },
   );
   try {
     await assertOkOrThrowHttpError(

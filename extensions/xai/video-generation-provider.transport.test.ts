@@ -120,31 +120,38 @@ describe("xai video generation provider transport", () => {
     await closeOpenServers();
   });
 
-  it("uses configured policy for xAI API requests without leaking headers to video downloads", async () => {
+  it("reaches a loopback endpoint without an opt-in and blocks the loopback result download", async () => {
     const server = await startXaiVideoServer();
     const provider = buildXaiVideoGenerationProvider();
 
-    const result = await provider.generateVideo({
-      provider: "xai",
-      model: "grok-imagine-video",
-      prompt: "transport proof",
-      cfg: {
-        models: {
-          providers: {
-            xai: {
-              baseUrl: server.baseUrl,
-              request: {
-                allowPrivateNetwork: true,
-                headers: { "X-Xai-Trace": "transport-proof" },
+    // The configured endpoint is operator-authored, so submit and poll reach the
+    // loopback server; the result URL comes from the response and stays guarded.
+    const failure = await provider
+      .generateVideo({
+        provider: "xai",
+        model: "grok-imagine-video",
+        prompt: "transport proof",
+        cfg: {
+          models: {
+            providers: {
+              xai: {
+                baseUrl: server.baseUrl,
+                request: {
+                  allowPrivateNetwork: true,
+                  headers: { "X-Xai-Trace": "transport-proof" },
+                },
               },
             },
           },
-        },
-      } as never,
-    });
+        } as never,
+      })
+      .catch((error: unknown) => error);
 
-    expect(result.videos[0]?.buffer).toEqual(Buffer.from("mp4"));
-    expect(server.requests).toHaveLength(3);
+    expect(failure).toMatchObject({
+      name: "SsrFBlockedError",
+      message: expect.stringContaining("private/internal/special-use IP address"),
+    });
+    expect(server.requests).toHaveLength(2);
     expect(server.requests[0]).toMatchObject({
       method: "POST",
       url: "/v1/videos/generations",
@@ -161,47 +168,5 @@ describe("xai video generation provider transport", () => {
     });
     expect(server.requests[1]?.headers.authorization).toBe("Bearer local-xai-key");
     expect(server.requests[1]?.headers["x-xai-trace"]).toBe("transport-proof");
-    expect(server.requests[2]).toMatchObject({
-      method: "GET",
-      url: "/media/generated.mp4",
-    });
-    expect(server.requests[2]?.headers.authorization).toBeUndefined();
-    expect(server.requests[2]?.headers["x-xai-trace"]).toBeUndefined();
   });
-
-  it.each([
-    ["default", undefined],
-    ["explicit false", { allowPrivateNetwork: false }],
-  ] as const)(
-    "blocks %s loopback xAI video requests before reaching the server",
-    async (policyName, requestPolicy) => {
-      const server = await startXaiVideoServer();
-      const provider = buildXaiVideoGenerationProvider();
-
-      await expect(
-        provider.generateVideo({
-          provider: "xai",
-          model: "grok-imagine-video",
-          prompt: `${policyName} policy loopback proof`,
-          cfg: {
-            models: {
-              providers: {
-                xai: {
-                  baseUrl: server.baseUrl,
-                  ...(requestPolicy ? { request: requestPolicy } : {}),
-                },
-              },
-            },
-          } as never,
-        }),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          name: "SsrFBlockedError",
-          message: expect.stringContaining("private/internal/special-use IP address"),
-        }),
-      );
-
-      expect(server.requests).toHaveLength(0);
-    },
-  );
 });

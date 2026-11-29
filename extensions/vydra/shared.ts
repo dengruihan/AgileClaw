@@ -155,6 +155,7 @@ export async function downloadVydraAsset(params: {
     resolveTimeoutMs(),
     params.fetchFn,
     {
+      resultUrl: true,
       ...(policy.dispatcherPolicy ? { dispatcherPolicy: policy.dispatcherPolicy } : {}),
       auditContext: "vydra-media-download",
     },

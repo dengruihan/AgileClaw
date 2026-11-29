@@ -27,6 +27,7 @@ export type LiveModelCatalogFetchGuard = (params: {
   signal?: AbortSignal;
   timeoutMs?: number;
   dispatcherPolicy?: PinnedDispatcherPolicy;
+  requireHttps?: boolean;
 }) => Promise<{ response: Response; finalUrl: string; release: () => Promise<void> }>;
 
 export type LiveModelCatalogHeaderContext = {
@@ -43,6 +44,8 @@ export type FetchLiveProviderModelIdsParams = {
   signal?: AbortSignal;
   timeoutMs?: number;
   dispatcherPolicy?: PinnedDispatcherPolicy;
+  /** Scheme assertion, enforced on every hop. Transport behavior, not IP policy. */
+  requireHttps?: boolean;
   /** @deprecated Provider catalog requests are not IP-policy gated; the label is ignored. */
   auditContext?: string;
   readRows?: (body: unknown) => readonly unknown[];
@@ -167,6 +170,7 @@ export async function getCachedUpstreamProviderCatalog(
         init: { headers: { Accept: "application/json" } },
         signal,
         timeoutMs,
+        requireHttps: true,
       });
       try {
         if (!response.ok) {
@@ -278,6 +282,7 @@ async function fetchLiveProviderModelCatalogPage(
     signal: params.signal,
     timeoutMs: params.timeoutMs,
     ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
+    ...(params.requireHttps !== undefined ? { requireHttps: params.requireHttps } : {}),
   });
   try {
     if (!response.ok) {

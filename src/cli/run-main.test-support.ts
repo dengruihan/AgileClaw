@@ -44,7 +44,6 @@ const closeActiveMemorySearchManagersMock = vi.hoisted(() => vi.fn(async () => {
 const hasMemoryRuntimeMock = vi.hoisted(() => vi.fn(() => false));
 const listRegisteredAgentHarnessesMock = vi.hoisted(() => vi.fn((): unknown[] => []));
 const disposeRegisteredAgentHarnessesMock = vi.hoisted(() => vi.fn(async () => {}));
-const hasProviderTransportDispatcherPoolMock = vi.hoisted(() => vi.fn(() => false));
 const stopManagedProviderLocalServicesMock = vi.hoisted(() => vi.fn());
 const getActiveMcpLoopbackRuntimeMock = vi.hoisted(() =>
   vi.fn<() => { port: number } | undefined>(() => undefined),
@@ -294,9 +293,9 @@ vi.mock("../agents/harness/registry.js", () => ({
   disposeRegisteredAgentHarnesses: disposeRegisteredAgentHarnessesMock,
 }));
 
+// mock-isolation: the real module binds provider runtime lifecycle state; this CLI fixture replaces the shutdown hook it observes.
 vi.mock("../agents/provider-runtime-lifecycle.js", () => ({
   stopActiveManagedProviderLocalServices: stopManagedProviderLocalServicesMock,
-  hasProviderTransportDispatcherPool: hasProviderTransportDispatcherPoolMock,
 }));
 
 vi.mock("../agents/provider-local-service.js", () => {
@@ -454,7 +453,6 @@ export {
   hasMemoryRuntimeMock,
   listRegisteredAgentHarnessesMock,
   disposeRegisteredAgentHarnessesMock,
-  hasProviderTransportDispatcherPoolMock,
   stopManagedProviderLocalServicesMock,
   getActiveMcpLoopbackRuntimeMock,
   closeMcpLoopbackServerMock,
@@ -544,7 +542,6 @@ export function installRunMainTestHooks(): void {
     });
     hasMemoryRuntimeMock.mockReturnValue(false);
     listRegisteredAgentHarnessesMock.mockReturnValue([]);
-    hasProviderTransportDispatcherPoolMock.mockReturnValue(false);
     outputPrecomputedBrowserHelpTextMock.mockReturnValue(false);
     outputPrecomputedNodesHelpTextMock.mockReturnValue(false);
     outputPrecomputedRootHelpTextMock.mockReturnValue(false);

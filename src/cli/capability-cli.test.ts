@@ -1561,7 +1561,7 @@ describe("capability cli", () => {
     expect(runtimeErrorMessages().join("\n")).not.toContain("/private-video.mp4");
   });
 
-  it("downloads a generated video from a private loopback URL", async () => {
+  it("downloads a generated video from the provider result URL", async () => {
     mocks.loadConfig.mockReturnValue({
       models: {
         providers: {
@@ -1569,17 +1569,28 @@ describe("capability cli", () => {
         },
       },
     });
-    primeGeneratedVideoUrl("http://127.0.0.2:40123/private-video.mp4");
+    primeGeneratedVideoUrl("https://cdn.vydra.example/private-video.mp4");
     const fetchMock = mockVideoFetch(Buffer.from("video-bytes"));
 
     await generateVideo();
 
     const fetchCalls = fetchMock.mock.calls as unknown as Array<[string]>;
-    expect(fetchCalls[0]?.[0]).toBe("http://127.0.0.2:40123/private-video.mp4");
+    expect(fetchCalls[0]?.[0]).toBe("https://cdn.vydra.example/private-video.mp4");
     const output = firstJsonOutput();
     expect(output?.capability).toBe("video.generate");
     expect(output?.provider).toBe("vydra");
     expect(output?.outputs as Array<Record<string, unknown>>).toHaveLength(1);
+  });
+
+  it("blocks a private result URL download before fetching it", async () => {
+    mocks.loadConfig.mockReturnValue({});
+    primeGeneratedVideoUrl("http://127.0.0.2:40123/private-video.mp4");
+    const fetchMock = mockVideoFetch(Buffer.from("video-bytes"));
+
+    await expect(generateVideo()).rejects.toThrow("exit 1");
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expectRuntimeErrorContains("private/internal/special-use IP address");
   });
 
   it("passes video generation parameters through to runtime", async () => {

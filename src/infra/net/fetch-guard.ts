@@ -10,6 +10,7 @@ import {
 } from "../fetch-headers.js";
 import { cancelUnreadResponseBody } from "../http-body.js";
 import {
+  resolveConfiguredLocalOriginManagedProxyRoute,
   shouldUseConfiguredLocalOriginManagedProxyBypass,
   shouldResolveConfiguredLocalOriginManagedProxyBypass,
   type ConfiguredLocalOriginManagedProxyBypass,
@@ -121,6 +122,8 @@ type GuardedFetchInternalOptions = GuardedFetchOptions & {
   useEnvProxyForEligibleUrls?: boolean;
   /** Operator-configured provider endpoint transport: dispatcher policy without IP-policy checks. */
   endpointTransport?: "operator";
+  /** Configured loopback origin for managed-proxy routing; never resolved. */
+  configuredLocalOriginBaseUrl?: string;
 };
 
 /** Operator-configured provider endpoint fetch. No resolved-IP policy is applied. */
@@ -132,6 +135,13 @@ export type ProviderEndpointFetchOptions = {
   timeoutMs?: number;
   signal?: AbortSignal;
   maxRedirects?: number;
+  /** Scheme assertion, enforced on every hop. Transport behavior, not IP policy. */
+  requireHttps?: boolean;
+  /**
+   * Configured loopback origin for managed-proxy routing (proxy.loopbackMode).
+   * Only a route decision: the endpoint transport never resolves the target.
+   */
+  configuredLocalOriginBaseUrl?: string;
   capture?: GuardedFetchOptions["capture"];
 };
 
@@ -519,6 +529,10 @@ async function fetchWithSsrFGuardInternal(
     };
     // Per-hop policy resolution keeps exact-origin trust from carrying across redirects.
     const operatorProviderEndpoint = params.endpointTransport === "operator";
+    const operatorConfiguredLocalOrigin: ConfiguredLocalOriginManagedProxyBypass | undefined =
+      operatorProviderEndpoint && params.configuredLocalOriginBaseUrl
+        ? { kind: "configured-local-origin", baseUrl: params.configuredLocalOriginBaseUrl }
+        : undefined;
     const policyForUrl = operatorProviderEndpoint
       ? undefined
       : resolveSsrFPolicyForUrl(parsedUrl, params.policy);
@@ -566,6 +580,15 @@ async function fetchWithSsrFGuardInternal(
           (params.useEnvProxyForEligibleUrls === true && !canUseManagedProxy)) &&
         !dispatcherPolicy &&
         shouldUseEnvHttpProxyForUrl(parsedUrl.toString());
+      // A configured loopback provider origin keeps its proxy.loopbackMode routing
+      // (proxy, direct, or blocked) even though the endpoint transport never resolves it.
+      const operatorManagedProxyRoute =
+        isStrictManagedProxyActive && operatorConfiguredLocalOrigin
+          ? resolveConfiguredLocalOriginManagedProxyRoute({
+              url: parsedUrl,
+              managedProxyBypass: operatorConfiguredLocalOrigin,
+            })
+          : undefined;
       const canUseMockedFetchWithoutDns =
         isUsingMockedFetch &&
         params.lookupFn === undefined &&
@@ -588,12 +611,16 @@ async function fetchWithSsrFGuardInternal(
       if (operatorProviderEndpoint) {
         // Operator-configured provider endpoints keep proxy/TLS routing but never
         // resolve or inspect target addresses.
-        dispatcher = canUseManagedProxy
-          ? createHttp1EnvHttpProxyAgent(undefined, timeoutMs)
-          : (createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs) ??
-            (shouldUseEnvHttpProxyForUrl(parsedUrl.toString())
-              ? createHttp1EnvHttpProxyAgent(undefined, timeoutMs)
-              : null));
+        const proxiedDispatcher = () => createHttp1EnvHttpProxyAgent(undefined, timeoutMs);
+        const directDispatcher = () =>
+          createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs) ?? null;
+        dispatcher =
+          operatorManagedProxyRoute === "direct"
+            ? directDispatcher()
+            : operatorManagedProxyRoute === "proxy" || canUseManagedProxy
+              ? proxiedDispatcher()
+              : (directDispatcher() ??
+                (shouldUseEnvHttpProxyForUrl(parsedUrl.toString()) ? proxiedDispatcher() : null));
       } else if (canUseTrustedEnvProxy) {
         dispatcher = createHttp1EnvHttpProxyAgent(undefined, timeoutMs);
       } else if (canUseManagedProxy) {

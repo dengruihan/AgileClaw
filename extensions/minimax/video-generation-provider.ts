@@ -166,6 +166,7 @@ async function downloadVideoFromUrl(params: {
         fetchFn: params.fetchFn,
         requestFailedMessage: "MiniMax generated video download failed",
         policy: params.policy,
+        resultUrl: true,
       }),
   });
 }

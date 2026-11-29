@@ -19,7 +19,7 @@ import {
 } from "../agents/provider-request-config.js";
 import type { ModelProviderRequestTransportOverrides } from "../agents/provider-request-config.types.js";
 import type { GuardedFetchMode, GuardedFetchResult } from "../infra/net/fetch-guard.js";
-import { fetchProviderEndpoint } from "../infra/net/fetch-guard.js";
+import { fetchProviderEndpoint, fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import type { LookupFn, PinnedDispatcherPolicy, SsrFPolicy } from "../infra/net/ssrf.js";
 import { bufferToBlobPart } from "../plugin-sdk/blob-runtime.js";
 import {
@@ -402,17 +402,27 @@ export async function fetchWithTimeoutGuarded(
     auditContext?: string;
     /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     mode?: GuardedFetchMode;
+    /**
+     * Fetch a URL taken from a provider response payload (generated media, task
+     * results). External data steers the request, so the default resolved-IP
+     * policy stays in force instead of the operator-endpoint transport.
+     */
+    resultUrl?: boolean;
   },
 ): Promise<GuardedFetchResult> {
   // Published providers pass the configured proxy/TLS dispatcher; the operator's own
   // provider endpoint gets no resolved-IP policy checks.
-  return await fetchProviderEndpoint({
+  const request = {
     url,
     fetchImpl: fetchFn,
     init,
     timeoutMs: resolveGuardedHttpTimeoutMs(timeoutMs),
     ...(options?.dispatcherPolicy ? { dispatcherPolicy: options.dispatcherPolicy } : {}),
-  });
+  };
+  if (options?.resultUrl) {
+    return await fetchWithSsrFGuard(request);
+  }
+  return await fetchProviderEndpoint(request);
 }
 
 type ProviderEndpointTransportOptions = NonNullable<Parameters<typeof fetchWithTimeoutGuarded>[4]>;

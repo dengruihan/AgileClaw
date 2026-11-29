@@ -342,7 +342,10 @@ async function fetchDashscopeGuardedResponse(params: {
           },
           timeoutMs,
           params.fetchFn,
-          params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {},
+          {
+            ...(params.stage === "download" ? { resultUrl: true } : {}),
+            ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
+          },
         );
         try {
           await assertOkOrThrowHttpError(guarded.response, params.failureLabel, {

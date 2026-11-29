@@ -105,6 +105,7 @@ async function downloadTrackFromUrl(params: {
         fetchFn: params.fetchFn,
         requestFailedMessage: "MiniMax generated music download failed",
         policy: params.policy,
+        resultUrl: true,
       });
       return {
         ...result,

@@ -11,7 +11,7 @@ import {
   type LiveModelCatalogFetchGuard,
 } from "./provider-catalog-live-runtime.js";
 import type { ModelDefinitionConfig } from "./provider-model-shared.js";
-import { fetchWithSsrFGuard } from "./ssrf-runtime.js";
+import { fetchProviderEndpoint } from "./ssrf-runtime.js";
 
 function buildModel(id: string): ModelDefinitionConfig {
   return {
@@ -77,7 +77,6 @@ describe("provider-catalog-live-runtime", () => {
       const request = fetchGuardMock.mock.calls[0]?.[0];
       expect(request).toMatchObject({
         url: "https://provider.example.test/v1/models",
-        auditContext: "provider-model-discovery",
         signal: controller.signal,
       });
       expect(request?.timeoutMs).toBeGreaterThan(0);
@@ -202,7 +201,7 @@ describe("provider-catalog-live-runtime", () => {
     }
     const endpoint = `http://127.0.0.1:${address.port}/models`;
     const fetchGuard: LiveModelCatalogFetchGuard = async (params) =>
-      await fetchWithSsrFGuard({
+      await fetchProviderEndpoint({
         ...params,
         dispatcherPolicy: { mode: "direct" },
       });
@@ -213,7 +212,6 @@ describe("provider-catalog-live-runtime", () => {
         endpoint,
         apiKey: credential,
         fetchGuard,
-        policy: { allowPrivateNetwork: true, allowedOrigins: [new URL(endpoint).origin] },
         requireHttps: false,
       }).catch((cause: unknown) => cause);
 

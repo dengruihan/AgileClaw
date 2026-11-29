@@ -63,6 +63,8 @@ export async function fetchMinimaxResponse(params: {
   requestFailedMessage: string;
   policy: MinimaxRequestPolicy;
   retry?: TransientProviderRetryConfig;
+  /** The URL came from a provider response payload, so it keeps the default SSRF policy. */
+  resultUrl?: boolean;
 }) {
   return await executeProviderOperationWithRetry({
     provider: "minimax",
@@ -78,7 +80,10 @@ export async function fetchMinimaxResponse(params: {
           ? timeoutMs
           : undefined,
         params.fetchFn,
-        resolveMinimaxTransportOptions(params.policy),
+        {
+          ...resolveMinimaxTransportOptions(params.policy),
+          ...(params.resultUrl ? { resultUrl: true } : {}),
+        },
       );
       try {
         await assertOkOrThrowHttpError(result.response, params.requestFailedMessage);
