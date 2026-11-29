@@ -19,7 +19,12 @@ import {
 } from "../agents/provider-request-config.js";
 import type { ModelProviderRequestTransportOverrides } from "../agents/provider-request-config.types.js";
 import type { GuardedFetchMode, GuardedFetchResult } from "../infra/net/fetch-guard.js";
-import { fetchProviderEndpoint, fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
+import {
+  fetchProviderEndpoint,
+  fetchWithSsrFGuard,
+  GUARDED_FETCH_MODE,
+} from "../infra/net/fetch-guard.js";
+import { shouldUseEnvHttpProxyForUrl } from "../infra/net/proxy-env.js";
 import type { LookupFn, PinnedDispatcherPolicy, SsrFPolicy } from "../infra/net/ssrf.js";
 import { bufferToBlobPart } from "../plugin-sdk/blob-runtime.js";
 import {
@@ -400,7 +405,7 @@ export async function fetchWithTimeoutGuarded(
     dispatcherPolicy?: PinnedDispatcherPolicy;
     /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     auditContext?: string;
-    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
+    /** Explicit transport mode for a `resultUrl` download; ignored for provider endpoints. */
     mode?: GuardedFetchMode;
     /**
      * Fetch a URL taken from a provider response payload (generated media, task
@@ -420,7 +425,17 @@ export async function fetchWithTimeoutGuarded(
     ...(options?.dispatcherPolicy ? { dispatcherPolicy: options.dispatcherPolicy } : {}),
   };
   if (options?.resultUrl) {
-    return await fetchWithSsrFGuard(request);
+    // Proxy-only networks cannot resolve targets locally. Keep main's mode selection
+    // for guarded result downloads (#64974); the endpoint transport never resolves.
+    const resolvedMode =
+      options.mode ??
+      (!options.dispatcherPolicy && shouldUseEnvHttpProxyForUrl(url)
+        ? GUARDED_FETCH_MODE.TRUSTED_ENV_PROXY
+        : undefined);
+    return await fetchWithSsrFGuard({
+      ...request,
+      ...(resolvedMode ? { mode: resolvedMode } : {}),
+    });
   }
   return await fetchProviderEndpoint(request);
 }

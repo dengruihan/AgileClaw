@@ -761,6 +761,24 @@ describe("provider endpoint configured local-origin routing", () => {
     await result.release();
     expect(envHttpProxyAgentCtor).toHaveBeenCalledTimes(testCase.routing === "proxy" ? 1 : 0);
   });
+
+  it("proxies a configured loopback origin under proxy mode despite ambient NO_PROXY", async () => {
+    managedProxy("proxy");
+    vi.stubEnv("NO_PROXY", "127.0.0.1");
+    vi.stubEnv("no_proxy", "127.0.0.1");
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: DispatcherAwareRequestInit) =>
+      dispatchAttached(input, init),
+    );
+
+    const result = await fetchProviderEndpoint({
+      url: `${localBase}/api/embed`,
+      configuredLocalOriginBaseUrl: localBase,
+      fetchImpl,
+    });
+    await result.release();
+
+    expectDispatch(proxyAgentCtor, "http://127.0.0.1:11434", "/api/embed", "GET");
+  });
 });
 
 describe("configured local-origin bypass", () => {

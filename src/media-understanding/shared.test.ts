@@ -7,10 +7,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VERSION } from "../version.js";
 
-const { fetchProviderEndpointMock, shouldUseEnvHttpProxyForUrlMock } = vi.hoisted(() => ({
-  fetchProviderEndpointMock: vi.fn(),
-  shouldUseEnvHttpProxyForUrlMock: vi.fn(() => false),
-}));
+const { fetchProviderEndpointMock, fetchWithSsrFGuardMock, shouldUseEnvHttpProxyForUrlMock } =
+  vi.hoisted(() => ({
+    fetchProviderEndpointMock: vi.fn(),
+    fetchWithSsrFGuardMock: vi.fn(),
+    shouldUseEnvHttpProxyForUrlMock: vi.fn(() => false),
+  }));
 
 vi.mock("../infra/net/fetch-guard.js", async () => {
   const actual = await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
@@ -19,6 +21,7 @@ vi.mock("../infra/net/fetch-guard.js", async () => {
   return {
     ...actual,
     fetchProviderEndpoint: fetchProviderEndpointMock,
+    fetchWithSsrFGuard: fetchWithSsrFGuardMock,
   };
 });
 
@@ -46,14 +49,18 @@ import {
 
 beforeEach(() => {
   shouldUseEnvHttpProxyForUrlMock.mockReturnValue(false);
-  // Default transport behavior: run the caller's fetch through the endpoint seam.
-  fetchProviderEndpointMock.mockImplementation(
-    async (opts: { url: string; init?: RequestInit; fetchImpl: typeof fetch }) => ({
-      response: await opts.fetchImpl(opts.url, opts.init),
-      finalUrl: opts.url,
-      release: async () => {},
-    }),
-  );
+  // Default transport behavior: run the caller's fetch through the selected seam.
+  const runThroughFetch = async (opts: {
+    url: string;
+    init?: RequestInit;
+    fetchImpl: typeof fetch;
+  }) => ({
+    response: await opts.fetchImpl(opts.url, opts.init),
+    finalUrl: opts.url,
+    release: async () => {},
+  });
+  fetchProviderEndpointMock.mockImplementation(runThroughFetch);
+  fetchWithSsrFGuardMock.mockImplementation(runThroughFetch);
 });
 
 afterEach(() => {
@@ -70,6 +77,18 @@ function getFirstProviderEndpointFetchCall() {
   const [request] = mockCall;
   if (!request || typeof request !== "object" || Array.isArray(request)) {
     throw new Error("Expected fetchProviderEndpoint request");
+  }
+  return request as Record<string, unknown>;
+}
+
+function getFirstGuardedFetchCall() {
+  const [mockCall] = fetchWithSsrFGuardMock.mock.calls;
+  if (!mockCall) {
+    throw new Error("Expected fetchWithSsrFGuard to be called");
+  }
+  const [request] = mockCall;
+  if (!request || typeof request !== "object" || Array.isArray(request)) {
+    throw new Error("Expected fetchWithSsrFGuard request");
   }
   return request as Record<string, unknown>;
 }
@@ -106,6 +125,14 @@ function providerPollOptions(fetchFn: typeof fetch) {
 
 function mockProviderEndpointFetch(finalUrl = "https://example.com") {
   fetchProviderEndpointMock.mockResolvedValue({
+    response: new Response(null, { status: 200 }),
+    finalUrl,
+    release: async () => {},
+  });
+}
+
+function mockGuardedFetch(finalUrl = "https://cdn.example/video.mp4") {
+  fetchWithSsrFGuardMock.mockResolvedValue({
     response: new Response(null, { status: 200 }),
     finalUrl,
     release: async () => {},
@@ -644,5 +671,79 @@ describe("fetchWithTimeoutGuarded", () => {
       mode: "explicit-proxy",
       proxyUrl: "http://169.254.169.254:8080",
     });
+  });
+
+  it("auto-selects trusted env proxy mode for result URL downloads", async () => {
+    // Proxy-only networks cannot resolve targets locally (#64974).
+    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
+    mockGuardedFetch();
+
+    const download = await fetchWithTimeoutGuarded(
+      "https://cdn.example/video.mp4",
+      {},
+      5_000,
+      fetch,
+      { resultUrl: true },
+    );
+    await download.release();
+
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
+    expect(getFirstGuardedFetchCall()).toMatchObject({
+      url: "https://cdn.example/video.mp4",
+      mode: "trusted_env_proxy",
+      timeoutMs: 5_000,
+    });
+  });
+
+  it("keeps the strict mode for result URL downloads without proxy env", async () => {
+    mockGuardedFetch();
+
+    const download = await fetchWithTimeoutGuarded(
+      "https://cdn.example/video.mp4",
+      {},
+      undefined,
+      fetch,
+      { resultUrl: true },
+    );
+    await download.release();
+
+    expect(getFirstGuardedFetchCall()).not.toHaveProperty("mode");
+  });
+
+  it("forwards an explicit mode override for result URL downloads", async () => {
+    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
+    mockGuardedFetch();
+
+    const download = await fetchWithTimeoutGuarded(
+      "https://cdn.example/video.mp4",
+      {},
+      undefined,
+      fetch,
+      { resultUrl: true, mode: "strict" },
+    );
+    await download.release();
+
+    expect(getFirstGuardedFetchCall().mode).toBe("strict");
+  });
+
+  it("does not auto-select trusted env proxy for a dispatcher-policy result download", async () => {
+    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
+    mockGuardedFetch();
+
+    const dispatcherPolicy = {
+      mode: "explicit-proxy" as const,
+      proxyUrl: "http://proxy.example:1",
+    };
+    const download = await fetchWithTimeoutGuarded(
+      "https://cdn.example/video.mp4",
+      {},
+      undefined,
+      fetch,
+      { resultUrl: true, dispatcherPolicy },
+    );
+    await download.release();
+
+    expect(getFirstGuardedFetchCall().dispatcherPolicy).toEqual(dispatcherPolicy);
+    expect(getFirstGuardedFetchCall()).not.toHaveProperty("mode");
   });
 });

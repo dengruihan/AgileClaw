@@ -611,16 +611,20 @@ async function fetchWithSsrFGuardInternal(
       if (operatorProviderEndpoint) {
         // Operator-configured provider endpoints keep proxy/TLS routing but never
         // resolve or inspect target addresses.
-        const proxiedDispatcher = () => createHttp1EnvHttpProxyAgent(undefined, timeoutMs);
+        const proxiedDispatcher = (options?: { noProxy: string }) =>
+          createHttp1EnvHttpProxyAgent(options, timeoutMs);
         const directDispatcher = () =>
           createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs) ?? null;
         dispatcher =
           operatorManagedProxyRoute === "direct"
             ? directDispatcher()
-            : operatorManagedProxyRoute === "proxy" || canUseManagedProxy
-              ? proxiedDispatcher()
-              : (directDispatcher() ??
-                (shouldUseEnvHttpProxyForUrl(parsedUrl.toString()) ? proxiedDispatcher() : null));
+            : operatorManagedProxyRoute === "proxy"
+              ? // proxy.loopbackMode "proxy" must not inherit an ambient NO_PROXY bypass.
+                proxiedDispatcher({ noProxy: "" })
+              : canUseManagedProxy
+                ? proxiedDispatcher()
+                : (directDispatcher() ??
+                  (shouldUseEnvHttpProxyForUrl(parsedUrl.toString()) ? proxiedDispatcher() : null));
       } else if (canUseTrustedEnvProxy) {
         dispatcher = createHttp1EnvHttpProxyAgent(undefined, timeoutMs);
       } else if (canUseManagedProxy) {

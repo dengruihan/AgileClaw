@@ -6,15 +6,24 @@ import type { VideoGenerationRequest } from "openclaw/plugin-sdk/video-generatio
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildFalVideoGenerationProvider } from "./video-generation-provider.js";
 
-const { fetchGuardMock } = vi.hoisted(() => ({
-  fetchGuardMock: vi.fn(),
+const { endpointMock, guardedMock, transportCalls } = vi.hoisted(() => ({
+  endpointMock: vi.fn(),
+  guardedMock: vi.fn(),
+  transportCalls: [] as Array<{ transport: "endpoint" | "guarded"; request: unknown }>,
 }));
 
-// Queue requests use the provider endpoint transport; media downloads stay guarded.
+// Queue calls on the configured origin use the endpoint transport; cross-origin
+// queue URLs and result downloads stay on the guarded transport.
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchProviderEndpoint: fetchGuardMock,
-  fetchWithSsrFGuard: fetchGuardMock,
+  fetchProviderEndpoint: (request: unknown) => {
+    transportCalls.push({ transport: "endpoint", request });
+    return endpointMock(request);
+  },
+  fetchWithSsrFGuard: (request: unknown) => {
+    transportCalls.push({ transport: "guarded", request });
+    return guardedMock(request);
+  },
 }));
 
 const queueSubmission = {
@@ -76,7 +85,7 @@ describe("fal video generation provider", () => {
       responseExtras?: Record<string, unknown>;
     } = {},
   ) {
-    fetchGuardMock
+    endpointMock
       .mockResolvedValueOnce(releasedJson(queueSubmission))
       .mockResolvedValueOnce(releasedJson({ status: "COMPLETED" }))
       .mockResolvedValueOnce(
@@ -84,25 +93,35 @@ describe("fal video generation provider", () => {
           status: "COMPLETED",
           response: { video: { url: "https://fal.run/files/video.mp4" }, ...params.responseExtras },
         }),
-      )
-      .mockResolvedValueOnce(
-        releasedVideo({
-          contentType: params.contentType ?? "video/mp4",
-          bytes: params.bytes ?? "mp4-bytes",
-        }),
       );
+    guardedMock.mockResolvedValueOnce(
+      releasedVideo({
+        contentType: params.contentType ?? "video/mp4",
+        bytes: params.bytes ?? "mp4-bytes",
+      }),
+    );
+  }
+
+  function requireTransportCall(callNumber: number): {
+    init?: RequestInit;
+    transport: "endpoint" | "guarded";
+    url?: string;
+  } {
+    const call = transportCalls[callNumber - 1];
+    if (!call) {
+      throw new Error(`expected fal transport call ${callNumber}`);
+    }
+    if (!call.request || typeof call.request !== "object" || Array.isArray(call.request)) {
+      throw new Error(`expected fal transport request ${callNumber}`);
+    }
+    return {
+      ...(call.request as { init?: RequestInit; url?: string }),
+      transport: call.transport,
+    };
   }
 
   function requireFetchGuardCall(callNumber: number): { init?: RequestInit; url?: string } {
-    const call = fetchGuardMock.mock.calls[callNumber - 1];
-    if (!call) {
-      throw new Error(`expected fal fetch guard call ${callNumber}`);
-    }
-    const [request] = call;
-    if (!request || typeof request !== "object" || Array.isArray(request)) {
-      throw new Error(`expected fal fetch guard request ${callNumber}`);
-    }
-    return request as { init?: RequestInit; url?: string };
+    return requireTransportCall(callNumber);
   }
 
   function getSubmitBody(): Record<string, unknown> {
@@ -119,7 +138,9 @@ describe("fal video generation provider", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    fetchGuardMock.mockReset();
+    endpointMock.mockReset();
+    guardedMock.mockReset();
+    transportCalls.length = 0;
   });
 
   it("declares explicit mode capabilities", () => {
@@ -161,6 +182,12 @@ describe("fal video generation provider", () => {
     });
     expect(fetchGuardUrl(2)).toBe("https://queue.fal.run/fal-ai/minimax/requests/req-123/status");
     expect(fetchGuardUrl(3)).toBe("https://queue.fal.run/fal-ai/minimax/requests/req-123");
+    for (const callNumber of [1, 2, 3]) {
+      const call = requireTransportCall(callNumber);
+      expect(call.transport).toBe("endpoint");
+      expect(new Headers(call.init?.headers).get("authorization")).toBe("Key fal-key");
+    }
+    expect(requireTransportCall(4).transport).toBe("guarded");
     expect(result.videos).toHaveLength(1);
     expect(result.videos[0]?.mimeType).toBe("video/webm");
     expect(result.videos[0]?.fileName).toBe("video-1.webm");
@@ -170,9 +197,67 @@ describe("fal video generation provider", () => {
     });
   });
 
+  it("blocks a cross-origin queue status URL and strips the operator credential", async () => {
+    mockFalProviderRuntime();
+    const { fetchWithSsrFGuard: realGuarded } = await vi.importActual<
+      typeof import("openclaw/plugin-sdk/ssrf-runtime")
+    >("openclaw/plugin-sdk/ssrf-runtime");
+    guardedMock.mockImplementation((request: unknown) => realGuarded(request as never));
+    endpointMock.mockResolvedValueOnce(
+      releasedJson({
+        request_id: "req-evil",
+        status_url: "http://169.254.169.254/latest/meta-data/",
+        response_url: "http://169.254.169.254/latest/meta-data/",
+      }),
+    );
+
+    await expect(generateVideo()).rejects.toThrow("private/internal/special-use IP address");
+
+    expect(transportCalls.map((call) => call.transport)).toEqual(["endpoint", "guarded"]);
+    const guardedRequest = requireTransportCall(2);
+    expect(guardedRequest.url).toBe("http://169.254.169.254/latest/meta-data/");
+    expect(new Headers(guardedRequest.init?.headers).get("authorization")).toBeNull();
+    // The provider-supplied URL never reaches the endpoint transport.
+    expect(endpointMock.mock.calls.map(([request]) => (request as { url: string }).url)).toEqual([
+      "https://queue.fal.run/fal-ai/minimax/video-01-live",
+    ]);
+  });
+
+  it("routes a cross-origin queue URL through the guarded transport without credentials", async () => {
+    mockFalProviderRuntime();
+    endpointMock.mockResolvedValueOnce(
+      releasedJson({
+        ...queueSubmission,
+        status_url: "https://other.example/status",
+        response_url: "https://other.example/result",
+      }),
+    );
+    guardedMock
+      .mockResolvedValueOnce(releasedJson({ status: "COMPLETED" }))
+      .mockResolvedValueOnce(
+        releasedJson({ response: { video: { url: "https://fal.run/files/cross.mp4" } } }),
+      )
+      .mockResolvedValueOnce(releasedVideo({ contentType: "video/mp4", bytes: "mp4-bytes" }));
+
+    const result = await generateVideo();
+
+    expect(result.videos[0]?.url).toBe("https://fal.run/files/cross.mp4");
+    expect(transportCalls.map((call) => call.transport)).toEqual([
+      "endpoint",
+      "guarded",
+      "guarded",
+      "guarded",
+    ]);
+    for (const callNumber of [2, 3, 4]) {
+      expect(new Headers(requireTransportCall(callNumber).init?.headers).get("authorization")).toBe(
+        null,
+      );
+    }
+  });
+
   it("parses raw fal queue result payloads with top-level video output", async () => {
     mockFalProviderRuntime();
-    fetchGuardMock
+    endpointMock
       .mockResolvedValueOnce(releasedJson(queueSubmission))
       .mockResolvedValueOnce(releasedJson({ status: "COMPLETED" }))
       .mockResolvedValueOnce(
@@ -181,8 +266,10 @@ describe("fal video generation provider", () => {
           prompt: "A calm harbor at sunrise",
           seed: 443600358,
         }),
-      )
-      .mockResolvedValueOnce(releasedVideo({ contentType: "video/mp4", bytes: "mp4-bytes" }));
+      );
+    guardedMock.mockResolvedValueOnce(
+      releasedVideo({ contentType: "video/mp4", bytes: "mp4-bytes" }),
+    );
 
     const result = await generateVideo({
       model: "fal-ai/wan/v2.2-a14b/image-to-video",
@@ -246,14 +333,14 @@ describe("fal video generation provider", () => {
 
   it("wraps malformed successful fal submit responses", async () => {
     mockFalProviderRuntime();
-    fetchGuardMock.mockResolvedValueOnce(releasedJson([]));
+    endpointMock.mockResolvedValueOnce(releasedJson([]));
 
     await expect(generateVideo()).rejects.toThrow("fal video generation response malformed");
   });
 
   it("wraps non-JSON successful fal submit responses", async () => {
     mockFalProviderRuntime();
-    fetchGuardMock.mockResolvedValueOnce({
+    endpointMock.mockResolvedValueOnce({
       response: new Response("<html><body>Bad Gateway</body></html>", {
         status: 200,
         headers: { "content-type": "text/html" },
@@ -277,14 +364,14 @@ describe("fal video generation provider", () => {
     },
   ])("$name", async ({ response, prompt }) => {
     mockFalProviderRuntime();
-    fetchGuardMock
+    endpointMock
       .mockResolvedValueOnce(releasedJson(queueSubmission))
       .mockResolvedValueOnce(releasedJson(response));
 
     await expect(generateVideo({ prompt })).rejects.toThrow(
       "fal video generation response malformed",
     );
-    expect(fetchGuardMock).toHaveBeenCalledTimes(2);
+    expect(transportCalls).toHaveLength(2);
   });
 
   it("caps oversized fal queue operation deadlines", async () => {
@@ -294,7 +381,7 @@ describe("fal video generation provider", () => {
       .mockReturnValueOnce(0)
       .mockReturnValueOnce(0)
       .mockReturnValueOnce(MAX_TIMER_TIMEOUT_MS + 1);
-    fetchGuardMock
+    endpointMock
       .mockResolvedValueOnce(releasedJson(queueSubmission))
       .mockResolvedValueOnce(releasedJson({ status: "IN_PROGRESS" }));
 
@@ -304,12 +391,12 @@ describe("fal video generation provider", () => {
         timeoutMs: Number.MAX_SAFE_INTEGER,
       }),
     ).rejects.toThrow("fal video generation did not finish in time (last status: IN_PROGRESS)");
-    expect(fetchGuardMock).toHaveBeenCalledTimes(2);
+    expect(transportCalls).toHaveLength(2);
   });
 
   it("rejects malformed fal completed result payloads", async () => {
     mockFalProviderRuntime();
-    fetchGuardMock
+    endpointMock
       .mockResolvedValueOnce(releasedJson(queueSubmission))
       .mockResolvedValueOnce(releasedJson({ status: "COMPLETED" }))
       .mockResolvedValueOnce(releasedJson({ status: "COMPLETED", response: [] }));
