@@ -5,13 +5,13 @@ import { expectDefined } from "@openclaw/normalization-core";
 import { onLlmRequestActivity } from "openclaw/plugin-sdk/provider-stream-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import {
@@ -154,7 +154,7 @@ describe("createOllamaStreamFn thinking events", () => {
   });
 
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     vi.useRealTimers();
   });
 
@@ -177,7 +177,7 @@ describe("createOllamaStreamFn thinking events", () => {
     } as never,
   ): Promise<Array<{ type: string; [key: string]: unknown }>> {
     const body = makeNdjsonBody(chunks);
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(body, { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -429,7 +429,7 @@ describe("createOllamaStreamFn thinking events", () => {
       makeOllamaResponse({ content: "" }),
     ];
     const body = makeNdjsonBody(chunks);
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(body, { status: 200 }),
       release: vi.fn(async () => undefined),
     });
@@ -479,7 +479,7 @@ describe("createOllamaStreamFn thinking events", () => {
     const controller = new AbortController();
     const onActivity = vi.fn();
     const unsubscribe = onLlmRequestActivity(controller.signal, onActivity);
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(makeNdjsonBody(chunks), { status: 200 }),
       release: vi.fn(async () => undefined),
       refreshTimeout,
@@ -538,10 +538,10 @@ describe("createOllamaStreamFn thinking events", () => {
     });
 
     try {
-      const { fetchWithSsrFGuard } = await vi.importActual<
+      const { fetchProviderEndpoint } = await vi.importActual<
         typeof import("openclaw/plugin-sdk/ssrf-runtime")
       >("openclaw/plugin-sdk/ssrf-runtime");
-      fetchWithSsrFGuardMock.mockImplementation(fetchWithSsrFGuard);
+      fetchProviderEndpointMock.mockImplementation(fetchProviderEndpoint);
 
       const address = server.address() as AddressInfo;
       const streamFn = createOllamaStreamFn(`http://127.0.0.1:${address.port}`, {
@@ -600,10 +600,10 @@ describe("createOllamaStreamFn thinking events", () => {
     });
 
     try {
-      const { fetchWithSsrFGuard } = await vi.importActual<
+      const { fetchProviderEndpoint } = await vi.importActual<
         typeof import("openclaw/plugin-sdk/ssrf-runtime")
       >("openclaw/plugin-sdk/ssrf-runtime");
-      fetchWithSsrFGuardMock.mockImplementation(fetchWithSsrFGuard);
+      fetchProviderEndpointMock.mockImplementation(fetchProviderEndpoint);
 
       const address = server.address() as AddressInfo;
       const streamFn = createOllamaStreamFn(`http://127.0.0.1:${address.port}`);
@@ -669,10 +669,10 @@ describe("createOllamaStreamFn thinking events", () => {
     });
 
     try {
-      const { fetchWithSsrFGuard } = await vi.importActual<
+      const { fetchProviderEndpoint } = await vi.importActual<
         typeof import("openclaw/plugin-sdk/ssrf-runtime")
       >("openclaw/plugin-sdk/ssrf-runtime");
-      fetchWithSsrFGuardMock.mockImplementation(fetchWithSsrFGuard);
+      fetchProviderEndpointMock.mockImplementation(fetchProviderEndpoint);
 
       const address = server.address() as AddressInfo;
       const streamFn = createOllamaStreamFn(`http://127.0.0.1:${address.port}`);
@@ -715,10 +715,10 @@ describe("createOllamaStreamFn thinking events", () => {
     });
 
     try {
-      const { fetchWithSsrFGuard } = await vi.importActual<
+      const { fetchProviderEndpoint } = await vi.importActual<
         typeof import("openclaw/plugin-sdk/ssrf-runtime")
       >("openclaw/plugin-sdk/ssrf-runtime");
-      fetchWithSsrFGuardMock.mockImplementation(fetchWithSsrFGuard);
+      fetchProviderEndpointMock.mockImplementation(fetchProviderEndpoint);
 
       const address = server.address() as AddressInfo;
       const streamFn = createOllamaStreamFn(`http://127.0.0.1:${address.port}`);
@@ -753,7 +753,7 @@ describe("createOllamaStreamFn thinking events", () => {
       makeOllamaResponse({ content: "" }),
     ];
     const body = makeNdjsonBody(chunks);
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(body, { status: 200 }),
       release: vi.fn(async () => undefined),
     });

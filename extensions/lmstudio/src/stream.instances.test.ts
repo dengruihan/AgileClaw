@@ -5,7 +5,7 @@ import { wrapLmstudioInferencePreload } from "./stream.js";
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: async ({ url, init }: { url: string; init?: RequestInit }) => ({
+  fetchProviderEndpoint: async ({ url, init }: { url: string; init?: RequestInit }) => ({
     response: await fetch(url, init),
     release: async () => undefined,
   }),

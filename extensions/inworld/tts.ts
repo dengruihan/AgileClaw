@@ -1,7 +1,6 @@
 import { readResponseWithLimit } from "openclaw/plugin-sdk/response-limit-runtime";
 import type { SpeechVoiceOption } from "openclaw/plugin-sdk/speech-core";
 import { truncateUtf16Safe } from "openclaw/plugin-sdk/speech-provider";
-import type { SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
 
 const DEFAULT_INWORLD_BASE_URL = "https://api.inworld.ai";
 export const DEFAULT_INWORLD_VOICE_ID = "Sarah";
@@ -62,18 +61,6 @@ export function normalizeInworldBaseUrl(baseUrl?: string): string {
   return trimmed?.replace(/\/+$/, "") || DEFAULT_INWORLD_BASE_URL;
 }
 
-function ssrfPolicyFromInworldBaseUrl(baseUrl: string): SsrFPolicy | undefined {
-  try {
-    const parsed = new URL(baseUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return undefined;
-    }
-    return { hostnameAllowlist: [parsed.hostname] };
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * Calls the Inworld streaming TTS endpoint and concatenates every audio chunk
  * into a single buffer. The stream returns newline-delimited JSON, each line
@@ -105,9 +92,9 @@ export async function inworldTTS(params: {
     },
     ...(params.temperature != null && { temperature: params.temperature }),
   });
-  const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
 
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "POST",
@@ -119,8 +106,6 @@ export async function inworldTTS(params: {
       body: requestBody,
     },
     timeoutMs: params.timeoutMs,
-    policy: ssrfPolicyFromInworldBaseUrl(baseUrl),
-    auditContext: "inworld-tts",
   });
 
   try {
@@ -201,9 +186,9 @@ export async function listInworldVoices(params: {
   const baseUrl = normalizeInworldBaseUrl(params.baseUrl);
   const langParam = params.language ? `?languages=${encodeURIComponent(params.language)}` : "";
   const url = `${baseUrl}/voices/v1/voices${langParam}`;
-  const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
 
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "GET",
@@ -214,8 +199,6 @@ export async function listInworldVoices(params: {
     // Cover the phase before response headers; the bounded body reader below
     // only starts after fetch resolves.
     timeoutMs: params.timeoutMs ?? INWORLD_UPSTREAM_IDLE_TIMEOUT_MS,
-    policy: ssrfPolicyFromInworldBaseUrl(baseUrl),
-    auditContext: "inworld-voices",
   });
 
   try {

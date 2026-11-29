@@ -121,9 +121,8 @@ export async function listAzureSpeechVoices(params: {
   const url = azureSpeechUrl({ ...params, path: "/cognitiveservices/voices/list" });
   const { assertOkOrThrowProviderError, readProviderJsonResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
-  const { response, release } = await fetchWithSsrFGuard({
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "GET",
@@ -132,8 +131,6 @@ export async function listAzureSpeechVoices(params: {
       },
     },
     timeoutMs: params.timeoutMs ?? DEFAULT_AZURE_SPEECH_VOICE_LIST_TIMEOUT_MS,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(url),
-    auditContext: "azure-speech.voices",
   });
 
   try {
@@ -183,9 +180,8 @@ export async function azureSpeechTTS(params: {
   const url = azureSpeechUrl({ ...params, path: "/cognitiveservices/v1" });
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
-  const { response, release } = await fetchWithSsrFGuard({
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "POST",
@@ -202,8 +198,6 @@ export async function azureSpeechTTS(params: {
       }),
     },
     timeoutMs: params.timeoutMs,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(url),
-    auditContext: "azure-speech.tts",
   });
 
   try {

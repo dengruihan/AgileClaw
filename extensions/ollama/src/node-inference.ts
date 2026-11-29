@@ -16,7 +16,7 @@ import {
   readProviderJsonResponse,
   readResponseTextLimited,
 } from "openclaw/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asFiniteNumber, asNullableRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import {
@@ -33,7 +33,6 @@ import {
   ollamaNodeInferenceToolDefinition,
 } from "./node-inference-contract.js";
 import {
-  buildOllamaBaseUrlSsrFPolicy,
   enrichOllamaCompletionModels,
   enrichOllamaModelsWithContext,
   fetchLoadedOllamaModelNames,
@@ -109,14 +108,12 @@ async function requestOllamaJson<T>(params: {
   let response: Response;
   let release: (() => Promise<void>) | undefined;
   try {
-    const guarded = await fetchWithSsrFGuard({
+    const guarded = await fetchProviderEndpoint({
       url: `${apiBase}${params.path}`,
       init: params.init,
-      // Guard-owned timeoutMs also bounds DNS/proxy preflight; init.signal does not.
+      // The transport deadline also covers pre-connect phases; init.signal does not.
       timeoutMs: params.timeoutMs,
       ...(params.signal ? { signal: params.signal } : {}),
-      policy: buildOllamaBaseUrlSsrFPolicy(apiBase),
-      auditContext: `ollama-node-inference${params.path}`,
     });
     response = guarded.response;
     release = guarded.release;

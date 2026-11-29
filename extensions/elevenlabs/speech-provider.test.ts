@@ -5,19 +5,20 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { isValidElevenLabsVoiceId } from "./shared.js";
 import { buildElevenLabsSpeechProvider } from "./speech-provider-factory.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("./config-api.js", () => ({
   resolveElevenLabsApiKeyWithProfileFallback: () => null,
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: async (params: {
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: async (params: {
     url: string;
     init?: RequestInit;
     timeoutMs?: number;
   }): Promise<{ response: Response; release: () => Promise<void> }> => {
-    fetchWithSsrFGuardMock(params);
+    fetchProviderEndpointMock(params);
     return {
       response: await globalThis.fetch(params.url, params.init),
       release: vi.fn(async () => {}),
@@ -75,7 +76,7 @@ describe("elevenlabs speech provider", () => {
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
-    fetchWithSsrFGuardMock.mockClear();
+    fetchProviderEndpointMock.mockClear();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -123,7 +124,7 @@ describe("elevenlabs speech provider", () => {
   it("forwards the core-resolved voice-list timeout", async () => {
     fetchMock.mockResolvedValue(Response.json({ voices: [] }));
     await provider.listVoices?.({ providerConfig: request.providerConfig, timeoutMs: 30_000 });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenCalledWith(
       expect.objectContaining({ timeoutMs: 30_000 }),
     );
   });
@@ -145,7 +146,7 @@ describe("elevenlabs speech provider", () => {
     await expect(provider.synthesizeTelephony?.(blankRequest)).rejects.toThrow(
       "ElevenLabs API key missing",
     );
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it("keeps non-equivalent deprecated ElevenLabs TTS model IDs", async () => {

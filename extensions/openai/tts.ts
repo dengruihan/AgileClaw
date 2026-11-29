@@ -124,8 +124,7 @@ export async function openaiTTS({
   // The shipped 2026.9.6 host lacks async diagnostics; remove optionality when the minimum advances.
   const captureHost: Partial<Pick<typeof proxyCaptureSdk, "captureHttpExchangeAsync">> =
     proxyCaptureSdk;
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
 
   const requestHeaders = resolveProviderRequestHeaders({
     provider: "openai",
@@ -151,7 +150,7 @@ export async function openaiTTS({
   });
   const requestUrl = `${baseUrl}/audio/speech`;
   const debugProxyFetchPatchInstalled = proxyCaptureSdk.isDebugProxyGlobalFetchPatchInstalled();
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url: requestUrl,
     init: {
       method: "POST",
@@ -159,10 +158,7 @@ export async function openaiTTS({
       body: requestBody,
     },
     timeoutMs,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(baseUrl),
     capture: false,
-    pinDns: debugProxyFetchPatchInstalled ? false : undefined,
-    auditContext: "openai-tts",
   });
   try {
     if (!debugProxyFetchPatchInstalled) {

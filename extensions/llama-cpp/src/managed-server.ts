@@ -4,15 +4,11 @@ import net from "node:net";
 import path from "node:path";
 import { createAsyncLock } from "openclaw/plugin-sdk/async-lock-runtime";
 import {
+  fetchProviderEndpoint,
   readProviderJsonResponse,
   readProviderTextResponse,
 } from "openclaw/plugin-sdk/provider-http";
 import type { ModelProviderConfig } from "openclaw/plugin-sdk/provider-model-shared";
-import {
-  fetchWithSsrFGuard,
-  ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "openclaw/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime-internal";
 import { asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_CACHE_FILE,
@@ -115,13 +111,10 @@ async function resolveHuggingFaceArtifact(
   if (!file) {
     const tag = parsed.tag || "latest";
     const manifestUrl = `https://huggingface.co/v2/${encodeURIComponent(parsed.user)}/${encodeURIComponent(parsed.repository)}/manifests/${encodeURIComponent(tag)}`;
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: manifestUrl,
       init: { headers: { "user-agent": "llama-cpp" } },
       signal,
-      requireHttps: true,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(manifestUrl),
-      auditContext: "llama-cpp-model-resolve",
     });
     try {
       if (!response.ok) {
@@ -144,7 +137,7 @@ async function resolveHuggingFaceArtifact(
   const encodedFile = file.split("/").map(encodeURIComponent).join("/");
   const url = `https://huggingface.co/${encodeURIComponent(parsed.user)}/${encodeURIComponent(parsed.repository)}/resolve/${encodeURIComponent(parsed.revision)}/${encodedFile}?download=true`;
   const fileInfoUrl = `https://huggingface.co/api/models/${encodeURIComponent(parsed.user)}/${encodeURIComponent(parsed.repository)}/paths-info/${encodeURIComponent(parsed.revision)}`;
-  const { response: fileInfoResponse, release: releaseFileInfo } = await fetchWithSsrFGuard({
+  const { response: fileInfoResponse, release: releaseFileInfo } = await fetchProviderEndpoint({
     url: fileInfoUrl,
     init: {
       method: "POST",
@@ -152,9 +145,6 @@ async function resolveHuggingFaceArtifact(
       body: JSON.stringify({ paths: [file], expand: false }),
     },
     signal,
-    requireHttps: true,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(fileInfoUrl),
-    auditContext: "llama-cpp-model-resolve",
   });
   let fileInfo: unknown;
   try {
@@ -358,13 +348,10 @@ export async function reconcileManagedLlamaServer(params: {
     if (!revision || presetState.appliedRevisions.get(origin) === revision) {
       return;
     }
-    const { response, release } = await fetchConfiguredLocalOriginWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${origin}/models?reload=1`,
-      configuredLocalOriginBaseUrl: origin,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(origin),
       signal: params.signal,
       timeoutMs: LLAMA_CPP_PRESET_RELOAD_TIMEOUT_MS,
-      auditContext: "llama-server-preset-reload",
     });
     try {
       if (!response.ok) {
@@ -542,13 +529,9 @@ async function fetchEndpoint(
   accept: "json" | "text",
 ): Promise<{ ok: boolean; value?: unknown }> {
   try {
-    const configuredLocalOriginBaseUrl = new URL(url).origin;
-    const { response, release } = await fetchConfiguredLocalOriginWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url,
-      configuredLocalOriginBaseUrl,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(configuredLocalOriginBaseUrl),
       timeoutMs: 2_500,
-      auditContext: "llama-server-inspect",
     });
     try {
       if (!response.ok) {

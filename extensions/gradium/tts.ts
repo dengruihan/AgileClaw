@@ -1,4 +1,4 @@
-import { GRADIUM_API_HOSTNAME, normalizeGradiumBaseUrl } from "./shared.js";
+import { normalizeGradiumBaseUrl } from "./shared.js";
 
 const DEFAULT_TTS_MAX_BYTES = 16 * 1024 * 1024;
 
@@ -24,9 +24,9 @@ export async function gradiumTTS(params: {
   const url = `${normalizedBaseUrl}/api/post/speech/tts`;
   const { assertOkOrThrowProviderError, readProviderBinaryResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
 
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "POST",
@@ -43,11 +43,6 @@ export async function gradiumTTS(params: {
       }),
     },
     timeoutMs,
-    requireHttps: true,
-    // Keep the transport boundary independent from config normalization so a
-    // future validator relaxation cannot silently widen credential egress.
-    policy: { hostnameAllowlist: [GRADIUM_API_HOSTNAME] },
-    auditContext: "gradium.tts",
   });
 
   try {

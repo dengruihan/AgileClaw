@@ -1,6 +1,7 @@
 // Regression coverage for operator-configured provider endpoints: a base URL that a
-// fake-IP proxy resolves to 198.18.0.31 / 2001:2::1f must reach the transport instead of
-// being rejected by resolved-IP policy, while model-chosen URLs keep that gate.
+// fake-IP proxy resolves to 198.18.0.31 / 2001:2::1f, or that is a literal loopback/LAN
+// address (Ollama, LM Studio, vLLM), must reach the transport instead of being rejected by
+// resolved-IP policy, while model-chosen URLs keep that gate.
 import type { LookupAddress } from "node:dns";
 import { describe, expect, it } from "vitest";
 import { fetchProviderEndpoint, fetchWithSsrFGuard } from "./fetch-guard.js";
@@ -15,6 +16,19 @@ const FAKE_IP_ANSWERS = [
   { address: "198.18.0.31", family: 4 },
   { address: "2001:2::1f", family: 6 },
 ] satisfies LookupAddress[];
+
+// Local-model and LAN endpoints an operator authored in models.providers.*.baseUrl.
+const LITERAL_PROVIDER_URLS = [
+  "http://127.0.0.1:11434/v1/models",
+  "http://192.168.1.10:8080/v1/models",
+] as const;
+
+function recordingFetch(calls: string[]): typeof fetch {
+  return async (input) => {
+    calls.push(String(input));
+    return new Response("{}", { status: 200 });
+  };
+}
 
 describe("fetchProviderEndpoint", () => {
   it("reaches an operator provider whose DNS answers are fake-IP addresses", async () => {
@@ -36,6 +50,22 @@ describe("fetchProviderEndpoint", () => {
     expect(calls).toEqual([{ url: PROVIDER_URL, method: "POST" }]);
   });
 
+  it.each(LITERAL_PROVIDER_URLS)(
+    "reaches a literal loopback/LAN provider endpoint: %s",
+    async (url) => {
+      const calls: string[] = [];
+
+      const result = await fetchProviderEndpoint({
+        url,
+        fetchImpl: recordingFetch(calls),
+        timeoutMs: 50,
+      });
+      await result.release();
+
+      expect(calls).toEqual([url]);
+    },
+  );
+
   it("keeps the resolved-IP gate for model-chosen URLs", async () => {
     const fetchImpl: typeof fetch = async () => new Response("ok");
 
@@ -47,4 +77,13 @@ describe("fetchProviderEndpoint", () => {
       }),
     ).rejects.toBeInstanceOf(SsrFBlockedError);
   });
+
+  it.each(LITERAL_PROVIDER_URLS)(
+    "keeps the resolved-IP gate for model-chosen literal addresses: %s",
+    async (url) => {
+      const fetchImpl: typeof fetch = async () => new Response("ok");
+
+      await expect(fetchWithSsrFGuard({ url, fetchImpl })).rejects.toBeInstanceOf(SsrFBlockedError);
+    },
+  );
 });

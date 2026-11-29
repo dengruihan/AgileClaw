@@ -2,16 +2,17 @@ import { expectDefined } from "@openclaw/normalization-core";
 import { createAssistantMessageEventStream } from "openclaw/plugin-sdk/llm";
 import type { Model } from "openclaw/plugin-sdk/llm";
 import { withProviderAcceptanceObserver } from "openclaw/plugin-sdk/provider-transport-runtime";
-import type { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import type { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { createRequireRecord } from "openclaw/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
@@ -26,7 +27,7 @@ import {
   parseNdjsonStream,
 } from "./stream.runtime.js";
 
-type GuardedFetchCall = Parameters<typeof fetchWithSsrFGuard>[0];
+type GuardedFetchCall = Parameters<typeof fetchProviderEndpoint>[0];
 
 const requireRecord = createRequireRecord("object", "expected-label");
 
@@ -66,7 +67,7 @@ const hiddenReasoning =
   "I should think privately and not leak this planning text in the answer. I need to keep deciding what to say next.";
 
 afterEach(() => {
-  fetchWithSsrFGuardMock.mockReset();
+  fetchProviderEndpointMock.mockReset();
 });
 
 async function compatPayload(
@@ -510,12 +511,12 @@ describe("parseNdjsonStream", () => {
 
 function mockResponse(body: BodyInit | null, init?: ResponseInit) {
   const release = vi.fn(async () => undefined);
-  fetchWithSsrFGuardMock.mockResolvedValue({ response: new Response(body, init), release });
+  fetchProviderEndpointMock.mockResolvedValue({ response: new Response(body, init), release });
   return release;
 }
 
 async function withSuccessfulOllamaFetch(
-  run: (fetchMock: typeof fetchWithSsrFGuardMock) => Promise<void>,
+  run: (fetchMock: typeof fetchProviderEndpointMock) => Promise<void>,
 ): Promise<void> {
   mockResponse(
     [
@@ -524,7 +525,7 @@ async function withSuccessfulOllamaFetch(
     ].join("\n") + "\n",
     { headers: { "Content-Type": "application/x-ndjson" } },
   );
-  await run(fetchWithSsrFGuardMock);
+  await run(fetchProviderEndpointMock);
 }
 
 function createControlledNdjsonFetch() {
@@ -563,12 +564,12 @@ function createControlledNdjsonFetch() {
   };
 }
 
-function getGuardedFetchCall(fetchMock: typeof fetchWithSsrFGuardMock): GuardedFetchCall {
+function getGuardedFetchCall(fetchMock: typeof fetchProviderEndpointMock): GuardedFetchCall {
   return (fetchMock.mock.calls.at(0)?.[0] as GuardedFetchCall | undefined) ?? { url: "" };
 }
 
 function getGuardedFetchJsonBody(
-  fetchMock: typeof fetchWithSsrFGuardMock,
+  fetchMock: typeof fetchProviderEndpointMock,
 ): Record<string, unknown> {
   const body = getGuardedFetchCall(fetchMock).init?.body;
   if (typeof body !== "string") {
@@ -691,7 +692,7 @@ async function expectSuccessfulOllamaRequest(
   params: Parameters<typeof createOllamaTestStream>[0],
   verify: (observation: {
     body: Record<string, unknown>;
-    fetchMock: typeof fetchWithSsrFGuardMock;
+    fetchMock: typeof fetchProviderEndpointMock;
     request: GuardedFetchCall;
   }) => void | Promise<void>,
 ): Promise<void> {
@@ -971,7 +972,7 @@ describe("createOllamaStreamFn streaming events", () => {
 
   it("emits text_end as soon as Ollama switches from text to tool calls", async () => {
     const source = createControlledNdjsonFetch();
-    fetchWithSsrFGuardMock.mockImplementation(source.fetchImpl);
+    fetchProviderEndpointMock.mockImplementation(source.fetchImpl);
     const stream = await createOllamaTestStream({});
     const iterator = stream[Symbol.asyncIterator]();
     source.pushLine(ndjson({ content: "Let me check." }));
@@ -1030,7 +1031,7 @@ describe("createOllamaStreamFn streaming events", () => {
     vi.useFakeTimers();
     try {
       const source = createControlledNdjsonFetch();
-      fetchWithSsrFGuardMock.mockImplementation(source.fetchImpl);
+      fetchProviderEndpointMock.mockImplementation(source.fetchImpl);
       const stream = await createOllamaTestStream({
         model: { id: "kimi-k2.6:cloud", provider: "ollama" },
       });
@@ -1227,7 +1228,6 @@ describe("createOllamaStreamFn", () => {
       ({ body, fetchMock, request }) => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(request.url).toBe("http://ollama-host:11434/api/chat");
-        expect(request.auditContext).toBe("ollama-stream.chat");
         expect(request.signal).toBe(signal);
         expect(request.timeoutMs).toBe(123_456);
         expect(request.init?.signal).toBeUndefined();
@@ -1334,7 +1334,7 @@ describe("createOllamaStreamFn", () => {
     ];
     const serialized: string[] = [];
     for (const orderedTools of [tools, tools.toReversed()]) {
-      fetchWithSsrFGuardMock.mockClear();
+      fetchProviderEndpointMock.mockClear();
       await expectSuccessfulOllamaRequest(
         {
           context: { messages: [{ role: "user", content: "hello" }], tools: orderedTools },
@@ -1445,12 +1445,9 @@ describe("createOllamaStreamFn", () => {
     );
   });
 
-  it("uses the default loopback policy when baseUrl is empty", async () => {
+  it("uses the default loopback base URL when baseUrl is empty", async () => {
     await expectSuccessfulOllamaRequest({ baseUrl: "" }, ({ request }) => {
       expect(request.url).toBe("http://127.0.0.1:11434/api/chat");
-      const policy = requireRecord(request.policy, "ssrf policy");
-      expect(policy.hostnameAllowlist).toEqual(["127.0.0.1"]);
-      expect(policy.allowPrivateNetwork).toBe(true);
     });
   });
 
@@ -1462,7 +1459,7 @@ describe("createOllamaStreamFn", () => {
       `${safeMarker}${"x".repeat(8 * 1024 - safeMarker.length - retainedPrefix.length)}${configuredSecret} trailing text`,
       { status: 503, statusText: "Service Unavailable" },
     );
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: tracked.response,
       release: vi.fn(async () => undefined),
     });
@@ -1626,7 +1623,7 @@ describe("createConfiguredOllamaStreamFn", () => {
     const eventsPromise = collectStreamEvents(stream);
     try {
       await payloadStarted.promise;
-      expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
       expect(acquire).not.toHaveBeenCalled();
     } finally {
       finishPayload.resolve();
@@ -1647,9 +1644,9 @@ describe("createConfiguredOllamaStreamFn", () => {
       },
       signal,
     );
-    expect(getGuardedFetchJsonBody(fetchWithSsrFGuardMock).model).toBe("patched");
+    expect(getGuardedFetchJsonBody(fetchProviderEndpointMock).model).toBe("patched");
     expect(acquire.mock.invocationCallOrder[0]).toBeLessThan(
-      expectDefined(fetchWithSsrFGuardMock.mock.invocationCallOrder[0], "fetch call order"),
+      expectDefined(fetchProviderEndpointMock.mock.invocationCallOrder[0], "fetch call order"),
     );
     expect(guardRelease).toHaveBeenCalledOnce();
     expect(leaseRelease).toHaveBeenCalledOnce();
@@ -1686,7 +1683,7 @@ describe("createConfiguredOllamaStreamFn", () => {
       expect(events).toMatchObject([
         { type: "error", reason: "error", error: { errorMessage: "request timed out" } },
       ]);
-      expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+      expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
@@ -1715,14 +1712,14 @@ describe("createConfiguredOllamaStreamFn", () => {
 
     expect(acquisitionSignal?.reason).toBe(reason);
     expect(events).toMatchObject([{ type: "error", reason: "aborted" }]);
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 
   it("cleans the acquisition timer before a long progressing stream", async () => {
     vi.useFakeTimers();
     try {
       const source = createControlledNdjsonFetch();
-      fetchWithSsrFGuardMock.mockImplementation(source.fetchImpl);
+      fetchProviderEndpointMock.mockImplementation(source.fetchImpl);
       let acquisitionSignal: AbortSignal | undefined;
       const acquire = vi.fn(async (_request, signal) => {
         acquisitionSignal = expectDefined(signal, "acquisition timeout signal");
@@ -1735,9 +1732,9 @@ describe("createConfiguredOllamaStreamFn", () => {
         }),
       );
       await vi.advanceTimersByTimeAsync(0);
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-      expect(getGuardedFetchCall(fetchWithSsrFGuardMock)).toMatchObject({ timeoutMs: 25 });
-      expect(getGuardedFetchCall(fetchWithSsrFGuardMock).signal).toBeUndefined();
+      expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+      expect(getGuardedFetchCall(fetchProviderEndpointMock)).toMatchObject({ timeoutMs: 25 });
+      expect(getGuardedFetchCall(fetchProviderEndpointMock).signal).toBeUndefined();
       await vi.advanceTimersByTimeAsync(100);
       expect(acquisitionSignal?.aborted).toBe(false);
       source.pushLine(ndjson({ content: "partial" }));
@@ -1755,7 +1752,7 @@ describe("createConfiguredOllamaStreamFn", () => {
   });
   it("holds the local-service lease through incomplete NDJSON handling", async () => {
     const source = createControlledNdjsonFetch();
-    fetchWithSsrFGuardMock.mockImplementation(source.fetchImpl);
+    fetchProviderEndpointMock.mockImplementation(source.fetchImpl);
     const leaseRelease = vi.fn();
     const acquire = vi.fn(async () => ({ release: leaseRelease }));
     const stream = await createManagedOllamaTestStream({ acquire });
@@ -1787,7 +1784,7 @@ describe("createConfiguredOllamaStreamFn", () => {
   it("releases the service exactly once when guarded fetch rejects", async () => {
     const leaseRelease = vi.fn();
     const acquire = vi.fn(async () => ({ release: leaseRelease }));
-    fetchWithSsrFGuardMock.mockRejectedValue(
+    fetchProviderEndpointMock.mockRejectedValue(
       Object.assign(new Error("connect failed"), { code: "ECONNREFUSED" }),
     );
 
@@ -1818,7 +1815,7 @@ describe("createConfiguredOllamaStreamFn", () => {
 
     expect(events).toMatchObject([{ type: "error", reason: "error" }]);
     expect(acquire).not.toHaveBeenCalled();
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 });
 /* oxlint-disable max-lines -- TODO: split this grandfathered oversized file. */

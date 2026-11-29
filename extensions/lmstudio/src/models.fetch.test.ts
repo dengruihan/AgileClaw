@@ -1,18 +1,24 @@
 import type { ProviderCatalogContext } from "openclaw/plugin-sdk/plugin-entry";
 import { capturePluginRegistration } from "openclaw/plugin-sdk/plugin-test-runtime";
-import { afterAll, afterEach, assert, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, assert, describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import plugin from "../index.js";
 import { fetchLmstudioModels } from "./models.fetch.js";
 import { discoverLmstudioProvider } from "./setup.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const { fetchProviderEndpointMock, fetchProviderEndpointActual } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
+  fetchProviderEndpointActual: {
+    current: undefined as undefined | ((params: unknown) => Promise<unknown>),
+  },
+}));
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
+  fetchProviderEndpointActual.current = actual.fetchProviderEndpoint;
   return {
     ...actual,
-    fetchWithSsrFGuard: (...args: unknown[]) => fetchWithSsrFGuardMock(...args),
+    fetchProviderEndpoint: (...args: unknown[]) => fetchProviderEndpointMock(...args),
   };
 });
 
@@ -21,8 +27,14 @@ afterAll(() => {
   vi.resetModules();
 });
 
+beforeEach(() => {
+  fetchProviderEndpointMock.mockImplementation((params) =>
+    fetchProviderEndpointActual.current!(params),
+  );
+});
+
 afterEach(() => {
-  fetchWithSsrFGuardMock.mockReset();
+  fetchProviderEndpointMock.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -82,10 +94,13 @@ describe("LM Studio catalog acquisition", () => {
           },
         ],
       });
-      expect(fetchMock).toHaveBeenCalledWith("http://localhost:1234/api/v1/models", {
-        headers: { Authorization: "Bearer profile-key" },
-        signal: expect.any(AbortSignal),
-      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://localhost:1234/api/v1/models",
+        expect.objectContaining({
+          headers: { Authorization: "Bearer profile-key" },
+          signal: expect.any(AbortSignal),
+        }),
+      );
       await expect(discoverLmstudioProvider(ctx)).resolves.toMatchObject({
         provider: { models: [] },
       });
@@ -99,10 +114,13 @@ describe("LM Studio catalog acquisition", () => {
       providers: {},
       outcomes: [{ provider: "lmstudio", status: "auth-rejected", rejectionScope: "catalog" }],
     });
-    expect(fetchMock).toHaveBeenCalledWith("http://localhost:1234/api/v1/models", {
-      headers: { Authorization: "Bearer header-key" },
-      signal: expect.any(AbortSignal),
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:1234/api/v1/models",
+      expect.objectContaining({
+        headers: { Authorization: "Bearer header-key" },
+        signal: expect.any(AbortSignal),
+      }),
+    );
   });
 
   it("distinguishes configured keyless empty inventory from quiet optional discovery", async () => {
@@ -135,10 +153,9 @@ describe("LM Studio model response release", () => {
     const tracked = cancelTrackedTextResponse("unavailable", { status: 503 });
     const captureClone = tracked.response.clone();
     const release = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock.mockResolvedValue({ response: tracked.response, release });
+    fetchProviderEndpointMock.mockResolvedValue({ response: tracked.response, release });
     const request = fetchLmstudioModels({
       baseUrl: "http://localhost:1234/v1",
-      ssrfPolicy: {},
     });
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {

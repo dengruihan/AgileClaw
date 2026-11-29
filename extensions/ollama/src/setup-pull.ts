@@ -1,9 +1,9 @@
 import { formatErrorMessage, toErrorObject } from "openclaw/plugin-sdk/error-runtime";
 import type { RuntimeEnv } from "openclaw/plugin-sdk/runtime";
 import type { WizardPrompter } from "openclaw/plugin-sdk/setup";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { raceWithTimeout } from "openclaw/plugin-sdk/time-runtime";
-import { buildOllamaBaseUrlSsrFPolicy, resolveOllamaApiBase } from "./provider-models.js";
+import { resolveOllamaApiBase } from "./provider-models.js";
 import { normalizeOllamaModelName } from "./setup-model-selection.js";
 import { checkNdjsonRecordCap } from "./stream-ndjson-cap.js";
 
@@ -62,7 +62,7 @@ async function pullOllamaModelCore(params: {
   );
   try {
     params.signal?.throwIfAborted();
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${baseUrl}/api/pull`,
       init: {
         method: "POST",
@@ -72,8 +72,6 @@ async function pullOllamaModelCore(params: {
       signal: params.signal
         ? AbortSignal.any([responseController.signal, params.signal])
         : responseController.signal,
-      policy: buildOllamaBaseUrlSsrFPolicy(baseUrl),
-      auditContext: "ollama-setup.pull",
     });
     clearTimeout(responseTimeout);
     try {

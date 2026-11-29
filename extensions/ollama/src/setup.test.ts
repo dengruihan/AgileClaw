@@ -11,7 +11,7 @@ import {
 import { checkOllamaCloudAuth } from "./setup.runtime.js";
 
 const upsertAuthProfileWithLock = vi.hoisted(() => vi.fn(async () => {}));
-const fetchWithSsrFGuardMock = vi.hoisted(() =>
+const fetchProviderEndpointMock = vi.hoisted(() =>
   vi.fn(async (params: { url: string; init?: RequestInit; signal?: AbortSignal }) => ({
     response: await globalThis.fetch(params.url, {
       ...params.init,
@@ -34,8 +34,8 @@ vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: (...args: Parameters<typeof actual.fetchWithSsrFGuard>) =>
-      fetchWithSsrFGuardMock(...args),
+    fetchProviderEndpoint: (...args: Parameters<typeof actual.fetchProviderEndpoint>) =>
+      fetchProviderEndpointMock(...args),
   };
 });
 
@@ -126,7 +126,7 @@ describe("ollama setup", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     upsertAuthProfileWithLock.mockClear();
-    fetchWithSsrFGuardMock.mockClear();
+    fetchProviderEndpointMock.mockClear();
   });
 
   it("puts suggested local model first in local mode", async () => {
@@ -942,7 +942,7 @@ describe("ollama setup", () => {
 
 describe("checkOllamaCloudAuth", () => {
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockClear();
+    fetchProviderEndpointMock.mockClear();
   });
 
   it("bounds oversized 401 body and cancels the stream", async () => {
@@ -964,7 +964,7 @@ describe("checkOllamaCloudAuth", () => {
       },
     });
 
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(oversizedBody, {
         status: 401,
         headers: { "Content-Type": "application/json" },

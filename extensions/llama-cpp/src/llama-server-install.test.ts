@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   execFile: vi.fn(),
   extractWindowsVcRuntime: vi.fn(),
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
   resolveLlamaCppDataDir: vi.fn(),
 }));
 
@@ -23,7 +23,7 @@ vi.mock("@openclaw/fs-safe/durability", async (importOriginal) => ({
 }));
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>()),
-  fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
+  fetchProviderEndpoint: mocks.fetchProviderEndpoint,
 }));
 vi.mock("./defaults.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./defaults.js")>()),
@@ -54,7 +54,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   mocks.execFile.mockReset();
   mocks.extractWindowsVcRuntime.mockReset();
-  mocks.fetchWithSsrFGuard.mockReset();
+  mocks.fetchProviderEndpoint.mockReset();
   mocks.resolveLlamaCppDataDir.mockReset();
   await Promise.all(
     tempRoots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })),
@@ -110,7 +110,7 @@ async function createCpuArchive() {
       return destDir;
     },
   );
-  mocks.fetchWithSsrFGuard.mockImplementation(async ({ url }: { url: string }) => ({
+  mocks.fetchProviderEndpoint.mockImplementation(async ({ url }: { url: string }) => ({
     response: new Response(new Uint8Array(url === runtime.url ? runtimeBytes : serverBytes)),
     release: vi.fn(),
   }));
@@ -132,7 +132,7 @@ function mockVersionOutput(output: string): void {
 
 function mockDownload(payload: Buffer): ReturnType<typeof vi.fn> {
   const release = vi.fn();
-  mocks.fetchWithSsrFGuard.mockResolvedValue({
+  mocks.fetchProviderEndpoint.mockResolvedValue({
     response: new Response(new Uint8Array(payload), {
       headers: { "content-length": String(payload.byteLength) },
     }),
@@ -257,7 +257,7 @@ describe("downloadVerifiedFile", () => {
     const chunks = [1, 2, 3].map((value) => Buffer.alloc(1_000_000, value));
     const payload = Buffer.concat(chunks);
     const release = vi.fn();
-    mocks.fetchWithSsrFGuard.mockResolvedValue({
+    mocks.fetchProviderEndpoint.mockResolvedValue({
       response: new Response(
         new ReadableStream<Uint8Array>({
           start(controller) {
@@ -463,7 +463,7 @@ describe("ensureLlamaServerInstalled", () => {
         `runtime:${file.target}`,
       );
     }
-    expect(mocks.fetchWithSsrFGuard).toHaveBeenCalledWith(
+    expect(mocks.fetchProviderEndpoint).toHaveBeenCalledWith(
       expect.objectContaining({ url: runtime.url }),
     );
     expect((await fs.readdir(root)).every((entry) => !entry.startsWith("."))).toBe(true);
@@ -479,7 +479,7 @@ describe("ensureLlamaServerInstalled", () => {
     await expect(ensureLlamaServerInstalled({ asset })).resolves.toMatchObject({ command });
 
     expect(mocks.extractWindowsVcRuntime).not.toHaveBeenCalled();
-    expect(mocks.fetchWithSsrFGuard).not.toHaveBeenCalledWith(
+    expect(mocks.fetchProviderEndpoint).not.toHaveBeenCalledWith(
       expect.objectContaining({ url: runtime.url }),
     );
     for (const file of runtime.files) {
@@ -500,7 +500,7 @@ describe("ensureLlamaServerInstalled", () => {
     );
 
     expect(mocks.extractWindowsVcRuntime).not.toHaveBeenCalled();
-    expect(mocks.fetchWithSsrFGuard).not.toHaveBeenCalledWith(
+    expect(mocks.fetchProviderEndpoint).not.toHaveBeenCalledWith(
       expect.objectContaining({ url: runtime.url }),
     );
     expect(await fs.readdir(root)).toEqual([]);
@@ -605,7 +605,7 @@ describe("ensureLlamaServerInstalled", () => {
       };
       const controller = new AbortController();
       const release = vi.fn();
-      mocks.fetchWithSsrFGuard.mockImplementation(async ({ url }: { url: string }) => {
+      mocks.fetchProviderEndpoint.mockImplementation(async ({ url }: { url: string }) => {
         const payload = url.endsWith(runtime.name) ? runtimeBytes : serverBytes;
         return { response: new Response(new Uint8Array(payload)), release };
       });
@@ -671,7 +671,7 @@ describe("ensureLlamaServerInstalled", () => {
             { args: ["--list-devices"], timeout: 15_000 },
           ]);
           expect(mocks.extractWindowsVcRuntime).not.toHaveBeenCalled();
-          expect(mocks.fetchWithSsrFGuard).not.toHaveBeenCalledWith(
+          expect(mocks.fetchProviderEndpoint).not.toHaveBeenCalledWith(
             expect.objectContaining({ url: vcRuntime.url }),
           );
         } else {
@@ -680,7 +680,9 @@ describe("ensureLlamaServerInstalled", () => {
       }
       expect((await fs.readdir(root)).every((entry) => !entry.startsWith("."))).toBe(true);
       expect(
-        mocks.fetchWithSsrFGuard.mock.calls.every(([request]) => !request.url.includes("win-cpu")),
+        mocks.fetchProviderEndpoint.mock.calls.every(
+          ([request]) => !request.url.includes("win-cpu"),
+        ),
       ).toBe(true);
     },
   );

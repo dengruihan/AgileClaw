@@ -147,18 +147,14 @@ export async function downloadVerifiedFile(params: {
 }): Promise<void> {
   const partialPath = `${params.destination}.partial-${randomUUID()}`;
   await fsp.mkdir(path.dirname(params.destination), { recursive: true });
-  // Setup/doctor closure must not cold-load the SSRF barrel (DNS, proxy state,
+  // Setup/doctor closure must not cold-load the network barrel (DNS, proxy state,
   // logging); defer it to actual download time per the closure guard contract.
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
   try {
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: params.url,
       signal: params.signal,
       timeoutMs: DOWNLOAD_TIMEOUT_MS,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(params.url),
-      requireHttps: true,
-      auditContext: "llama-cpp-download",
     });
     try {
       if (!response.ok || !response.body) {

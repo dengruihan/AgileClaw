@@ -164,8 +164,7 @@ async function xiaomiTTS(params: {
   const { canonicalizeBase64 } = await import("openclaw/plugin-sdk/blob-runtime");
   const { assertOkOrThrowProviderError, readProviderJsonResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), requestTimeoutMs);
   const voiceDesign = model === XIAOMI_TTS_VOICE_DESIGN_MODEL;
@@ -173,7 +172,7 @@ async function xiaomiTTS(params: {
     trimToUndefined(style) ?? (voiceDesign ? DEFAULT_XIAOMI_TTS_VOICE_DESIGN_STYLE : undefined);
 
   try {
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${baseUrl}/chat/completions`,
       init: {
         method: "POST",
@@ -192,8 +191,6 @@ async function xiaomiTTS(params: {
         signal: controller.signal,
       },
       timeoutMs: requestTimeoutMs,
-      policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(baseUrl),
-      auditContext: "xiaomi.tts",
     });
     try {
       await assertOkOrThrowProviderError(response, "Xiaomi TTS API error");

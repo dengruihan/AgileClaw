@@ -41,11 +41,10 @@ vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: async (...args: Parameters<typeof actual.fetchWithSsrFGuard>) => {
+    fetchProviderEndpoint: async (...args: Parameters<typeof actual.fetchProviderEndpoint>) => {
       const [params] = args;
-      const guarded = await actual.fetchWithSsrFGuard({
+      const guarded = await actual.fetchProviderEndpoint({
         ...params,
-        policy: { allowPrivateNetwork: true },
         url: loopback.baseUrl,
       });
       return {

@@ -120,7 +120,7 @@ export async function volcengineTTS(params: VolcengineTTSParams): Promise<Buffer
   } = params;
   const { canonicalizeBase64 } = await import("openclaw/plugin-sdk/media-runtime");
   const { readResponseWithLimit } = await import("openclaw/plugin-sdk/response-limit-runtime");
-  const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
   const providerName = apiKey ? "BytePlus Seed Speech" : "Volcengine";
   const payload = apiKey
     ? {
@@ -154,7 +154,7 @@ export async function volcengineTTS(params: VolcengineTTSParams): Promise<Buffer
           operation: "query",
         },
       };
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url: baseUrl,
     init: {
       method: "POST",
@@ -172,8 +172,6 @@ export async function volcengineTTS(params: VolcengineTTSParams): Promise<Buffer
       body: JSON.stringify(payload),
     },
     timeoutMs,
-    policy: { hostnameAllowlist: [new URL(baseUrl).hostname] },
-    auditContext: "volcengine.tts",
   });
 
   try {

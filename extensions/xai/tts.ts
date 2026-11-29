@@ -27,9 +27,8 @@ export async function listXaiTtsVoices(params: {
   const baseUrl = normalizeXaiTtsBaseUrl(params.baseUrl);
   const { assertOkOrThrowProviderError, readProviderJsonArrayFieldResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
-  const { response, release } = await fetchWithSsrFGuard({
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { response, release } = await fetchProviderEndpoint({
     url: `${baseUrl}/tts/voices`,
     init: {
       method: "GET",
@@ -39,8 +38,6 @@ export async function listXaiTtsVoices(params: {
       },
     },
     timeoutMs: XAI_TTS_VOICE_LIST_TIMEOUT_MS,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(baseUrl),
-    auditContext: "xai tts voices",
   });
   try {
     await assertOkOrThrowProviderError(response, "xAI TTS voices API error");
@@ -409,8 +406,6 @@ export async function xaiTTS(params: XaiTtsRequest): Promise<Buffer> {
   const ttsBaseUrl = normalizeXaiTtsBaseUrl(baseUrl);
   const { assertOkOrThrowProviderError, postJsonRequest, readProviderBinaryResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
   const { response, release } = await postJsonRequest({
     url: `${ttsBaseUrl}/tts`,
     headers: new Headers({
@@ -429,8 +424,6 @@ export async function xaiTTS(params: XaiTtsRequest): Promise<Buffer> {
     },
     timeoutMs,
     fetchFn: fetch,
-    ssrfPolicy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(ttsBaseUrl),
-    auditContext: "xai tts",
   });
   try {
     await assertOkOrThrowProviderError(response, "xAI TTS API error");

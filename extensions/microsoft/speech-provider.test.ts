@@ -9,15 +9,15 @@ import { createOpenClawTestState, type OpenClawTestState } from "openclaw/plugin
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: (...args: Parameters<typeof actual.fetchWithSsrFGuard>) => {
-      fetchWithSsrFGuardMock(...args);
-      return actual.fetchWithSsrFGuard(...args);
+    fetchProviderEndpoint: (...args: Parameters<typeof actual.fetchProviderEndpoint>) => {
+      fetchProviderEndpointMock(...args);
+      return actual.fetchProviderEndpoint(...args);
     },
   };
 });
@@ -91,7 +91,7 @@ describe("listMicrosoftVoices", () => {
         personalities: ["Friendly", "Positive"],
       },
     ]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenLastCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ timeoutMs: 30_000 }),
     );
   });
@@ -105,7 +105,7 @@ describe("listMicrosoftVoices", () => {
     mockVoiceResponse([]);
     await listVoicesThroughProvider({ providerConfig: { timeoutMs: 2_345 }, timeoutMs: 1_234 });
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenLastCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ timeoutMs: 2_345 }),
     );
   });

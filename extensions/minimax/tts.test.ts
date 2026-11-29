@@ -5,13 +5,13 @@ import { MAX_TIMER_TIMEOUT_MS } from "openclaw/plugin-sdk/number-runtime";
 import { isProviderAuthProfileConfigured } from "openclaw/plugin-sdk/provider-auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof import("openclaw/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
-    fetchWithSsrFGuard: (...args: unknown[]) => fetchWithSsrFGuardMock(...args),
+    fetchProviderEndpoint: (...args: unknown[]) => fetchProviderEndpointMock(...args),
   };
 });
 
@@ -24,13 +24,13 @@ import { minimaxTTS } from "./tts.js";
 
 describe("minimaxTTS", () => {
   afterEach(() => {
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     vi.restoreAllMocks();
   });
 
   it("caps oversized request timeout before arming abort timers", async () => {
     const timeoutSpy = vi.spyOn(globalThis, "setTimeout");
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: Response.json({ data: { audio: Buffer.from("audio").toString("hex") } }),
       release: vi.fn(async () => undefined),
     });
@@ -46,14 +46,14 @@ describe("minimaxTTS", () => {
 
     expect(audio.toString()).toBe("audio");
     expect(timeoutSpy).toHaveBeenCalledWith(expect.any(Function), MAX_TIMER_TIMEOUT_MS);
-    expect(fetchWithSsrFGuardMock.mock.calls[0]?.[0]).toMatchObject({
+    expect(fetchProviderEndpointMock.mock.calls[0]?.[0]).toMatchObject({
       timeoutMs: MAX_TIMER_TIMEOUT_MS,
     });
-    expect(fetchWithSsrFGuardMock.mock.calls[0]?.[0]?.init?.signal).toBeInstanceOf(AbortSignal);
+    expect(fetchProviderEndpointMock.mock.calls[0]?.[0]?.init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("throws on base_resp envelope error even when data.audio is present (regression #76904)", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: Response.json({
         data: { audio: Buffer.from("placeholder").toString("hex") },
         base_resp: { status_code: 1002, status_msg: "Quota exceeded" },
@@ -130,7 +130,7 @@ async function runMinimaxLoopbackFixture(fixture: MinimaxWireFixture): Promise<B
     };
     return originalFetch(`http://127.0.0.1:${port}${pathname}`, forwardedInit);
   });
-  fetchWithSsrFGuardMock.mockImplementation(async ({ url, init }) => ({
+  fetchProviderEndpointMock.mockImplementation(async ({ url, init }) => ({
     response: await fetch(url, init),
     release,
   }));
@@ -188,7 +188,7 @@ async function runMinimaxLoopbackFixture(fixture: MinimaxWireFixture): Promise<B
         resolve();
       });
     });
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     if (fixture.entryPoint !== "music") {

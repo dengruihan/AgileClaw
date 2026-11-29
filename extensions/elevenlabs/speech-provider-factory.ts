@@ -262,9 +262,8 @@ async function listElevenLabsVoices(params: {
   const normalizedBaseUrl = normalizeElevenLabsBaseUrl(params.baseUrl);
   const { assertOkOrThrowProviderError, readProviderJsonResponse } =
     await import("openclaw/plugin-sdk/provider-http");
-  const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-    await import("openclaw/plugin-sdk/ssrf-runtime");
-  const { response, release } = await fetchWithSsrFGuard({
+  const { fetchProviderEndpoint } = await import("openclaw/plugin-sdk/ssrf-runtime");
+  const { response, release } = await fetchProviderEndpoint({
     url: `${normalizedBaseUrl}/v1/voices`,
     init: {
       headers: {
@@ -272,8 +271,6 @@ async function listElevenLabsVoices(params: {
       },
     },
     timeoutMs: params.timeoutMs,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(normalizedBaseUrl),
-    auditContext: "elevenlabs.voices",
   });
   try {
     await assertOkOrThrowProviderError(response, "ElevenLabs voices API error");

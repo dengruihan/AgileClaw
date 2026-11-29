@@ -22,15 +22,11 @@ import {
   type WebSearchProviderPlugin,
 } from "openclaw/plugin-sdk/provider-web-search";
 import { coerceSecretRef } from "openclaw/plugin-sdk/secret-input";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchProviderEndpoint } from "openclaw/plugin-sdk/ssrf-runtime";
 import { normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { OLLAMA_CLOUD_BASE_URL, OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import { readProviderBaseUrl } from "./provider-base-url.js";
-import {
-  buildOllamaBaseUrlSsrFPolicy,
-  fetchOllamaModels,
-  resolveOllamaApiBase,
-} from "./provider-models.js";
+import { fetchOllamaModels, resolveOllamaApiBase } from "./provider-models.js";
 import {
   OLLAMA_WEB_SEARCH_TOOL_DESCRIPTION,
   OLLAMA_WEB_SEARCH_TOOL_PARAMETERS,
@@ -198,18 +194,16 @@ async function runOllamaWebSearch(params: {
     if (attempt.apiKey) {
       headers.Authorization = `Bearer ${attempt.apiKey}`;
     }
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url: `${attempt.baseUrl}${attempt.path}`,
       init: {
         method: "POST",
         headers,
         body,
       },
-      // Guard-owned timeoutMs also bounds DNS/proxy preflight; init.signal does not.
+      // The transport deadline also covers pre-connect phases; init.signal does not.
       timeoutMs: DEFAULT_OLLAMA_WEB_SEARCH_TIMEOUT_MS,
       ...(params.signal ? { signal: params.signal } : {}),
-      policy: buildOllamaBaseUrlSsrFPolicy(attempt.baseUrl),
-      auditContext: "ollama-web-search.search",
     });
 
     try {
