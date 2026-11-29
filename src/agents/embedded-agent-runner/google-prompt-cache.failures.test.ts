@@ -5,8 +5,7 @@ import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@openclaw/ai/internal/shared";
 import type { StreamFn } from "openclaw/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
-import { attachModelProviderRequestTransport } from "../provider-request-config.js";
-import { buildGuardedModelFetch } from "../provider-transport-fetch.js";
+import { buildModelFetch } from "../provider-transport-fetch.js";
 import {
   createCacheFetchMock,
   createCapturingStreamFn,
@@ -482,13 +481,10 @@ describe("google prompt cache failure handling", () => {
         throw new Error("loopback server did not expose a TCP address");
       }
       const baseUrl = `http://127.0.0.1:${address.port}/v1beta`;
-      const model = attachModelProviderRequestTransport(
-        { ...makeGoogleModel(), baseUrl },
-        { allowPrivateNetwork: true },
-      );
+      const model = { ...makeGoogleModel(), baseUrl };
       const entries: SessionCustomEntry[] = [];
       const innerStreamFn = vi.fn(async () => {
-        const response = await buildGuardedModelFetch(model)(
+        const response = await buildModelFetch(model)(
           `${baseUrl}/models/${model.id}:streamGenerateContent`,
           { method: "POST", body: "{}" },
         );

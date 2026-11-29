@@ -178,7 +178,6 @@ async function withDispatchLifecycle(
             baseUrl: "",
             models: [],
             request: {
-              allowPrivateNetwork: true,
               headers: { "X-Dispatch-Request": "initial-transport" },
             },
           },

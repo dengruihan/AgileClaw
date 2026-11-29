@@ -171,7 +171,6 @@ describe("heartbeat notification store ownership through the Gateway", () => {
                   baseUrl: provider.baseUrl,
                   apiKey: "synthetic-key",
                   api: "openai-responses",
-                  request: { allowPrivateNetwork: true },
                   models: ["primary", "backup"].map((id) => ({
                     id,
                     name: id,

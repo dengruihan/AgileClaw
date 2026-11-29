@@ -171,7 +171,6 @@ describe("session delivery clock-jump integration", () => {
             providers: {
               [provider.providerId]: {
                 ...provider.config,
-                request: { allowPrivateNetwork: true },
               },
             },
           },

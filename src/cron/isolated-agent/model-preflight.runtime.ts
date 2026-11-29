@@ -6,8 +6,7 @@ import { isLocalProviderBaseUrl } from "../../agents/model-provider-local.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
-import { fetchWithSsrFGuard } from "../../infra/net/fetch-guard.js";
-import type { SsrFPolicy } from "../../infra/net/ssrf.js";
+import { fetchProviderEndpoint } from "../../infra/net/fetch-guard.js";
 
 const PREFLIGHT_CACHE_TTL_MS = 5 * 60_000;
 const PREFLIGHT_TIMEOUT_MS = 2_500;
@@ -71,23 +70,6 @@ function normalizeProbeApi(providerConfig: ModelProviderConfig): PreflightApi | 
   return api === "ollama" || api === "openai-completions" ? api : undefined;
 }
 
-function buildLocalProviderSsrFPolicy(baseUrl: string): SsrFPolicy | undefined {
-  try {
-    const parsed = new URL(baseUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return undefined;
-    }
-    return {
-      // Local-provider probes intentionally allow private hosts, but only the
-      // exact hostname from the configured provider base URL.
-      hostnameAllowlist: [parsed.hostname],
-      allowPrivateNetwork: true,
-    };
-  } catch {
-    return undefined;
-  }
-}
-
 function readErrorProperty(error: unknown, key: "cause" | "code" | "message" | "name"): unknown {
   if ((typeof error !== "object" && typeof error !== "function") || error === null) {
     return undefined;
@@ -117,7 +99,7 @@ function collectPreflightErrorCauseChain(error: unknown): unknown[] {
 }
 
 function isPreflightTimeout(error: unknown): boolean {
-  // fetchWithSsrFGuard propagates only its owned deadline as TimeoutError.
+  // The provider endpoint transport propagates only its owned deadline as TimeoutError.
   return collectPreflightErrorCauseChain(error).some(
     (candidate) => readErrorProperty(candidate, "name") === "TimeoutError",
   );
@@ -157,12 +139,10 @@ async function probeLocalProviderEndpoint(params: {
   api: PreflightApi;
   baseUrl: string;
 }): Promise<void> {
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url: `${params.baseUrl}${params.api === "ollama" ? "/api/tags" : "/models"}`,
     init: { method: "GET" },
-    policy: buildLocalProviderSsrFPolicy(params.baseUrl),
     timeoutMs: PREFLIGHT_TIMEOUT_MS,
-    auditContext: "cron-model-provider-preflight",
   });
   try {
     // Any HTTP response means the local endpoint is alive. Auth/model errors

@@ -135,7 +135,6 @@ it(
               [PROVIDER]: {
                 baseUrl,
                 api: "openai-completions",
-                request: { allowPrivateNetwork: true },
                 models: [
                   {
                     id: MODEL,

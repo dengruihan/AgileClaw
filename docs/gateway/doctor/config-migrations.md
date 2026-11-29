@@ -23,6 +23,11 @@ values, and reports agent-level caps that cannot be represented per model. Docto
 also removes `plugins.entries.github-copilot.config.discovery.enabled`; configured
 Copilot access refreshes its catalog automatically.
 
+Doctor also removes the retired `models.providers.*.request.allowPrivateNetwork`
+opt-in. Provider endpoints are operator-configured and are no longer resolved-IP
+gated, so the key no longer changes transport behavior; existing configs keep
+loading once it is stripped.
+
 Run `openclaw doctor --fix` before starting with these retired keys. Updates apply
 the same transforms before candidate config validation, through the existing
 backup and include-aware write flow. Ordinary reads leave the authored values

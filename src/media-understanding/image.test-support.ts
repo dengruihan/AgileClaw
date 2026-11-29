@@ -135,14 +135,14 @@ vi.mock("../agents/embedded-agent-runner/model.js", () => ({
   resolveModelAsync: resolveModelAsyncMock,
 }));
 
-const imageTestFetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const imageTestFetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 vi.mock("../infra/net/fetch-guard.js", async () => {
   const mod = await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
     "../infra/net/fetch-guard.js",
   );
   return {
     ...mod,
-    fetchWithSsrFGuard: imageTestFetchWithSsrFGuardMock,
+    fetchProviderEndpoint: imageTestFetchProviderEndpointMock,
   };
 });
 
@@ -168,7 +168,7 @@ export function installImageRuntimeTestHooks({
     for (const mock of Object.values(imageRuntimeMocks)) {
       mock.mockReset();
     }
-    imageTestFetchWithSsrFGuardMock.mockReset();
+    imageTestFetchProviderEndpointMock.mockReset();
     getApiKeyForModelMock.mockResolvedValue({ apiKey, source: "test", mode: "oauth" });
     resolveApiKeyForProviderCoreMock.mockResolvedValue({ apiKey, source: "test", mode: "oauth" });
     acquireAgentRunPreparedModelRuntimeMock.mockImplementation(
@@ -202,8 +202,8 @@ export function installImageRuntimeTestHooks({
         content: "portal ok",
       }),
     );
-    // Guarded requests must reach fetchMock for endpoint and payload assertions.
-    imageTestFetchWithSsrFGuardMock.mockImplementation(
+    // Provider endpoint requests must reach fetchMock for endpoint and payload assertions.
+    imageTestFetchProviderEndpointMock.mockImplementation(
       async (opts: { url: string; init: RequestInit; timeoutMs?: number }) => {
         const signal = AbortSignal.timeout(opts.timeoutMs ?? 60_000);
         const init = { ...opts.init, signal };
@@ -258,7 +258,7 @@ export function installImageRuntimeTestHooks({
   });
 }
 
-export { imageRuntimeMocks, imageTestFetchWithSsrFGuardMock };
+export { imageRuntimeMocks, imageTestFetchProviderEndpointMock };
 
 export function imageRequestDefaults(): Omit<ImageDescriptionRequest, "provider" | "model"> {
   return {

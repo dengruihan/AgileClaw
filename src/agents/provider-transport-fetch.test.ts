@@ -2,19 +2,15 @@ import { MAX_TIMER_TIMEOUT_MS } from "@openclaw/normalization-core/number-coerci
 import { Stream } from "openai/streaming";
 import type { Model } from "openclaw/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
-import { SsrFBlockedError } from "../infra/net/ssrf.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  buildGuardedModelFetch,
-  buildProviderRequestDispatcherPolicyMock,
+  buildModelFetch,
   ensureModelProviderLocalServiceMock,
-  fetchWithSsrFGuardMock,
+  fetchProviderEndpointMock,
   installProviderTransportFetchTestHooks,
-  latestGuardedFetchParams,
+  latestProviderEndpointFetchParams,
   managedStreamCleanupRegistrations,
   resolveProviderRequestPolicyConfigMock,
-  shouldUseEnvHttpProxyForUrlMock,
-  withTrustedEnvProxyGuardedFetchModeMock,
 } from "./provider-transport-fetch.test-harness.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
@@ -32,7 +28,7 @@ const streaming: RequestInit = {
 const localModel = { ...model, provider: "local", baseUrl: "http://127.0.0.1:18000/v1" };
 
 function mockResponse(response: Response, release = vi.fn(async () => {})) {
-  fetchWithSsrFGuardMock.mockResolvedValue({
+  fetchProviderEndpointMock.mockResolvedValue({
     response,
     finalUrl: `${model.baseUrl}/responses`,
     release,
@@ -61,7 +57,7 @@ function responseStream(
 }
 
 function request(init: RequestInit = { method: "POST" }, target: Model = model) {
-  return buildGuardedModelFetch(target)(`${target.baseUrl}/responses`, init);
+  return buildModelFetch(target)(`${target.baseUrl}/responses`, init);
 }
 
 async function parseSse(response: Response) {
@@ -72,7 +68,7 @@ async function parseSse(response: Response) {
   return items;
 }
 
-describe("buildGuardedModelFetch", () => {
+describe("buildModelFetch", () => {
   installProviderTransportFetchTestHooks();
 
   it("waits for local reconciliation and releases its lease after consuming the body", async () => {
@@ -85,19 +81,19 @@ describe("buildGuardedModelFetch", () => {
     });
     const pending = request({ method: "POST" }, localModel);
     await entered.promise;
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
     lease.resolve({ release });
     const response = await pending;
     await expect(response.text()).resolves.toBe("ok");
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
     expect(release).toHaveBeenCalledOnce();
   });
 
-  it("releases the local lease when guarded fetch fails", async () => {
+  it("releases the local lease when the provider endpoint fetch fails", async () => {
     const release = vi.fn();
     const error = new Error("network down");
     ensureModelProviderLocalServiceMock.mockResolvedValue({ release });
-    fetchWithSsrFGuardMock.mockRejectedValue(error);
+    fetchProviderEndpointMock.mockRejectedValue(error);
     await expect(request({}, localModel)).rejects.toBe(error);
     expect(release).toHaveBeenCalledOnce();
   });
@@ -115,41 +111,41 @@ describe("buildGuardedModelFetch", () => {
       caller: true,
       expected: 750,
     },
-  ])("$name for local startup and guarded fetch", async ({ timeout, caller, expected }) => {
-    const target = { ...localModel, requestTimeoutMs: Number.MAX_SAFE_INTEGER };
-    const timeoutController = new AbortController();
-    const callerController = new AbortController();
-    const combinedController = new AbortController();
-    const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutController.signal);
-    const anySpy = vi.spyOn(AbortSignal, "any").mockReturnValue(combinedController.signal);
-    const signal = caller ? callerController.signal : undefined;
-    try {
-      const response = await buildGuardedModelFetch(target, timeout)(
-        `${target.baseUrl}/responses`,
-        {
+  ])(
+    "$name for local startup and the provider endpoint fetch",
+    async ({ timeout, caller, expected }) => {
+      const target = { ...localModel, requestTimeoutMs: Number.MAX_SAFE_INTEGER };
+      const timeoutController = new AbortController();
+      const callerController = new AbortController();
+      const combinedController = new AbortController();
+      const timeoutSpy = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutController.signal);
+      const anySpy = vi.spyOn(AbortSignal, "any").mockReturnValue(combinedController.signal);
+      const signal = caller ? callerController.signal : undefined;
+      try {
+        const response = await buildModelFetch(target, timeout)(`${target.baseUrl}/responses`, {
           method: "POST",
           signal,
-        },
-      );
-      await response.text();
-      expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(expected);
-      expect(ensureModelProviderLocalServiceMock).toHaveBeenCalledWith(
-        target,
-        undefined,
-        caller ? combinedController.signal : timeoutController.signal,
-      );
-      expect(latestGuardedFetchParams().timeoutMs).toBe(expected);
-      expect(latestGuardedFetchParams().signal).toBe(signal);
-      if (caller) {
-        expect(anySpy).toHaveBeenCalledExactlyOnceWith([signal, timeoutController.signal]);
-      } else {
-        expect(anySpy).not.toHaveBeenCalled();
+        });
+        await response.text();
+        expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(expected);
+        expect(ensureModelProviderLocalServiceMock).toHaveBeenCalledWith(
+          target,
+          undefined,
+          caller ? combinedController.signal : timeoutController.signal,
+        );
+        expect(latestProviderEndpointFetchParams().timeoutMs).toBe(expected);
+        expect(latestProviderEndpointFetchParams().signal).toBe(signal);
+        if (caller) {
+          expect(anySpy).toHaveBeenCalledExactlyOnceWith([signal, timeoutController.signal]);
+        } else {
+          expect(anySpy).not.toHaveBeenCalled();
+        }
+      } finally {
+        timeoutSpy.mockRestore();
+        anySpy.mockRestore();
       }
-    } finally {
-      timeoutSpy.mockRestore();
-      anySpy.mockRestore();
-    }
-  });
+    },
+  );
 
   it("does not force the debug proxy onto plain HTTP local transports", async () => {
     vi.stubEnv("OPENCLAW_DEBUG_PROXY_ENABLED", "1");
@@ -164,104 +160,10 @@ describe("buildGuardedModelFetch", () => {
     }
   });
 
-  it.each([false, true])(
-    "scopes provider DNS trust with an explicit dispatcher=%s",
-    async (explicit) => {
-      const target = { ...model, provider: "openai", baseUrl: "https://api.openai.com/v1" };
-      shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-      const dispatcherPolicy = explicit ? { mode: "direct" as const } : undefined;
-      buildProviderRequestDispatcherPolicyMock.mockReturnValue(dispatcherPolicy);
-      await (await request({}, target)).text();
-      const params = latestGuardedFetchParams();
-      expect(params.policy).toEqual({
-        allowRfc2544BenchmarkRange: true,
-        allowIpv6UniqueLocalRange: true,
-        hostnameAllowlist: ["api.openai.com"],
-      });
-      expect(params.dispatcherPolicy).toEqual(dispatcherPolicy);
-      expect(params.mode).toBe(explicit ? undefined : "trusted_env_proxy");
-      expect(withTrustedEnvProxyGuardedFetchModeMock).toHaveBeenCalledTimes(explicit ? 0 : 1);
-    },
-  );
-
-  it("does not extend provider DNS exemptions to another hostname", async () => {
-    const target = { ...model, provider: "openai", baseUrl: "https://api.openai.com/v1" };
-    const response = await buildGuardedModelFetch(target)("https://uploads.openai.com/v1/files", {
-      method: "POST",
-    });
-    await response.text();
-    expect(latestGuardedFetchParams().policy).toBeUndefined();
-  });
-
-  it.each([
-    {
-      name: "configured origin",
-      trust: true,
-      port: 1234,
-      expected: { allowedOrigins: ["http://10.0.0.5:1234"] },
-    },
-    { name: "explicit private-network denial", trust: false, port: 1234, expected: undefined },
-    { name: "different port", trust: true, port: 4321, expected: undefined },
-  ])("limits private trust to $name", async ({ trust, port, expected }) => {
-    const target = { ...model, baseUrl: "http://10.0.0.5:1234/v1" };
-    resolveProviderRequestPolicyConfigMock.mockReturnValue({
-      allowPrivateNetwork: false,
-      trustConfiguredBaseUrlOrigin: trust,
-      policy: { endpointClass: "custom" },
-    });
-    const response = await buildGuardedModelFetch(target)(`http://10.0.0.5:${port}/v1/responses`);
-    await response.text();
-    expect(latestGuardedFetchParams().policy).toEqual(expected);
-  });
-
-  it.each([
-    "169.254.169.254",
-    "[fd00:ec2::254]",
-    "metadata-server.example",
-    "instance-data.ec2.internal",
-  ])("does not implicitly trust metadata endpoint %s", async (host) => {
-    resolveProviderRequestPolicyConfigMock.mockReturnValue({
-      allowPrivateNetwork: false,
-      trustConfiguredBaseUrlOrigin: true,
-    });
-    await (await request({}, { ...model, baseUrl: `http://${host}/v1` })).text();
-    expect(latestGuardedFetchParams().policy).toBeUndefined();
-  });
-
-  it("rejects implicit NAT64 trust and explains the operator opt-in", async () => {
-    resolveProviderRequestPolicyConfigMock.mockReturnValue({
-      allowPrivateNetwork: false,
-      trustConfiguredBaseUrlOrigin: true,
-    });
-    fetchWithSsrFGuardMock.mockRejectedValue(new SsrFBlockedError("Blocked address"));
-    await expect(
-      request(
-        {},
-        {
-          ...model,
-          provider: "nat64-lab",
-          baseUrl: "http://[64:ff9b:1::8.8.8.8]:1234/v1",
-        },
-      ),
-    ).rejects.toThrow(
-      "models.providers.nat64-lab.request.allowPrivateNetwork=true only for an operator-controlled endpoint",
-    );
-    expect(latestGuardedFetchParams().policy).toBeUndefined();
-  });
-
-  it("uses only explicit private-network opt-in for NAT64 literals", async () => {
-    resolveProviderRequestPolicyConfigMock.mockReturnValue({
-      allowPrivateNetwork: true,
-      trustConfiguredBaseUrlOrigin: true,
-    });
-    await (await request({}, { ...model, baseUrl: "http://[64:ff9b:1::8.8.8.8]:1234/v1" })).text();
-    expect(latestGuardedFetchParams().policy).toEqual({ allowPrivateNetwork: true });
-  });
-
-  it("releases guarded fetch slots when an unsanitized stream is abandoned", async () => {
+  it("releases transport slots when an unsanitized stream is abandoned", async () => {
     const source = responseStream(["chunk-1", "chunk-2"], { open: true });
     const release = mockResponse(new Response(source.stream));
-    const response = await buildGuardedModelFetch(model, undefined, { sanitizeSse: false })(
+    const response = await buildModelFetch(model, undefined, { sanitizeSse: false })(
       `${model.baseUrl}/responses`,
       streaming,
     );
@@ -319,7 +221,7 @@ describe("buildGuardedModelFetch", () => {
     const count = 5_000;
     const refreshTimeout = vi.fn();
     const payload = { text: "x".repeat(70 * 1024) };
-    fetchWithSsrFGuardMock.mockResolvedValue({
+    fetchProviderEndpointMock.mockResolvedValue({
       response: new Response(
         responseStream([
           'data: {"ok":true}\n\n'.repeat(count),
@@ -354,7 +256,7 @@ describe("buildGuardedModelFetch", () => {
     },
   );
 
-  it("returns the capped error body before guarded cleanup finishes", async () => {
+  it("returns the capped error body before transport cleanup finishes", async () => {
     const pendingRelease = createDeferredCore();
     const release = mockResponse(
       new Response(new Uint8Array(100 * 1024), { status: 429 }),

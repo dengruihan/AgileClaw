@@ -412,7 +412,7 @@ describe("native PDF provider API calls", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("anthropicAnalyzePdf honors explicit private-network denial for a configured local origin", async () => {
+  it("anthropicAnalyzePdf reaches a configured private origin without an opt-in", async () => {
     const fetchMock = mockFetchResponse(
       jsonResponse({
         content: [{ type: "text", text: "ok" }],
@@ -421,34 +421,13 @@ describe("native PDF provider API calls", () => {
 
     await expect(
       pdfNativeProviders.anthropicAnalyzePdf(
-        makeAnthropicAnalyzeParams({
-          baseUrl: "http://127.0.0.1:11434",
-          requestConfig: {
-            request: { allowPrivateNetwork: false },
-          },
-        }),
-      ),
-    ).rejects.toThrow(/private|SSRF|blocked/i);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("anthropicAnalyzePdf does not carry exact-origin trust across redirects", async () => {
-    const fetchMock = mockFetchResponse(
-      new Response(null, {
-        status: 302,
-        headers: { location: "http://127.0.0.1:4321/v1/messages" },
-      }),
-    );
-
-    await expect(
-      pdfNativeProviders.anthropicAnalyzePdf(
         makeAnthropicAnalyzeParams({ baseUrl: "http://127.0.0.1:11434" }),
       ),
-    ).rejects.toThrow(/private|SSRF|blocked/i);
+    ).resolves.toBe("ok");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("anthropicAnalyzePdf allows off-origin private redirects with explicit opt-in", async () => {
+  it("anthropicAnalyzePdf follows an off-origin private redirect from a configured private origin", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -466,12 +445,7 @@ describe("native PDF provider API calls", () => {
 
     await expect(
       pdfNativeProviders.anthropicAnalyzePdf(
-        makeAnthropicAnalyzeParams({
-          baseUrl: "http://127.0.0.1:11434",
-          requestConfig: {
-            request: { allowPrivateNetwork: true },
-          },
-        }),
+        makeAnthropicAnalyzeParams({ baseUrl: "http://127.0.0.1:11434" }),
       ),
     ).resolves.toBe("ok");
     expect(fetchMock).toHaveBeenCalledTimes(2);

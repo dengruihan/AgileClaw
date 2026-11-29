@@ -9,8 +9,17 @@ type ModelProvidersInput = NonNullable<
   NonNullable<z.input<typeof ModelsConfigSchema>>["providers"]
 >;
 
-/** Model-provider request overrides plus the private-network opt-in used by model transports. */
-export type ConfiguredModelProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;
+/** Configured request overrides shared by model, media, and tool providers. */
+export type ConfiguredProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;
 
-/** Shared provider request overrides used by model providers and media/tool providers. */
-export type ConfiguredProviderRequest = Omit<ConfiguredModelProviderRequest, "allowPrivateNetwork">;
+/**
+ * Model-scoped request overrides.
+ *
+ * `allowPrivateNetwork` left the config schema when provider endpoints stopped being resolved-IP
+ * gated. The readable field stays on this public type so bundled and published readers keep
+ * compiling; the config validator rejects the key itself.
+ */
+export type ConfiguredModelProviderRequest = ConfiguredProviderRequest & {
+  /** @deprecated Removed from config; provider endpoints are not resolved-IP gated. */
+  allowPrivateNetwork?: boolean;
+};

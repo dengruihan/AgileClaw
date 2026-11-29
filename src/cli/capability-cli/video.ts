@@ -31,7 +31,7 @@ async function fetchGeneratedVideoDownload(params: {
     sanitizeConfiguredModelProviderRequest,
   } = await import("../../plugin-sdk/provider-http.js");
   const providerConfig = params.cfg.models?.providers?.[params.provider];
-  const { allowPrivateNetwork, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+  const { dispatcherPolicy } = resolveProviderHttpRequestConfig({
     baseUrl: params.url,
     defaultBaseUrl: params.url,
     request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
@@ -44,11 +44,7 @@ async function fetchGeneratedVideoDownload(params: {
     { method: "GET" },
     GENERATED_VIDEO_DOWNLOAD_TIMEOUT_MS,
     fetch,
-    {
-      ...(allowPrivateNetwork ? { ssrfPolicy: { allowPrivateNetwork: true } } : {}),
-      ...(dispatcherPolicy ? { dispatcherPolicy } : {}),
-      auditContext: `${params.provider}-generated-video-download`,
-    },
+    dispatcherPolicy ? { dispatcherPolicy } : {},
   );
   try {
     await assertOkOrThrowHttpError(

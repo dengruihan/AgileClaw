@@ -16,7 +16,6 @@ import { normalizeSecretInput } from "../../utils/normalize-secret-input.js";
 import { createProviderErrorTextRedactor } from "../provider-http-errors.js";
 import type { ModelProviderRequestTransportOverrides } from "../provider-request-config.types.js";
 import { unwrapSecretSentinelsForProviderEgress } from "../provider-secret-egress.js";
-import { resolveProviderTransportSsrFPolicy } from "../provider-transport-fetch.js";
 
 type PdfInput = {
   base64: string;
@@ -57,17 +56,16 @@ type NativePdfJsonRequest = {
 };
 
 async function postNativePdfJson(params: NativePdfJsonRequest): Promise<Record<string, unknown>> {
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy, trustConfiguredBaseUrlOrigin } =
-    resolveProviderHttpRequestConfigWithOriginTrust({
-      baseUrl: params.baseUrl,
-      defaultBaseUrl: params.defaultBaseUrl,
-      defaultHeaders: params.headers,
-      request: params.request,
-      provider: params.provider,
-      api: params.api,
-      capability: "other",
-      transport: "http",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfigWithOriginTrust({
+    baseUrl: params.baseUrl,
+    defaultBaseUrl: params.defaultBaseUrl,
+    defaultHeaders: params.headers,
+    request: params.request,
+    provider: params.provider,
+    api: params.api,
+    capability: "other",
+    transport: "http",
+  });
   headers.set("Content-Type", "application/json");
   const url = params.resolveUrl(baseUrl);
   const failureLabel = `${params.label} PDF request failed`;
@@ -89,13 +87,6 @@ async function postNativePdfJson(params: NativePdfJsonRequest): Promise<Record<s
     timeoutMs: NATIVE_PDF_PROVIDER_FETCH_TIMEOUT_MS,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn: fetch,
-    allowPrivateNetwork,
-    ssrfPolicy: resolveProviderTransportSsrFPolicy({
-      baseUrl,
-      url,
-      allowPrivateNetwork,
-      trustConfiguredBaseUrlOrigin,
-    }),
     dispatcherPolicy,
   });
 

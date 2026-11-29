@@ -4,7 +4,6 @@ import {
   resolveExpiresAtMsFromDurationMs,
   resolveTimerTimeoutMs,
 } from "@openclaw/normalization-core/number-coercion";
-import { truncateUtf16Safe } from "@openclaw/normalization-core/utf16-slice";
 import type {
   ProviderRequestCapability,
   ProviderRequestTransport,
@@ -20,8 +19,7 @@ import {
 } from "../agents/provider-request-config.js";
 import type { ModelProviderRequestTransportOverrides } from "../agents/provider-request-config.types.js";
 import type { GuardedFetchMode, GuardedFetchResult } from "../infra/net/fetch-guard.js";
-import { fetchWithSsrFGuard, GUARDED_FETCH_MODE } from "../infra/net/fetch-guard.js";
-import { shouldUseEnvHttpProxyForUrl } from "../infra/net/proxy-env.js";
+import { fetchProviderEndpoint } from "../infra/net/fetch-guard.js";
 import type { LookupFn, PinnedDispatcherPolicy, SsrFPolicy } from "../infra/net/ssrf.js";
 import { bufferToBlobPart } from "../plugin-sdk/blob-runtime.js";
 import {
@@ -42,7 +40,6 @@ export { normalizeBaseUrl } from "../agents/provider-request-config.js";
 export { sanitizeConfiguredModelProviderRequest } from "../agents/provider-request-config.js";
 
 const DEFAULT_GUARDED_HTTP_TIMEOUT_MS = 60_000;
-const MAX_AUDIT_CONTEXT_CHARS = 80;
 
 export function buildOpenAiCompatibleAuthHeaders(
   params: Pick<AudioTranscriptionRequest, "apiKey" | "auth">,
@@ -102,17 +99,17 @@ export type ProviderOperationDeadline = {
 /** Static or per-call timeout resolver used by provider HTTP helpers. */
 export type ProviderOperationTimeoutMs = number | (() => number);
 
-type GuardedProviderRequestParams = {
+type ProviderRequestTransportParams = {
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   pinDns?: boolean;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   ssrfPolicy?: SsrFPolicy;
   dispatcherPolicy?: PinnedDispatcherPolicy;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   auditContext?: string;
-  /**
-   * Override the guarded-fetch mode. Defaults to an auto-upgrade to
-   * `TRUSTED_ENV_PROXY` when `HTTP_PROXY`/`HTTPS_PROXY` is configured in the
-   * environment; pass `"strict"` to force pinned-DNS even inside a proxy.
-   */
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   mode?: GuardedFetchMode;
 };
 
@@ -232,7 +229,7 @@ export async function pollProviderOperationJson<TPayload>(
     timeoutMessage: string;
     isComplete: (payload: TPayload) => boolean;
     getFailureMessage?: (payload: TPayload) => string | undefined;
-  } & GuardedProviderRequestParams,
+  } & ProviderRequestTransportParams,
 ): Promise<TPayload> {
   const { deadline } = params;
   const bodyReadOptions = {
@@ -261,7 +258,7 @@ export async function pollProviderOperationJson<TPayload>(
         timeoutMs,
         fetchFn: params.fetchFn,
         requestFailedMessage: params.requestFailedMessage,
-        guardedOptions: resolveGuardedRequestOptions(params),
+        transportOptions: resolveProviderEndpointTransportOptions(params),
       });
       try {
         return (await readProviderJsonObjectResponse(
@@ -334,31 +331,23 @@ function resolveGuardedHttpTimeoutMs(timeoutMs: number | undefined): number {
   return timeoutMs;
 }
 
-function sanitizeAuditContext(auditContext: string | undefined): string | undefined {
-  const cleaned = auditContext
-    ?.replace(/\p{Cc}+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!cleaned) {
-    return undefined;
-  }
-  return truncateUtf16Safe(cleaned, MAX_AUDIT_CONTEXT_CHARS);
-}
-
 type ResolvedProviderHttpRequestConfig = {
   baseUrl: string;
+  /** @deprecated Provider endpoints are not resolved-IP gated; always false. */
   allowPrivateNetwork: boolean;
   headers: Headers;
   dispatcherPolicy?: PinnedDispatcherPolicy;
 };
 
 type ResolvedProviderHttpRequestConfigWithOriginTrust = ResolvedProviderHttpRequestConfig & {
+  /** @deprecated Provider endpoints are not resolved-IP gated; always false. */
   trustConfiguredBaseUrlOrigin: boolean;
 };
 
 export function resolveProviderHttpRequestConfigWithOriginTrust(params: {
   baseUrl?: string;
   defaultBaseUrl: string;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
   headers?: HeadersInit;
   defaultHeaders?: Record<string, string>;
@@ -379,7 +368,6 @@ export function resolveProviderHttpRequestConfigWithOriginTrust(params: {
       : undefined,
     providerHeaders: params.defaultHeaders,
     precedence: "caller-wins",
-    allowPrivateNetwork: params.allowPrivateNetwork,
     api: params.api,
     request: params.request,
   });
@@ -390,10 +378,11 @@ export function resolveProviderHttpRequestConfigWithOriginTrust(params: {
 
   return {
     baseUrl: requestConfig.baseUrl,
-    allowPrivateNetwork: requestConfig.allowPrivateNetwork,
+    // Retained for published plugin callers; provider requests no longer consult IP policy.
+    allowPrivateNetwork: false,
     headers,
     dispatcherPolicy: buildProviderRequestDispatcherPolicy(requestConfig),
-    trustConfiguredBaseUrlOrigin: requestConfig.trustConfiguredBaseUrlOrigin,
+    trustConfiguredBaseUrlOrigin: false,
   };
 }
 
@@ -415,52 +404,37 @@ export async function fetchWithTimeoutGuarded(
   timeoutMs: number | undefined,
   fetchFn: typeof fetch,
   options?: {
+    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     ssrfPolicy?: SsrFPolicy;
+    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     lookupFn?: LookupFn;
+    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     pinDns?: boolean;
     dispatcherPolicy?: PinnedDispatcherPolicy;
+    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     auditContext?: string;
+    /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
     mode?: GuardedFetchMode;
   },
 ): Promise<GuardedFetchResult> {
-  // Proxy-only networks cannot resolve targets locally. Preserve explicit transport
-  // policy; the proxy owner excludes ALL_PROXY-only and NO_PROXY direct routes so
-  // those requests retain DNS pinning (#64974).
-  const resolvedMode =
-    options?.mode ??
-    (!options?.dispatcherPolicy && shouldUseEnvHttpProxyForUrl(url)
-      ? GUARDED_FETCH_MODE.TRUSTED_ENV_PROXY
-      : undefined);
-  return await fetchWithSsrFGuard({
+  // Published providers pass the configured proxy/TLS dispatcher; the operator's own
+  // provider endpoint gets no resolved-IP policy checks.
+  return await fetchProviderEndpoint({
     url,
     fetchImpl: fetchFn,
     init,
     timeoutMs: resolveGuardedHttpTimeoutMs(timeoutMs),
-    policy: options?.ssrfPolicy,
-    lookupFn: options?.lookupFn,
-    pinDns: options?.pinDns,
-    dispatcherPolicy: options?.dispatcherPolicy,
-    auditContext: sanitizeAuditContext(options?.auditContext),
-    ...(resolvedMode ? { mode: resolvedMode } : {}),
+    ...(options?.dispatcherPolicy ? { dispatcherPolicy: options.dispatcherPolicy } : {}),
   });
 }
 
-type GuardedProviderRequestOptions = NonNullable<Parameters<typeof fetchWithTimeoutGuarded>[4]>;
+type ProviderEndpointTransportOptions = NonNullable<Parameters<typeof fetchWithTimeoutGuarded>[4]>;
 
-function resolveGuardedRequestOptions(
-  params: GuardedProviderRequestParams,
-): GuardedProviderRequestOptions | undefined {
-  const ssrfPolicy = params.allowPrivateNetwork
-    ? { ...params.ssrfPolicy, allowPrivateNetwork: true }
-    : params.ssrfPolicy;
-  const options = {
-    ...(ssrfPolicy ? { ssrfPolicy } : {}),
-    ...(params.pinDns !== undefined ? { pinDns: params.pinDns } : {}),
-    ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
-    ...(params.auditContext ? { auditContext: params.auditContext } : {}),
-    ...(params.mode !== undefined ? { mode: params.mode } : {}),
-  };
-  return Object.keys(options).length > 0 ? options : undefined;
+function resolveProviderEndpointTransportOptions(
+  params: ProviderRequestTransportParams,
+): ProviderEndpointTransportOptions | undefined {
+  // Only the configured proxy/TLS dispatcher survives the retired IP-policy gate.
+  return params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : undefined;
 }
 
 async function fetchProviderOperation(params: {
@@ -472,7 +446,7 @@ async function fetchProviderOperation(params: {
   provider?: string;
   requestFailedMessage?: string;
   retry?: TransientProviderRetryConfig;
-  guardedOptions?: GuardedProviderRequestOptions;
+  transportOptions?: ProviderEndpointTransportOptions;
 }): Promise<{ response: Response; release?: () => Promise<void> }> {
   return await executeProviderOperationWithRetry({
     provider: params.provider ?? "provider-http",
@@ -487,23 +461,13 @@ async function fetchProviderOperation(params: {
         timeoutMs,
         label: params.requestFailedMessage ?? `${params.provider ?? "provider"} ${params.stage}`,
       });
-      const result = params.guardedOptions
-        ? await fetchWithTimeoutGuarded(
-            params.url,
-            params.init ?? {},
-            timeoutMs,
-            params.fetchFn,
-            params.guardedOptions,
-          )
-        : {
-            response: await fetchWithTimeout(
-              params.url,
-              params.init ?? {},
-              timeoutMs,
-              params.fetchFn,
-            ),
-            release: undefined,
-          };
+      const result = await fetchWithTimeoutGuarded(
+        params.url,
+        params.init ?? {},
+        timeoutMs,
+        params.fetchFn,
+        params.transportOptions,
+      );
       try {
         if (params.requestFailedMessage) {
           await assertOkOrThrowHttpError(result.response, params.requestFailedMessage, {
@@ -532,7 +496,7 @@ type GuardedPostRequestRetryOptions = {
   retry?: TransientProviderRetryConfig;
 };
 
-type GuardedPostRequestParams<TBody> = GuardedProviderRequestParams &
+type GuardedPostRequestParams<TBody> = ProviderRequestTransportParams &
   GuardedPostRequestRetryOptions & {
     url: string;
     headers: Headers;
@@ -549,7 +513,7 @@ async function postGuardedRequest(params: GuardedPostRequestParams<BodyInit | un
     body: params.body,
     ...(params.signal ? { signal: params.signal } : {}),
   };
-  const guardedOptions = resolveGuardedRequestOptions(params);
+  const transportOptions = resolveProviderEndpointTransportOptions(params);
   const operation = async () => {
     params.signal?.throwIfAborted();
     const result = await fetchWithTimeoutGuarded(
@@ -557,7 +521,7 @@ async function postGuardedRequest(params: GuardedPostRequestParams<BodyInit | un
       init,
       params.timeoutMs,
       params.fetchFn,
-      guardedOptions,
+      transportOptions,
     );
     if (params.retryStage && isTransientProviderHttpStatus(result.response.status)) {
       try {

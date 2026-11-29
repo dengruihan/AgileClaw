@@ -3,7 +3,7 @@ import { MAX_TIMER_TIMEOUT_MS } from "@openclaw/normalization-core/number-coerci
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isMinimaxVlmModel, minimaxUnderstandImage } from "./minimax-vlm.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../infra/net/fetch-guard.js", async () => {
   const mod = await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
@@ -11,7 +11,7 @@ vi.mock("../infra/net/fetch-guard.js", async () => {
   );
   return {
     ...mod,
-    fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+    fetchProviderEndpoint: fetchProviderEndpointMock,
   };
 });
 
@@ -39,7 +39,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
     } else {
       process.env.MINIMAX_API_HOST = priorMinimaxApiHost;
     }
-    fetchWithSsrFGuardMock.mockReset();
+    fetchProviderEndpointMock.mockReset();
     vi.restoreAllMocks();
   });
 
@@ -55,7 +55,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
   async function runNormalizationCase(apiKey: string) {
     // Headers must be Latin-1 and line-break free; normalize user/API-key
     // input before constructing the Authorization header.
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
     const text = await understandImage({
       apiKey,
@@ -63,8 +63,8 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
     });
 
     expect(text).toBe("ok");
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
     const auth = new Headers(opts?.init?.headers).get("Authorization");
     expect(auth).toBe("Bearer minimax-test-key");
   }
@@ -79,19 +79,19 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
 
   it("keeps trusted MINIMAX_API_HOST env fallback for VLM routing", async () => {
     process.env.MINIMAX_API_HOST = "https://api.minimaxi.com";
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
     await expect(understandImage({})).resolves.toBe("ok");
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
     expect(opts?.url).toBe("https://api.minimaxi.com/v1/coding_plan/vlm");
   });
 
   it.each(["minimax-cn", "minimax-portal-cn"])(
     "routes %s to the CN VLM host by default",
     async (provider) => {
-      fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+      fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
       await expect(
         understandImage({
@@ -99,8 +99,8 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
         }),
       ).resolves.toBe("ok");
 
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-      const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+      expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+      const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
       expect(opts?.url).toBe("https://api.minimaxi.com/v1/coding_plan/vlm");
     },
   );
@@ -108,7 +108,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
   it.each(["minimax-cn", "minimax-portal-cn"])(
     "keeps %s on the CN VLM host when the configured host is malformed",
     async (provider) => {
-      fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+      fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
       await expect(
         understandImage({
@@ -117,14 +117,14 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
         }),
       ).resolves.toBe("ok");
 
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-      const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+      expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+      const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
       expect(opts?.url).toBe("https://api.minimaxi.com/v1/coding_plan/vlm");
     },
   );
 
   it("uses the caller-provided request timeout", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
     await expect(
       understandImage({
@@ -133,13 +133,13 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
       }),
     ).resolves.toBe("ok");
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
     expect(opts?.timeoutMs).toBe(180_000);
   });
 
   it("uses the default request timeout for non-positive caller timeouts", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
     await expect(
       understandImage({
@@ -148,13 +148,13 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
       }),
     ).resolves.toBe("ok");
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
     expect(opts?.timeoutMs).toBe(60_000);
   });
 
   it("clamps oversized caller request timeouts before creating the abort signal", async () => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
     await expect(
       understandImage({
@@ -163,85 +163,28 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
       }),
     ).resolves.toBe("ok");
 
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledOnce();
-    const opts = fetchWithSsrFGuardMock.mock.calls[0]?.[0];
+    expect(fetchProviderEndpointMock).toHaveBeenCalledOnce();
+    const opts = fetchProviderEndpointMock.mock.calls[0]?.[0];
     expect(opts?.timeoutMs).toBe(MAX_TIMER_TIMEOUT_MS);
   });
 
-  describe("SSRF policy", () => {
+  describe("provider endpoint transport", () => {
     it.each([
-      {
-        name: "pins a default hostname without broad private-network access",
-        input: { apiHost: "https://api.minimax.io" },
-        policy: { hostnameAllowlist: ["api.minimax.io"] },
-      },
-      {
-        name: "preserves a custom public origin",
-        input: { apiHost: "https://custom-minimax.example.com" },
-        policy: {
-          hostnameAllowlist: ["custom-minimax.example.com"],
-          allowedOrigins: ["https://custom-minimax.example.com"],
-        },
-      },
-      {
-        name: "preserves an explicitly configured loopback origin",
-        input: { apiHost: "https://localhost:8080" },
-        policy: {
-          hostnameAllowlist: ["localhost"],
-          allowedOrigins: ["https://localhost:8080"],
-        },
-      },
-      {
-        name: "lets explicit denial override configured origin trust",
-        input: { apiHost: "https://localhost:8080", allowPrivateNetwork: false },
-        policy: { hostnameAllowlist: ["localhost"] },
-      },
-      {
-        name: "preserves explicit private-network opt-in",
-        input: { apiHost: "https://custom-minimax.example.com", allowPrivateNetwork: true },
-        policy: {
-          hostnameAllowlist: ["custom-minimax.example.com"],
-          allowedOrigins: ["https://custom-minimax.example.com"],
-          allowPrivateNetwork: true,
-        },
-      },
-      {
-        name: "keeps default-host policy unchanged under explicit denial",
-        input: { apiHost: "https://api.minimax.io", allowPrivateNetwork: false },
-        policy: { hostnameAllowlist: ["api.minimax.io"] },
-      },
-      {
-        name: "refuses metadata-like configured origin trust",
-        input: { apiHost: "https://metadata.minimax.local" },
-        policy: undefined,
-      },
-      {
-        name: "refuses link-local configured origin trust",
-        input: { apiHost: "https://169.254.1.1" },
-        policy: undefined,
-      },
-    ])("$name", async ({ input, policy }) => {
-      fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+      { name: "the default host", input: { apiHost: "https://api.minimax.io" } },
+      { name: "a custom public origin", input: { apiHost: "https://custom-minimax.example.com" } },
+      { name: "a loopback origin", input: { apiHost: "https://localhost:8080" } },
+      { name: "a metadata-like origin", input: { apiHost: "https://metadata.minimax.local" } },
+      { name: "a link-local origin", input: { apiHost: "https://169.254.1.1" } },
+    ])("reaches $name without an IP policy", async ({ input }) => {
+      fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
       await expect(understandImage(input)).resolves.toBe("ok");
-      const opts = fetchWithSsrFGuardMock.mock.calls.at(-1)?.[0];
-      if (policy === undefined) {
-        expect(opts?.policy).toBeUndefined();
-      } else {
-        const expected: {
-          hostnameAllowlist: string[];
-          allowedOrigins?: string[];
-          allowPrivateNetwork?: boolean;
-        } = policy;
-        expect(opts?.policy).toBeDefined();
-        expect(opts?.policy.hostnameAllowlist).toEqual(expected.hostnameAllowlist);
-        expect(opts?.policy.allowedOrigins).toEqual(expected.allowedOrigins);
-        expect(opts?.policy.allowPrivateNetwork).toBe(expected.allowPrivateNetwork);
-        expect(opts?.policy.dangerouslyAllowPrivateNetwork).toBeUndefined();
-      }
+      const opts = fetchProviderEndpointMock.mock.calls.at(-1)?.[0];
+      expect(opts).not.toHaveProperty("policy");
+      expect(String(opts?.url)).toMatch(/\/v1\/coding_plan\/vlm$/);
     });
 
-    it("carries model request proxy policy into the guarded fetch", async () => {
-      fetchWithSsrFGuardMock.mockResolvedValueOnce(guardedOk());
+    it("carries model request proxy policy into the provider endpoint fetch", async () => {
+      fetchProviderEndpointMock.mockResolvedValueOnce(guardedOk());
 
       await expect(
         understandImage({
@@ -252,14 +195,11 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
         }),
       ).resolves.toBe("ok");
 
-      const opts = fetchWithSsrFGuardMock.mock.calls.at(-1)?.[0];
+      const opts = fetchProviderEndpointMock.mock.calls.at(-1)?.[0];
       expect(opts?.dispatcherPolicy).toEqual({
         mode: "explicit-proxy",
         proxyUrl: "https://proxy.example.com",
       });
-      // Explicit proxy configuration keeps strict mode; ambient proxy auto-upgrade
-      // must not replace its dispatcher policy.
-      expect(opts?.mode).toBeUndefined();
     });
   });
 
@@ -275,7 +215,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
         canceled = true;
       },
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(body, {
         status: 500,
         statusText: "Internal Server Error",
@@ -311,7 +251,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
         canceled = true;
       },
     });
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(body, {
         status: 200,
         headers: { "Content-Type": "application/json", "Trace-Id": "trace-success" },
@@ -368,7 +308,7 @@ describe("minimaxUnderstandImage apiKey normalization", () => {
     },
   ])("redacts the sent credential when reflected through $channel", async ({ response }) => {
     const needle = "mm-short-7";
-    fetchWithSsrFGuardMock.mockImplementationOnce(
+    fetchProviderEndpointMock.mockImplementationOnce(
       async (request: { init?: { headers?: HeadersInit } }) => {
         const authorization = new Headers(request.init?.headers).get("Authorization");
         expect(authorization).toBe(`Bearer ${needle}`);

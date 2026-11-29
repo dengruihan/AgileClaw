@@ -48,6 +48,7 @@ export type AgentHarnessSupportContext = {
       auth?: { mode?: unknown };
       proxy?: unknown;
       tls?: unknown;
+      /** @deprecated Provider request config no longer carries a private-network opt-in. */
       allowPrivateNetwork?: unknown;
     };
   };

@@ -1,33 +1,30 @@
-// Provider WebSocket connector applies the same auth, proxy, TLS, and SSRF policy as provider HTTP.
+// Provider WebSocket connector applies the same auth, proxy, and TLS policy as provider HTTP.
+// Provider endpoints are operator-configured, so no resolved-IP policy is applied.
 import http from "node:http";
 import type { Agent as HttpAgent } from "node:http";
 import https from "node:https";
 import { WebSocket } from "../../../packages/gateway-client/src/websocket.js";
-import { resolveProviderTransportSsrFPolicy } from "../../agents/provider-transport-fetch.js";
 import { buildTimeoutAbortSignal } from "../../utils/fetch-timeout.js";
 import { racePromiseWithAbortSignal } from "../abort-signal.js";
 import { isManagedProxyActive } from "./fetch-guard.js";
 import { createNodeProxyAgent, resolveEnvNodeProxyUrlForTarget } from "./node-proxy-agent.js";
 import { shouldUseEnvHttpProxyForUrl } from "./proxy-env.js";
 import { resolveActiveManagedProxyTlsOptions } from "./proxy/active-managed-proxy-tls.js";
-import {
-  assertHostnameAllowedWithPolicy,
-  resolvePinnedHostnameWithPolicy,
-  type PinnedDispatcherPolicy,
-  type SsrFPolicy,
-} from "./ssrf.js";
+import type { PinnedDispatcherPolicy } from "./ssrf.js";
 
 const DEFAULT_PROVIDER_WEBSOCKET_MAX_PAYLOAD_BYTES = 16 * 1024 * 1024;
 
 type OpenProviderWebSocketParams = {
-  allowPrivateNetwork: boolean;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
+  allowPrivateNetwork?: boolean;
   baseUrl: string;
   dispatcherPolicy?: PinnedDispatcherPolicy;
   headers?: HeadersInit;
   maxPayloadBytes?: number;
   signal?: AbortSignal;
   timeoutMs: number;
-  trustConfiguredBaseUrlOrigin: boolean;
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
+  trustConfiguredBaseUrlOrigin?: boolean;
   url: string;
 };
 
@@ -45,13 +42,11 @@ function targetTlsOptions(policy: PinnedDispatcherPolicy | undefined): Record<st
   return policy?.mode === "direct" || policy?.mode === "env-proxy" ? { ...policy.connect } : {};
 }
 
-async function createProviderWebSocketAgent(params: {
+function createProviderWebSocketAgent(params: {
   dispatcherPolicy?: PinnedDispatcherPolicy;
-  policy: SsrFPolicy | undefined;
   url: URL;
-  signal?: AbortSignal;
-}): Promise<HttpAgent> {
-  const { dispatcherPolicy, policy, url, signal } = params;
+}): HttpAgent {
+  const { dispatcherPolicy, url } = params;
   const canDelegateEnvDns = shouldUseEnvHttpProxyForUrl(toHttpUrl(url.href));
   const useManagedProxy = isManagedProxyActive() && canDelegateEnvDns;
   const envProxyUrl =
@@ -76,50 +71,28 @@ async function createProviderWebSocketAgent(params: {
   }
 
   if (!proxyUrl) {
-    const pinned = await resolvePinnedHostnameWithPolicy(url.hostname, { policy, signal });
     const options = {
       keepAlive: false,
       ...targetTlsOptions(dispatcherPolicy),
-      lookup: pinned.lookup,
     };
     return url.protocol === "wss:" ? new https.Agent(options) : new http.Agent(options);
   }
 
-  // Match guarded HTTP: configured proxies stay strict, while applicable
-  // managed/ambient HTTP proxy routes own DNS. ALL_PROXY alone grants no trust.
-  if (!useManagedProxy && (dispatcherPolicy || !canDelegateEnvDns)) {
-    await resolvePinnedHostnameWithPolicy(url.hostname, { policy, signal });
-  } else {
-    assertHostnameAllowedWithPolicy(url.hostname, policy);
-  }
+  // Configured proxies stay strict about their own URL shape, while applicable
+  // managed/ambient HTTP proxy routes own target DNS.
   const proxyTls =
     !useManagedProxy &&
     (dispatcherPolicy?.mode === "explicit-proxy" || dispatcherPolicy?.mode === "env-proxy")
       ? dispatcherPolicy.proxyTls
       : resolveActiveManagedProxyTlsOptions({ proxyUrl: proxyUrl.href });
-  const allowPrivateProxy =
-    useManagedProxy ||
-    dispatcherPolicy?.mode !== "explicit-proxy" ||
-    dispatcherPolicy.allowPrivateProxy === true;
-  const pinnedProxy = await resolvePinnedHostnameWithPolicy(proxyUrl.hostname, {
-    policy:
-      policy || allowPrivateProxy
-        ? {
-            ...policy,
-            hostnameAllowlist: undefined,
-            ...(allowPrivateProxy ? { allowPrivateNetwork: true } : {}),
-          }
-        : undefined,
-    signal,
-  });
   return createNodeProxyAgent({
     mode: "explicit",
     proxyUrl,
-    proxyConnect: { ...proxyTls, lookup: pinnedProxy.lookup },
+    proxyConnect: { ...proxyTls },
   });
 }
 
-/** Opens a provider WebSocket through the resolved request and network policy. */
+/** Opens a provider WebSocket through the resolved request transport policy. */
 export async function openProviderWebSocket(
   params: OpenProviderWebSocketParams,
 ): Promise<WebSocket> {
@@ -132,14 +105,8 @@ export async function openProviderWebSocket(
   if (url.protocol !== "ws:" && url.protocol !== "wss:") {
     throw new Error("Provider WebSocket URL must use ws or wss");
   }
-  const policy = resolveProviderTransportSsrFPolicy({
-    baseUrl: toHttpUrl(params.baseUrl),
-    url: toHttpUrl(url.toString()),
-    allowPrivateNetwork: params.allowPrivateNetwork,
-    trustConfiguredBaseUrlOrigin: params.trustConfiguredBaseUrlOrigin,
-  });
-  // DNS preparation and the opening handshake share one deadline. Proxyline
-  // owns pending proxy sockets and closes them when the request or agent ends.
+  // The opening handshake owns one deadline. Proxyline owns pending proxy
+  // sockets and closes them when the request or agent ends.
   const { signal, cleanup } = buildTimeoutAbortSignal({
     signal: params.signal,
     timeoutMs: Math.max(1, params.timeoutMs),
@@ -148,12 +115,12 @@ export async function openProviderWebSocket(
   let agent: HttpAgent;
   try {
     signal?.throwIfAborted();
-    const pending = createProviderWebSocketAgent({
-      dispatcherPolicy: params.dispatcherPolicy,
-      policy,
-      url,
-      signal,
-    });
+    const pending = Promise.resolve(
+      createProviderWebSocketAgent({
+        dispatcherPolicy: params.dispatcherPolicy,
+        url,
+      }),
+    );
     void pending.then(
       (resolved) => signal?.aborted && resolved.destroy(),
       () => undefined,

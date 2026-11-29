@@ -32,7 +32,7 @@ function buildOwners(): PluginMetadataSnapshotOwnerMaps {
 }
 
 describe("AI transport prepared provider routes", () => {
-  it("keeps headers, capabilities, and SSRF posture on the prepared metadata generation", () => {
+  it("keeps headers and capabilities on the prepared metadata generation", () => {
     const model = attachModelProviderRequestRouteFacts(
       makeProviderModelFixture<"openai-responses">({
         id: "gpt-5.6-luna",
@@ -71,7 +71,8 @@ describe("AI transport prepared provider routes", () => {
       endpointClass: "openai-public",
       knownProviderFamily: "prepared-openai-family",
     });
-    expect(requestPolicy.trustConfiguredBaseUrlOrigin).toBe(false);
+    expect(requestPolicy.baseUrl).toBe("https://prepared.example/v1");
+    expect(requestPolicy).not.toHaveProperty("trustConfiguredBaseUrlOrigin");
   });
 
   it("re-resolves projected transport routes against the same metadata generation", () => {

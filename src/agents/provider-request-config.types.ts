@@ -44,7 +44,14 @@ export type ProviderRequestTransportOverrides = {
   tls?: ProviderRequestTlsOverride;
 };
 
-/** Model-scoped transport overrides, including private-network policy. */
+/**
+ * Model-scoped transport overrides.
+ *
+ * `allowPrivateNetwork` is retired: operator-configured provider endpoints are no longer
+ * resolved-IP gated. The field stays readable for published plugin code and current config
+ * never produces it.
+ */
 export type ModelProviderRequestTransportOverrides = ProviderRequestTransportOverrides & {
+  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
   allowPrivateNetwork?: boolean;
 };

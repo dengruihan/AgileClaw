@@ -422,14 +422,13 @@ Register each capability inside `register(api)` alongside your existing
     Bundled media providers can use `openProviderWebSocket(...)` from the
     private-local `openclaw/plugin-sdk/provider-http` entrypoint. Resolve
     request settings with `resolveProviderHttpRequestConfigWithOriginTrust(...)`
-    first, then pass its `baseUrl`, `headers`, `dispatcherPolicy`,
-    `allowPrivateNetwork`, and `trustConfiguredBaseUrlOrigin` alongside the
-    WebSocket `url`.
+    first, then pass its `baseUrl`, `headers`, and `dispatcherPolicy` alongside
+    the WebSocket `url`.
 
-    Configured proxy routes retain resolved target-address checks.
-    Applicable ambient HTTP(S) proxies and OpenClaw-managed proxies retain
-    their existing DNS delegation; `NO_PROXY` bypasses and `ALL_PROXY` alone
-    do not disable target-address checks.
+    Provider endpoints are operator-configured, so they are not resolved-IP
+    gated. Configured proxy routes keep their proxy/TLS settings, and
+    applicable ambient HTTP(S) proxies and OpenClaw-managed proxies retain
+    their DNS delegation.
 
     Proxy connections use the shared Proxyline-backed Node agent. Prepared
     proxy DNS lookups and proxy TLS settings go through the `proxyConnect`

@@ -1,8 +1,8 @@
 import type { Context, Model } from "@openclaw/ai";
 import { streamOpenAICompletions, streamOpenAIResponses } from "@openclaw/ai/internal/openai";
 // OpenAI-compatible auth tests cover API key and base URL normalization.
-// Lives in core: it proves the facade-installed guarded fetch routes provider
-// requests through AgileClaw's SSRF guard.
+// Lives in core: it proves the facade-installed transport routes provider
+// requests through AgileClaw's provider endpoint fetch.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createZeroUsageFixture } from "../agents/test-helpers/usage-fixtures.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -10,7 +10,7 @@ import { captureEnv } from "../test-utils/env.js";
 import "./stream.js";
 
 const mocks = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn(),
+  fetchProviderEndpoint: vi.fn(),
 }));
 
 vi.mock("../infra/net/fetch-guard.js", async () => {
@@ -19,7 +19,7 @@ vi.mock("../infra/net/fetch-guard.js", async () => {
   );
   return {
     ...actual,
-    fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
+    fetchProviderEndpoint: mocks.fetchProviderEndpoint,
   };
 });
 
@@ -27,7 +27,7 @@ const originalEnv = captureEnv(["OPENAI_API_KEY"]);
 
 afterEach(() => {
   originalEnv.restore();
-  mocks.fetchWithSsrFGuard.mockReset();
+  mocks.fetchProviderEndpoint.mockReset();
 });
 
 const context = {
@@ -74,7 +74,7 @@ describe("OpenAI-compatible provider credentials", () => {
 
   it("sends explicit API keys as bearer auth for generic chat-completions providers", async () => {
     let capturedHeaders: Headers | undefined;
-    mocks.fetchWithSsrFGuard.mockImplementationOnce(async (params: { init?: RequestInit }) => {
+    mocks.fetchProviderEndpoint.mockImplementationOnce(async (params: { init?: RequestInit }) => {
       capturedHeaders = new Headers(params.init?.headers);
       return {
         response: new Response(

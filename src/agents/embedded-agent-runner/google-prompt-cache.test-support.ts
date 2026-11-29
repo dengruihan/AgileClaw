@@ -154,7 +154,7 @@ export function preparePromptCacheStream(params: {
   const model = params.model ?? makeGoogleModel();
   vi.spyOn(Date, "now").mockReturnValue(params.now);
   if (params.fetchMock) {
-    vi.spyOn(providerFetch, "buildGuardedModelFetch").mockReturnValue(params.fetchMock);
+    vi.spyOn(providerFetch, "buildModelFetch").mockReturnValue(params.fetchMock);
   }
   return prepareGooglePromptCacheStreamFn({
     apiKey: params.apiKey ?? "gemini-api-key",

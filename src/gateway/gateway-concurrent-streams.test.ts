@@ -505,7 +505,6 @@ describe("Gateway concurrent HTTP streams", () => {
               providers: {
                 [provider.providerId]: {
                   ...provider.config,
-                  request: { allowPrivateNetwork: true },
                 },
               },
             },

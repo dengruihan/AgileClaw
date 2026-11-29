@@ -669,7 +669,7 @@ describe("google prompt cache", () => {
 
   it("bypasses automatic validation for explicit cachedContent", async () => {
     const fetchMock = vi.fn();
-    vi.spyOn(providerFetch, "buildGuardedModelFetch").mockReturnValue(fetchMock);
+    vi.spyOn(providerFetch, "buildModelFetch").mockReturnValue(fetchMock);
     vi.spyOn(Date, "now").mockReturnValue(0);
 
     const wrapped = await prepareGooglePromptCacheStreamFn({

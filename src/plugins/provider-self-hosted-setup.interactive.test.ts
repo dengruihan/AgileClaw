@@ -3,13 +3,16 @@ import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { promptAndConfigureOpenAICompatibleSelfHostedProviderAuth } from "./provider-self-hosted-setup.js";
 
-const { fetchWithSsrFGuardMock, upsertAuthProfileWithLockOrThrow } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock, upsertAuthProfileWithLockOrThrow } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
   upsertAuthProfileWithLockOrThrow: vi.fn(async () => undefined),
 }));
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 vi.mock("../agents/auth-profiles/upsert-with-lock.js", () => ({
@@ -103,6 +106,6 @@ describe("promptAndConfigureOpenAICompatibleSelfHostedProviderAuth", () => {
       expect(prompt.validate?.(" value ")).toBeUndefined();
     }
     expect(upsertAuthProfileWithLockOrThrow).not.toHaveBeenCalled();
-    expect(fetchWithSsrFGuardMock).not.toHaveBeenCalled();
+    expect(fetchProviderEndpointMock).not.toHaveBeenCalled();
   });
 });

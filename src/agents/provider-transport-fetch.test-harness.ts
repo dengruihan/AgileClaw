@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 type ProviderRequestPolicyConfigMockResult = {
-  allowPrivateNetwork: boolean;
-  trustConfiguredBaseUrlOrigin?: boolean;
   policy?: {
     endpointClass?: string;
   };
@@ -10,12 +8,11 @@ type ProviderRequestPolicyConfigMockResult = {
 
 const {
   buildProviderRequestDispatcherPolicyMock,
-  fetchWithSsrFGuardMock,
+  fetchProviderEndpointMock,
   ensureModelProviderLocalServiceMock,
   mergeModelProviderRequestOverridesMock,
   resolveProviderRequestPolicyConfigMock,
   shouldUseEnvHttpProxyForUrlMock,
-  withTrustedEnvProxyGuardedFetchModeMock,
   managedStreamCleanupRegistrations,
 } = vi.hoisted(() => {
   // Mock FinalizationRegistry so stream cleanup registrations are directly assertable.
@@ -52,29 +49,25 @@ const {
     buildProviderRequestDispatcherPolicyMock: vi.fn<
       (_request?: unknown) => { mode: "direct" } | undefined
     >(() => undefined),
-    fetchWithSsrFGuardMock: vi.fn(),
+    fetchProviderEndpointMock: vi.fn(),
     ensureModelProviderLocalServiceMock: vi.fn(),
     mergeModelProviderRequestOverridesMock: vi.fn((current, overrides) => ({
       ...current,
       ...overrides,
     })),
     resolveProviderRequestPolicyConfigMock: vi.fn<() => ProviderRequestPolicyConfigMockResult>(
-      () => ({
-        allowPrivateNetwork: false,
-      }),
+      () => ({}),
     ),
     shouldUseEnvHttpProxyForUrlMock: vi.fn(() => false),
-    withTrustedEnvProxyGuardedFetchModeMock: vi.fn((params: Record<string, unknown>) => ({
-      ...params,
-      mode: "trusted_env_proxy",
-    })),
     managedStreamCleanupRegistrations: managedStreamCleanupRegistrationsLocal,
   };
 });
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
-  withTrustedEnvProxyGuardedFetchMode: withTrustedEnvProxyGuardedFetchModeMock,
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 vi.mock("../infra/net/proxy-env.js", () => ({
@@ -94,22 +87,21 @@ vi.mock("./provider-request-config.js", () => ({
 }));
 
 // Static re-exports can load the transport before Vitest installs these mocks.
-const { buildGuardedModelFetch } = await import("./provider-transport-fetch.js");
+const { buildModelFetch } = await import("./provider-transport-fetch.js");
 export {
-  buildGuardedModelFetch,
+  buildModelFetch,
   buildProviderRequestDispatcherPolicyMock,
   ensureModelProviderLocalServiceMock,
-  fetchWithSsrFGuardMock,
+  fetchProviderEndpointMock,
   managedStreamCleanupRegistrations,
   resolveProviderRequestPolicyConfigMock,
   shouldUseEnvHttpProxyForUrlMock,
-  withTrustedEnvProxyGuardedFetchModeMock,
 };
 
 export function installProviderTransportFetchTestHooks() {
   beforeEach(() => {
     managedStreamCleanupRegistrations.length = 0;
-    fetchWithSsrFGuardMock.mockReset().mockResolvedValue({
+    fetchProviderEndpointMock.mockReset().mockResolvedValue({
       response: new Response("ok", { status: 200 }),
       finalUrl: "https://api.openai.com/v1/responses",
       release: vi.fn(async () => undefined),
@@ -117,11 +109,8 @@ export function installProviderTransportFetchTestHooks() {
     ensureModelProviderLocalServiceMock.mockReset().mockResolvedValue(undefined);
     buildProviderRequestDispatcherPolicyMock.mockClear().mockReturnValue(undefined);
     mergeModelProviderRequestOverridesMock.mockClear();
-    resolveProviderRequestPolicyConfigMock
-      .mockClear()
-      .mockReturnValue({ allowPrivateNetwork: false });
+    resolveProviderRequestPolicyConfigMock.mockClear().mockReturnValue({});
     shouldUseEnvHttpProxyForUrlMock.mockClear().mockReturnValue(false);
-    withTrustedEnvProxyGuardedFetchModeMock.mockClear();
     delete process.env.OPENCLAW_DEBUG_PROXY_ENABLED;
     delete process.env.OPENCLAW_DEBUG_PROXY_URL;
     delete process.env.OPENCLAW_SDK_RETRY_MAX_WAIT_SECONDS;
@@ -132,12 +121,12 @@ export function installProviderTransportFetchTestHooks() {
   });
 }
 
-export function latestGuardedFetchParams(): Record<string, unknown> {
-  // All transport calls should pass through the SSRF-guarded fetch seam.
-  const calls = fetchWithSsrFGuardMock.mock.calls;
+export function latestProviderEndpointFetchParams(): Record<string, unknown> {
+  // Every model transport call crosses the provider endpoint transport seam.
+  const calls = fetchProviderEndpointMock.mock.calls as Array<[Record<string, unknown>]>;
   const params = calls[calls.length - 1]?.[0];
   if (!params || typeof params !== "object") {
-    throw new Error("Expected guarded fetch call");
+    throw new Error("Expected provider endpoint fetch call");
   }
   return params;
 }

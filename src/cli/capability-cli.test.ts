@@ -1561,13 +1561,11 @@ describe("capability cli", () => {
     expect(runtimeErrorMessages().join("\n")).not.toContain("/private-video.mp4");
   });
 
-  it("allows private-network generated video downloads when the provider request opts in", async () => {
+  it("downloads a generated video from a private loopback URL", async () => {
     mocks.loadConfig.mockReturnValue({
       models: {
         providers: {
-          vydra: {
-            request: { allowPrivateNetwork: true },
-          },
+          vydra: {},
         },
       },
     });

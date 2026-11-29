@@ -181,7 +181,6 @@ describe.runIf(process.platform !== "win32")("Gateway SSH workspace seeding", ()
                 providers: {
                   [provider.providerId]: {
                     ...provider.config,
-                    request: { allowPrivateNetwork: true },
                   },
                 },
               },

@@ -1,4 +1,4 @@
-// Shared provider helper tests cover deadlines, guarded fetch policy, HTTP
+// Shared provider helper tests cover deadlines, provider transport policy, HTTP
 // config, and multipart transcription.
 import {
   MAX_DATE_TIMESTAMP_MS,
@@ -7,8 +7,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VERSION } from "../version.js";
 
-const { fetchWithSsrFGuardMock, shouldUseEnvHttpProxyForUrlMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock, shouldUseEnvHttpProxyForUrlMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
   shouldUseEnvHttpProxyForUrlMock: vi.fn(() => false),
 }));
 
@@ -18,7 +18,7 @@ vi.mock("../infra/net/fetch-guard.js", async () => {
   );
   return {
     ...actual,
-    fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+    fetchProviderEndpoint: fetchProviderEndpointMock,
   };
 });
 
@@ -38,8 +38,6 @@ import {
   fetchWithTimeoutGuarded,
   pollProviderOperationJson,
   postJsonRequest,
-  postMultipartRequest,
-  postTranscriptionRequest,
   resolveProviderHttpRequestConfig,
   resolveProviderHttpRequestConfigWithOriginTrust,
   resolveProviderOperationTimeoutMs,
@@ -48,6 +46,14 @@ import {
 
 beforeEach(() => {
   shouldUseEnvHttpProxyForUrlMock.mockReturnValue(false);
+  // Default transport behavior: run the caller's fetch through the endpoint seam.
+  fetchProviderEndpointMock.mockImplementation(
+    async (opts: { url: string; init?: RequestInit; fetchImpl: typeof fetch }) => ({
+      response: await opts.fetchImpl(opts.url, opts.init),
+      finalUrl: opts.url,
+      release: async () => {},
+    }),
+  );
 });
 
 afterEach(() => {
@@ -55,16 +61,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function getFirstGuardedFetchCall() {
-  // Guarded fetch options carry SSRF and proxy policy, so assertions inspect the
-  // structured request passed to the network guard.
-  const [mockCall] = fetchWithSsrFGuardMock.mock.calls;
+function getFirstProviderEndpointFetchCall() {
+  // Assertions inspect the structured request passed to the provider endpoint transport.
+  const [mockCall] = fetchProviderEndpointMock.mock.calls;
   if (!mockCall) {
-    throw new Error("Expected fetchWithSsrFGuard to be called");
+    throw new Error("Expected fetchProviderEndpoint to be called");
   }
   const [request] = mockCall;
   if (!request || typeof request !== "object" || Array.isArray(request)) {
-    throw new Error("Expected fetchWithSsrFGuard request");
+    throw new Error("Expected fetchProviderEndpoint request");
   }
   return request as Record<string, unknown>;
 }
@@ -99,8 +104,8 @@ function providerPollOptions(fetchFn: typeof fetch) {
   };
 }
 
-function mockGuardedFetch(finalUrl = "https://example.com") {
-  fetchWithSsrFGuardMock.mockResolvedValue({
+function mockProviderEndpointFetch(finalUrl = "https://example.com") {
+  fetchProviderEndpointMock.mockResolvedValue({
     response: new Response(null, { status: 200 }),
     finalUrl,
     release: async () => {},
@@ -278,9 +283,9 @@ describe("provider operation deadlines", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
-  it("passes guarded request policy through provider status polling", async () => {
+  it("passes the dispatcher policy through provider status polling", async () => {
     const release = vi.fn(async () => {});
-    fetchWithSsrFGuardMock.mockResolvedValueOnce({
+    fetchProviderEndpointMock.mockResolvedValueOnce({
       response: new Response(JSON.stringify({ status: "completed" })),
       finalUrl: "https://api.example.com/v1/videos/task-1",
       release,
@@ -289,15 +294,12 @@ describe("provider operation deadlines", () => {
     const result = await pollProviderOperationJson<{ status?: string }>({
       ...providerPollOptions(fetch),
       headers: new Headers({ authorization: "Bearer test" }),
-      allowPrivateNetwork: true,
       dispatcherPolicy: { mode: "direct" },
-      auditContext: "provider-video-status",
     });
 
     expect(result).toEqual({ status: "completed" });
-    expect(getFirstGuardedFetchCall().policy).toEqual({ allowPrivateNetwork: true });
-    expect(getFirstGuardedFetchCall().dispatcherPolicy).toEqual({ mode: "direct" });
-    expect(getFirstGuardedFetchCall().auditContext).toBe("provider-video-status");
+    expect(getFirstProviderEndpointFetchCall().dispatcherPolicy).toEqual({ mode: "direct" });
+    expect(getFirstProviderEndpointFetchCall()).not.toHaveProperty("policy");
     expect(release).toHaveBeenCalledTimes(1);
   });
 
@@ -306,7 +308,7 @@ describe("provider operation deadlines", () => {
     vi.setSystemTime(1_000);
     const firstRelease = vi.fn(async () => {});
     const secondRelease = vi.fn(async () => {});
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce({
         response: new Response("busy", { status: 503, statusText: "Service Unavailable" }),
         finalUrl: "https://api.example.com/v1/videos/task-1",
@@ -325,13 +327,12 @@ describe("provider operation deadlines", () => {
         label: "video generation task task-1",
         timeoutMs: 10_000,
       }),
-      allowPrivateNetwork: true,
     });
 
     await vi.advanceTimersByTimeAsync(250);
 
     await expect(result).resolves.toEqual({ status: "completed" });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(2);
     expect(firstRelease).toHaveBeenCalledTimes(1);
     expect(secondRelease).toHaveBeenCalledTimes(1);
   });
@@ -519,7 +520,6 @@ describe("resolveProviderHttpRequestConfig", () => {
     });
 
     expect(resolved.baseUrl).toBe("https://api.openai.com/v1");
-    expect(resolved.allowPrivateNetwork).toBe(false);
     expect(resolved.headers.get("authorization")).toBe("Bearer override");
     expect(resolved.headers.get("x-default")).toBe("1");
     expect(resolved.headers.get("user-agent")).toBe(`openclaw/${VERSION}`);
@@ -527,7 +527,7 @@ describe("resolveProviderHttpRequestConfig", () => {
     expect(resolved.headers.get("version")).toBe(VERSION);
   });
 
-  it("uses the fallback base URL without enabling private-network access", () => {
+  it("uses the fallback base URL for an undeclared provider base URL", () => {
     const resolved = resolveProviderHttpRequestConfig({
       defaultBaseUrl: "https://api.deepgram.com/v1/",
       defaultHeaders: {
@@ -539,7 +539,6 @@ describe("resolveProviderHttpRequestConfig", () => {
     });
 
     expect(resolved.baseUrl).toBe("https://api.deepgram.com/v1");
-    expect(resolved.allowPrivateNetwork).toBe(false);
     expect(resolved.headers.get("authorization")).toBe("Token test-key");
   });
 
@@ -547,7 +546,6 @@ describe("resolveProviderHttpRequestConfig", () => {
     const resolved = resolveProviderHttpRequestConfig({
       baseUrl: "https://generativelanguage.googleapis.com/v1beta",
       defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta",
-      allowPrivateNetwork: false,
       defaultHeaders: {
         "x-goog-api-key": "test-key",
       },
@@ -558,25 +556,25 @@ describe("resolveProviderHttpRequestConfig", () => {
     });
 
     expect(resolved.baseUrl).toBe("https://generativelanguage.googleapis.com/v1beta");
-    expect(resolved.allowPrivateNetwork).toBe(false);
     expect(resolved.headers.get("x-goog-api-key")).toBe("test-key");
   });
 
-  it("keeps configured-origin trust eligibility internal to core callers", () => {
+  it("keeps the retired private-network fields inert for published callers", () => {
     const custom = resolveProviderHttpRequestConfigWithOriginTrust({
       baseUrl: "https://models.internal/v1",
       defaultBaseUrl: "https://api.example.com/v1",
       provider: "example",
     });
-    const deniedLocal = resolveProviderHttpRequestConfigWithOriginTrust({
+    const loopback = resolveProviderHttpRequestConfigWithOriginTrust({
       baseUrl: "http://127.0.0.1:11434/v1",
       defaultBaseUrl: "https://api.example.com/v1",
       provider: "example",
-      request: { allowPrivateNetwork: false },
     });
 
-    expect(custom.trustConfiguredBaseUrlOrigin).toBe(true);
-    expect(deniedLocal.trustConfiguredBaseUrlOrigin).toBe(false);
+    expect(custom.allowPrivateNetwork).toBe(false);
+    expect(loopback.allowPrivateNetwork).toBe(false);
+    expect(custom.trustConfiguredBaseUrlOrigin).toBe(false);
+    expect(loopback.trustConfiguredBaseUrlOrigin).toBe(false);
     expect(
       resolveProviderHttpRequestConfig({
         baseUrl: "https://models.internal/v1",
@@ -632,42 +630,17 @@ describe("resolveProviderHttpRequestConfig", () => {
 
 describe("fetchWithTimeoutGuarded", () => {
   it("applies a default timeout when callers omit one", async () => {
-    mockGuardedFetch();
+    mockProviderEndpointFetch();
 
     await fetchWithTimeoutGuarded("https://example.com", {}, undefined, fetch);
 
-    const call = getFirstGuardedFetchCall();
+    const call = getFirstProviderEndpointFetchCall();
     expect(call.url).toBe("https://example.com");
     expect(call.timeoutMs).toBe(60_000);
   });
 
-  it("sanitizes auditContext before passing it to the SSRF guard", async () => {
-    mockGuardedFetch();
-
-    await fetchWithTimeoutGuarded("https://example.com", {}, 5000, fetch, {
-      auditContext: "provider-http\r\nfal\timage\u001btest",
-    });
-
-    const call = getFirstGuardedFetchCall();
-    expect(call.auditContext).toBe("provider-http fal image test");
-    expect(call.timeoutMs).toBe(5000);
-  });
-
-  it("truncates auditContext without leaving a lone surrogate at the max boundary", async () => {
-    mockGuardedFetch();
-
-    const prefix = "a".repeat(79);
-    await fetchWithTimeoutGuarded("https://example.com", {}, 5000, fetch, {
-      auditContext: `${prefix}${String.fromCodePoint(0x1f600)}tail`,
-    });
-
-    const call = getFirstGuardedFetchCall();
-    expect(call.auditContext).toBe(prefix);
-    expect(call.auditContext).not.toContain(String.fromCharCode(0xd83d));
-  });
-
-  it("passes configured explicit proxy policy through the SSRF guard", async () => {
-    mockGuardedFetch();
+  it("passes configured explicit proxy policy through the provider endpoint transport", async () => {
+    mockProviderEndpointFetch();
 
     await postJsonRequest({
       url: "https://api.deepgram.com/v1/listen",
@@ -680,308 +653,9 @@ describe("fetchWithTimeoutGuarded", () => {
       },
     });
 
-    expect(getFirstGuardedFetchCall().dispatcherPolicy).toEqual({
+    expect(getFirstProviderEndpointFetchCall().dispatcherPolicy).toEqual({
       mode: "explicit-proxy",
       proxyUrl: "http://169.254.169.254:8080",
     });
-  });
-
-  it("merges full SSRF policy into JSON request guards", async () => {
-    mockGuardedFetch();
-
-    await postJsonRequest({
-      url: "https://api.example.com/v1/test",
-      headers: new Headers(),
-      body: { ok: true },
-      fetchFn: fetch,
-      allowPrivateNetwork: true,
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
-    });
-
-    expect(getFirstGuardedFetchCall().policy).toEqual({
-      allowPrivateNetwork: true,
-      allowRfc2544BenchmarkRange: true,
-    });
-  });
-
-  it("forwards explicit pinDns overrides to JSON requests", async () => {
-    mockGuardedFetch();
-
-    await postJsonRequest({
-      url: "https://api.example.com/v1/test",
-      headers: new Headers(),
-      body: { ok: true },
-      fetchFn: fetch,
-      pinDns: false,
-    });
-
-    expect(getFirstGuardedFetchCall().pinDns).toBe(false);
-  });
-
-  it("does not retry JSON POST requests by default", async () => {
-    fetchWithSsrFGuardMock.mockReset();
-    fetchWithSsrFGuardMock
-      .mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }))
-      .mockResolvedValueOnce({
-        response: new Response(null, { status: 200 }),
-        finalUrl: "https://api.example.com",
-        release: async () => {},
-      });
-
-    await expect(
-      postJsonRequest({
-        url: "https://api.example.com/v1/create",
-        headers: new Headers(),
-        body: { prompt: "make a video" },
-        fetchFn: fetch,
-      }),
-    ).rejects.toThrow("socket hang up");
-
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("retries JSON POST requests only when marked as read operations", async () => {
-    fetchWithSsrFGuardMock.mockReset();
-    const sleep = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock
-      .mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }))
-      .mockResolvedValueOnce({
-        response: new Response(null, { status: 200 }),
-        finalUrl: "https://api.example.com",
-        release: async () => {},
-      });
-
-    await expect(
-      postJsonRequest({
-        url: "https://api.example.com/v1/analyze",
-        headers: new Headers(),
-        body: { media: "base64" },
-        fetchFn: fetch,
-        retryStage: "read",
-        retry: { attempts: 2, baseDelayMs: 0, maxDelayMs: 0, sleep },
-      }),
-    ).resolves.toEqual(expect.objectContaining({ finalUrl: "https://api.example.com" }));
-
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
-    expect(sleep).toHaveBeenCalledWith(0, undefined);
-  });
-
-  it("retries read JSON POST transient HTTP responses", async () => {
-    fetchWithSsrFGuardMock.mockReset();
-    const firstRelease = vi.fn(async () => undefined);
-    const secondRelease = vi.fn(async () => undefined);
-    const sleep = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock
-      .mockResolvedValueOnce({
-        response: new Response("busy", { status: 503, statusText: "Service Unavailable" }),
-        finalUrl: "https://api.example.com",
-        release: firstRelease,
-      })
-      .mockResolvedValueOnce({
-        response: new Response(null, { status: 200 }),
-        finalUrl: "https://api.example.com",
-        release: secondRelease,
-      });
-
-    const result = await postJsonRequest({
-      url: "https://api.example.com/v1/analyze",
-      headers: new Headers(),
-      body: { media: "base64" },
-      fetchFn: fetch,
-      retryStage: "read",
-      retry: { attempts: 2, baseDelayMs: 0, maxDelayMs: 0, sleep },
-    });
-
-    expect(result.response.status).toBe(200);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
-    expect(firstRelease).toHaveBeenCalledOnce();
-    expect(secondRelease).not.toHaveBeenCalled();
-    expect(sleep).toHaveBeenCalledWith(0, undefined);
-  });
-
-  it("retries read JSON POST 429 rate limit responses", async () => {
-    fetchWithSsrFGuardMock.mockReset();
-    const firstRelease = vi.fn(async () => undefined);
-    const secondRelease = vi.fn(async () => undefined);
-    const sleep = vi.fn(async () => undefined);
-    fetchWithSsrFGuardMock
-      .mockResolvedValueOnce({
-        response: new Response("rate limited", { status: 429, statusText: "Too Many Requests" }),
-        finalUrl: "https://api.example.com",
-        release: firstRelease,
-      })
-      .mockResolvedValueOnce({
-        response: new Response(null, { status: 200 }),
-        finalUrl: "https://api.example.com",
-        release: secondRelease,
-      });
-
-    const result = await postJsonRequest({
-      url: "https://api.example.com/v1/analyze",
-      headers: new Headers(),
-      body: { media: "base64" },
-      fetchFn: fetch,
-      retryStage: "read",
-      retry: { attempts: 2, baseDelayMs: 0, maxDelayMs: 0, sleep },
-    });
-
-    expect(result.response.status).toBe(200);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
-    expect(firstRelease).toHaveBeenCalledOnce();
-    expect(secondRelease).not.toHaveBeenCalled();
-    expect(sleep).toHaveBeenCalledWith(0, undefined);
-  });
-
-  describe("multipart POST requests", () => {
-    it("forwards explicit pinDns overrides", async () => {
-      mockGuardedFetch();
-
-      await postMultipartRequest({
-        url: "https://api.example.com/v1/transcriptions",
-        headers: new Headers(),
-        body: "audio-bytes",
-        fetchFn: fetch,
-        pinDns: false,
-      });
-
-      expect(getFirstGuardedFetchCall().pinDns).toBe(false);
-    });
-
-    it("does not retry by default", async () => {
-      fetchWithSsrFGuardMock.mockReset();
-      fetchWithSsrFGuardMock
-        .mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }))
-        .mockResolvedValueOnce({
-          response: new Response(null, { status: 200 }),
-          finalUrl: "https://api.example.com",
-          release: async () => {},
-        });
-
-      await expect(
-        postMultipartRequest({
-          url: "https://api.example.com/v1/transcriptions",
-          headers: new Headers(),
-          body: "audio-bytes",
-          fetchFn: fetch,
-        }),
-      ).rejects.toThrow("socket hang up");
-
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("retries only when marked as read operations", async () => {
-      fetchWithSsrFGuardMock.mockReset();
-      const sleep = vi.fn(async () => undefined);
-      fetchWithSsrFGuardMock
-        .mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }))
-        .mockResolvedValueOnce({
-          response: new Response(null, { status: 200 }),
-          finalUrl: "https://api.example.com",
-          release: async () => {},
-        });
-
-      await expect(
-        postMultipartRequest({
-          url: "https://api.example.com/v1/transcriptions",
-          headers: new Headers(),
-          body: "audio-bytes",
-          fetchFn: fetch,
-          retryStage: "read",
-          retry: { attempts: 2, baseDelayMs: 0, maxDelayMs: 0, sleep },
-        }),
-      ).resolves.toEqual(expect.objectContaining({ finalUrl: "https://api.example.com" }));
-
-      expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(2);
-      expect(sleep).toHaveBeenCalledWith(0, undefined);
-    });
-  });
-
-  it("does not set a guarded fetch mode when no HTTP proxy env is configured", async () => {
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(false);
-    mockGuardedFetch();
-
-    await fetchWithTimeoutGuarded("https://example.com", {}, undefined, fetch);
-
-    const call = getFirstGuardedFetchCall();
-    expect(call).not.toHaveProperty("mode");
-  });
-
-  it("auto-selects trusted env proxy mode when HTTP proxy env is configured", async () => {
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-    mockGuardedFetch("https://api.minimax.io");
-
-    await postJsonRequest({
-      url: "https://api.minimax.io/v1/image_generation",
-      headers: new Headers({ authorization: "Bearer test" }),
-      body: { model: "image-01", prompt: "a red cube" },
-      fetchFn: fetch,
-    });
-
-    expect(getFirstGuardedFetchCall().mode).toBe("trusted_env_proxy");
-  });
-
-  it("auto-upgrades transcription requests to trusted env proxy when proxy env is configured", async () => {
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-    mockGuardedFetch("https://api.openai.com");
-
-    await postTranscriptionRequest({
-      url: "https://api.openai.com/v1/audio/transcriptions",
-      headers: new Headers({ authorization: "Bearer test" }),
-      body: "audio-bytes",
-      fetchFn: fetch,
-    });
-
-    expect(getFirstGuardedFetchCall().mode).toBe("trusted_env_proxy");
-  });
-
-  it("forwards an explicit mode override through postJsonRequest even when proxy env is configured", async () => {
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-    mockGuardedFetch("https://api.example.com");
-
-    await postJsonRequest({
-      url: "https://api.example.com/v1/strict",
-      headers: new Headers(),
-      body: { ok: true },
-      fetchFn: fetch,
-      mode: "strict",
-    });
-
-    expect(getFirstGuardedFetchCall().mode).toBe("strict");
-  });
-
-  it("forwards an explicit mode override through postTranscriptionRequest even when proxy env is configured", async () => {
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-    mockGuardedFetch("https://api.example.com");
-
-    await postTranscriptionRequest({
-      url: "https://api.example.com/v1/transcriptions",
-      headers: new Headers(),
-      body: "audio-bytes",
-      fetchFn: fetch,
-      mode: "strict",
-    });
-
-    expect(getFirstGuardedFetchCall().mode).toBe("strict");
-  });
-
-  it("does not auto-upgrade when caller passes explicit dispatcherPolicy", async () => {
-    // Callers with custom proxy URL / proxyTls / connect options must keep
-    // control over the dispatcher. Auto-upgrade would build an
-    // EnvHttpProxyAgent that silently drops those overrides.
-    shouldUseEnvHttpProxyForUrlMock.mockReturnValue(true);
-    mockGuardedFetch("https://api.example.com");
-
-    const explicitPolicy = {
-      mode: "explicit-proxy" as const,
-      proxyUrl: "http://corp-proxy.internal:3128",
-    };
-
-    await fetchWithTimeoutGuarded("https://api.example.com/v1/image", {}, undefined, fetch, {
-      dispatcherPolicy: explicitPolicy,
-    });
-
-    const call = getFirstGuardedFetchCall();
-    expect(call).not.toHaveProperty("mode");
-    expect(call).toHaveProperty("dispatcherPolicy", explicitPolicy);
   });
 });

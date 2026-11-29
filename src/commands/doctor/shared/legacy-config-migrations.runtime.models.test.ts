@@ -43,6 +43,44 @@ it.each<[Record<string, unknown>, Record<string, unknown>, string[]]>([
   expect(findLegacyConfigIssues(raw).map((issue) => issue.path)).toEqual(paths);
 });
 
+it("strips the retired provider private-network opt-in from provider requests", () => {
+  const raw = {
+    models: {
+      providers: {
+        vllm: {
+          baseUrl: "http://127.0.0.1:8000/v1",
+          request: {
+            allowPrivateNetwork: true,
+            headers: { "X-Tenant": "acme" },
+          },
+          models: [{ id: "local-model", name: "Local" }],
+        },
+        ollama: {
+          baseUrl: "http://localhost:11434",
+          models: [{ id: "llama", name: "Llama" }],
+        },
+      },
+    },
+  };
+  expect(validateConfigObjectRaw(raw).ok).toBe(false);
+
+  const changes: string[] = [];
+  migration("models.providers.*.request.allowPrivateNetwork-retired").apply(raw, changes);
+
+  expect(changes).toEqual([
+    "Removed models.providers.vllm.request.allowPrivateNetwork (provider endpoints are no longer IP-policy gated).",
+  ]);
+  expect(raw.models.providers.vllm.request).toEqual({ headers: { "X-Tenant": "acme" } });
+  expect(validateConfigObjectRaw(raw).ok).toBe(true);
+});
+
+it("reports the retired provider private-network opt-in as a legacy config issue", () => {
+  const raw = providerConfig({
+    ollama: { baseUrl: "http://localhost:11434", request: { allowPrivateNetwork: true } },
+  });
+  expect(findLegacyConfigIssues(raw).map((issue) => issue.path)).toEqual(["models.providers"]);
+});
+
 it("retires pricing while preserving the hosted catalog config", () => {
   const raw = { models: { pricing: { enabled: false }, catalogRefresh: { enabled: true } } };
   migration("models.pricing-retired").apply(raw, []);

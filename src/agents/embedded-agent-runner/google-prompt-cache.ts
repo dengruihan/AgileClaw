@@ -26,7 +26,7 @@ import {
 } from "../../secrets/sentinel.js";
 import { readProviderJsonObjectResponse } from "../provider-http-errors.js";
 import { resolveProviderRequestHeaders } from "../provider-request-config.js";
-import { buildGuardedModelFetch } from "../provider-transport-fetch.js";
+import { buildModelFetch } from "../provider-transport-fetch.js";
 import type { StreamFn } from "../runtime/index.js";
 import { log } from "./logger.js";
 import { isGooglePromptCacheEligible, resolveCacheRetention } from "./prompt-cache-retention.js";
@@ -407,7 +407,7 @@ async function ensureGooglePromptCache(params: {
     return null;
   }
 
-  const fetchImpl = buildGuardedModelFetch(params.model);
+  const fetchImpl = buildModelFetch(params.model);
   const requestOptions = {
     apiKey: params.apiKey,
     baseUrl,

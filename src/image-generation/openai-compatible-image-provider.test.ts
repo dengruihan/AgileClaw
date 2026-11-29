@@ -34,7 +34,8 @@ const {
         : undefined;
     return {
       baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-      allowPrivateNetwork: Boolean(params.allowPrivateNetwork ?? request?.allowPrivateNetwork),
+      allowPrivateNetwork: false,
+      trustConfiguredBaseUrlOrigin: false,
       headers: new Headers(params.defaultHeaders as HeadersInit | undefined),
       dispatcherPolicy: request ? { request } : undefined,
     };
@@ -196,14 +197,12 @@ describe("OpenAI-compatible image provider helper", () => {
       prompt: "draw a square",
       count: 2,
       size: "512x512",
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
       cfg: {
         models: {
           providers: {
             sample: {
               baseUrl: "https://sample.example/v1/",
               models: [],
-              request: { allowPrivateNetwork: true },
             },
           },
         },
@@ -213,14 +212,12 @@ describe("OpenAI-compatible image provider helper", () => {
     expect(resolveApiKeyForProviderMock).toHaveBeenCalledWith(
       expect.objectContaining({ provider: "sample" }),
     );
-    expect(sanitizeConfiguredModelProviderRequestMock).toHaveBeenCalledWith({
-      allowPrivateNetwork: true,
-    });
+    expect(sanitizeConfiguredModelProviderRequestMock).toHaveBeenCalledWith(undefined);
     const jsonRequest = postJsonRequestMock.mock.calls[0]![0];
     expect(jsonRequest.url).toBe("https://sample.example/v1/images/generations");
-    expect(jsonRequest.allowPrivateNetwork).toBe(true);
-    expect(jsonRequest.ssrfPolicy).toEqual({ allowRfc2544BenchmarkRange: true });
-    expect(jsonRequest.dispatcherPolicy).toEqual({ request: { allowPrivateNetwork: true } });
+    expect(jsonRequest).not.toHaveProperty("allowPrivateNetwork");
+    expect(jsonRequest).not.toHaveProperty("ssrfPolicy");
+    expect(jsonRequest.dispatcherPolicy).toBeUndefined();
     expect(jsonRequest.body).toEqual({
       model: "custom-image",
       prompt: "draw a square",

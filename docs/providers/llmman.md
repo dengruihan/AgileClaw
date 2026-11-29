@@ -764,7 +764,7 @@ Replace model ids with names from `llmman list` or
 
 For slow local models, prefer provider-scoped tuning before raising the whole
 agent runtime timeout: `models.providers.llmman.timeoutSeconds` covers
-connection setup, headers, body streaming, and the total guarded-fetch abort
+connection setup, headers, body streaming, and the total provider request abort
 for that provider's model requests only.
 
 ### Quick verification

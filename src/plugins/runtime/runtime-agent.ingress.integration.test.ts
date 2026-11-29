@@ -155,7 +155,6 @@ async function withIngressFixture(
             providers: {
               [provider.providerId]: {
                 ...provider.config,
-                request: { allowPrivateNetwork: true },
               },
             },
           },

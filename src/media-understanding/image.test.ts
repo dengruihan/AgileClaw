@@ -13,7 +13,7 @@ import {
   imageRequestDefaults,
   mockImageModel,
   imageCompletion,
-  imageTestFetchWithSsrFGuardMock,
+  imageTestFetchProviderEndpointMock,
   installImageRuntimeTestHooks,
   preparedAuthStorage,
   type ResolveModelWithRegistryTestParams,
@@ -128,7 +128,7 @@ describe("describeImageWithModelCore", () => {
     expect(completeMock).not.toHaveBeenCalled();
   });
 
-  it("carries resolved MiniMax model transport policy into the VLM request", async () => {
+  it("carries resolved MiniMax transport dispatcher policy into the VLM request", async () => {
     discoverModelsMock.mockReturnValue({
       find: vi.fn(() =>
         attachModelProviderRequestTransport(
@@ -151,11 +151,14 @@ describe("describeImageWithModelCore", () => {
       model: "MiniMax-VL-01",
     });
 
-    const guardedOptions = requireRecord(
-      expectDefined(imageTestFetchWithSsrFGuardMock.mock.calls[0], "guarded fetch call 0")[0],
-      "guarded fetch options",
+    const endpointOptions = requireRecord(
+      expectDefined(
+        imageTestFetchProviderEndpointMock.mock.calls[0],
+        "provider endpoint fetch call 0",
+      )[0],
+      "provider endpoint fetch options",
     );
-    expect(guardedOptions.dispatcherPolicy).toEqual({
+    expect(endpointOptions.dispatcherPolicy).toEqual({
       mode: "explicit-proxy",
       proxyUrl: "https://proxy.example.com",
     });

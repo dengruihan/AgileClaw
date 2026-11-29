@@ -243,7 +243,6 @@ describe("Gateway route model reuse", () => {
                     baseUrl: `http://127.0.0.1:${address.port}/v1`,
                     api: "openai-responses" as const,
                     models: definitions,
-                    request: { allowPrivateNetwork: true },
                   },
                 ]),
               ),

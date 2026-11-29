@@ -24,18 +24,17 @@ export async function transcribeOpenAiCompatibleAudio(
   params: OpenAiCompatibleAudioParams,
 ): Promise<AudioTranscriptionResult> {
   const fetchFn = params.fetchFn ?? fetch;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveProviderHttpRequestConfig({
-      baseUrl: params.baseUrl,
-      defaultBaseUrl: params.defaultBaseUrl,
-      headers: params.headers,
-      request: params.request,
-      defaultHeaders: buildOpenAiCompatibleAuthHeaders(params),
-      provider: params.provider,
-      api: OPENAI_AUDIO_TRANSCRIPTIONS_API,
-      capability: "audio",
-      transport: "media-understanding",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+    baseUrl: params.baseUrl,
+    defaultBaseUrl: params.defaultBaseUrl,
+    headers: params.headers,
+    request: params.request,
+    defaultHeaders: buildOpenAiCompatibleAuthHeaders(params),
+    provider: params.provider,
+    api: OPENAI_AUDIO_TRANSCRIPTIONS_API,
+    capability: "audio",
+    transport: "media-understanding",
+  });
   const url = `${baseUrl}/audio/transcriptions`;
 
   const model = resolveMediaUnderstandingString(params.model, params.defaultModel);
@@ -58,8 +57,6 @@ export async function transcribeOpenAiCompatibleAudio(
     timeoutMs: params.timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn,
-    pinDns: false,
-    allowPrivateNetwork,
     dispatcherPolicy,
   });
 

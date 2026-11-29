@@ -32,8 +32,8 @@ const FORBIDDEN_INSECURE_TLS_MESSAGE =
 const FORBIDDEN_RUNTIME_TRANSPORT_OVERRIDE_MESSAGE =
   "Runtime auth request overrides do not allow proxy or TLS transport settings";
 
-// Provider/model/caller request inputs are merged through one path so SSRF,
-// header precedence, and Copilot dynamic headers stay consistent.
+// Provider/model/caller request inputs are merged through one path so header
+// precedence and Copilot dynamic headers stay consistent.
 type ResolveProviderRequestPolicyConfigParams = {
   provider?: string;
   api?: RequestApi;
@@ -50,7 +50,6 @@ type ResolveProviderRequestPolicyConfigParams = {
   authHeader?: boolean;
   compat?: unknown;
   modelId?: string | null;
-  allowPrivateNetwork?: boolean;
   request?: ModelProviderRequestTransportOverrides;
   routeFacts?: ProviderRequestRouteFacts;
 };
@@ -175,19 +174,10 @@ export function sanitizeConfiguredProviderRequest(
 export function sanitizeConfiguredModelProviderRequest(
   request: ConfiguredModelProviderRequest | undefined,
 ): ModelProviderRequestTransportOverrides | undefined {
-  const sanitized = sanitizeConfiguredProviderRequest(request);
-  const rawAllow = request?.allowPrivateNetwork;
-  const allowPrivateNetwork = rawAllow === true ? true : rawAllow === false ? false : undefined;
-  if (!sanitized && allowPrivateNetwork === undefined) {
-    return undefined;
-  }
-  return {
-    ...sanitized,
-    ...(allowPrivateNetwork !== undefined ? { allowPrivateNetwork } : {}),
-  };
+  return sanitizeConfiguredProviderRequest(request);
 }
 
-/** Merges model request overrides, preserving the latest private-network policy. */
+/** Merges model request overrides in caller order; later values win. */
 export function mergeModelProviderRequestOverrides(
   ...overrides: Array<ModelProviderRequestTransportOverrides | undefined>
 ): ModelProviderRequestTransportOverrides | undefined {
@@ -209,9 +199,6 @@ export function mergeModelProviderRequestOverrides(
     }
     if (current.tls) {
       merged.tls = current.tls;
-    }
-    if (current.allowPrivateNetwork !== undefined) {
-      merged.allowPrivateNetwork = current.allowPrivateNetwork;
     }
   }
   return hasMerged ? merged : undefined;
@@ -537,8 +524,6 @@ export function resolveProviderRequestPolicyConfig(
     params.precedence === "caller-wins"
       ? mergeProviderRequestHeaders(mergedDefaults, unprotectedCallerHeaders)
       : mergeProviderRequestHeaders(unprotectedCallerHeaders, mergedDefaults);
-  // Runtime/caller policy takes precedence over model config.
-  const allowPrivateNetwork = params.allowPrivateNetwork ?? params.request?.allowPrivateNetwork;
 
   return {
     api: params.api,
@@ -552,10 +537,6 @@ export function resolveProviderRequestPolicyConfig(
     proxy: resolveProxyOverride(params.request),
     tls: resolveTlsOverride(params.request?.tls),
     capabilities,
-    allowPrivateNetwork: allowPrivateNetwork === undefined ? false : allowPrivateNetwork,
-    trustConfiguredBaseUrlOrigin:
-      (allowPrivateNetwork === undefined || allowPrivateNetwork) &&
-      (capabilities.endpointClass === "custom" || capabilities.endpointClass === "local"),
   };
 }
 

@@ -1,9 +1,9 @@
 import { createServer } from "node:net";
 import path from "node:path";
+import { fetchProviderEndpoint } from "../infra/net/fetch-guard.js";
 // QA runtime helpers register and execute plugin QA scenarios from local files.
 import { runExec } from "./process-runtime.js";
 import { loadQaRuntimeModule as loadQaRunnerRuntimeModule } from "./qa-runner-runtime.js";
-import { fetchWithSsrFGuard } from "./ssrf-runtime.js";
 import { normalizeStringEntries } from "./string-coerce-runtime.js";
 
 export { mergeAttemptToolMediaPayloads } from "../agents/embedded-agent-runner/run/tool-media-payloads.js";
@@ -280,12 +280,10 @@ export function createQaDockerRuntime(params: {
       : params.commandTimeoutMs;
 
   const fetchHealthUrl: QaDockerFetchLike = async (url, init) => {
-    const { response, release } = await fetchWithSsrFGuard({
+    const { response, release } = await fetchProviderEndpoint({
       url,
       signal: init?.signal ?? undefined,
       timeoutMs: DEFAULT_QA_DOCKER_HEALTH_REQUEST_TIMEOUT_MS,
-      policy: { allowPrivateNetwork: true },
-      auditContext: params.auditContext,
     });
     try {
       return { ok: response.ok };

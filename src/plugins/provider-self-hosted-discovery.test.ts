@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { discoverOpenAICompatibleLocalModels } from "./provider-self-hosted-discovery.js";
 
-const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
+const fetchProviderEndpointMock = vi.hoisted(() => vi.fn());
 
-vi.mock("../infra/net/fetch-guard.js", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
+vi.mock("../infra/net/fetch-guard.js", async () => ({
+  ...(await vi.importActual<typeof import("../infra/net/fetch-guard.js")>(
+    "../infra/net/fetch-guard.js",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 beforeEach(() => {
@@ -24,7 +27,7 @@ async function discoverModelContexts(
   data: Record<string, unknown>[],
   contextWindow?: number,
 ): Promise<Record<string, number | undefined>> {
-  fetchWithSsrFGuardMock.mockResolvedValueOnce(
+  fetchProviderEndpointMock.mockResolvedValueOnce(
     guarded(new Response(JSON.stringify({ data }), { status: 200 })),
   );
   const models = await discoverOpenAICompatibleLocalModels({
@@ -39,7 +42,7 @@ async function discoverModelContexts(
 
 describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
   it("preserves health and falls back from root /models to /v1/models", async () => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guarded(new Response(null, { status: 503 })))
       .mockResolvedValueOnce(guarded(new Response(null, { status: 404 })))
       .mockResolvedValueOnce(
@@ -66,7 +69,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
       health: "loading",
       rows: [{ model: { id: "model" }, props: { n_ctx: 8192 } }],
     });
-    expect(fetchWithSsrFGuardMock.mock.calls.map(([call]) => call.url)).toEqual([
+    expect(fetchProviderEndpointMock.mock.calls.map(([call]) => call.url)).toEqual([
       "http://127.0.0.1:8080/health",
       "http://127.0.0.1:8080/models",
       "http://127.0.0.1:8080/v1/models",
@@ -75,7 +78,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
   });
 
   it("separates transport, HTTP, and invalid model-list responses", async () => {
-    fetchWithSsrFGuardMock.mockRejectedValueOnce(new Error("connection refused"));
+    fetchProviderEndpointMock.mockRejectedValueOnce(new Error("connection refused"));
     await expect(
       discoverOpenAICompatibleLocalModels({
         baseUrl: "http://127.0.0.1:8080/v1",
@@ -85,7 +88,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
       }),
     ).resolves.toMatchObject({ kind: "unreachable" });
 
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guarded(new Response(null, { status: 401 })));
+    fetchProviderEndpointMock.mockResolvedValueOnce(guarded(new Response(null, { status: 401 })));
     await expect(
       discoverOpenAICompatibleLocalModels({
         baseUrl: "http://127.0.0.1:8080/v1",
@@ -95,7 +98,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
       }),
     ).resolves.toEqual({ kind: "http-error", path: "/health", status: 401 });
 
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guarded(new Response(null, { status: 200 })))
       .mockResolvedValueOnce(guarded(new Response("<html></html>", { status: 200 })))
       .mockResolvedValueOnce(guarded(new Response("{", { status: 200 })));
@@ -111,7 +114,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
   });
 
   it.each([401, 503])("keeps root model-list HTTP %s failures terminal", async (status) => {
-    fetchWithSsrFGuardMock.mockResolvedValueOnce(guarded(new Response(null, { status })));
+    fetchProviderEndpointMock.mockResolvedValueOnce(guarded(new Response(null, { status })));
 
     await expect(
       discoverOpenAICompatibleLocalModels({
@@ -121,11 +124,11 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
         rawResult: true,
       }),
     ).resolves.toEqual({ kind: "http-error", path: "/models", status });
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledTimes(1);
+    expect(fetchProviderEndpointMock).toHaveBeenCalledTimes(1);
   });
 
   it("probes only available router models without autoloading", async () => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guarded(new Response(null, { status: 200 })))
       .mockResolvedValueOnce(
         guarded(
@@ -157,7 +160,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
         { model: { id: "unloaded/model" } },
       ],
     });
-    expect(fetchWithSsrFGuardMock.mock.calls.map(([call]) => call.url)).toEqual([
+    expect(fetchProviderEndpointMock.mock.calls.map(([call]) => call.url)).toEqual([
       "http://127.0.0.1:8080/health",
       "http://127.0.0.1:8080/models",
       "http://127.0.0.1:8080/props?model=loaded%2Fmodel&autoload=false",
@@ -173,7 +176,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
     const release = createDeferred();
     const now = vi.spyOn(performance, "now").mockReturnValue(0);
     let active = 0;
-    fetchWithSsrFGuardMock.mockImplementation(async ({ url }: { url: string }) => {
+    fetchProviderEndpointMock.mockImplementation(async ({ url }: { url: string }) => {
       if (url.endsWith("/health")) {
         return guarded(new Response(null, { status: 200 }));
       }
@@ -207,7 +210,8 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
 
       expect(result.kind === "success" ? result.rows : []).toHaveLength(17);
       expect(
-        fetchWithSsrFGuardMock.mock.calls.filter(([call]) => call.url.includes("/props?")).length,
+        fetchProviderEndpointMock.mock.calls.filter(([call]) => call.url.includes("/props?"))
+          .length,
       ).toBe(8);
     } finally {
       release.resolve();
@@ -227,7 +231,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
     let offset = 0;
     const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + offset);
     let active = 0;
-    fetchWithSsrFGuardMock.mockImplementation(async ({ url }: { url: string }) => {
+    fetchProviderEndpointMock.mockImplementation(async ({ url }: { url: string }) => {
       if (url.endsWith("/health")) {
         return guarded(new Response(null, { status: 200 }));
       }
@@ -261,7 +265,8 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
 
       expect(result.kind === "success" ? result.rows : []).toHaveLength(17);
       expect(
-        fetchWithSsrFGuardMock.mock.calls.filter(([call]) => call.url.includes("/props?")).length,
+        fetchProviderEndpointMock.mock.calls.filter(([call]) => call.url.includes("/props?"))
+          .length,
       ).toBe(17);
     } finally {
       release.resolve();
@@ -279,7 +284,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
     const releases = models.map(() => createDeferred());
     let active = 0;
     let maxActive = 0;
-    fetchWithSsrFGuardMock.mockImplementation(async ({ url }: { url: string }) => {
+    fetchProviderEndpointMock.mockImplementation(async ({ url }: { url: string }) => {
       if (url.endsWith("/health")) {
         return guarded(new Response(null, { status: 200 }));
       }
@@ -346,7 +351,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
       id: `model-${index}`,
       status: { value: "loaded" },
     }));
-    fetchWithSsrFGuardMock.mockImplementation(async ({ url }: { url: string }) => {
+    fetchProviderEndpointMock.mockImplementation(async ({ url }: { url: string }) => {
       if (url.endsWith("/health")) {
         return guarded(new Response(null, { status: 200 }));
       }
@@ -367,12 +372,12 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
 
     expect(result.kind === "success" ? result.rows : []).toHaveLength(201);
     expect(
-      fetchWithSsrFGuardMock.mock.calls.filter(([call]) => call.url.includes("/props?")).length,
+      fetchProviderEndpointMock.mock.calls.filter(([call]) => call.url.includes("/props?")).length,
     ).toBe(200);
   });
 
   it("keeps explicit Authorization ahead of ambient API-key discovery", async () => {
-    fetchWithSsrFGuardMock
+    fetchProviderEndpointMock
       .mockResolvedValueOnce(guarded(new Response(null, { status: 200 })))
       .mockResolvedValueOnce(guarded(new Response(JSON.stringify({ data: [] }))));
 
@@ -386,7 +391,7 @@ describe("discoverOpenAICompatibleLocalModels raw discovery", () => {
       rawResult: true,
     });
 
-    for (const [call] of fetchWithSsrFGuardMock.mock.calls) {
+    for (const [call] of fetchProviderEndpointMock.mock.calls) {
       expect(call.init.headers).toMatchObject({
         Accept: "application/json",
         Authorization: "Bearer explicit-key",

@@ -458,7 +458,6 @@ function buildMockModelProvider(baseUrl: string, modelIds: string[]): ModelProvi
     baseUrl: `${baseUrl}/v1`,
     apiKey: "test",
     api: "openai-responses",
-    request: { allowPrivateNetwork: true },
     models: modelIds.map((id) => ({
       id,
       name: id,

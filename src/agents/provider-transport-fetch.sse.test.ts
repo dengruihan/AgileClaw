@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { prepareModelRequestBody } from "../../packages/ai/src/transports/model-request-body.js";
 import {
-  buildGuardedModelFetch,
-  fetchWithSsrFGuardMock,
+  buildModelFetch,
+  fetchProviderEndpointMock,
   installProviderTransportFetchTestHooks,
 } from "./provider-transport-fetch.test-harness.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
@@ -17,7 +17,7 @@ const url = `${model.baseUrl}/chat/completions`;
 
 function respond(chunks: string[], contentType?: string) {
   const release = vi.fn(async () => {});
-  fetchWithSsrFGuardMock.mockResolvedValue({
+  fetchProviderEndpointMock.mockResolvedValue({
     response: new Response(
       new ReadableStream<Uint8Array>({
         start(controller) {
@@ -35,7 +35,7 @@ function respond(chunks: string[], contentType?: string) {
   return release;
 }
 
-describe("buildGuardedModelFetch SSE readability", () => {
+describe("buildModelFetch SSE readability", () => {
   installProviderTransportFetchTestHooks();
 
   it.each(["prepared HTML", "untyped HTML"])(
@@ -50,7 +50,7 @@ describe("buildGuardedModelFetch SSE readability", () => {
           ? (await prepareModelRequestBody(undefined)({ model: model.id, stream: true })).body
           : '{"stream":true}';
       await expect(
-        buildGuardedModelFetch(model)(url, {
+        buildModelFetch(model)(url, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body,
@@ -107,8 +107,6 @@ describe("buildGuardedModelFetch SSE readability", () => {
     },
   ])("preserves $name", async ({ target, input, init, chunks, expected }) => {
     respond(chunks, "text/event-stream");
-    await expect((await buildGuardedModelFetch(target)(input, init)).text()).resolves.toBe(
-      expected,
-    );
+    await expect((await buildModelFetch(target)(input, init)).text()).resolves.toBe(expected);
   });
 });

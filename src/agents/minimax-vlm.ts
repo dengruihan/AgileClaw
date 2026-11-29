@@ -14,7 +14,6 @@ import {
   readProviderJsonResponse,
 } from "./provider-http-errors.js";
 import type { ModelProviderRequestTransportOverrides } from "./provider-request-config.types.js";
-import { resolveProviderTransportSsrFPolicy } from "./provider-transport-fetch.js";
 
 type MinimaxBaseResp = {
   status_code?: number;
@@ -81,8 +80,6 @@ export async function minimaxUnderstandImage(params: {
   provider?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
-  /** Operator-configured private-network policy from the provider request config. */
-  allowPrivateNetwork?: boolean;
   /** Resolved model request transport metadata, including proxy and TLS policy. */
   request?: ModelProviderRequestTransportOverrides;
 }): Promise<string> {
@@ -107,31 +104,22 @@ export async function minimaxUnderstandImage(params: {
     modelBaseUrl: params.modelBaseUrl,
     provider: params.provider,
   });
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy, trustConfiguredBaseUrlOrigin } =
-    resolveProviderHttpRequestConfigWithOriginTrust({
-      baseUrl: configuredHost,
-      defaultBaseUrl: resolveDefaultApiHost(params.provider),
-      allowPrivateNetwork: params.allowPrivateNetwork,
-      defaultHeaders: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "MM-API-Source": "AgileClaw",
-      },
-      request: params.request,
-      provider: params.provider ?? "minimax",
-      capability: "image",
-      transport: "media-understanding",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfigWithOriginTrust({
+    baseUrl: configuredHost,
+    defaultBaseUrl: resolveDefaultApiHost(params.provider),
+    defaultHeaders: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "MM-API-Source": "AgileClaw",
+    },
+    request: params.request,
+    provider: params.provider ?? "minimax",
+    capability: "image",
+    transport: "media-understanding",
+  });
   const url = new URL("/v1/coding_plan/vlm", baseUrl).toString();
 
   const timeoutMs = resolvePositiveTimerTimeoutMs(params.timeoutMs, DEFAULT_MINIMAX_VLM_TIMEOUT_MS);
-
-  const ssrfPolicy = resolveProviderTransportSsrFPolicy({
-    baseUrl,
-    url,
-    allowPrivateNetwork,
-    trustConfiguredBaseUrlOrigin,
-  });
 
   const guarded = await postJsonRequest({
     url,
@@ -143,10 +131,7 @@ export async function minimaxUnderstandImage(params: {
     timeoutMs,
     ...(params.signal ? { signal: params.signal } : {}),
     fetchFn: fetch,
-    allowPrivateNetwork,
-    ssrfPolicy,
     dispatcherPolicy,
-    auditContext: "minimax-vlm",
   });
   const res = guarded.response;
   const redactErrorText = createProviderErrorTextRedactor({

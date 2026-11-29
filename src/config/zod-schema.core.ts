@@ -213,13 +213,6 @@ const ConfiguredProviderRequestFields = {
 
 const ConfiguredProviderRequestSchema = z.strictObject(ConfiguredProviderRequestFields).optional();
 
-const ConfiguredModelProviderRequestSchema = z
-  .strictObject({
-    ...ConfiguredProviderRequestFields,
-    allowPrivateNetwork: z.boolean().optional(),
-  })
-  .optional();
-
 const ModelImageInputSchema = z.strictObject({
   maxBytes: z.number().int().positive().optional(),
   maxPixels: z.number().int().positive().optional(),
@@ -375,7 +368,7 @@ const ModelProviderSchema = z.strictObject({
   /** Whether default Authorization header injection is enabled. */
   authHeader: z.boolean().optional(),
   /** Provider request transport/retry overrides. */
-  request: ConfiguredModelProviderRequestSchema,
+  request: ConfiguredProviderRequestSchema,
   models: z.array(ModelDefinitionSchema).optional(),
 });
 

@@ -137,7 +137,6 @@ it("dispatches a newly discovered model and preserves an admitted turn when disc
             baseUrl: "",
             models: [],
             request: {
-              allowPrivateNetwork: true,
               headers: { "X-Dispatch-Request": "configured-transport" },
             },
           },

@@ -115,7 +115,6 @@ function createConfig(url: string): OpenClawConfig {
           baseUrl: `${url}/v1`,
           apiKey: "test-placeholder",
           api: "openai-responses",
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: "egress-proof",
