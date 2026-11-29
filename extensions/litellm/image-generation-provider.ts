@@ -1,4 +1,3 @@
-import { isIP } from "node:net";
 import { bufferToBlobPart } from "openclaw/plugin-sdk/blob-runtime";
 import {
   createOpenAiCompatibleImageGenerationProvider,
@@ -24,24 +23,6 @@ const LITELLM_SUPPORTED_SIZES = [
   "2160x3840",
 ] as const;
 const LITELLM_MAX_INPUT_IMAGES = 5;
-
-// LiteLLM's default proxy is loopback. Auto-enable private-network access only
-// for loopback-style hosts; LAN/custom private endpoints should use the
-// explicit models.providers.litellm.request.allowPrivateNetwork opt-in.
-function shouldAutoAllowPrivateLitellmEndpoint(baseUrl: string): boolean {
-  const url = URL.parse(baseUrl);
-  if (!url || (url.protocol !== "http:" && url.protocol !== "https:")) {
-    return false;
-  }
-  const { hostname } = url;
-  return (
-    hostname === "localhost" ||
-    hostname === "host.docker.internal" ||
-    hostname.endsWith(".localhost") ||
-    hostname === "[::1]" ||
-    (isIP(hostname) === 4 && hostname.startsWith("127."))
-  );
-}
 
 export function buildLitellmImageGenerationProvider(): ImageGenerationProvider {
   return createOpenAiCompatibleImageGenerationProvider({
@@ -69,8 +50,6 @@ export function buildLitellmImageGenerationProvider(): ImageGenerationProvider {
       },
     },
     defaultBaseUrl: LITELLM_BASE_URL,
-    resolveAllowPrivateNetwork: ({ baseUrl }) =>
-      shouldAutoAllowPrivateLitellmEndpoint(baseUrl) ? true : undefined,
     useConfiguredRequest: true,
     buildGenerateRequest: ({ req, model, count }) => ({
       kind: "json",

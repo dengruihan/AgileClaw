@@ -8,7 +8,6 @@ import {
 import type { GeneratedVideoAsset } from "openclaw/plugin-sdk/video-generation";
 
 export type XaiVideoRequestPolicy = {
-  allowPrivateNetwork: boolean;
   dispatcherPolicy?: NonNullable<Parameters<typeof fetchWithTimeoutGuarded>[4]>["dispatcherPolicy"];
 };
 
@@ -44,7 +43,6 @@ export async function fetchXaiVideoResponse(
         resolveXaiVideoFetchTimeoutMs(params.timeoutMs, params.defaultTimeoutMs),
         params.fetchFn,
         {
-          ...(params.allowPrivateNetwork ? { ssrfPolicy: { allowPrivateNetwork: true } } : {}),
           ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
           auditContext: params.auditContext,
         },
@@ -89,7 +87,6 @@ export async function downloadXaiVideo(
         init: { method: "GET" },
         timeoutMs,
         defaultTimeoutMs: params.defaultTimeoutMs,
-        allowPrivateNetwork: params.allowPrivateNetwork,
         dispatcherPolicy: params.dispatcherPolicy,
         fetchFn: params.fetchFn,
       }),

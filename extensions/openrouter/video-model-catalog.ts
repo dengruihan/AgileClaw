@@ -228,7 +228,7 @@ async function fetchOpenRouterVideoModels(params: {
   request: OpenRouterVideoRequestConfig;
   timeoutMs: number;
 }): Promise<unknown[]> {
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy, requestPolicyCacheKey } =
+  const { baseUrl, headers, dispatcherPolicy, requestPolicyCacheKey } =
     resolveOpenRouterVideoCatalogRequest(params);
   return await getCachedLiveCatalogValue({
     keyParts: ["openrouter", "video-models", baseUrl, params.apiKey, requestPolicyCacheKey],
@@ -238,7 +238,6 @@ async function fetchOpenRouterVideoModels(params: {
         baseUrl,
         headers,
         timeoutMs: params.timeoutMs,
-        allowPrivateNetwork,
         dispatcherPolicy,
         auditContext: "openrouter-video-models",
       });

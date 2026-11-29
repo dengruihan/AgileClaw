@@ -22,7 +22,7 @@ import {
   getFirstStreamEventTimeoutMs,
 } from "../utils/stream-first-event-timeout.js";
 import { createAssistantOutput } from "./assistant-output.js";
-import { buildGuardedModelFetch } from "./host-policy.js";
+import { buildModelFetch } from "./host-policy.js";
 import { prepareModelRequestBody } from "./model-request-body.js";
 import { hasOpenAICompatibleConversationTurn } from "./openai-compatible-conversation-turn.js";
 import { resolveOpenAICompletionsCompat } from "./openai-completions-compat.js";
@@ -468,7 +468,7 @@ function createManagedCompletionsClient(
   );
   // The SDK consumes DONE without yielding it; native tool calls need to distinguish it from EOF.
   const doneDetector = createSseDoneDetector();
-  const baseFetch = buildGuardedModelFetch(model);
+  const baseFetch = buildModelFetch(model);
   const doneDetectingFetch: typeof globalThis.fetch = async (url, init) => {
     const response = await baseFetch(url as never, init);
     if (!response.body || !response.ok) {

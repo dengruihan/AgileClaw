@@ -19,7 +19,6 @@ import { redactProviderResponseErrorText } from "../agents/provider-request-head
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { normalizeResolvedSecretInputString } from "../config/types.secrets.js";
 import { readResponseTextPrefix } from "../infra/http-body.js";
-import { ssrfPolicyFromHttpBaseUrlAllowedHostname, type SsrFPolicy } from "../infra/net/ssrf.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
 import type {
   EmbeddingInput,
@@ -42,7 +41,6 @@ type OpenAICompatibleEmbeddingClient = {
   baseUrl: string;
   endpointUrl: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   model: string;
   dimensions?: number;
   inputType?: string;
@@ -335,8 +333,6 @@ async function postEmbeddingRequest(params: {
         body: JSON.stringify(body),
       },
       signal: params.signal,
-      ssrfPolicy: client.ssrfPolicy,
-      auditContext: "embedding-provider:openai-compatible",
       onResponse: async (response) => {
         if (!response.ok) {
           throw await createEmbeddingHttpError(response, client.headers);
@@ -403,7 +399,6 @@ async function createOpenAICompatibleEmbeddingClient(
     baseUrl,
     endpointUrl: resolveEmbeddingEndpointUrl(baseUrl, "embeddings"),
     headers,
-    ssrfPolicy: ssrfPolicyFromHttpBaseUrlAllowedHostname(baseUrl),
     model,
     ...(configuredProvider?.localService && !remoteBaseUrl
       ? {

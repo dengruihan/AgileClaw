@@ -8,7 +8,7 @@ import {
   readResponseJsonWithLimit,
 } from "./response-snippet.js";
 
-// Uploads provider batch JSONL payloads through the shared remote HTTP guard.
+// Uploads provider batch JSONL payloads through the shared remote provider transport.
 
 /** Upload embedding batch requests and return the provider file id. */
 export async function uploadBatchJsonlFile(params: {
@@ -29,7 +29,6 @@ export async function uploadBatchJsonlFile(params: {
 
   const filePayload = await withRemoteHttpResponse({
     url: resolveEmbeddingEndpointUrl(params.client.baseUrl ?? "", "files"),
-    ssrfPolicy: params.client.ssrfPolicy,
     fetchImpl: params.client.fetchImpl,
     signal: params.signal,
     init: {

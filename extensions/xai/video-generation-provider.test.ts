@@ -284,11 +284,9 @@ describe("xai video generation provider", () => {
     const requestPolicy = {
       headers: { "X-Xai-Trace": "trace-1" },
       proxy: { mode: "env-proxy" as const },
-      allowPrivateNetwork: true,
     };
     resolveProviderHttpRequestConfigMock.mockImplementationOnce((params) => ({
       baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-      allowPrivateNetwork: true,
       headers: new Headers({
         ...params.defaultHeaders,
         "X-Xai-Trace": "trace-1",
@@ -328,7 +326,6 @@ describe("xai video generation provider", () => {
       "allowPrivateNetwork",
     );
     const submitRequest = requirePostJsonCall();
-    expect(submitRequest.allowPrivateNetwork).toBe(true);
     expect(submitRequest.dispatcherPolicy).toBe(dispatcherPolicy);
     expect(submitRequest.headers?.get("X-Xai-Trace")).toBe("trace-1");
 
@@ -338,20 +335,17 @@ describe("xai video generation provider", () => {
       "trace-1",
     );
     expect(pollCall?.[4]).toMatchObject({
-      ssrfPolicy: { allowPrivateNetwork: true },
       dispatcherPolicy,
       auditContext: "xai-video-status",
     });
 
     const downloadOptions = fetchWithTimeoutGuardedMock.mock.calls[1]?.[4] as
       | {
-          ssrfPolicy?: { allowPrivateNetwork?: boolean };
           dispatcherPolicy?: unknown;
           auditContext?: string;
         }
       | undefined;
     expect(downloadOptions).toMatchObject({
-      ssrfPolicy: { allowPrivateNetwork: true },
       dispatcherPolicy,
       auditContext: "xai-video-download",
     });

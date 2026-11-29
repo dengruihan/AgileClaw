@@ -15,11 +15,8 @@ export type ConfiguredProviderRequest = NonNullable<ModelProvidersInput[string][
 /**
  * Model-scoped request overrides.
  *
- * `allowPrivateNetwork` left the config schema when provider endpoints stopped being resolved-IP
- * gated. The readable field stays on this public type so bundled and published readers keep
- * compiling; the config validator rejects the key itself.
+ * `allowPrivateNetwork` is retired: provider endpoints are operator-configured and no longer
+ * resolved-IP gated. The schema still accepts it so pre-cutover configs keep booting, the
+ * runtime config drops it, and Doctor strips it from the authored file.
  */
-export type ConfiguredModelProviderRequest = ConfiguredProviderRequest & {
-  /** @deprecated Removed from config; provider endpoints are not resolved-IP gated. */
-  allowPrivateNetwork?: boolean;
-};
+export type ConfiguredModelProviderRequest = NonNullable<ModelProvidersInput[string]["request"]>;

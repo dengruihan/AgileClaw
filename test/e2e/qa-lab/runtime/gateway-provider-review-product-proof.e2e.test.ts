@@ -335,7 +335,6 @@ describe("Gateway provider review product proof", () => {
                   baseUrl: `${baseUrl}/backend-api/codex`,
                   api: "openai-chatgpt-responses",
                   auth: "oauth",
-                  request: { allowPrivateNetwork: true },
                   models: [
                     {
                       id: "gpt-5.6-sol",

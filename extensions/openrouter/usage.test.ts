@@ -1,4 +1,4 @@
-import * as ssrfRuntime from "openclaw/plugin-sdk/ssrf-runtime";
+import * as providerHttp from "openclaw/plugin-sdk/provider-http";
 import { describe, expect, it, vi } from "vitest";
 import { fetchOpenRouterUsage } from "./usage.js";
 
@@ -99,57 +99,16 @@ describe("OpenRouter usage", () => {
     }
   });
 
-  it.each([
-    "http://127.0.0.1:17455/private/v1",
-    "http://10.25.30.40:17455/private/v1",
-    "http://192.168.25.40:17455/private/v1",
-    "http://[::1]:17455/private/v1",
-  ])("blocks explicitly denied private usage destinations before fetch: %s", async (baseUrl) => {
-    const fetchFn = vi.fn(async () => Response.json({ data: { usage: 1 } }));
-
-    const snapshot = await fetchOpenRouterUsage({
-      token: "synthetic-original-key",
-      baseUrl,
-      request: {
-        allowPrivateNetwork: false,
-        auth: { mode: "header", headerName: "X-Proxy-Key", value: "synthetic-proxy-secret" },
-      },
-      timeoutMs: 1000,
-      fetchFn: fetchFn as unknown as typeof fetch,
-    });
-
-    expect(fetchFn).not.toHaveBeenCalled();
-    expect(snapshot).toMatchObject({ provider: "openrouter", error: "Usage unavailable" });
-  });
-
   it("preserves explicitly allowed private-origin usage requests", async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => Response.json({ data: { usage: 1 } }));
 
     await fetchOpenRouterUsage({
       token: "synthetic-private-key",
       baseUrl: "http://127.0.0.1:17455/private/v1",
-      request: { allowPrivateNetwork: true },
       timeoutMs: 1000,
       fetchFn: fetchFn as unknown as typeof fetch,
     });
 
-    expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
-      "http://127.0.0.1:17455/private/v1/credits",
-      "http://127.0.0.1:17455/private/v1/key",
-    ]);
-  });
-
-  it("trusts only the operator-configured private origin when no deny policy is set", async () => {
-    const fetchFn = vi.fn<typeof fetch>(async () => Response.json({ data: { usage: 1 } }));
-
-    await fetchOpenRouterUsage({
-      token: "synthetic-private-key",
-      baseUrl: "http://127.0.0.1:17455/private/v1",
-      timeoutMs: 1000,
-      fetchFn: fetchFn as unknown as typeof fetch,
-    });
-
-    expect(fetchFn).toHaveBeenCalledTimes(2);
     expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
       "http://127.0.0.1:17455/private/v1/credits",
       "http://127.0.0.1:17455/private/v1/key",
@@ -198,7 +157,7 @@ describe("OpenRouter usage", () => {
       const canonicalRuntimeFetch = vi.fn(async () => Response.json({ data: { usage: 1 } }));
       const release = vi.fn(async () => undefined);
       const guardedFetch = vi
-        .spyOn(ssrfRuntime, "fetchWithSsrFGuard")
+        .spyOn(providerHttp, "fetchProviderEndpoint")
         .mockImplementation(async (params) => {
           const selectedFetch = params.fetchImpl ?? canonicalRuntimeFetch;
           return {
@@ -228,7 +187,7 @@ describe("OpenRouter usage", () => {
           expect(params.maxRedirects).toBe(0);
           expect(params.timeoutMs).toBe(1000);
           expect(params.signal).toBe(signal);
-          expect(params.policy).toEqual({ allowedOrigins: ["https://private.example.invalid"] });
+          expect(params).not.toHaveProperty("policy");
         }
       } finally {
         guardedFetch.mockRestore();
@@ -279,7 +238,7 @@ describe("OpenRouter usage", () => {
     const fetchFn = vi.fn(async () => createResponse());
     const release = vi.fn(async () => undefined);
     const guardedFetch = vi
-      .spyOn(ssrfRuntime, "fetchWithSsrFGuard")
+      .spyOn(providerHttp, "fetchProviderEndpoint")
       .mockImplementation(async (params) => {
         if (!params.fetchImpl) {
           throw new Error("expected the operator-owned usage fetch implementation");
@@ -561,7 +520,7 @@ describe("OpenRouter usage", () => {
     const release = vi.fn();
     const branches: ReadableStream<Uint8Array>[] = [];
     const guardedFetch = vi
-      .spyOn(ssrfRuntime, "fetchWithSsrFGuard")
+      .spyOn(providerHttp, "fetchProviderEndpoint")
       .mockImplementation(async (params) => {
         const [consumer, capture] = new ReadableStream<Uint8Array>({ cancel }).tee();
         branches.push(consumer, capture);

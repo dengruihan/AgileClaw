@@ -76,7 +76,6 @@ describe("deepinfra image generation provider", () => {
         capability: "image",
         transport: "http",
         defaultBaseUrl: "https://api.deepinfra.com/v1/openai",
-        allowPrivateNetwork: false,
       }),
     );
     expect(postJsonRequestMock).toHaveBeenCalledOnce();
@@ -102,7 +101,6 @@ describe("deepinfra image generation provider", () => {
         response_format: "b64_json",
       },
       fetchFn: fetch,
-      allowPrivateNetwork: false,
       dispatcherPolicy: undefined,
     });
     expect(result.images).toHaveLength(1);
@@ -159,7 +157,6 @@ describe("deepinfra image generation provider", () => {
       body: form,
       timeoutMs: undefined,
       fetchFn: fetch,
-      allowPrivateNetwork: false,
       dispatcherPolicy: undefined,
     });
     expect(form.get("model")).toBe("black-forest-labs/FLUX-1-schnell");

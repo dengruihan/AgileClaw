@@ -1,17 +1,16 @@
 import {
-  buildRemoteBaseUrlPolicy,
   sanitizeAndNormalizeEmbedding,
   withRemoteHttpResponse,
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderAdapter,
 } from "openclaw/plugin-sdk/memory-core-host-engine-embeddings";
 import {
+  fetchProviderEndpoint,
   readProviderJsonResponse,
   readResponseTextLimited,
   redactProviderResponseErrorText,
 } from "openclaw/plugin-sdk/provider-http";
 import { normalizeResolvedSecretInputString } from "openclaw/plugin-sdk/secret-input";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   filterStringEntries,
@@ -72,22 +71,19 @@ async function discoverEmbeddingModels(params: {
   baseUrl: string;
   copilotToken: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
 }): Promise<string[]> {
   const url = `${params.baseUrl.replace(/\/$/, "")}/models`;
   const headers = {
     ...params.headers,
     Authorization: `Bearer ${params.copilotToken}`,
   };
-  const { response, release } = await fetchWithSsrFGuard({
+  const { response, release } = await fetchProviderEndpoint({
     url,
     init: {
       method: "GET",
       headers,
     },
-    policy: params.ssrfPolicy,
     timeoutMs: COPILOT_MODELS_LIST_DEFAULT_TIMEOUT_MS,
-    auditContext: "memory-remote",
   });
   try {
     if (!response.ok) {
@@ -203,7 +199,6 @@ function createGitHubCopilotEmbeddingProvider(
     return await withRemoteHttpResponse({
       url,
       fetchImpl: client.fetchImpl,
-      ssrfPolicy: buildRemoteBaseUrlPolicy(client.baseUrl),
       signal,
       init: {
         method: "POST",
@@ -300,7 +295,6 @@ export const githubCopilotMemoryEmbeddingProviderAdapter: MemoryEmbeddingProvide
         githubDomain,
       }));
     const baseUrl = runtimeAuth.baseUrl || DEFAULT_COPILOT_API_BASE_URL;
-    const ssrfPolicy = buildRemoteBaseUrlPolicy(baseUrl);
     const headers = buildCopilotRuntimeHeaders({
       config: options.config,
       headers: { "Content-Type": "application/json", ...options.remote?.headers },
@@ -313,7 +307,6 @@ export const githubCopilotMemoryEmbeddingProviderAdapter: MemoryEmbeddingProvide
       baseUrl,
       copilotToken: runtimeAuth.apiKey,
       headers,
-      ssrfPolicy,
     });
 
     const userModel = options.model?.trim() || undefined;

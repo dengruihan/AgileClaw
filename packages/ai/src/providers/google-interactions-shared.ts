@@ -11,7 +11,7 @@ import {
 import { getEnvApiKey } from "../env-api-keys.js";
 import { getAiTransportHost, resolveAiTransportHeaderSentinels } from "../host.js";
 import { calculateCost } from "../model-utils.js";
-import { buildGuardedModelFetch } from "../transports/host-policy.js";
+import { buildModelFetch } from "../transports/host-policy.js";
 import { parseJsonPreservingUnsafeIntegers } from "../transports/json-unsafe-integers.js";
 import {
   failTransportStream,
@@ -128,7 +128,7 @@ export async function runGoogleInteractionsLifecycle<T extends GoogleApiType>(pa
       tools: body.tools?.length ?? 0,
     });
 
-    const guardedFetch = buildGuardedModelFetch({ ...model, baseUrl }, options?.timeoutMs, {
+    const guardedFetch = buildModelFetch({ ...model, baseUrl }, options?.timeoutMs, {
       sanitizeSse: true,
     });
     const response = await guardedFetch(url, {

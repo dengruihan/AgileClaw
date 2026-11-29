@@ -1,8 +1,6 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "openclaw/plugin-sdk/fetch-runtime";
 import { parseStrictFiniteNumber } from "openclaw/plugin-sdk/number-runtime";
 import { buildLiveModelProviderConfig } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import type { ModelDefinitionConfig } from "openclaw/plugin-sdk/provider-model-shared";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   asPositiveSafeInteger,
@@ -193,7 +191,6 @@ export async function discoverVercelAiGatewayModels(
     timeoutMs: VERCEL_AI_GATEWAY_DISCOVERY_TIMEOUT_MS,
     ttlMs: VERCEL_AI_GATEWAY_DISCOVERY_CACHE_TTL_MS,
     auditContext: "vercel-ai-gateway.models",
-    fetchGuard: (params) => fetchWithSsrFGuard(withTrustedEnvProxyGuardedFetchMode(params)),
     projectRows: (rows) =>
       rows
         .map(buildDiscoveredModelDefinition)

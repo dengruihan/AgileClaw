@@ -1,6 +1,5 @@
 import { emitModelTransportDebug } from "@openclaw/ai/diagnostics";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 import { buildModelFetch } from "./provider-transport-fetch.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 
@@ -113,7 +112,6 @@ describe("guarded model fetch logging", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await closeProviderTransportDispatcherPool();
   });
 
   it.each([

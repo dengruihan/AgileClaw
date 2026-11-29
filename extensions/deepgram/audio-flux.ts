@@ -34,11 +34,9 @@ const DEEPGRAM_FLUX_QUERY_KEYS = new Set([
 ]);
 
 type DeepgramFluxRequestConfig = {
-  allowPrivateNetwork: boolean;
   baseUrl: string;
   dispatcherPolicy?: Parameters<typeof openProviderWebSocket>[0]["dispatcherPolicy"];
   headers: Headers;
-  trustConfiguredBaseUrlOrigin: boolean;
 };
 
 export function isDeepgramFluxModel(model?: string): boolean {
@@ -204,14 +202,12 @@ export async function transcribeDeepgramFluxAudio(params: {
   });
   const timeoutMs = resolveTimeoutMs();
   const socket = await openProviderWebSocket({
-    allowPrivateNetwork: params.requestConfig.allowPrivateNetwork,
     baseUrl: params.requestConfig.baseUrl,
     dispatcherPolicy: params.requestConfig.dispatcherPolicy,
     headers: params.requestConfig.headers,
     maxPayloadBytes: DEEPGRAM_FLUX_MAX_MESSAGE_BYTES,
     signal: params.request.signal,
     timeoutMs,
-    trustConfiguredBaseUrlOrigin: params.requestConfig.trustConfiguredBaseUrlOrigin,
     url,
   });
 

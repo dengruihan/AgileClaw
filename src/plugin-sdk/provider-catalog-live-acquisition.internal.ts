@@ -3,6 +3,7 @@ import { isNonSecretApiKeyMarker } from "../agents/model-auth-markers.js";
 import { readProviderJsonResponse } from "../agents/provider-http-errors.js";
 import { cancelUnreadResponseBody } from "../infra/http-body.js";
 import { retainSafeHeadersForCrossOriginRedirect } from "../infra/net/redirect-headers.js";
+import type { PinnedDispatcherPolicy } from "../infra/net/ssrf.js";
 import {
   isUpstreamProviderCatalogModel,
   readLiveModelCatalogId,
@@ -14,14 +15,19 @@ import {
 import { LiveModelCatalogHttpError } from "./provider-catalog-live-outcome.internal.js";
 import { getCachedLiveCatalogValue } from "./provider-catalog-shared.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "./provider-model-shared.js";
-import {
-  fetchWithSsrFGuard,
-  type LookupFn,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname,
-  type SsrFPolicy,
-} from "./ssrf-runtime.js";
+import { fetchProviderEndpoint } from "./ssrf-runtime.js";
 
-export type LiveModelCatalogFetchGuard = typeof fetchWithSsrFGuard;
+/**
+ * Provider catalog requests reach the operator-configured provider endpoint, so they use the
+ * provider endpoint transport (no resolved-IP policy). The seam stays injectable for tests.
+ */
+export type LiveModelCatalogFetchGuard = (params: {
+  url: string;
+  init?: RequestInit;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  dispatcherPolicy?: PinnedDispatcherPolicy;
+}) => Promise<{ response: Response; finalUrl: string; release: () => Promise<void> }>;
 
 export type LiveModelCatalogHeaderContext = {
   apiKey?: string;
@@ -36,10 +42,9 @@ export type FetchLiveProviderModelIdsParams = {
   fetchGuard?: LiveModelCatalogFetchGuard;
   signal?: AbortSignal;
   timeoutMs?: number;
+  dispatcherPolicy?: PinnedDispatcherPolicy;
+  /** @deprecated Provider catalog requests are not IP-policy gated; the label is ignored. */
   auditContext?: string;
-  policy?: SsrFPolicy;
-  lookupFn?: LookupFn;
-  requireHttps?: boolean;
   readRows?: (body: unknown) => readonly unknown[];
   readModelId?: (row: unknown) => string | undefined;
   buildRequestHeaders?: (ctx: LiveModelCatalogHeaderContext) => HeadersInit;
@@ -157,14 +162,11 @@ export async function getCachedUpstreamProviderCatalog(
     signal: params.signal,
     load: async (signal) => {
       const timeoutMs = params.timeoutMs ?? 15_000;
-      const { response, release } = await (params.fetchGuard ?? fetchWithSsrFGuard)({
+      const { response, release } = await (params.fetchGuard ?? fetchProviderEndpoint)({
         url: params.endpoint,
         init: { headers: { Accept: "application/json" } },
         signal,
         timeoutMs,
-        policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(params.endpoint),
-        requireHttps: true,
-        auditContext: "upstream-provider-catalog-discovery",
       });
       try {
         if (!response.ok) {
@@ -275,10 +277,7 @@ async function fetchLiveProviderModelCatalogPage(
     },
     signal: params.signal,
     timeoutMs: params.timeoutMs,
-    policy: params.policy ?? ssrfPolicyFromHttpBaseUrlAllowedHostname(params.endpoint),
-    ...(params.lookupFn ? { lookupFn: params.lookupFn } : {}),
-    ...(params.requireHttps !== undefined ? { requireHttps: params.requireHttps } : {}),
-    auditContext: params.auditContext ?? `${params.providerId}-model-discovery`,
+    ...(params.dispatcherPolicy ? { dispatcherPolicy: params.dispatcherPolicy } : {}),
   });
   try {
     if (!response.ok) {
@@ -304,7 +303,7 @@ async function fetchLiveProviderModelCatalogPage(
 export async function fetchLiveProviderModelRows(
   params: FetchLiveProviderModelRowsParams,
 ): Promise<readonly unknown[]> {
-  const fetchGuard = params.fetchGuard ?? fetchWithSsrFGuard;
+  const fetchGuard = params.fetchGuard ?? fetchProviderEndpoint;
   const timeoutMs = params.timeoutMs ?? 5_000;
   const startedAt = performance.now();
   const rows: unknown[] = [];

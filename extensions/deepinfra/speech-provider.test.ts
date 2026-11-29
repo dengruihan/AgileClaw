@@ -8,7 +8,6 @@ const { assertOkOrThrowHttpErrorMock, postJsonRequestMock, resolveProviderHttpRe
     postJsonRequestMock: vi.fn(),
     resolveProviderHttpRequestConfigMock: vi.fn((params: Record<string, unknown>) => ({
       baseUrl: params.baseUrl ?? params.defaultBaseUrl ?? "https://api.deepinfra.com/v1/openai",
-      allowPrivateNetwork: false,
       headers: new Headers(params.defaultHeaders as HeadersInit | undefined),
       dispatcherPolicy: undefined,
     })),
@@ -99,7 +98,6 @@ describe("deepinfra speech provider", () => {
         capability: "audio",
         transport: "http",
         defaultBaseUrl: "https://api.deepinfra.com/v1/openai",
-        allowPrivateNetwork: false,
       }),
     );
     expect(postJsonRequestMock).toHaveBeenCalledOnce();
@@ -125,7 +123,6 @@ describe("deepinfra speech provider", () => {
         speed: 1.2,
       },
       fetchFn: fetch,
-      allowPrivateNetwork: false,
       dispatcherPolicy: undefined,
     });
     expect(result.audioBuffer).toEqual(Buffer.from([1, 2, 3]));

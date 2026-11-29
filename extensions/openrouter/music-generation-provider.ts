@@ -332,7 +332,7 @@ export function buildOpenRouterMusicGenerationProvider(): MusicGenerationProvide
       if ((req.inputImages?.length ?? 0) > 1) {
         throw new Error("OpenRouter music generation supports at most one reference image.");
       }
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
+      const { baseUrl, headers, dispatcherPolicy } =
         await resolveOpenRouterGenerationRequestContext({
           cfg: req.cfg,
           agentDir: req.agentDir,
@@ -360,7 +360,6 @@ export function buildOpenRouterMusicGenerationProvider(): MusicGenerationProvide
         },
         timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
 

@@ -22,7 +22,7 @@ vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
 }));
 vi.mock("openclaw/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("openclaw/plugin-sdk/provider-transport-runtime")>()),
-  buildGuardedModelFetch: () => streamFetch,
+  buildModelFetch: () => streamFetch,
 }));
 
 afterEach(() => {

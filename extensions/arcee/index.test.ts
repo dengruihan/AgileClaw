@@ -270,7 +270,7 @@ describe("arcee provider plugin", () => {
     clearLiveCatalogCacheForTests();
     const release = vi.fn(async () => undefined);
     const fetchGuard = vi
-      .spyOn(ssrfRuntime, "fetchWithSsrFGuard")
+      .spyOn(ssrfRuntime, "fetchProviderEndpoint")
       .mockImplementation(async ({ url }) => ({
         response: Response.json({
           data: [

@@ -514,7 +514,6 @@ function buildMockOpenAiConfig(mockPort: number) {
               reasoning: false,
             },
           ],
-          request: { allowPrivateNetwork: true },
         },
       },
     },

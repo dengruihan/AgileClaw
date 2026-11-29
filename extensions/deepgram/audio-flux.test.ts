@@ -109,7 +109,6 @@ function fluxRequest(
     baseUrl,
     model: "flux-general-multi",
     timeoutMs: 5000,
-    request: { allowPrivateNetwork: true },
     ...extra,
   };
 }
@@ -222,7 +221,6 @@ describe("Deepgram Flux audio", () => {
             smart_format: true,
           },
           request: {
-            allowPrivateNetwork: true,
             auth: {
               mode: "header",
               headerName: "authorization",
@@ -264,20 +262,5 @@ describe("Deepgram Flux audio", () => {
       onCloseStream: (socket) => socket.send(payload),
     });
     await expect(transcribeAudio(fluxRequest(server.baseUrl))).rejects.toThrow(error);
-  });
-
-  it("does not open a private socket without the request-policy opt-in", async () => {
-    mockDecodedPcm(Buffer.alloc(10, 1));
-    let opened = false;
-    const server = await createFluxServer({
-      onRequest: () => {
-        opened = true;
-      },
-      onCloseStream: () => undefined,
-    });
-    await expect(
-      transcribeAudio(fluxRequest(server.baseUrl, { request: { allowPrivateNetwork: false } })),
-    ).rejects.toThrow(/private|loopback|blocked/iu);
-    expect(opened).toBe(false);
   });
 });

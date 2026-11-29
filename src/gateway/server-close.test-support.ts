@@ -10,10 +10,7 @@ import type { GatewayCloseOptions } from "./server-public.js";
 export type GatewayCloseParams = GatewayTeardownParams & GatewayClosePrepareParams;
 type GatewayCloseFixtureMocks = Pick<
   GatewayCloseParams,
-  | "disposeAllBundleLspRuntimes"
-  | "stopGmailWatcher"
-  | "disposeAllCodeModeRuns"
-  | "closeProviderTransportDispatcherPool"
+  "disposeAllBundleLspRuntimes" | "stopGmailWatcher" | "disposeAllCodeModeRuns"
 > & {
   drainRetainedEmbeddingProviders: GatewayCloseParams["drainRetainedOpenAiEmbeddingProviders"];
 };
@@ -70,7 +67,6 @@ export function createGatewayCloseTestDepsFactory(mocks: GatewayCloseFixtureMock
       drainRetainedOpenAiEmbeddingProviders: mocks.drainRetainedEmbeddingProviders,
       stopGmailWatcher: mocks.stopGmailWatcher,
       disposeAllCodeModeRuns: mocks.disposeAllCodeModeRuns,
-      closeProviderTransportDispatcherPool: mocks.closeProviderTransportDispatcherPool,
       cron: { stop: vi.fn() },
       heartbeatRunner: { stop: vi.fn() } as never,
       updateCheckStop: null,

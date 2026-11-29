@@ -10,7 +10,6 @@ import {
   fetchWithSsrFGuard,
   type GuardedFetchOptions,
 } from "./fetch-guard.js";
-import { PinnedDispatcherPool } from "./pinned-dispatcher-pool.js";
 import type { DispatcherAwareRequestInit } from "./runtime-fetch.js";
 import {
   ensureGlobalUndiciStreamTimeouts,
@@ -883,25 +882,20 @@ describe("configured local-origin bypass", () => {
 });
 
 describe("request lifecycle", () => {
-  it("blocks a private DNS rebind before consulting a warm dispatcher", async () => {
+  it("blocks a private DNS rebind on a repeated request", async () => {
     installRuntime();
-    const pool = new PinnedDispatcherPool({ maxEntries: 2, idleTtlMs: 60_000 });
     const lookupFn = vi
       .fn()
       .mockResolvedValueOnce([publicAddress])
       .mockResolvedValueOnce([{ address: "127.0.0.1", family: 4 }]);
     const fetchImpl = fetchStub();
-    try {
-      const first = await guardedRequest(fetchImpl, { lookupFn, dispatcherPool: pool });
-      await first.release();
-      await expect(guardedRequest(fetchImpl, { lookupFn, dispatcherPool: pool })).rejects.toThrow(
-        /private|internal|blocked/i,
-      );
-      expect(fetchImpl).toHaveBeenCalledOnce();
-      expect(agentCtor).toHaveBeenCalledOnce();
-    } finally {
-      await pool.closeAll();
-    }
+    const first = await guardedRequest(fetchImpl, { lookupFn });
+    await first.release();
+    await expect(guardedRequest(fetchImpl, { lookupFn })).rejects.toThrow(
+      /private|internal|blocked/i,
+    );
+    expect(fetchImpl).toHaveBeenCalledOnce();
+    expect(agentCtor).toHaveBeenCalledOnce();
   });
 
   it("inherits the global stream timeout and checks authority after DNS", async () => {

@@ -9,7 +9,6 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readResponseTextPrefix, readResponseWithLimit } from "../http-body.js";
 import { fetchWithSsrFGuard } from "./fetch-guard.js";
 import { wrapGuardedBodyStream } from "./guarded-body-stream.js";
-import { PinnedDispatcherPool } from "./pinned-dispatcher-pool.js";
 import { fetchWithRuntimeDispatcher, type DispatcherAwareRequestInit } from "./runtime-fetch.js";
 
 async function withinDeadline<T>(operation: Promise<T>): Promise<T> {
@@ -33,7 +32,6 @@ describe("guarded request release", () => {
       const abandonedClosed = createDeferredCore();
       const heldResponse = createDeferredCore<ServerResponse>();
       const parent = new AbortController();
-      const pool = new PinnedDispatcherPool({ maxEntries: 1, idleTtlMs: 60_000 });
       const dispatchers: Array<Dispatcher | undefined> = [];
       const captures = new Map<string, ReturnType<typeof createDeferredCore<CaptureEventRecord>>>();
       const releases: Array<() => Promise<void>> = [];
@@ -94,7 +92,6 @@ describe("guarded request release", () => {
               signal: parent.signal,
               timeoutMs: 5_000,
               policy: { allowPrivateNetwork: true, hostnameAllowlist: ["127.0.0.1"] },
-              dispatcherPool: pool,
             });
             releases.push(result.release);
             return result;
@@ -105,9 +102,7 @@ describe("guarded request release", () => {
             heldBody = readResponseWithLimit(held.response, 32);
             void heldBody.catch(() => undefined);
             expect(abandoned.response.status).toBe(503);
-            expect(held.dispatcherReused).toBe(true);
             expect(dispatchers[0]).toBeDefined();
-            expect(dispatchers[1]).toBe(dispatchers[0]);
 
             abandonedOperation = (async () => {
               const reason = new Error("body limit reached");
@@ -184,8 +179,6 @@ describe("guarded request release", () => {
             });
 
             const completed = await get("/complete");
-            expect(completed.dispatcherReused).toBe(true);
-            expect(dispatchers[2]).toBe(dispatchers[0]);
             const completedClone = completed.response.clone();
             expect(completedClone.url).toBe(completed.response.url);
             expect(completedClone.redirected).toBe(completed.response.redirected);

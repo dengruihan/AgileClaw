@@ -87,7 +87,6 @@ it("transcribes audio beyond twenty minutes while another transcription complete
     baseUrl: `http://127.0.0.1:${port}/v1`,
     fileName: "long.wav",
     buffer: Buffer.concat([header, pcm]),
-    request: { allowPrivateNetwork: true },
     timeoutMs: 20_000,
   };
   try {

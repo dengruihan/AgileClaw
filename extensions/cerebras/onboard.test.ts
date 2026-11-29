@@ -13,7 +13,7 @@ import { applyCerebrasConfig, CEREBRAS_DEFAULT_MODEL_REF } from "./onboard.js";
 import manifest from "./openclaw.plugin.json" with { type: "json" };
 
 const ssrfRuntimeMocks = vi.hoisted(() => ({
-  fetchWithSsrFGuard: vi.fn<LiveModelCatalogFetchGuard>(),
+  fetchProviderEndpoint: vi.fn<LiveModelCatalogFetchGuard>(),
 }));
 
 vi.mock("openclaw/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
@@ -53,7 +53,7 @@ function createCatalogContext(overrides: Partial<CatalogContext> = {}): CatalogC
 }
 
 function mockCatalogResponse(body: unknown, init?: ResponseInit) {
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockImplementation(async ({ url }) => ({
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockImplementation(async ({ url }) => ({
     response: Response.json(body, init),
     finalUrl: url,
     release: async () => {},
@@ -75,7 +75,7 @@ beforeEach(() => {
 
 afterEach(() => {
   clearLiveCatalogCacheForTests();
-  ssrfRuntimeMocks.fetchWithSsrFGuard.mockReset();
+  ssrfRuntimeMocks.fetchProviderEndpoint.mockReset();
 });
 
 describe("Cerebras onboarding", () => {
@@ -152,8 +152,8 @@ describe("Cerebras native catalog", () => {
 
     const catalog = await runCerebrasCatalog();
 
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).toHaveBeenCalledOnce();
-    const request = ssrfRuntimeMocks.fetchWithSsrFGuard.mock.calls[0]?.[0];
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).toHaveBeenCalledOnce();
+    const request = ssrfRuntimeMocks.fetchProviderEndpoint.mock.calls[0]?.[0];
     expect(request?.url).toBe(CEREBRAS_PUBLIC_MODELS_URL);
     expect(Object.fromEntries(new Headers(request?.init?.headers))).toEqual({
       accept: "application/json",
@@ -217,7 +217,7 @@ describe("Cerebras native catalog", () => {
         }),
       );
 
-      expect(ssrfRuntimeMocks.fetchWithSsrFGuard).not.toHaveBeenCalled();
+      expect(ssrfRuntimeMocks.fetchProviderEndpoint).not.toHaveBeenCalled();
       expect(catalog.baseUrl).toBe(baseUrl);
       expect(catalog.apiKey).toBe("fixture-cerebras-key");
       expect(catalog.models.map((model) => model.id)).toEqual(
@@ -230,7 +230,7 @@ describe("Cerebras native catalog", () => {
     const provider = await registerSingleProviderPlugin(plugin);
     const result = await provider.staticCatalog?.run(createCatalogContext());
 
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).not.toHaveBeenCalled();
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).not.toHaveBeenCalled();
     if (!result || !("provider" in result)) {
       throw new Error("expected static Cerebras provider catalog");
     }
@@ -263,7 +263,7 @@ describe("Cerebras native catalog", () => {
         cost: { input: 0.35, output: 0.75, cacheRead: 0, cacheWrite: 0 },
       }),
     ]);
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).toHaveBeenCalledTimes(2);
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the runtime catalog inactive without a Cerebras credential", async () => {
@@ -274,6 +274,6 @@ describe("Cerebras native catalog", () => {
     });
 
     await expect(provider.catalog?.run(ctx)).resolves.toBeNull();
-    expect(ssrfRuntimeMocks.fetchWithSsrFGuard).not.toHaveBeenCalled();
+    expect(ssrfRuntimeMocks.fetchProviderEndpoint).not.toHaveBeenCalled();
   });
 });

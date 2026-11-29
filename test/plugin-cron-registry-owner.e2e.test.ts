@@ -346,19 +346,16 @@ describe("plugin cron registry ownership e2e", () => {
               baseUrl: `${server.baseUrl}/v1`,
               api: "openai-responses",
               apiKey: TEST_API_KEY,
-              request: { allowPrivateNetwork: true },
               models: [model("default"), model("agent-default")],
             },
             [provider]: {
               baseUrl: `${server.baseUrl}/v1`,
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [model("unavailable")],
             },
             [fallbackProvider]: {
               baseUrl: `${server.baseUrl}/v1`,
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [model("available")],
             },
           },
@@ -531,7 +528,6 @@ describe("plugin cron registry ownership e2e", () => {
               baseUrl: `${modelServer.baseUrl}/v1`,
               apiKey: TEST_API_KEY,
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [
                 {
                   id: "cron-owner",

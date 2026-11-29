@@ -73,7 +73,6 @@ it("opens New Agent through the real Gateway and runner using a protected provid
                 api: "openai-responses",
                 baseUrl: `http://127.0.0.1:${port}/v1`,
                 apiKey: secretRef,
-                request: { allowPrivateNetwork: true },
                 models: [
                   {
                     id: "test-model",

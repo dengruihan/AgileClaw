@@ -116,7 +116,7 @@ describe("lmstudio-models", () => {
     expect(resolveLmstudioInferenceBase("localhost:1234/api/v1")).toBe("http://localhost:1234/v1");
   });
 
-  it("marks configured LM Studio endpoints as trusted private-network model targets", () => {
+  it("normalizes configured LM Studio inference base URLs", () => {
     expect(
       normalizeLmstudioProviderConfig({
         baseUrl: "http://192.168.1.10:1234",
@@ -124,7 +124,6 @@ describe("lmstudio-models", () => {
       }),
     ).toEqual({
       baseUrl: "http://192.168.1.10:1234/v1",
-      request: { allowPrivateNetwork: true },
       models: [],
     });
 
@@ -132,7 +131,6 @@ describe("lmstudio-models", () => {
       normalizeLmstudioProviderConfig({
         baseUrl: "http://gpu-box.local:1234/v1",
         request: {
-          allowPrivateNetwork: false,
           headers: { "X-Proxy-Auth": "token" },
         },
         models: [],
@@ -140,7 +138,6 @@ describe("lmstudio-models", () => {
     ).toEqual({
       baseUrl: "http://gpu-box.local:1234/v1",
       request: {
-        allowPrivateNetwork: false,
         headers: { "X-Proxy-Auth": "token" },
       },
       models: [],

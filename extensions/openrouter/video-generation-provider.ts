@@ -265,7 +265,6 @@ async function pollOpenRouterVideo(params: {
   baseUrl: string;
   headers: Headers;
   timeoutMs: number;
-  allowPrivateNetwork: boolean;
   dispatcherPolicy: OpenRouterVideoDispatcherPolicy;
 }): Promise<OpenRouterVideoResponse> {
   const deadline = createProviderOperationDeadline({
@@ -286,7 +285,6 @@ async function pollOpenRouterVideo(params: {
           deadline,
           defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
         }),
-        allowPrivateNetwork: params.allowPrivateNetwork,
         dispatcherPolicy: params.dispatcherPolicy,
         auditContext: "openrouter-video-status",
       });
@@ -320,7 +318,6 @@ async function downloadOpenRouterVideo(params: {
   baseUrl: string;
   headers: Headers;
   timeoutMs: number;
-  allowPrivateNetwork: boolean;
   dispatcherPolicy: OpenRouterVideoDispatcherPolicy;
   maxBytes: number;
 }): Promise<GeneratedVideoAsset> {
@@ -387,7 +384,7 @@ export function buildOpenRouterVideoGenerationProvider(): VideoGenerationProvide
       }
 
       const model = normalizeOptionalString(req.model) ?? DEFAULT_MODEL;
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
+      const { baseUrl, headers, dispatcherPolicy } =
         await resolveOpenRouterGenerationRequestContext({
           cfg: req.cfg,
           agentDir: req.agentDir,
@@ -408,7 +405,6 @@ export function buildOpenRouterVideoGenerationProvider(): VideoGenerationProvide
           defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
         }),
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
         auditContext: "openrouter-video-submit",
       });
@@ -437,7 +433,6 @@ export function buildOpenRouterVideoGenerationProvider(): VideoGenerationProvide
                   deadline,
                   defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
                 }),
-                allowPrivateNetwork,
                 dispatcherPolicy,
               });
         const completedJobId = completed.id ?? jobId;
@@ -457,7 +452,6 @@ export function buildOpenRouterVideoGenerationProvider(): VideoGenerationProvide
             deadline,
             defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS,
           }),
-          allowPrivateNetwork,
           dispatcherPolicy,
           maxBytes: resolveGeneratedMediaMaxBytes(req.cfg, "video"),
         });

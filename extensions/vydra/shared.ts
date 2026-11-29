@@ -17,7 +17,6 @@ import {
   sanitizeConfiguredModelProviderRequest,
   type ProviderOperationTimeoutMs,
 } from "openclaw/plugin-sdk/provider-http";
-import type { SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalLowercaseString,
@@ -32,10 +31,9 @@ type VydraAuthStore = Parameters<typeof resolveApiKeyForProvider>[0]["store"];
 
 type VydraRequestPolicy = Pick<
   ReturnType<typeof resolveProviderHttpRequestConfig>,
-  "allowPrivateNetwork" | "dispatcherPolicy" | "headers"
+  "dispatcherPolicy" | "headers"
 > & {
   headerOrigin: string;
-  ssrfPolicy?: SsrFPolicy;
 };
 
 type VydraMediaKind = Extract<MediaKind, "audio" | "image" | "video">;
@@ -148,9 +146,6 @@ export async function downloadVydraAsset(params: {
   // Never send provider credentials to cross-origin result URLs.
   const headers =
     URL.parse(params.url)?.origin === policy.headerOrigin ? policy.headers : undefined;
-  const ssrfPolicy = policy.allowPrivateNetwork
-    ? { ...policy.ssrfPolicy, allowPrivateNetwork: true }
-    : policy.ssrfPolicy;
   const result = await fetchWithTimeoutGuarded(
     params.url,
     {
@@ -160,7 +155,6 @@ export async function downloadVydraAsset(params: {
     resolveTimeoutMs(),
     params.fetchFn,
     {
-      ...(ssrfPolicy ? { ssrfPolicy } : {}),
       ...(policy.dispatcherPolicy ? { dispatcherPolicy: policy.dispatcherPolicy } : {}),
       auditContext: "vydra-media-download",
     },
@@ -211,7 +205,6 @@ export async function runVydraGeneration(params: {
   deadlineTimeoutMs?: number;
   kind: Extract<VydraMediaKind, "image" | "video">;
   model: string;
-  ssrfPolicy?: SsrFPolicy;
   timeoutMs?: number;
 }): Promise<{
   asset: { buffer: Buffer; mimeType: string; fileName: string };
@@ -245,7 +238,6 @@ export async function runVydraGeneration(params: {
   const requestPolicy: VydraRequestPolicy = {
     ...http,
     headerOrigin: new URL(baseUrl).origin,
-    ...(params.ssrfPolicy ? { ssrfPolicy: params.ssrfPolicy } : {}),
   };
   const operationLabel = `Vydra ${params.kind} generation`;
   const deadline =
@@ -267,8 +259,6 @@ export async function runVydraGeneration(params: {
     body: params.body,
     timeoutMs,
     fetchFn,
-    allowPrivateNetwork: requestPolicy.allowPrivateNetwork,
-    ...(requestPolicy.ssrfPolicy ? { ssrfPolicy: requestPolicy.ssrfPolicy } : {}),
     dispatcherPolicy: requestPolicy.dispatcherPolicy,
   });
 
@@ -304,8 +294,6 @@ export async function runVydraGeneration(params: {
         pollIntervalMs: POLL_INTERVAL_MS,
         requestFailedMessage: "Vydra job status request failed",
         timeoutMessage: `Vydra job ${jobId} did not finish in time`,
-        allowPrivateNetwork: requestPolicy.allowPrivateNetwork,
-        ssrfPolicy: requestPolicy.ssrfPolicy,
         dispatcherPolicy: requestPolicy.dispatcherPolicy,
         auditContext: "vydra-job-status",
         isComplete,

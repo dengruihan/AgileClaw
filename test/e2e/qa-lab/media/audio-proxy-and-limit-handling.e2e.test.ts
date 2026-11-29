@@ -222,7 +222,6 @@ function createConfig(providerBaseUrl: string, maxBytes: number): OpenClawConfig
         openai: {
           apiKey: "test",
           baseUrl: providerBaseUrl,
-          request: { allowPrivateNetwork: true },
           models: [],
         },
       },

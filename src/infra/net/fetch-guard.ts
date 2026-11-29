@@ -16,7 +16,6 @@ import {
 } from "./configured-local-origin-bypass.js";
 import { captureGuardedFetchRequestAuthority } from "./fetch-request-authority.js";
 import { responseWithAbortSignal } from "./guarded-body-stream.js";
-import { PinnedDispatcherPool, type PinnedDispatcherLease } from "./pinned-dispatcher-pool.js";
 import { shouldUseEnvHttpProxyForUrl } from "./proxy-env.js";
 import { retainSafeHeadersForCrossOriginRedirect as retainSafeRedirectHeaders } from "./redirect-headers.js";
 import {
@@ -36,7 +35,6 @@ import {
   SsrFBlockedError,
   type SsrFPolicy,
 } from "./ssrf.js";
-import { resolveUndiciAutoSelectFamilyConnectOptions } from "./undici-family-policy.js";
 import { globalUndiciStreamTimeoutMs } from "./undici-global-dispatcher.js";
 import {
   createHttp1Agent,
@@ -96,8 +94,6 @@ export type GuardedFetchOptions = {
    */
   dangerouslyAllowEnvProxyWithoutPinnedDns?: boolean;
   auditContext?: string;
-  /** Internal opt-in for reusing freshly revalidated, direct pinned dispatchers. */
-  dispatcherPool?: PinnedDispatcherPool;
 };
 
 export type GuardedFetchResult = {
@@ -105,7 +101,6 @@ export type GuardedFetchResult = {
   finalUrl: string;
   release: () => Promise<void>;
   refreshTimeout?: () => void;
-  dispatcherReused?: boolean;
 };
 
 export class GuardedFetchRedirectError extends Error {
@@ -514,14 +509,13 @@ async function fetchWithSsrFGuardInternal(
     }
 
     let dispatcher: Dispatcher | null = null;
-    let dispatcherLease: PinnedDispatcherLease | undefined;
     let response: Response | undefined;
     const requestController = new AbortController();
     const releaseDispatcher = async () => {
       // Release only this hop's transport, including capture tees, before returning its pool lease.
       requestController.abort();
       await cancelUnreadResponseBody(response);
-      await (dispatcherLease ? dispatcherLease.release() : closeDispatcher(dispatcher));
+      await closeDispatcher(dispatcher);
     };
     // Per-hop policy resolution keeps exact-origin trust from carrying across redirects.
     const operatorProviderEndpoint = params.endpointTransport === "operator";
@@ -640,36 +634,7 @@ async function fetchWithSsrFGuardInternal(
         dispatcher = createPolicyDispatcherWithoutPinnedDns(dispatcherPolicy, timeoutMs);
       } else {
         const pinned = await resolvePinnedHostname();
-        if (
-          params.dispatcherPool &&
-          mode === GUARDED_FETCH_MODE.STRICT &&
-          dispatcherPolicy === undefined
-        ) {
-          const familyConnect = resolveUndiciAutoSelectFamilyConnectOptions();
-          const key = JSON.stringify({
-            origin: parsedUrl.origin,
-            addresses: [...pinned.addresses].toSorted(),
-            timeoutMs: timeoutMs ?? null,
-            familyConnect: familyConnect ?? null,
-            policy: policyForUrl ?? null,
-          });
-          dispatcherLease = params.dispatcherPool.acquire({
-            key,
-            groupKey: parsedUrl.origin,
-            createDispatcher: () =>
-              createPinnedDispatcher(
-                pinned,
-                familyConnect ? { mode: "direct", connect: familyConnect } : undefined,
-                policyForUrl,
-                timeoutMs,
-              ),
-          });
-          dispatcher = dispatcherLease
-            ? dispatcherLease.dispatcher
-            : createPinnedDispatcher(pinned, undefined, policyForUrl, timeoutMs);
-        } else {
-          dispatcher = createPinnedDispatcher(pinned, dispatcherPolicy, policyForUrl, timeoutMs);
-        }
+        dispatcher = createPinnedDispatcher(pinned, dispatcherPolicy, policyForUrl, timeoutMs);
       }
 
       const init: DispatcherAwareRequestInit = {
@@ -793,7 +758,6 @@ async function fetchWithSsrFGuardInternal(
         finalUrl: currentUrl,
         release: async () => finishRequest(releaseDispatcher),
         refreshTimeout: refresh,
-        dispatcherReused: dispatcherLease?.reused,
       };
     } catch (err) {
       if (err instanceof SsrFBlockedError) {

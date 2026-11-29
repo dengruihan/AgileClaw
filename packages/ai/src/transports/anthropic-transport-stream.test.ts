@@ -21,8 +21,8 @@ import { createCompactionCapture } from "./anthropic-compaction-replay.js";
 import { resolveCompactionReplayPressure } from "./provider-compaction-replay.js";
 import { withProviderAcceptanceObserver } from "./transport-stream-shared.js";
 
-const { buildGuardedModelFetchMock, guardedFetchMock } = vi.hoisted(() => ({
-  buildGuardedModelFetchMock: vi.fn(),
+const { buildModelFetchMock, guardedFetchMock } = vi.hoisted(() => ({
+  buildModelFetchMock: vi.fn(),
   guardedFetchMock: vi.fn(),
 }));
 
@@ -283,12 +283,12 @@ describe("anthropic transport stream", () => {
 
   beforeEach(() => {
     vi.unstubAllEnvs();
-    buildGuardedModelFetchMock.mockReset();
+    buildModelFetchMock.mockReset();
     guardedFetchMock.mockReset();
-    buildGuardedModelFetchMock.mockReturnValue(guardedFetchMock);
+    buildModelFetchMock.mockReturnValue(guardedFetchMock);
     configureAiTransportHost({
       ...coreTransportHost,
-      buildModelFetch: buildGuardedModelFetchMock,
+      buildModelFetch: buildModelFetchMock,
       resolveProviderRequestCapabilities: (input) => {
         const endpointClass = resolveTestEndpointClass(input.baseUrl);
         return {
@@ -647,7 +647,7 @@ describe("anthropic transport stream", () => {
       headers: { "User-Agent": "openclaw/2026.9.1", "X-Call": "1" },
     } as AnthropicStreamOptions);
 
-    expect(buildGuardedModelFetchMock).toHaveBeenCalledWith(model);
+    expect(buildModelFetchMock).toHaveBeenCalledWith(model);
     const [url, init] = guardedFetchCall();
     expect(url).toBe("https://api.anthropic.com/v1/messages");
     expect(init?.method).toBe("POST");
@@ -1007,7 +1007,7 @@ describe("anthropic transport stream", () => {
           ? "https://configured.example/v1/messages"
           : "https://anthropic-proxy.example/v1/messages",
       );
-      expect(buildGuardedModelFetchMock.mock.calls[0]?.[0]).toMatchObject({
+      expect(buildModelFetchMock.mock.calls[0]?.[0]).toMatchObject({
         baseUrl: expectedBaseUrl,
       });
       expect(latestAnthropicRequestHeaders().get("anthropic-beta")).toBeNull();
@@ -1052,7 +1052,7 @@ describe("anthropic transport stream", () => {
       reasoning: "high",
     } as AnthropicStreamOptions);
 
-    expect(buildGuardedModelFetchMock).toHaveBeenCalledWith(model, undefined, {
+    expect(buildModelFetchMock).toHaveBeenCalledWith(model, undefined, {
       sanitizeSse: false,
     });
     expect(latestAnthropicRequest().payload.thinking).toEqual({

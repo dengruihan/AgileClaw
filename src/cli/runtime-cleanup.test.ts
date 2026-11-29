@@ -20,9 +20,11 @@ vi.mock("../agents/harness/registry.js", () => ({
   disposeRegisteredAgentHarnesses: async () => {},
 }));
 vi.mock("../plugins/registry-lifecycle.js", () => ({ markPluginRegistryRetired() {} }));
-vi.mock("../agents/provider-runtime-lifecycle.js", () => ({
+vi.mock("../agents/provider-runtime-lifecycle.js", async () => ({
+  ...(await vi.importActual<typeof import("../agents/provider-runtime-lifecycle.js")>(
+    "../agents/provider-runtime-lifecycle.js",
+  )),
   stopActiveManagedProviderLocalServices: async () => {},
-  hasProviderTransportDispatcherPool: () => false,
 }));
 vi.mock("../gateway/mcp-http.loopback-runtime.js", () => ({
   getActiveMcpLoopbackRuntime: () => undefined,

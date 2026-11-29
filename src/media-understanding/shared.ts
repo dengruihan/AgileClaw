@@ -333,16 +333,12 @@ function resolveGuardedHttpTimeoutMs(timeoutMs: number | undefined): number {
 
 type ResolvedProviderHttpRequestConfig = {
   baseUrl: string;
-  /** @deprecated Provider endpoints are not resolved-IP gated; always false. */
-  allowPrivateNetwork: boolean;
   headers: Headers;
   dispatcherPolicy?: PinnedDispatcherPolicy;
 };
 
-type ResolvedProviderHttpRequestConfigWithOriginTrust = ResolvedProviderHttpRequestConfig & {
-  /** @deprecated Provider endpoints are not resolved-IP gated; always false. */
-  trustConfiguredBaseUrlOrigin: boolean;
-};
+/** Historical name: origin trust no longer exists, so the shape matches the base config. */
+type ResolvedProviderHttpRequestConfigWithOriginTrust = ResolvedProviderHttpRequestConfig;
 
 export function resolveProviderHttpRequestConfigWithOriginTrust(params: {
   baseUrl?: string;
@@ -378,24 +374,15 @@ export function resolveProviderHttpRequestConfigWithOriginTrust(params: {
 
   return {
     baseUrl: requestConfig.baseUrl,
-    // Retained for published plugin callers; provider requests no longer consult IP policy.
-    allowPrivateNetwork: false,
     headers,
     dispatcherPolicy: buildProviderRequestDispatcherPolicy(requestConfig),
-    trustConfiguredBaseUrlOrigin: false,
   };
 }
 
 export function resolveProviderHttpRequestConfig(
   params: Parameters<typeof resolveProviderHttpRequestConfigWithOriginTrust>[0],
 ): ResolvedProviderHttpRequestConfig {
-  const resolved = resolveProviderHttpRequestConfigWithOriginTrust(params);
-  return {
-    baseUrl: resolved.baseUrl,
-    allowPrivateNetwork: resolved.allowPrivateNetwork,
-    headers: resolved.headers,
-    dispatcherPolicy: resolved.dispatcherPolicy,
-  };
+  return resolveProviderHttpRequestConfigWithOriginTrust(params);
 }
 
 export async function fetchWithTimeoutGuarded(

@@ -175,7 +175,6 @@ const suite = createControlUiE2eSuite({
                 api: "openai-responses",
                 apiKey: "synthetic-unused-key",
                 baseUrl: `http://127.0.0.1:${provider.port}/v1`,
-                request: { allowPrivateNetwork: true },
                 models: [
                   { id: "echo", name: "Echo" },
                   { id: "metadata", name: "Metadata" },

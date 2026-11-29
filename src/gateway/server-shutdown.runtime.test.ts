@@ -72,10 +72,6 @@ vi.mock("../agents/code-mode-state.js", () => {
   state.loaded.push("code-mode");
   return { disposeAllCodeModeRuns: vi.fn() };
 });
-vi.mock("../agents/provider-transport-dispatcher-pool.js", () => {
-  state.loaded.push("provider-transports");
-  return { closeProviderTransportDispatcherPool: vi.fn() };
-});
 vi.mock("../plugins/runtime.js", () => {
   state.loaded.push("plugin-runtime");
   return {

@@ -56,12 +56,6 @@ export type OpenAiCompatibleImageProviderOptions = {
     providerConfig?: ModelProviderConfig;
     defaultBaseUrl: string;
   }) => string;
-  /** @deprecated Provider endpoints are not resolved-IP gated; the hook is no longer consulted. */
-  resolveAllowPrivateNetwork?: (params: {
-    baseUrl: string;
-    req: ImageGenerationRequest;
-    providerConfig?: ModelProviderConfig;
-  }) => boolean | undefined;
   useConfiguredRequest?: boolean;
   defaultTimeoutMs?: number;
   resolveCount?: (params: {

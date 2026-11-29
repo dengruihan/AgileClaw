@@ -254,7 +254,6 @@ describe("resolveCopilotProvider", () => {
     for (const model of [
       { requestProxy: { mode: "env-proxy" } },
       { requestTls: { ca: "ca-pem" } },
-      { requestAllowPrivateNetwork: false },
     ]) {
       expect(() =>
         resolveCopilotProvider({

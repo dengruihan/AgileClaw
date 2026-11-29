@@ -14,7 +14,6 @@ import { createDebugProxyCaptureReaderAsync } from "../proxy-capture/store-reado
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { closeOpenClawStateDatabaseAsync } from "../state/openclaw-state-db-cache.js";
-import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
 
 const model: Model<"openai-responses"> = {
   id: "gpt-5",
@@ -216,7 +215,6 @@ describe("managed provider response capture", () => {
       } finally {
         await finalizeDebugProxyCaptureAsync();
         await lease.release();
-        await closeProviderTransportDispatcherPool();
         await closeOpenClawStateDatabaseAsync();
         vi.unstubAllEnvs();
         await fs.rm(root, { recursive: true, force: true });

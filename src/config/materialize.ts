@@ -24,6 +24,26 @@ export function asRuntimeConfig(config: OpenClawConfig): RuntimeConfig {
   return config as RuntimeConfig;
 }
 
+/**
+ * Drop retired provider request keys from runtime config.
+ *
+ * `models.providers.*.request.allowPrivateNetwork` is accepted in authored config so
+ * pre-cutover files keep booting, but no runtime owner reads it; Doctor removes it from the
+ * authored file. Runtime config therefore carries the canonical shape only.
+ */
+function stripRetiredProviderRequestKeys(config: OpenClawConfig): void {
+  const providers = config.models?.providers;
+  if (!providers) {
+    return;
+  }
+  for (const provider of Object.values(providers)) {
+    const request = provider?.request;
+    if (request && Object.hasOwn(request, "allowPrivateNetwork")) {
+      delete request.allowPrivateNetwork;
+    }
+  }
+}
+
 export function materializeRuntimeConfig(
   config: OpenClawConfig,
   options: {
@@ -43,6 +63,7 @@ export function materializeRuntimeConfig(
     loadManifestRegistry: options.loadManifestRegistry,
   });
   next = normalizeTalkConfig(next);
+  stripRetiredProviderRequestKeys(next);
   normalizeConfigPaths(next, options);
   normalizeExecSafeBinProfilesInConfig(next);
   return asRuntimeConfig(next);

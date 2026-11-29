@@ -682,29 +682,26 @@ export async function runComfyWorkflow(params: {
   }
 
   const explicitAllowPrivateNetwork = asBoolean(capabilityConfig.allowPrivateNetwork) === true;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveProviderHttpRequestConfig({
-      baseUrl: normalizeOptionalString(capabilityConfig.baseUrl),
-      defaultBaseUrl:
-        mode === "cloud" ? DEFAULT_COMFY_CLOUD_BASE_URL : DEFAULT_COMFY_LOCAL_BASE_URL,
-      allowPrivateNetwork: mode === "local" || explicitAllowPrivateNetwork,
-      headers: await resolveComfyHeadersConfig(capabilityConfig.headers, params.cfg, configPath),
-      defaultHeaders:
-        mode === "cloud"
-          ? {
-              "X-API-Key": apiKey ?? "",
-              "Content-Type": "application/json",
-            }
-          : {
-              "Content-Type": "application/json",
-            },
-      provider: "comfy",
-      capability: params.capability === "music" ? "audio" : params.capability,
-      transport: "http",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+    baseUrl: normalizeOptionalString(capabilityConfig.baseUrl),
+    defaultBaseUrl: mode === "cloud" ? DEFAULT_COMFY_CLOUD_BASE_URL : DEFAULT_COMFY_LOCAL_BASE_URL,
+    headers: await resolveComfyHeadersConfig(capabilityConfig.headers, params.cfg, configPath),
+    defaultHeaders:
+      mode === "cloud"
+        ? {
+            "X-API-Key": apiKey ?? "",
+            "Content-Type": "application/json",
+          }
+        : {
+            "Content-Type": "application/json",
+          },
+    provider: "comfy",
+    capability: params.capability === "music" ? "audio" : params.capability,
+    transport: "http",
+  });
   const networkPolicy = resolveComfyNetworkPolicy({
     baseUrl,
-    allowPrivateNetwork,
+    allowPrivateNetwork: mode === "local" || explicitAllowPrivateNetwork,
     explicitAllowPrivateNetwork,
     mode,
   });

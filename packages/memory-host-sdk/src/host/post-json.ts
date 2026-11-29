@@ -1,14 +1,13 @@
-import { createProviderHttpError, type SsrFPolicy } from "./openclaw-runtime-network.js";
+import { createProviderHttpError } from "./openclaw-runtime-network.js";
 import { withRemoteHttpResponse } from "./remote-http.js";
 import { readResponseJsonWithLimit } from "./response-snippet.js";
 
-// Shared JSON POST helper for guarded remote memory provider calls.
+// Shared JSON POST helper for remote memory provider calls.
 
 /** POST JSON, parse bounded response JSON, and preserve provider error metadata. */
 export async function postJson<T>(params: {
   url: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
   body: unknown;
@@ -18,7 +17,6 @@ export async function postJson<T>(params: {
 }): Promise<T> {
   return await withRemoteHttpResponse({
     url: params.url,
-    ssrfPolicy: params.ssrfPolicy,
     fetchImpl: params.fetchImpl,
     signal: params.signal,
     init: {

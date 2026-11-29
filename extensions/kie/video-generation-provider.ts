@@ -185,7 +185,6 @@ export function buildKieVideoGenerationProvider(): VideoGenerationProvider {
           headers: policy.headers,
           timeoutMs: timeoutMs(),
           fetchFn: fetch,
-          allowPrivateNetwork: policy.allowPrivateNetwork,
           dispatcherPolicy: policy.dispatcherPolicy,
         });
         try {
@@ -240,7 +239,6 @@ export function buildKieVideoGenerationProvider(): VideoGenerationProvider {
         deadline,
         defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
         fetchFn: fetch,
-        allowPrivateNetwork: http.allowPrivateNetwork,
         dispatcherPolicy: http.dispatcherPolicy,
         maxAttempts: Math.ceil((req.timeoutMs ?? DEFAULT_TIMEOUT_MS) / POLL_INTERVAL_MS),
         pollIntervalMs: POLL_INTERVAL_MS,

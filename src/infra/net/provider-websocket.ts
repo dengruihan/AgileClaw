@@ -15,16 +15,12 @@ import type { PinnedDispatcherPolicy } from "./ssrf.js";
 const DEFAULT_PROVIDER_WEBSOCKET_MAX_PAYLOAD_BYTES = 16 * 1024 * 1024;
 
 type OpenProviderWebSocketParams = {
-  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
-  allowPrivateNetwork?: boolean;
   baseUrl: string;
   dispatcherPolicy?: PinnedDispatcherPolicy;
   headers?: HeadersInit;
   maxPayloadBytes?: number;
   signal?: AbortSignal;
   timeoutMs: number;
-  /** @deprecated Provider endpoints are not resolved-IP gated; the value is ignored. */
-  trustConfiguredBaseUrlOrigin?: boolean;
   url: string;
 };
 

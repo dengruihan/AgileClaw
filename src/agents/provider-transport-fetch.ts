@@ -588,7 +588,6 @@ export function buildModelFetch(
     const responseMessage =
       `[model-fetch] response provider=${model.provider} api=${model.api} model=${model.id} ` +
       `status=${response.status} elapsedMs=${elapsedMs} ` +
-      `dispatcher=${result.dispatcherReused ? "reused" : "new"} ` +
       `contentType=${response.headers.get("content-type") ?? ""}`;
     if (!response.ok || elapsedMs >= SLOW_MODEL_FETCH_MS) {
       log.info(responseMessage);

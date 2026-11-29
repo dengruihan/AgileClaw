@@ -168,26 +168,24 @@ export function buildZaiVideoGenerationProvider(): VideoGenerationProvider {
         defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
       });
       const providerConfig = req.cfg.models?.providers?.zai;
-      const { baseUrl, headers, allowPrivateNetwork, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: resolveVideoBaseUrl(providerConfig?.baseUrl),
-          defaultBaseUrl: resolveZaiBaseUrl(),
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-            "Content-Type": "application/json",
-          },
-          provider: "zai",
-          capability: "video",
-          transport: "http",
-          request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: resolveVideoBaseUrl(providerConfig?.baseUrl),
+        defaultBaseUrl: resolveZaiBaseUrl(),
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        provider: "zai",
+        capability: "video",
+        transport: "http",
+        request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
+      });
       const { response, release } = await postJsonRequest({
         url: `${baseUrl}/videos/generations`,
         headers,
         body,
         timeoutMs: timeoutMs(),
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
       let taskId: string;
@@ -213,7 +211,6 @@ export function buildZaiVideoGenerationProvider(): VideoGenerationProvider {
         deadline,
         defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
         fetchFn: fetch,
-        allowPrivateNetwork,
         dispatcherPolicy,
         maxAttempts: 120,
         pollIntervalMs: POLL_INTERVAL_MS,

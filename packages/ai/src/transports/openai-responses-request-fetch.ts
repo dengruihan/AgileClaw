@@ -1,5 +1,5 @@
 import type { Model } from "@openclaw/llm-core";
-import { buildGuardedModelFetch } from "./host-policy.js";
+import { buildModelFetch } from "./host-policy.js";
 import { createBoundedOpenAIResponsesCompactionFetch } from "./openai-responses-compaction-window.js";
 import type { ResponsesRequestLifecycle } from "./openai-responses-request-lifecycle.js";
 
@@ -32,12 +32,12 @@ export function createResponsesRequestFetch(
     );
   }
   let fetchOverride = options.compact
-    ? createBoundedOpenAIResponsesCompactionFetch(buildGuardedModelFetch(model))
+    ? createBoundedOpenAIResponsesCompactionFetch(buildModelFetch(model))
     : options.stream
-      ? withDefaultResponsesStreamEncoding(buildGuardedModelFetch(model))
+      ? withDefaultResponsesStreamEncoding(buildModelFetch(model))
       : undefined;
   if (lifecycle) {
-    const dispatchFetch = fetchOverride ?? buildGuardedModelFetch(model);
+    const dispatchFetch = fetchOverride ?? buildModelFetch(model);
     fetchOverride = async (input, init) => {
       const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined);
       await lifecycle.beforeDispatch(signal ?? undefined);

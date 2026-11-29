@@ -46,7 +46,6 @@ const listRegisteredAgentHarnessesMock = vi.hoisted(() => vi.fn((): unknown[] =>
 const disposeRegisteredAgentHarnessesMock = vi.hoisted(() => vi.fn(async () => {}));
 const hasProviderTransportDispatcherPoolMock = vi.hoisted(() => vi.fn(() => false));
 const stopManagedProviderLocalServicesMock = vi.hoisted(() => vi.fn());
-const closeProviderTransportDispatcherPoolMock = vi.hoisted(() => vi.fn(async () => {}));
 const getActiveMcpLoopbackRuntimeMock = vi.hoisted(() =>
   vi.fn<() => { port: number } | undefined>(() => undefined),
 );
@@ -304,10 +303,6 @@ vi.mock("../agents/provider-local-service.js", () => {
   return { stopManagedProviderLocalServices: stopManagedProviderLocalServicesMock };
 });
 
-vi.mock("../agents/provider-transport-dispatcher-pool.js", () => {
-  return { closeProviderTransportDispatcherPool: closeProviderTransportDispatcherPoolMock };
-});
-
 vi.mock("../gateway/mcp-http.loopback-runtime.js", () => ({
   getActiveMcpLoopbackRuntime: getActiveMcpLoopbackRuntimeMock,
 }));
@@ -461,7 +456,6 @@ export {
   disposeRegisteredAgentHarnessesMock,
   hasProviderTransportDispatcherPoolMock,
   stopManagedProviderLocalServicesMock,
-  closeProviderTransportDispatcherPoolMock,
   getActiveMcpLoopbackRuntimeMock,
   closeMcpLoopbackServerMock,
   outputRootHelpMock,

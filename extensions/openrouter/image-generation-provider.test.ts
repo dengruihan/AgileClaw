@@ -115,7 +115,6 @@ describe("openrouter image generation provider", () => {
       resolution: "2K",
       count: 2,
       timeoutMs: 12_345,
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
       cfg: customOpenRouterConfig(),
     });
 
@@ -130,7 +129,6 @@ describe("openrouter image generation provider", () => {
     expect(requireOpenRouterConfigRequest()).toEqual({
       baseUrl: "https://custom.openrouter.test/api/v1",
       defaultBaseUrl: "https://openrouter.ai/api/v1",
-      allowPrivateNetwork: false,
       defaultHeaders: {
         Authorization: "Bearer openrouter-key",
       },
@@ -165,8 +163,6 @@ describe("openrouter image generation provider", () => {
       },
       timeoutMs: 12_345,
       fetchFn: fetch,
-      allowPrivateNetwork: false,
-      ssrfPolicy: { allowRfc2544BenchmarkRange: true },
       dispatcherPolicy: undefined,
     });
     const image = requireGeneratedImage(result, 0);
@@ -175,9 +171,8 @@ describe("openrouter image generation provider", () => {
     expect(release).toHaveBeenCalledOnce();
   });
 
-  it("applies configured image request transport without weakening private-network policy", async () => {
+  it("applies configured image request transport policy", async () => {
     const requestPolicy = {
-      allowPrivateNetwork: true,
       headers: { "X-OpenRouter-Trace": "image-trace" },
       auth: { mode: "authorization-bearer" as const, token: "override-image-token" },
       proxy: { mode: "explicit-proxy" as const, url: "http://proxy.example.test:8443" },
@@ -197,8 +192,6 @@ describe("openrouter image generation provider", () => {
       }
       return {
         baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-        allowPrivateNetwork:
-          (params.allowPrivateNetwork ?? params.request?.allowPrivateNetwork) === true,
         headers,
         dispatcherPolicy,
       };
@@ -238,7 +231,6 @@ describe("openrouter image generation provider", () => {
       baseUrl: "https://custom.openrouter.test/api/v1",
       provider: "openrouter",
       capability: "image",
-      allowPrivateNetwork: false,
       request: requestPolicy,
     });
     const request = requireOpenRouterPostRequest();
@@ -247,7 +239,6 @@ describe("openrouter image generation provider", () => {
     expect(headers.get("x-openrouter-trace")).toBe("image-trace");
     expect(request).toMatchObject({
       url: "https://custom.openrouter.test/api/v1/chat/completions",
-      allowPrivateNetwork: false,
       dispatcherPolicy,
     });
     expect(requireGeneratedImage(result, 0).buffer.toString()).toBe("png");

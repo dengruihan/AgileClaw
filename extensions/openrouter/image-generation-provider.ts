@@ -277,7 +277,7 @@ export function buildOpenRouterImageGenerationProvider(): ImageGenerationProvide
       },
     },
     async generateImage(req) {
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
+      const { baseUrl, headers, dispatcherPolicy } =
         await resolveOpenRouterGenerationRequestContext({
           cfg: req.cfg,
           agentDir: req.agentDir,
@@ -310,7 +310,6 @@ export function buildOpenRouterImageGenerationProvider(): ImageGenerationProvide
                 },
             timeoutMs: req.timeoutMs ?? DEFAULT_TIMEOUT_MS,
             fetchFn: fetch,
-            allowPrivateNetwork,
             ssrfPolicy: req.ssrfPolicy,
             dispatcherPolicy,
           });

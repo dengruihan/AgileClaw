@@ -253,21 +253,20 @@ function buildMinimaxMusicProvider(providerId: string): MusicGenerationProvider 
         timeoutMs: operationTimeoutMs,
         label: "MiniMax music generation",
       });
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: resolveMinimaxMediaBaseUrl(req.cfg, providerId),
-          defaultBaseUrl: DEFAULT_MINIMAX_MEDIA_BASE_URL,
-          defaultHeaders: {
-            Authorization: `Bearer ${auth.apiKey}`,
-          },
-          provider: providerId,
-          capability: "audio",
-          transport: "http",
-          request: sanitizeConfiguredModelProviderRequest(
-            req.cfg.models?.providers?.[providerId]?.request,
-          ),
-        });
-      const requestPolicy: MinimaxRequestPolicy = { allowPrivateNetwork, dispatcherPolicy };
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: resolveMinimaxMediaBaseUrl(req.cfg, providerId),
+        defaultBaseUrl: DEFAULT_MINIMAX_MEDIA_BASE_URL,
+        defaultHeaders: {
+          Authorization: `Bearer ${auth.apiKey}`,
+        },
+        provider: providerId,
+        capability: "audio",
+        transport: "http",
+        request: sanitizeConfiguredModelProviderRequest(
+          req.cfg.models?.providers?.[providerId]?.request,
+        ),
+      });
+      const requestPolicy: MinimaxRequestPolicy = { dispatcherPolicy };
       const jsonHeaders = new Headers(headers);
       jsonHeaders.set("Content-Type", "application/json");
 
@@ -301,7 +300,6 @@ function buildMinimaxMusicProvider(providerId: string): MusicGenerationProvider 
         }),
         fetchFn,
         pinDns: false,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
 

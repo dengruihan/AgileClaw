@@ -99,7 +99,6 @@ export async function createAlibabaEmbeddingProvider(
     const payload = await postJsonWithRetry<DashScopeEmbeddingPayload>({
       url,
       headers: client.headers,
-      ssrfPolicy: client.ssrfPolicy,
       fetchImpl: client.fetchImpl,
       errorPrefix,
       body: {

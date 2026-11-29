@@ -62,7 +62,8 @@ it("strips the retired provider private-network opt-in from provider requests", 
       },
     },
   };
-  expect(validateConfigObjectRaw(raw).ok).toBe(false);
+  // Accepted for upgrade compatibility; Doctor still cleans the authored file.
+  expect(validateConfigObjectRaw(raw).ok).toBe(true);
 
   const changes: string[] = [];
   migration("models.providers.*.request.allowPrivateNetwork-retired").apply(raw, changes);

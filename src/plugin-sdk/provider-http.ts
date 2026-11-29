@@ -51,6 +51,7 @@ export {
   sanitizeConfiguredModelProviderRequest,
   waitProviderOperationPollInterval,
 } from "../media-understanding/shared.js";
+export { fetchProviderEndpoint } from "../infra/net/fetch-guard.js";
 export { openProviderWebSocket } from "../infra/net/provider-websocket.js";
 export type {
   ProviderOperationDeadline,

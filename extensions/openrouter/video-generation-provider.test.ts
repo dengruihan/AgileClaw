@@ -28,7 +28,6 @@ const {
   resolveProviderHttpRequestConfigMock: vi.fn((params: Record<string, unknown>) => {
     const request = params.request as
       | {
-          allowPrivateNetwork?: boolean;
           auth?:
             | { mode: "provider-default" }
             | { mode: "authorization-bearer"; token: string }
@@ -53,7 +52,6 @@ const {
     }
     return {
       baseUrl: params.baseUrl ?? params.defaultBaseUrl ?? "https://openrouter.ai/api/v1",
-      allowPrivateNetwork: request?.allowPrivateNetwork === true,
       headers,
       dispatcherPolicy: undefined,
       requestConfig: {},
@@ -208,13 +206,6 @@ function expectOpenRouterFetchCall(index: number, url: string, auditContext: str
   );
 }
 
-function requireFetchGuardOptions(index: number): Record<string, unknown> {
-  return requireRecord(
-    requireMockCallArg(fetchWithTimeoutGuardedMock.mock.calls, index, 4, "fetch guard options"),
-    "OpenRouter fetch guard options",
-  );
-}
-
 function requirePostJsonParams(index = 0): Record<string, unknown> {
   const call = postJsonRequestMock.mock.calls[index] as unknown[] | undefined;
   if (!call) {
@@ -277,7 +268,6 @@ describe("openrouter video generation provider", () => {
 
   it("maps OpenRouter video model discovery into unified catalog rows", async () => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-OpenRouter-Catalog": "enabled" },
     };
     fetchWithTimeoutGuardedMock.mockResolvedValueOnce(
@@ -339,7 +329,6 @@ describe("openrouter video generation provider", () => {
     );
     expect(requireFetchCallHeaders(0).get("authorization")).toBe("Bearer resolved-openrouter-key");
     expect(requireFetchCallHeaders(0).get("x-openrouter-catalog")).toBe("enabled");
-    expect(requireFetchGuardOptions(0).ssrfPolicy).toEqual({ allowPrivateNetwork: true });
     expectUnifiedModelCatalogEntries(rows, {
       provider: "openrouter",
       kind: "video_generation",
@@ -455,10 +444,7 @@ describe("openrouter video generation provider", () => {
         }),
       );
 
-    const buildCatalogContext = (request: {
-      allowPrivateNetwork?: boolean;
-      headers?: Record<string, string>;
-    }) =>
+    const buildCatalogContext = (request: { headers?: Record<string, string> }) =>
       catalogContext(
         {
           models: {
@@ -476,13 +462,11 @@ describe("openrouter video generation provider", () => {
 
     const firstRows = await listOpenRouterVideoModelCatalog(
       buildCatalogContext({
-        allowPrivateNetwork: true,
         headers: { "X-OpenRouter-Policy": "first" },
       }),
     );
     const secondRows = await listOpenRouterVideoModelCatalog(
       buildCatalogContext({
-        allowPrivateNetwork: false,
         headers: { "X-OpenRouter-Policy": "second" },
       }),
     );
@@ -490,8 +474,6 @@ describe("openrouter video generation provider", () => {
     expect(fetchWithTimeoutGuardedMock).toHaveBeenCalledTimes(2);
     expect(requireFetchCallHeaders(0).get("x-openrouter-policy")).toBe("first");
     expect(requireFetchCallHeaders(1).get("x-openrouter-policy")).toBe("second");
-    expect(requireFetchGuardOptions(0).ssrfPolicy).toEqual({ allowPrivateNetwork: true });
-    expect(requireFetchGuardOptions(1).ssrfPolicy).toBeUndefined();
     expect(firstRows?.[0]?.model).toBe("google/veo-3.1-fast");
     expect(secondRows?.[0]?.model).toBe("google/veo-3.1-quality");
   });
@@ -542,7 +524,6 @@ describe("openrouter video generation provider", () => {
     { name: "an empty request", model: "", found: false },
   ])("resolves live capabilities for $name", async ({ model, found }) => {
     const requestOverrides = {
-      allowPrivateNetwork: true,
       headers: { "X-OpenRouter-Capabilities": "enabled" },
     };
     fetchWithTimeoutGuardedMock.mockResolvedValueOnce(
@@ -608,7 +589,6 @@ describe("openrouter video generation provider", () => {
       },
     );
     expect(requireFetchCallHeaders(0).get("x-openrouter-capabilities")).toBe("enabled");
-    expect(requireFetchGuardOptions(0).ssrfPolicy).toEqual({ allowPrivateNetwork: true });
     expect(requireMockCallArg(fetchWithTimeoutGuardedMock.mock.calls, 0, 2, "fetch")).toBe(12_345);
     expect(requireMockCallArg(fetchWithTimeoutGuardedMock.mock.calls, 0, 3, "fetch")).toBeTypeOf(
       "function",
@@ -746,7 +726,6 @@ describe("openrouter video generation provider", () => {
         provider: "openrouter",
         capability: "video",
         baseUrl: "https://custom.openrouter.test/api/v1",
-        allowPrivateNetwork: false,
         request: requestOverrides,
       },
     );

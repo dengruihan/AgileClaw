@@ -12,8 +12,7 @@ describe("downloadVydraAsset", () => {
   let server: http.Server | undefined;
   const dripTimers = new Set<ReturnType<typeof setTimeout>>();
 
-  const requestPolicyFor = (url: string, allowPrivateNetwork = false) => ({
-    allowPrivateNetwork,
+  const requestPolicyFor = (url: string) => ({
     headers: new Headers(),
     headerOrigin: new URL(url).origin,
   });

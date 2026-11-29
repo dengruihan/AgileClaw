@@ -467,7 +467,6 @@ function createConfig(params: {
           models: provider.config.models.map((model) =>
             Object.assign({}, model, { input: Array.from(model.input) }),
           ),
-          request: { allowPrivateNetwork: true },
         },
       },
     },

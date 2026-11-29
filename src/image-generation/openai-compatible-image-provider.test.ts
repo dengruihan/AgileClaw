@@ -34,8 +34,6 @@ const {
         : undefined;
     return {
       baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-      allowPrivateNetwork: false,
-      trustConfiguredBaseUrlOrigin: false,
       headers: new Headers(params.defaultHeaders as HeadersInit | undefined),
       dispatcherPolicy: request ? { request } : undefined,
     };

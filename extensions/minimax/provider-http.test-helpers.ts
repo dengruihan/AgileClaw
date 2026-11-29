@@ -15,7 +15,6 @@ type ExecuteProviderOperationWithRetryParams = Parameters<
 
 type ResolveProviderHttpRequestConfigResult = {
   baseUrl: string;
-  allowPrivateNetwork: boolean;
   headers: Headers;
   dispatcherPolicy: undefined;
 };
@@ -42,19 +41,13 @@ const minimaxProviderHttpMocks = vi.hoisted(() => ({
   fetchWithTimeoutGuardedMock: vi.fn(),
   assertOkOrThrowHttpErrorMock: vi.fn(async (_response: Response, _label: string) => {}),
   resolveProviderHttpRequestConfigMock: vi.fn((params: ResolveProviderHttpRequestConfigParams) => {
-    const request = params.request as
-      | {
-          allowPrivateNetwork?: boolean;
-          headers?: Record<string, string>;
-        }
-      | undefined;
+    const request = params.request as { headers?: Record<string, string> } | undefined;
     const headers = new Headers(params.defaultHeaders);
     for (const [key, value] of Object.entries(request?.headers ?? {})) {
       headers.set(key, value);
     }
     return {
       baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-      allowPrivateNetwork: request?.allowPrivateNetwork === true,
       headers,
       dispatcherPolicy: undefined,
     };
@@ -179,14 +172,6 @@ export function expectMinimaxGuardedFetchCall(index: number, url: string) {
     init: init as RequestInit,
     options: options as Record<string, unknown> | undefined,
   };
-}
-
-export function expectAllowPrivateNetworkPolicy(
-  options: Record<string, unknown> | undefined,
-): void {
-  expect(options).toEqual({
-    ssrfPolicy: { allowPrivateNetwork: true },
-  });
 }
 
 export function getMinimaxProviderHttpMocks(): MinimaxProviderHttpMocks {

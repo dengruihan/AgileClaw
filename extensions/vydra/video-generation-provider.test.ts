@@ -76,7 +76,6 @@ describe("vydra video-generation provider", () => {
               baseUrl: "https://198.18.0.10/api/v1",
               models: [],
               request: {
-                allowPrivateNetwork: true,
                 headers: { "X-Vydra-Policy": "video-policy" },
                 proxy: { mode: "env-proxy" },
               },
@@ -102,11 +101,9 @@ describe("vydra video-generation provider", () => {
       status: "completed",
     });
     const submitRequest = postJsonRequestSpy.mock.calls[0]?.[0];
-    expect(submitRequest?.allowPrivateNetwork).toBe(true);
     expect(submitRequest?.dispatcherPolicy).toMatchObject({ mode: "env-proxy" });
     expect(submitRequest?.headers.get("x-vydra-policy")).toBe("video-policy");
     const pollRequest = pollProviderOperationJsonSpy.mock.calls[0]?.[0];
-    expect(pollRequest?.allowPrivateNetwork).toBe(true);
     expect(pollRequest?.dispatcherPolicy).toBe(submitRequest?.dispatcherPolicy);
     const pollHeaders = new Headers(
       typeof pollRequest?.headers === "function" ? pollRequest.headers() : pollRequest?.headers,
@@ -116,9 +113,7 @@ describe("vydra video-generation provider", () => {
       ([url]) => url === "https://198.18.0.10/generated/policy.mp4",
     );
     expect(downloadRequest?.[4]).toMatchObject({
-      ssrfPolicy: { allowPrivateNetwork: true },
       dispatcherPolicy: submitRequest?.dispatcherPolicy,
-      auditContext: "vydra-media-download",
     });
     for (const index of [0, 1, 2]) {
       const headers = new Headers((fetchCall(fetchMock, index)[1] as RequestInit).headers);

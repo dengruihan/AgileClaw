@@ -113,7 +113,6 @@ function resetOpenRouterMusicMocks() {
   resolveApiKeyForProviderMock.mockResolvedValue({ apiKey: "openrouter-key" });
   resolveProviderHttpRequestConfigMock.mockImplementation((params) => ({
     baseUrl: params.baseUrl ?? params.defaultBaseUrl,
-    allowPrivateNetwork: false,
     headers: new Headers(params.defaultHeaders as HeadersInit | undefined),
     dispatcherPolicy: undefined,
   }));
@@ -373,9 +372,8 @@ describe("openrouter music generation provider", () => {
     );
   });
 
-  it("applies configured OpenRouter request policy without allowing private networks", async () => {
+  it("applies configured OpenRouter request policy", async () => {
     const requestPolicy = {
-      allowPrivateNetwork: true,
       headers: { "X-OpenRouter-Trace": "trace-1" },
       proxy: { mode: "env-proxy" as const },
     };
@@ -406,7 +404,6 @@ describe("openrouter music generation provider", () => {
       expect.objectContaining({
         provider: "openrouter",
         capability: "audio",
-        allowPrivateNetwork: false,
         request: requestPolicy,
       }),
     );

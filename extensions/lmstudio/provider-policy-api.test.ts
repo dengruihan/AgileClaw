@@ -29,7 +29,6 @@ describe("lmstudio lightweight provider policy", () => {
     });
     const unchangedModel = createModel({ codeMode: "capable" });
     const request = {
-      allowPrivateNetwork: false,
       headers: { "X-Synthetic-Request": "synthetic" },
     };
     const headers = { "X-Synthetic-Provider": "synthetic" };

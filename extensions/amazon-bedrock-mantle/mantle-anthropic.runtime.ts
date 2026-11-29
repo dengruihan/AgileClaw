@@ -17,7 +17,7 @@ import {
   resolveClaudeSonnet5ModelIdentity,
 } from "openclaw/plugin-sdk/provider-model-shared";
 import {
-  buildGuardedModelFetch,
+  buildModelFetch,
   copyProviderAcceptanceObserver,
 } from "openclaw/plugin-sdk/provider-transport-runtime";
 
@@ -136,7 +136,7 @@ export function createMantleAnthropicStreamFn(deps?: {
         ...model.headers,
         ...options?.headers,
       },
-      fetch: buildGuardedModelFetch(model),
+      fetch: buildModelFetch(model),
     });
     const base = buildMantleAnthropicBaseOptions(model, options, apiKey);
     const reasoning = resolveMantleReasoning(model, options);

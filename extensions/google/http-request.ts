@@ -9,10 +9,6 @@ import {
   normalizeGoogleGenerativeAiBaseUrl,
 } from "./provider-policy.js";
 
-type GoogleGenerativeAiRequestOverrides = ProviderRequestTransportOverrides & {
-  allowPrivateNetwork?: boolean;
-};
-
 function resolveTrustedGoogleGenerativeAiBaseUrl(baseUrl?: string): string {
   const normalized = normalizeGoogleGenerativeAiBaseUrl(baseUrl) ?? DEFAULT_GOOGLE_API_BASE_URL;
   const url = URL.parse(normalized);
@@ -36,7 +32,7 @@ export function resolveGoogleGenerativeAiHttpRequestConfig(params: {
   apiKey: string;
   baseUrl?: string;
   headers?: Record<string, string>;
-  request?: GoogleGenerativeAiRequestOverrides;
+  request?: ProviderRequestTransportOverrides;
   capability: "image" | "audio" | "video";
   transport: "http" | "media-understanding";
 }) {
@@ -44,7 +40,6 @@ export function resolveGoogleGenerativeAiHttpRequestConfig(params: {
   return resolveProviderHttpRequestConfig({
     baseUrl,
     defaultBaseUrl: DEFAULT_GOOGLE_API_BASE_URL,
-    allowPrivateNetwork: params.request?.allowPrivateNetwork,
     headers: params.headers,
     request: params.request,
     defaultHeaders: {

@@ -16,7 +16,6 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "openclaw/plugin-sdk/provider-onboard";
-import { isPrivateNetworkOptInEnabled } from "openclaw/plugin-sdk/ssrf-policy";
 import { filterStringRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { truncateUtf16Safe } from "openclaw/plugin-sdk/text-utility-runtime";
 import {
@@ -56,7 +55,6 @@ const OPENAI_LEGACY_IMAGE_SIZES = ["1024x1024", "1536x1024", "1024x1536"] as con
 const OPENAI_MAX_INPUT_IMAGES = 5;
 const OPENAI_MAX_IMAGE_RESULTS = 4;
 const LOG_VALUE_MAX_CHARS = 256;
-const MOCK_OPENAI_PROVIDER_ID = "mock-openai";
 const OPENAI_OUTPUT_FORMATS = ["png", "jpeg", "webp"] as const;
 const OPENAI_BACKGROUNDS = ["transparent", "opaque", "auto"] as const;
 const OPENAI_QUALITIES = ["low", "medium", "high", "auto"] as const;
@@ -278,24 +276,6 @@ function resolveOpenAIImageRequestSize(
       normalizedSize: size,
     },
   };
-}
-
-function shouldAllowPrivateImageEndpoint(req: {
-  provider: string;
-  model: string;
-  cfg: OpenClawConfig | undefined;
-}) {
-  if (req.provider === MOCK_OPENAI_PROVIDER_ID) {
-    return true;
-  }
-  if (isPrivateNetworkOptInEnabled(req.cfg?.browser?.ssrfPolicy)) {
-    return true;
-  }
-  const baseUrl = resolveConfiguredOpenAIImageBaseUrl(req.cfg, req.model);
-  if (!baseUrl.startsWith("http://127.0.0.1:") && !baseUrl.startsWith("http://localhost:")) {
-    return false;
-  }
-  return process.env.OPENCLAW_QA_ALLOW_LOCAL_IMAGE_PROVIDER === "1";
 }
 
 type OpenAIImageModelAuth = Pick<
@@ -534,20 +514,19 @@ async function generateOpenAICodexImage(params: {
   const openAIProviderConfig = req.cfg?.models?.providers?.openai;
   const codexProviderConfig =
     openAIProviderConfig?.api === "openai-chatgpt-responses" ? openAIProviderConfig : undefined;
-  const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-    resolveProviderHttpRequestConfig({
-      baseUrl: canonicalizeCodexResponsesBaseUrl(codexProviderConfig?.baseUrl),
-      defaultBaseUrl: DEFAULT_OPENAI_CODEX_IMAGE_BASE_URL,
-      defaultHeaders: {
-        Authorization: `Bearer ${apiKey}`,
-        Accept: "text/event-stream",
-      },
-      request: sanitizeConfiguredModelProviderRequest(codexProviderConfig?.request),
-      provider: "openai",
-      api: "openai-chatgpt-responses",
-      capability: "image",
-      transport: "http",
-    });
+  const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+    baseUrl: canonicalizeCodexResponsesBaseUrl(codexProviderConfig?.baseUrl),
+    defaultBaseUrl: DEFAULT_OPENAI_CODEX_IMAGE_BASE_URL,
+    defaultHeaders: {
+      Authorization: `Bearer ${apiKey}`,
+      Accept: "text/event-stream",
+    },
+    request: sanitizeConfiguredModelProviderRequest(codexProviderConfig?.request),
+    provider: "openai",
+    api: "openai-chatgpt-responses",
+    capability: "image",
+    transport: "http",
+  });
 
   const model = resolveOpenAIImageRequestModel(req, {
     allowTransparentDefaultReroute: true,
@@ -599,7 +578,6 @@ async function generateOpenAICodexImage(params: {
       },
       timeoutMs,
       fetchFn: fetch,
-      allowPrivateNetwork,
       ssrfPolicy: req.ssrfPolicy,
       dispatcherPolicy,
     });
@@ -811,21 +789,19 @@ export function buildOpenAIImageGenerationProvider(
       const isAzure = isAzureOpenAIBaseUrl(rawBaseUrl);
       const openAIProviderConfig = req.cfg?.models?.providers?.openai;
 
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: rawBaseUrl,
-          defaultBaseUrl: DEFAULT_OPENAI_IMAGE_BASE_URL,
-          allowPrivateNetwork: shouldAllowPrivateImageEndpoint(req),
-          headers: filterStringRecord(openAIProviderConfig?.headers),
-          request: sanitizeConfiguredModelProviderRequest(openAIProviderConfig?.request),
-          api: openAIProviderConfig?.api,
-          defaultHeaders: isAzure
-            ? { "api-key": imageAuth.apiKey }
-            : { Authorization: `Bearer ${imageAuth.apiKey}` },
-          provider: "openai",
-          capability: "image",
-          transport: "http",
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: rawBaseUrl,
+        defaultBaseUrl: DEFAULT_OPENAI_IMAGE_BASE_URL,
+        headers: filterStringRecord(openAIProviderConfig?.headers),
+        request: sanitizeConfiguredModelProviderRequest(openAIProviderConfig?.request),
+        api: openAIProviderConfig?.api,
+        defaultHeaders: isAzure
+          ? { "api-key": imageAuth.apiKey }
+          : { Authorization: `Bearer ${imageAuth.apiKey}` },
+        provider: "openai",
+        capability: "image",
+        transport: "http",
+      });
 
       const model = resolveOpenAIImageRequestModel(req, {
         allowTransparentDefaultReroute: publicOpenAIBaseUrl,
@@ -861,7 +837,6 @@ export function buildOpenAIImageGenerationProvider(
         headers: new Headers(headers),
         timeoutMs,
         fetchFn: fetch,
-        allowPrivateNetwork,
         ssrfPolicy: req.ssrfPolicy,
         dispatcherPolicy,
       };

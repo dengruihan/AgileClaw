@@ -344,7 +344,6 @@ async function runProof(outputDir: string) {
               baseUrl: `http://127.0.0.1:${mockPort}/v1`,
               apiKey: "synthetic-proof-key",
               api: "openai-responses",
-              request: { allowPrivateNetwork: true },
               models: [
                 {
                   id: "gpt-5.6-luna",

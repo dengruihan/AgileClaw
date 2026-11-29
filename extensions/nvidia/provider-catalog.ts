@@ -1,5 +1,3 @@
-import type { LookupOptions } from "node:dns";
-import { lookup as dnsLookup } from "node:dns/promises";
 import {
   getCachedLiveProviderModelRows,
   readLiveModelCatalogStringField,
@@ -9,10 +7,6 @@ import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
 } from "openclaw/plugin-sdk/provider-model-shared";
-import {
-  type LookupFn,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   asSafeIntegerInRange,
@@ -53,16 +47,6 @@ const DEPRECATED_NVIDIA_MODEL_IDS = new Set<string>(
     .map((model) => model.id),
 );
 
-const lookupNvidiaFeaturedModelHostname = (async (
-  hostname: string,
-  options?: number | LookupOptions,
-) => {
-  if (typeof options === "object" && options !== null) {
-    return await dnsLookup(hostname, { ...options, family: 4 });
-  }
-  return await dnsLookup(hostname, { family: 4 });
-}) as LookupFn;
-
 export function buildNvidiaProvider(): ModelProviderConfig {
   const provider = buildManifestModelProviderConfig({
     providerId: "nvidia",
@@ -98,7 +82,6 @@ async function loadNvidiaLiveModels(
     getCachedLiveProviderModelRows({
       providerId: "nvidia",
       endpoint: NVIDIA_MODELS_URL,
-      requireHttps: true,
       readRows: (payload) => {
         if (!isRecord(payload) || !Array.isArray(payload.data)) {
           throw new Error("NVIDIA model inventory must contain data[]");
@@ -159,13 +142,6 @@ async function loadNvidiaFeaturedModels(): Promise<ModelDefinitionConfig[]> {
     endpoint: NVIDIA_FEATURED_MODELS_URL,
     timeoutMs: FEATURED_MODEL_FETCH_TIMEOUT_MS,
     ttlMs: FEATURED_MODEL_CACHE_TTL_MS,
-    requireHttps: true,
-    policy: ssrfPolicyFromHttpBaseUrlAllowedHostname(NVIDIA_FEATURED_MODELS_URL),
-    // The featured catalog is an NVIDIA-owned CloudFront URL. Some resolvers
-    // stall for seconds on the default all-family lookup; IPv4 pinning keeps
-    // the guarded fixed-host fetch on the fast path.
-    lookupFn: lookupNvidiaFeaturedModelHostname,
-    auditContext: "nvidia-featured-model-catalog",
     shouldCacheRows: (modelRows) => parseNvidiaFeaturedModels(modelRows) !== null,
     readRows: (payload) => {
       if (!isRecord(payload) || !Array.isArray(payload["featured-models"])) {

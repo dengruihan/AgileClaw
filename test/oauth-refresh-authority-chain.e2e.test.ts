@@ -355,7 +355,6 @@ function createConfig(pluginDir: string, providerBaseUrl: string) {
           baseUrl: `${providerBaseUrl}/v1`,
           api: "openai-responses",
           auth: "oauth",
-          request: { allowPrivateNetwork: true },
           models: [
             {
               id: OWNER_MODEL_ID,

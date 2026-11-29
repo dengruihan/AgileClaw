@@ -59,7 +59,6 @@ export type CopilotModelProviderInput = {
   requestAuthMode?: string;
   requestProxy?: unknown;
   requestTls?: unknown;
-  requestAllowPrivateNetwork?: unknown;
   contextTokens?: number;
   contextWindow?: number;
   maxTokens?: number;
@@ -154,10 +153,7 @@ export function isCopilotByokUnsupportedProviderError(error: unknown): boolean {
 }
 
 export function supportsCopilotByokProviderShape(
-  model: Pick<
-    CopilotModelProviderInput,
-    "api" | "baseUrl" | "requestProxy" | "requestTls" | "requestAllowPrivateNetwork"
-  >,
+  model: Pick<CopilotModelProviderInput, "api" | "baseUrl" | "requestProxy" | "requestTls">,
 ): boolean {
   const baseUrl = normalizeOptionalString(model.baseUrl);
   if (!baseUrl || hasUnsupportedTransportPolicy(model)) {
@@ -177,16 +173,9 @@ export function supportsCopilotByokProviderShape(
 }
 
 function hasUnsupportedTransportPolicy(
-  model: Pick<
-    CopilotModelProviderInput,
-    "requestProxy" | "requestTls" | "requestAllowPrivateNetwork"
-  >,
+  model: Pick<CopilotModelProviderInput, "requestProxy" | "requestTls">,
 ): boolean {
-  return (
-    model.requestProxy !== undefined ||
-    model.requestTls !== undefined ||
-    model.requestAllowPrivateNetwork !== undefined
-  );
+  return model.requestProxy !== undefined || model.requestTls !== undefined;
 }
 
 function assertByokEndpointHostAllowed(baseUrl: string): void {

@@ -721,7 +721,6 @@ export async function createQuotaResetFixture(
                         baseUrl: `${provider.baseUrl}/quota-backup`,
                         api: "openai-responses" as const,
                         apiKey: BACKUP_API_KEY,
-                        request: { allowPrivateNetwork: true },
                         models: [
                           {
                             id: "echo",

@@ -25,8 +25,12 @@ Copilot access refreshes its catalog automatically.
 
 Doctor also removes the retired `models.providers.*.request.allowPrivateNetwork`
 opt-in. Provider endpoints are operator-configured and are no longer resolved-IP
-gated, so the key no longer changes transport behavior; existing configs keep
-loading once it is stripped.
+gated, so the key no longer changes transport behavior. The schema still accepts
+it as a retired key so a direct upgrade keeps booting without a Doctor run:
+runtime config drops it before any owner reads it, and Doctor removes it from the
+authored file. The key is scheduled for removal with the next config-invalidating
+release; until then, accepting a config with it does not gate any provider
+request.
 
 Run `openclaw doctor --fix` before starting with these retired keys. Updates apply
 the same transforms before candidate config validation, through the existing

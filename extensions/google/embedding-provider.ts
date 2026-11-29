@@ -1,6 +1,5 @@
 import type { EmbeddingInput } from "openclaw/plugin-sdk/embedding-providers";
 import {
-  buildRemoteBaseUrlPolicy,
   debugEmbeddingsLog,
   embeddingProviderOwnsDestination,
   normalizeEmbeddingModelWithPrefixes,
@@ -23,7 +22,6 @@ import {
   readProviderJsonObjectResponse,
   readProviderResponseErrorText,
 } from "openclaw/plugin-sdk/provider-http";
-import type { SsrFPolicy } from "openclaw/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
@@ -34,7 +32,6 @@ import { resolveGoogleApiClientHeaders } from "./google-api-client-header.js";
 export type GeminiEmbeddingClient = {
   baseUrl: string;
   headers: Record<string, string>;
-  ssrfPolicy?: SsrFPolicy;
   model: string;
   modelPath: string;
   apiKeys: string[];
@@ -244,7 +241,6 @@ async function fetchGeminiEmbeddingPayload(params: {
       };
       return await withRemoteHttpResponse({
         url: params.endpoint,
-        ssrfPolicy: params.client.ssrfPolicy,
         signal: params.signal,
         init: {
           method: "POST",
@@ -449,7 +445,6 @@ async function resolveGeminiEmbeddingClient(
     );
   }
 
-  const ssrfPolicy = buildRemoteBaseUrlPolicy(baseUrl);
   const headerOverrides = Object.assign(
     {},
     providerOwnsDestination ? providerConfig?.headers : undefined,
@@ -482,5 +477,5 @@ async function resolveGeminiEmbeddingClient(
     embedEndpoint: resolveEmbeddingEndpointUrl(baseUrl, `${modelPath}:embedContent`),
     batchEndpoint: resolveEmbeddingEndpointUrl(baseUrl, `${modelPath}:batchEmbedContents`),
   });
-  return { baseUrl, headers, ssrfPolicy, model, modelPath, apiKeys, outputDimensionality };
+  return { baseUrl, headers, model, modelPath, apiKeys, outputDimensionality };
 }

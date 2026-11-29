@@ -317,18 +317,17 @@ export function buildPixVerseVideoGenerationProvider(): VideoGenerationProvider 
         timeoutMs: req.timeoutMs,
         label: "PixVerse video generation",
       });
-      const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =
-        resolveProviderHttpRequestConfig({
-          baseUrl: resolvePixVerseBaseUrl(req),
-          defaultBaseUrl: DEFAULT_PIXVERSE_BASE_URL,
-          request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
-          defaultHeaders: {
-            "API-KEY": auth.apiKey,
-          },
-          provider: PIXVERSE_PROVIDER_ID,
-          capability: "video",
-          transport: "http",
-        });
+      const { baseUrl, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+        baseUrl: resolvePixVerseBaseUrl(req),
+        defaultBaseUrl: DEFAULT_PIXVERSE_BASE_URL,
+        request: sanitizeConfiguredModelProviderRequest(providerConfig?.request),
+        defaultHeaders: {
+          "API-KEY": auth.apiKey,
+        },
+        provider: PIXVERSE_PROVIDER_ID,
+        capability: "video",
+        transport: "http",
+      });
 
       const image = req.inputImages?.[0];
       let imageId: number | undefined;
@@ -342,7 +341,6 @@ export function buildPixVerseVideoGenerationProvider(): VideoGenerationProvider 
             defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
           }),
           fetchFn,
-          allowPrivateNetwork,
           dispatcherPolicy,
         });
         try {
@@ -370,7 +368,6 @@ export function buildPixVerseVideoGenerationProvider(): VideoGenerationProvider 
           defaultTimeoutMs: DEFAULT_TIMEOUT_MS,
         }),
         fetchFn,
-        allowPrivateNetwork,
         dispatcherPolicy,
       });
       try {
@@ -399,7 +396,6 @@ export function buildPixVerseVideoGenerationProvider(): VideoGenerationProvider 
           timeoutMessage: `PixVerse video generation task ${videoId} did not finish in time`,
           isComplete: (candidate) => readPixVerseStatus(readResult(candidate)) === 1,
           getFailureMessage: (candidate) => readPixVerseFailureMessage(readResult(candidate)),
-          allowPrivateNetwork,
           dispatcherPolicy,
         });
         const completed = readResult(completedEnvelope);

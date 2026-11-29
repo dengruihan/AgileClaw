@@ -80,7 +80,6 @@ it(
           providers: {
             [provider.providerId]: {
               ...provider.config,
-              request: { allowPrivateNetwork: true },
             },
           },
         },

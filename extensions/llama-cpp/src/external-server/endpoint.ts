@@ -35,15 +35,9 @@ export function normalizeLlamaServerProviderConfig(
   provider: ModelProviderConfig,
 ): ModelProviderConfig {
   const endpoint = resolveLlamaServerEndpoint(provider.baseUrl);
-  const request = provider.request ?? {};
-  const normalizedRequest =
-    typeof request.allowPrivateNetwork === "boolean"
-      ? request
-      : { ...request, allowPrivateNetwork: true };
   return {
     ...provider,
     baseUrl: endpoint.inferenceBaseUrl,
     api: "openai-completions",
-    request: normalizedRequest,
   };
 }

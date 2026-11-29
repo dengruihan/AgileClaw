@@ -13,12 +13,14 @@ export function createLocalEmbeddingProvider(..._args: unknown[]): Promise<never
   );
 }
 
+/** @deprecated Provider memory endpoints are not IP-policy gated; retained for published plugins. */
+export { ssrfPolicyFromHttpBaseUrlAllowedHostname as buildRemoteBaseUrlPolicy } from "../infra/net/ssrf.js";
+
 export {
   applyEmbeddingBatchOutputLine,
   buildBatchHeaders,
   buildCaseInsensitiveExtensionGlob,
   buildEmbeddingBatchGroupOptions,
-  buildRemoteBaseUrlPolicy,
   classifyMemoryMultimodalPath,
   createRemoteEmbeddingProvider,
   debugEmbeddingsLog,

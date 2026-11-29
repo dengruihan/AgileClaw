@@ -2,15 +2,15 @@ import { clearLiveCatalogCacheForTests } from "openclaw/plugin-sdk/provider-cata
 import { jsonResponse } from "openclaw/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
-  fetchWithSsrFGuardMock: vi.fn(),
+const { fetchProviderEndpointMock } = vi.hoisted(() => ({
+  fetchProviderEndpointMock: vi.fn(),
 }));
 
-vi.mock("openclaw/plugin-sdk/ssrf-runtime", () => ({
-  fetchWithSsrFGuard: fetchWithSsrFGuardMock,
-  ssrfPolicyFromHttpBaseUrlAllowedHostname: (baseUrl: string) => ({
-    allowedHostnames: [new URL(baseUrl).hostname],
-  }),
+vi.mock("openclaw/plugin-sdk/ssrf-runtime", async () => ({
+  ...(await vi.importActual<typeof import("openclaw/plugin-sdk/ssrf-runtime")>(
+    "openclaw/plugin-sdk/ssrf-runtime",
+  )),
+  fetchProviderEndpoint: fetchProviderEndpointMock,
 }));
 
 import {
@@ -27,7 +27,7 @@ import {
 
 function mockCatalog(payload: unknown, status = 200) {
   const release = vi.fn(async () => {});
-  fetchWithSsrFGuardMock.mockResolvedValueOnce({
+  fetchProviderEndpointMock.mockResolvedValueOnce({
     response: jsonResponse(payload, status),
     release,
     finalUrl: `${VERCEL_AI_GATEWAY_BASE_URL}/v1/models`,
@@ -37,7 +37,7 @@ function mockCatalog(payload: unknown, status = 200) {
 
 afterEach(() => {
   clearLiveCatalogCacheForTests();
-  fetchWithSsrFGuardMock.mockReset();
+  fetchProviderEndpointMock.mockReset();
 });
 
 describe("vercel ai gateway provider catalog", () => {
@@ -136,7 +136,7 @@ describe("vercel ai gateway provider catalog", () => {
     "falls back from overflowing live prices (%s) while preserving valid rates",
     async (price) => {
       const release = vi.fn(async () => {});
-      fetchWithSsrFGuardMock.mockResolvedValueOnce({
+      fetchProviderEndpointMock.mockResolvedValueOnce({
         // Keep the wire number: JSON.stringify would turn numeric Infinity into null.
         response: new Response(
           `{"data":[
@@ -176,9 +176,8 @@ describe("vercel ai gateway provider catalog", () => {
     const models = await discoverVercelAiGatewayModels();
 
     expect(models.map((model) => model.id)).toStrictEqual(["custom/live-model"]);
-    expect(fetchWithSsrFGuardMock).toHaveBeenCalledWith(
+    expect(fetchProviderEndpointMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        mode: "trusted_env_proxy",
         url: `${VERCEL_AI_GATEWAY_BASE_URL}/v1/models`,
       }),
     );

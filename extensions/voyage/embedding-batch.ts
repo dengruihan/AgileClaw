@@ -51,7 +51,6 @@ function buildVoyageBatchRequest<T>(params: {
 }) {
   return {
     url: resolveEmbeddingEndpointUrl(params.client.baseUrl, params.path),
-    ssrfPolicy: params.client.ssrfPolicy,
     signal: params.signal,
     init: {
       headers: buildBatchHeaders(params.client, { json: true }),
@@ -74,7 +73,6 @@ async function submitVoyageBatch(params: {
   return await postJsonWithRetry<EmbeddingBatchStatus>({
     url: resolveEmbeddingEndpointUrl(params.client.baseUrl, "batches"),
     headers: buildBatchHeaders(params.client, { json: true }),
-    ssrfPolicy: params.client.ssrfPolicy,
     body: {
       input_file_id: inputFileId,
       endpoint: EMBEDDING_BATCH_ENDPOINT,

@@ -559,29 +559,16 @@ describe("resolveProviderHttpRequestConfig", () => {
     expect(resolved.headers.get("x-goog-api-key")).toBe("test-key");
   });
 
-  it("keeps the retired private-network fields inert for published callers", () => {
+  it("exposes only transport facts for the resolved provider request", () => {
     const custom = resolveProviderHttpRequestConfigWithOriginTrust({
       baseUrl: "https://models.internal/v1",
       defaultBaseUrl: "https://api.example.com/v1",
       provider: "example",
     });
-    const loopback = resolveProviderHttpRequestConfigWithOriginTrust({
-      baseUrl: "http://127.0.0.1:11434/v1",
-      defaultBaseUrl: "https://api.example.com/v1",
-      provider: "example",
-    });
 
-    expect(custom.allowPrivateNetwork).toBe(false);
-    expect(loopback.allowPrivateNetwork).toBe(false);
-    expect(custom.trustConfiguredBaseUrlOrigin).toBe(false);
-    expect(loopback.trustConfiguredBaseUrlOrigin).toBe(false);
-    expect(
-      resolveProviderHttpRequestConfig({
-        baseUrl: "https://models.internal/v1",
-        defaultBaseUrl: "https://api.example.com/v1",
-        provider: "example",
-      }),
-    ).not.toHaveProperty("trustConfiguredBaseUrlOrigin");
+    expect(custom.baseUrl).toBe("https://models.internal/v1");
+    expect(custom).not.toHaveProperty("allowPrivateNetwork");
+    expect(custom).not.toHaveProperty("trustConfiguredBaseUrlOrigin");
   });
 
   it("surfaces dispatcher policy for explicit proxy and mTLS transport overrides", () => {
