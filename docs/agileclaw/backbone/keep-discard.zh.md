@@ -2,7 +2,7 @@
 
 [English](keep-discard.md) | 中文
 
-状态：草稿 v0.1（2026-11-30），待产品负责人确认。本文只回答一个问题：从本仓库这份 dsh 副本里，哪些可分离单元进 AgileClaw、哪些直接丢弃、哪些需要负责人拍板。删除动作不在本文范围内，按第 5 节的顺序单独立项执行。
+状态：v0.2（2026-11-30）。本文只回答一个问题：从本仓库这份 dsh 副本里，哪些可分离单元进 AgileClaw、哪些直接丢弃、哪些需要负责人拍板。删除动作按第 5 节的顺序单独立项执行；步骤 ①②③ 已在 M14 执行，执行状态见文末。
 
 依据：[产品需求文档](../prd/PRD.zh.md)（下称 PRD）第 4 节分级、第 7 节 MVP 路线、8.1 决策 D1 至 D7、附录 A 与附录 B；`docs/agileclaw/survey/` 下四份调研报告，其中 `community-plugin-scan-2026-11-30.txt` 第 5 节给出兼容层必须保留的服务与包清单。基准版本是 tag `dsh-v0.2.3-alpha.3`。
 
@@ -641,3 +641,83 @@
 - 引用者：同一棵树上，除自身目录外出现该包名的单元数，文件类型限 `.ts/.tsx/.js/.json/.yml`。
 - bundle 归属：解析 `packages/bundle/*/cordis.patch.yml`、`web-app/presets/*.patch.yml` 与 `official-bundles/src/bundles.ts` 中登记的包名。
 - 本轮只读：没有删除任何文件，`git status --porcelain` 为空。
+## 执行状态（M14）
+
+第 5 节依赖闭包与删除顺序的步骤 ①②③ 已于 2026-11-30 在分支 `feat/trim-a-remove-desktop-shell-automation-i` 上执行，每步一个提交。每一步都以 `pnpm install`、`build:artifacts`、`build:check`、`lint`、`hygiene` 与 `doc-sync` 收尾；每个提交上仓库都能构建。
+
+| 步骤 | 提交 | 单元 | 生产行数 | 门禁 |
+|---|---|---|---|---|
+| ① 桌面壳 | `chore(trim): remove desktop shell` | 8 | 32,050 | 除下方既有的 vendor-rescope 残留外全部通过 |
+| ② 自动化接口 | `chore(trim): remove automation interfaces` | 9 个包／应用单元，外加 `python/` 与 `website/` | 包内 7,403 行；两棵树整体删除 | 除下方沙箱化的 PTC 回放外全部通过；`test:snapshot` 亦然 |
+| ③ 连接器与 IM | `chore(trim): remove connectors and IM stack` | 19 | 40,550 | 除同一既有 vendor-rescope 残留外全部通过 |
+
+### 步骤 ①：桌面壳（`chore(trim): remove desktop shell`）
+
+| 单元 | 目录 | 生产行数 |
+|---|---|---|
+| `dsh-desktop` | `apps/desktop` | 24,475 |
+| `dsh-desktop-host` | `apps/desktop-host` | 959 |
+| `dsh-desktop-publisher` | `apps/desktop-publisher` | 2,278 |
+| `dsh-host-authentication-desktop` | `packages/host/authentication-desktop` | 42 |
+| `dsh-host-directory-picker-native` | `packages/host/directory-picker-native` | 812 |
+| `dsh-host-open-in-app` | `packages/host/open-in-app` | 1,682 |
+| `dsh-client-ui-directory-picker-native` | `packages/client/ui-directory-picker-native` | 124 |
+| `dsh-client-ui-open-in-app` | `packages/client/ui-open-in-app` | 1,678 |
+
+### 步骤 ②：自动化接口（`chore(trim): remove automation interfaces`）
+
+| 单元 | 目录 | 生产行数 |
+|---|---|---|
+| `dsh-acp` | `packages/acp/acp` | 1,786 |
+| `dsh-acp-app` | `packages/bundle/acp-app` | 48 |
+| `dsh-subagent-acp` | `packages/subagent/subagent-acp` | 747 |
+| `dsh-subagent-dsh-sdk` | `packages/subagent/subagent-dsh-sdk` | 561 |
+| `dsh-sdk-client` | `packages/sdk/client` | 1,438 |
+| `dsh-sdk-jsonrpc-server` | `packages/sdk/server` | 1,299 |
+| `dsh-sdk-app` | `packages/bundle/sdk-app` | 62 |
+| `dsh-sdk-minimal` | `packages/bundle/sdk-minimal` | 9 |
+| `dsh-plugin-market-generator` | `apps/plugin-market-generator` | 1,453 |
+| Python SDK | `python/` | 整体删除（70 个文件） |
+| 文档网站 | `website/` | 整体删除（37 个文件） |
+
+### 步骤 ③：连接器与 IM（`chore(trim): remove connectors and IM stack`）
+
+| 单元 | 目录 | 生产行数 |
+|---|---|---|
+| `dsh-cli-account` | `packages/connector/cli-account` | 886 |
+| `dsh-dingtalk` | `packages/connector/dingtalk` | 1,006 |
+| `dsh-feishu` | `packages/connector/feishu` | 981 |
+| `dsh-linear` | `packages/connector/linear` | 234 |
+| `dsh-notion` | `packages/connector/notion` | 232 |
+| `dsh-tencent-docs` | `packages/connector/tencent-docs` | 235 |
+| `dsh-tencent-meeting` | `packages/connector/tencent-meeting` | 663 |
+| `dsh-upstream-skills` | `packages/connector/upstream-skills` | 514 |
+| `dsh-wecom` | `packages/connector/wecom` | 609 |
+| `dsh-im` | `packages/experimental/im` | 6,876 |
+| `dsh-im-bundle` | `packages/experimental/im-bundle` | 2 |
+| `dsh-im-session-commands` | `packages/experimental/im-session-commands` | 600 |
+| `dsh-client-ui-connectors` | `packages/experimental/client-ui-connectors` | 3,045 |
+| `cordis-plugin-im-core` | `vendor/im/core` | 6,774 |
+| `cordis-plugin-im-adapter-lark` | `vendor/im/adapter-lark` | 11,149 |
+| `cordis-plugin-im-adapter-qq` | `vendor/im/adapter-qq` | 4,531 |
+| `satori-element` | `vendor/im/element` | 1,279 |
+| `cordis-plugin-im-markdown` | `vendor/im/markdown` | 500 |
+| `cordis-element` | `vendor/element` | 434 |
+
+### 与原计划的偏差
+
+- **`sdk/protocol` 保留。** `packages/subagent/subagent-codex`（本次任务不删除的丢弃单元）引用它的按行传输，删掉协议包会让仍在交付的包无法构建。该包仍留在 workspace 中，只是不再作为任何 SDK 应用的一部分发布。
+- **`host/directory-picker-auto` 只挂载浏览后端对。** 原生后端已删除，因此选择器的判定、探测及其测试一并移除。
+- **`scripts/cua-helper` 及其两个工作流已删除。** 它们引用已删除的桌面打包工具箱，只为它构建 CUA helper 应用。
+- **被删行为的测试与 fixture 随主体一起删除：** `frame-forwarding` 的桌面桥 e2e、桌面与连接器 Web e2e、ACP/SDK 快照适配器，以及七个连接器会话场景。
+- **新增两份持久化类型变更记录：** `2026-11-30-sdk-source-removal` 与 `2026-11-30-im-source-removal`，均为 `same-version`，因为被删单元向 `MessageSourceMap` 贡献了消息来源变体。
+- **vendor-rescope 门禁在 master 上同样是红的。** `rescope-vendor:check` 报告五处残留（本文、其英文对侧、一份升级指南与一个 apps/web 测试）；把 M14 的工作树 stash 之后该检查同样失败，因此本任务既未造成也未修复它。
+- **本容器内无法运行 15 个 `test:snapshot` 回放。** 它们请求 `workspace-write` 沙箱，而 bubblewrap 在此环境无法创建 user namespace；其余回放全部通过。
+
+### 新的总量
+
+| 计数 | 删除前 | 删除后 |
+|---|---|---|
+| `packages/*/*` 包 | 421 | 393 |
+| `vendor/*` 包 | 17 | 11 |
+| `apps/*` 应用 | 6 | 2 |
