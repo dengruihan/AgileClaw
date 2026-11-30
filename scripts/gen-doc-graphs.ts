@@ -761,7 +761,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     mode: 'seam',
     implementations: ['bash-local', 'bash-sandbox', 'pwsh-local'],
     consumers: ['tool-bash', 'tool-pwsh'],
-    note: 'The model-facing shell tools and hook bridges consume this seam; sandboxed, remote, or PowerShell executors replace bash-local without touching them.',
+    note: 'The model-facing shell tools consume this seam; sandboxed, remote, or PowerShell executors replace bash-local without touching them.',
   },
   {
     key: 'shellEnv',
@@ -778,7 +778,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     mode: 'seam',
     implementations: ['terminal-bash'],
     consumers: [],
-    note: 'The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics, while tool-terminal exposes the owner-scoped model tools.',
+    note: 'The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics, while the model-facing terminal tool package exposes the owner-scoped tools.',
   },
   {
     key: 'sandbox',
