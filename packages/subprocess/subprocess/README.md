@@ -54,7 +54,7 @@ const output = handle.collected.stdout?.readFrom(0)
 
 ### Choosing how output is delivered
 
-- `'pipe'` hands you the raw stream for your own protocol framing — JSON-RPC for the LSP host, ndjson for the ACP backend.
+- `'pipe'` hands you the raw stream for your own protocol framing — JSON-RPC for the LSP host.
 - `'inherit'` lets the child write to the parent's own stream, for pass-through diagnostics.
 - A collect object buffers a bounded in-memory tail; add a `spill` cap and the complete stream is also recoverable from a spill file.
 
@@ -147,8 +147,8 @@ No direct invalidation; the named consumers own any request-prefix changes.
 
 These limits define when the seam is a poor fit or leaves work to its consumers. They are current package constraints, not a comparison or a backlog.
 
-- **SDK-managed spawns remain outside** — a transport that owns its internal spawn (the SDK client, MCP) cannot route that call through this service; it can still import `scrubbedParentEnv` so environment policy stays single-sourced.
-- **Teardown ladders are consumer-owned** — the seam ships signalling verbs and the managed-range wait, not a canned quiesce sequence; each out-of-process consumer encodes its child's cooperation shape itself (the ACP backend's stdin-EOF-first ladder is the in-repo template).
+- **SDK-managed spawns remain outside** — a transport that owns its internal spawn (MCP) cannot route that call through this service; it can still import `scrubbedParentEnv` so environment policy stays single-sourced.
+- **Teardown ladders are consumer-owned** — the seam ships signalling verbs and the managed-range wait, not a canned quiesce sequence; each out-of-process consumer encodes its child's cooperation shape itself (a protocol peer's stdin-EOF-first ladder is the in-repo template).
 - **Observability is provider-specific** — native providers may own escaped descendants through systemd scopes or Windows Jobs, while fallback providers expose weaker process-group, tree, or session visibility. The seam adds no continuous process-table monitor.
 
 <a id="dev-note"></a>

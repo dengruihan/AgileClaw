@@ -28,7 +28,7 @@ export function createModelListingCache(
     ...dependencies,
     load: dependencies.load ?? requestModelListing,
     now: () => Date.now(),
-    // ACP reserves stdout for protocol messages, including during successful catalog loads.
+    // A stdio protocol profile reserves stdout for protocol messages, including during successful catalog loads.
     info: (message) => { console.error(tag, message) },
     warn: (message) => { console.warn(tag, message) },
     changed: () => { ctx.emit('llm/models-updated', provider) },

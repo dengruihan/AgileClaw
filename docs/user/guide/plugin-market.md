@@ -11,7 +11,7 @@ A plugin index is one JSON file that lists installable DSH bundles with their ti
 - [Turn on Discover](#turn-on)
 - [Browse and install](#browse-and-install)
 - [Publish an index](#publish-an-index)
-- [Generate an index with the reference generator](#generate-an-index)
+- [Build an index](#generate-an-index)
 - [Index format reference](#index-format)
 - [Further Exploration](#further-exploration)
 
@@ -82,24 +82,9 @@ This is a minimal index with one npm plugin and one plugin from a Git monorepo:
 DSH rejects the whole index when any rule below is violated and shows the reason, with the JSON path of the offending value, under the source in **Manage index sources…**.
 
 <a id="generate-an-index"></a>
-## Generate an index with the reference generator
+## Build an index
 
-The repository includes a reference generator that builds an index from a plain list. Write one npm package name or https Git repository URL per line; blank lines and lines starting with `#` are ignored:
-
-```text
-@team/dsh-foo
-https://gitlab.example.com/team/dsh-plugins
-```
-
-Run it from a DSH checkout:
-
-```sh
-pnpm --filter @deepseek-ai/dsh-plugin-market-generator start --input plugins.txt --output site/index.json --title "Team plugins"
-```
-
-For an npm package, the index lists every version that is neither deprecated nor private and declares `dsh.bundle`. For a Git repository, it finds the bundle packages on the default branch whose `package.json` does not set `"private": true` and lists their versions at `vX.Y.Z`, `X.Y.Z`, and `<name>@X.Y.Z` tags, plus each package's version on the default branch. Titles, descriptions, icons, authors, and homepages come from each plugin's highest version. Paths are relative to the directory where you run pnpm.
-
-The generator only downloads and reads files; it never installs packages or runs their code. It keeps package data in `.plugin-market-cache` next to the list and reuses unchanged versions and commits. Each run still reads source documents or Git refs and refreshes enabled metrics; unavailable metric values are omitted. Set `GITHUB_TOKEN` to collect GitHub stars; without a nonblank token, GitHub metric requests and `github_stars` are omitted while npm weekly downloads remain enabled. Publish the output directory, `index.json` together with its `icons/` directory, as described above.
+DSH reads a published `index.json` and ships no generator. Build the file with your own tooling from the [index format reference](#index-format), then publish it together with its `icons/` directory at a URL you configure as an index source.
 
 <a id="index-format"></a>
 ## Index format reference

@@ -1,5 +1,5 @@
 ---
-description: "共享核心、浏览器 GUI、一次性任务、ACP（Agent Client Protocol）与 SDK 应用表层的现成 dsh profile 组合包。"
+description: "共享核心、浏览器 GUI 与一次性任务表层的现成 dsh profile 组合包。"
 kind: "package-group"
 ---
 

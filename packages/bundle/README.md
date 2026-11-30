@@ -1,5 +1,5 @@
 ---
-description: "Ready-made dsh profile bundles for the shared core, browser GUI, one-shot task, ACP, and SDK application surfaces."
+description: "Ready-made dsh profile bundles for the shared core, browser GUI, and one-shot task surfaces."
 kind: "package-group"
 ---
 

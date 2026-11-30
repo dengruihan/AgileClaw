@@ -870,7 +870,7 @@ export const FAIL_LOUD_RELEASE_TIMEOUT_MS = 2_000
  * a listener that threw mid-update (a stream `'data'` handler, a half-applied
  * registry write) leaves silently wrong results behind if it were resumed. The
  * event loop keeps running only until the release hook settles or times out.
- * Stdout remains untouched for ACP; the returned function removes both handlers.
+ * Stdout remains untouched for stdio protocols; the returned function removes both handlers.
  *
  * The diagnostic is `util.inspect(err)`, not `err.stack`: a `node:fs` error's
  * `code`, `syscall`, and `path` and any `cause` chain are enumerable properties

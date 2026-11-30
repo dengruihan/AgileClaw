@@ -179,6 +179,6 @@ This Dev Note is working context for maintainers: undecided directions and open 
 
 #### Future: consumers and environments
 
-An optional `subagent-acp` consumer that confines child agents with an unconfined default, and environment-coherent capability group examples, remain undecided. Windows confinement is provided by the ACL restricted-token backend of `sandbox-local`.
+Environment-coherent capability group examples remain undecided. Windows confinement is provided by the ACL restricted-token backend of `sandbox-local`.
 
 </details>

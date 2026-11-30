@@ -70,7 +70,7 @@ To restore stored authentication, add these rows to `$DSH_HOME/profiles/headless
   disabled: false
 ```
 
-The restored store uses [saved credentials before environment fallbacks](../../credentials/credentials-local/README.md). Web, SDK and ACP profiles keep that default ordering. Headless sessions, settings and tool behavior are unchanged; this profile choice is not a filesystem access boundary.
+The restored store uses [saved credentials before environment fallbacks](../../credentials/credentials-local/README.md). The Web profile keeps that default ordering. Headless sessions, settings and tool behavior are unchanged; this profile choice is not a filesystem access boundary.
 
 ### Choosing the session identity
 

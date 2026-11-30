@@ -179,8 +179,7 @@ export interface SubagentStartRequest {
    * Optional host-Agent provider, model, reasoning-effort, and output-token
    * overrides. Requires {@link SubagentCapabilities.agentOptions}; in-process
    * providers resolve them against the parent's current model choice and
-   * output-token limit, while the DSH SDK provider merges them over its instance defaults
-   * before initializing the separate child runtime.
+   * output-token limit.
    */
   readonly agentOptions?: AgentOptions
   /**
@@ -328,7 +327,7 @@ export interface SubagentRun {
  * settlement or cleanup to a sibling.
  */
 export interface SubagentProvider {
-  /** Unique registry name (e.g. `spawn`, `fork`, `acp`). */
+  /** Unique registry name (e.g. `spawn`, `fork`, `codex`). */
   readonly name: string
   /** The start-time features this provider supports (see {@link SubagentCapabilities}). */
   readonly capabilities: SubagentCapabilities
