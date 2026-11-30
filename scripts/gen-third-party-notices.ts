@@ -452,7 +452,7 @@ export function tierExternalDeps(
   return tiers
 }
 
-/** A vendored package row parsed out of a vendored-tree manifest table (`vendor/README.md`, `vendor/im/README.md`). */
+/** A vendored package row parsed out of the vendored-tree manifest table (`vendor/README.md`). */
 export interface VendoredRow {
   npmName: string
   /** The name this package carries upstream; MIT attribution names the fork's origin, not our scope. */
@@ -480,12 +480,10 @@ export function parseVendoredRows(text: string): VendoredRow[] {
 
 /**
  * The vendored package trees: each subdirectory holding a `package.json` is one
- * package, listed in the manifest table of the tree's README. `vendor/im` has
- * no manifest of its own, so it is a tree, not a package of `vendor/`.
+ * package, listed in the manifest table of the tree's README.
  */
 export const VENDORED_TREES = [
   { directory: 'vendor', readme: 'vendor/README.md' },
-  { directory: 'vendor/im', readme: 'vendor/im/README.md' },
 ] as const
 
 /**
@@ -800,9 +798,9 @@ This file lists **direct** dependencies declared by the workspace and the explic
 
 The complete npm transitive closure, including the Landlock launcher workspace, is recorded with exact pinned versions in [\`pnpm-lock.yaml\`](pnpm-lock.yaml) — inspect it with \`pnpm licenses list\`.
 
-## Vendored source (\`vendor/\`, \`vendor/im/\`)
+## Vendored source (\`vendor/\`)
 
-The Cordis framework and its foundation libraries are source-vendored into this repository rather than consumed from npm, and republished under the \`@deepseek-ai\` scope. All are MIT-licensed; each directory preserves its upstream \`LICENSE\` file. Exact upstream commits and local modifications are recorded in [\`vendor/README.md\`](vendor/README.md) and, for the IM packages derived from Satori, [\`vendor/im/README.md\`](vendor/im/README.md).
+The Cordis framework and its foundation libraries are source-vendored into this repository rather than consumed from npm, and republished under the \`@deepseek-ai\` scope. All are MIT-licensed; each directory preserves its upstream \`LICENSE\` file. Exact upstream commits and local modifications are recorded in [\`vendor/README.md\`](vendor/README.md).
 
 | Package | Upstream name | Source | License |
 | --- | --- | --- | --- |
