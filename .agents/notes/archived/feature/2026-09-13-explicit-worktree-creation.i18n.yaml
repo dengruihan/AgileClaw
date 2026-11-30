@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-09-13-explicit-worktree-creation.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-09-13-explicit-worktree-creation.md
+2026-09-13-explicit-worktree-creation.md: 57f5e4ea55890adf8d5b1224aa3a0d5106de5137
+2026-09-13-explicit-worktree-creation.zh.md: 11e5a44b93aa6097cfe7dfcde4702c626692c22b

@@ -18,5 +18,5 @@ This affects custom `cordis.yml` compositions and code that registers command ru
 ## Migration
 
 1. In a composition that loads forge-session, also load `@deepseek-ai/dsh-experimental-forge-github` for `gh` commands, `@deepseek-ai/dsh-forge-gitlab` for `glab` commands, or both.
-2. To bind the commands of another CLI, register a `ForgeCommandRule` with `ctx.forgeSession.registerCommands` from a plugin that injects `forgeSession`, as [`packages/experimental/forge-github/src/commands.ts`](../../../../packages/experimental/forge-github/src/commands.ts) does, and raise its `version` whenever it classifies any command differently.
+2. To bind the commands of another CLI, register a `ForgeCommandRule` with `ctx.forgeSession.registerCommands` from a plugin that injects `forgeSession`, as `packages/experimental/forge-github/src/commands.ts` does, and raise its `version` whenever it classifies any command differently.
 3. Open a Session that ran `gh pr create`; the migration works when the forge panel lists the pull request that command printed.

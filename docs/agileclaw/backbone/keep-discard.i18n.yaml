@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
 /keeping-and-discarding-the-dsh-backbone:
-  en: b357de038d18f40f
-  zh: 11f93934ed160740
+  en: f5917c12f5a67384
+  zh: ed60542cc9cb6f27
 /keeping-and-discarding-the-dsh-backbone/summary:
   en: 3bf6be19a05965a1
   zh: 2503c00c12b33403
@@ -77,3 +77,15 @@
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/new-totals:
   en: 367bde548afa4aec
   zh: bb11713d30d535aa
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step:
+  en: 67504ed633066cf0
+  zh: 0c16d59787aa5c33
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-experimental-capabilities:
+  en: 8e470fe81cb6adfa
+  zh: e8fc5a4536522668
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-non-package-changes:
+  en: 76eca73e541a2230
+  zh: a0d0305198f4a98c
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-deviations-and-residue:
+  en: 119df341437fc5af
+  zh: febddd2c7d40ee3b

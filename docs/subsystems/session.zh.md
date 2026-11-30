@@ -1463,47 +1463,4 @@ Awaited parallel durability checkpoint: every listener runs and the caller await
 Types: [Scoped](scope.zh.md)
 
 Source: [`packages/core/session/src/index.ts`](../../packages/core/session/src/index.ts)
-
-<a id="timeline-events"></a>
-
-### `timeline/*` events
-
-<a id="timelineinstallation--emit"></a>
-
-#### `timeline/installation` — emit
-
-Collect the Timeline installations that can manage one Agent; the nearest one in the Agent's scope chain owns its planning tools. Each installation answers with its own record. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
-
-```ts cordis-catalog
-/**
- * Collect the Timeline installations that can manage one Agent; the
- * nearest one in the Agent's scope chain owns its planning tools. Each
- * installation answers with its own record.
- * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): an installation in a preset or Agent scope answers only for Agents in that scope.
- * @param installations - receives each answering installation's record.
- * @mode emit
- */
-'timeline/installation'(this: Scoped<Agent>, installations: TimelineInstallation[]): void
-```
-
-Types: [Agent](core.zh.md) · [Scoped](scope.zh.md)
-
-Source: [`packages/experimental/timeline/src/delegation.ts`](../../packages/experimental/timeline/src/delegation.ts)
-
-<a id="timelinepriority--emit"></a>
-
-#### `timeline/priority` — emit
-
-A saved user edit entered or left P0. Model task patches do not emit it.
-
-```ts cordis-catalog
-/**
- * A saved user edit entered or left P0. Model task patches do not emit it.
- * @mode emit
- * @param session - the session that owns the task.
- */
-'timeline/priority'(session: Session): void
-```
-
-Source: [`packages/experimental/timeline/src/storage.ts`](../../packages/experimental/timeline/src/storage.ts)
 <!-- END GENERATED cordis-surface -->

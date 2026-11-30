@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-10-12-agent-terminal-panel.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-10-12-agent-terminal-panel.md
+2026-10-12-agent-terminal-panel.md: bab3635f595571f135b72ba662d2c89eccbededc
+2026-10-12-agent-terminal-panel.zh.md: 849a4c3d7bee1973cb9101ec15e7bd3a919122f6

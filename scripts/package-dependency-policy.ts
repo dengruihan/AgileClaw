@@ -56,12 +56,6 @@ const SAFE_HOST_DEPENDENCY_EXPORTS = {
   '@deepseek-ai/dsh-deque': ['Deque'],
   // Builds a dispatcher from the resolved proxy policy; the caller owns and closes it.
   '@deepseek-ai/dsh-http-proxy': ['createRouteDispatcher'],
-  // The Liveshare wire codec and identity helpers are stateless functions over caller-owned values.
-  '@deepseek-ai/dsh-experimental-liveshare-protocol': [
-    'LIVESHARE_CAPABILITIES', 'LIVESHARE_PROTOCOL_VERSION', 'parseRelayFrame', 'parseShareAccessState',
-    'parseTunnelWorkerCommand', 'parseTunnelWorkerEvent', 'rawText', 'sendFrame', 'unsupportedFrameRefusal',
-    'viewerRequestFields', 'identityFromKey', 'identityKeyOf',
-  ],
   // The shipped profile templates are plain data; a consumer reads their bundle names only.
   '@deepseek-ai/dsh-official-bundles': ['PROFILE_TEMPLATES'],
   // Messages and assembled blocks are plain data. Each caller owns its assembler.
@@ -80,34 +74,28 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   '@deepseek-ai/dsh-agent': ['emitAgentEvent'],
   // Profile settings must match the installed Node provider's configuration schema.
   '@deepseek-ai/dsh-ptc-runtime-node/configuration': ['resolvePersistentExecution'],
-  // CUA mounts the installed provider and shares registry error classes with PTC.
+  // PTC mounts the installed Node provider and shares registry error classes with it.
   '@deepseek-ai/dsh-ptc-runtime-node': ['default'],
   '@deepseek-ai/dsh-tool-registry-ptc': ['PtcToolRegistry'],
-  // CUA checks UserQuestionError and preserves AttachmentError from image admission; longEdgeDimensions is pure
-  // arithmetic that rides the same peer.
+  // Tool consumers check UserQuestionError and preserve AttachmentError from image admission; longEdgeDimensions is
+  // pure arithmetic that rides the same peer.
   '@deepseek-ai/dsh-attachment': ['admitEncodedImages', 'longEdgeDimensions'],
   '@deepseek-ai/dsh-user-questions': ['UserQuestionError'],
   // The tool registry and every subclass rely on `instanceof` against one HarnessError class.
   '@deepseek-ai/dsh-error': ['HarnessError'],
   // The Remote plugin uses the injected credential service; its key helper follows that peer.
   '@deepseek-ai/dsh-credentials': ['credentialKey'],
-  // `instanceof` checks need the translator's own class instance.
-  '@deepseek-ai/dsh-experimental-translator': ['TranslationError'],
-  // Stateless; a safe classification would turn the forge panel's forge and worktree peers into dependencies.
-  '@deepseek-ai/dsh-experimental-forge': ['changeRequestKey'],
-  '@deepseek-ai/dsh-experimental-worktree': ['generatedWorktreeName', 'CREATED_RECORD', 'createdWorktreeSchema'],
   // Stateless; the injected WebServer remains a peer.
   '@deepseek-ai/dsh-host-webserver': ['normalizeBindAddress'],
-  // The forge panel matches ctx.fs failures with `instanceof FsError`.
+  // Consumers match ctx.fs failures with `instanceof FsError`.
   '@deepseek-ai/dsh-fs': ['FsError'],
   '@deepseek-ai/dsh-scope': ['carrierKeyOf', 'createScope', 'scopeChainOf', 'scopeOf', 'scopeTarget'],
   // appendPluginRecord writes through the Session class's private log; pluginRecordOf is stateless.
-  // The DeepSeek chat importer validates its seed with the installed Session log validation before storing it.
   '@deepseek-ai/dsh-session': ['SESSION_FORMAT_VERSION', 'appendPluginRecord', 'pluginRecordOf', 'validateSessionLog'],
   '@deepseek-ai/dsh-session-persistence': ['SessionPersistenceNotFoundError'],
   // Imported titles follow the installed title service's normalization.
   '@deepseek-ai/dsh-session-title': ['normalizeSessionTitle'],
-  // Error classes have instance identity; CUA and Liveshare throw the registry's own copy so `instanceof` against it matches.
+  // Error classes have instance identity; consumers throw the registry's own copy so `instanceof` against it matches.
   '@deepseek-ai/dsh-tools': ['defineTool', 'ToolArgsError', 'ToolContextUnavailableError', 'RUN_CODE_NAME'],
   // Readers recognize a deadline's TimeoutReason only by `instanceof` against their own copy.
   '@deepseek-ai/dsh-timeout': ['deadline', 'timeoutOf'],

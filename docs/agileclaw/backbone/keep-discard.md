@@ -2,7 +2,7 @@
 
 English | [中文](keep-discard.zh.md)
 
-Status: v0.2 (2026-11-30). This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Section 5 fixes the deletion order and each step is executed as its own piece of work; steps ①②③ ran in M14, and their execution status is at the end of this document.
+Status: v0.3 (2026-12-01). This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Section 5 fixes the deletion order and each step is executed as its own piece of work; steps ①②③ ran in M14, step ④ ran in M15, and their execution status is at the end of this document.
 
 Basis: [the product requirements document](../prd/PRD.md) (the PRD below) section 4 tiers, section 7 MVP roadmap, 8.1 decisions D1 to D7, and appendices A and B; the four reports under `docs/agileclaw/survey/`, of which section 5 of `community-plugin-scan-2026-11-30.txt` names the services and packages the compatibility layer must keep. The reference version is tag `dsh-v0.2.3-alpha.3`.
 
@@ -725,3 +725,105 @@ Steps ①②③ of Deletion order and closure ran on 2026-11-30 on branch `feat/
 | `packages/*/*` packages | 419 | 393 |
 | `vendor/*` packages | 17 | 11 |
 | `apps/*` applications | 6 | 2 |
+
+## Execution status (M15, step ④)
+
+Step ④, experimental capabilities, ran on 2026-12-01 on branch `feat/trim-b-remove-experimental-packages-per`, one commit. The four `packages/experimental` units step ③ removed (`im`, `im-bundle`, `im-session-commands`, `client-ui-connectors`) are not counted again: of the 79 units there, step ③ removed 4, this step removes 68, and 7 remain (`browser-use-playwright-mcp`, `browser-use-runtime`, `client-ui-sidechat`, `plugin-market-bundle`, `session-search`, `tool-session-query`, `webhook`).
+
+| Step | Commit | Units | Production lines | Gates |
+|---|---|---|---|---|
+| ④ Experimental capabilities | `chore(trim): remove experimental packages (step 4)` | 68 experimental packages plus `packages/computer-use/computer-use` | 165,538 | gate record below |
+
+### Step ④: experimental capabilities
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-experimental-api-speech-to-text` | `packages/experimental/api-speech-to-text` | 140 |
+| `dsh-experimental-auto-review` | `packages/experimental/auto-review` | 876 |
+| `dsh-experimental-badge-skill-bundle` | `packages/experimental/badge-skill-bundle` | 2 |
+| `dsh-experimental-browser-use-chrome-devtools-mcp` | `packages/experimental/browser-use-chrome-devtools-mcp` | 43 |
+| `dsh-experimental-browser-use-stagehand-native` | `packages/experimental/browser-use-stagehand-native` | 752 |
+| `dsh-experimental-claude-code-mods` | `packages/experimental/claude-code-mods` | 4209 |
+| `dsh-experimental-client-ui-claude-code-mods` | `packages/experimental/client-ui-claude-code-mods` | 468 |
+| `dsh-experimental-client-ui-cot-translation` | `packages/experimental/client-ui-cot-translation` | 783 |
+| `dsh-experimental-client-ui-forge` | `packages/experimental/client-ui-forge` | 34310 |
+| `dsh-client-ui-office-frame-forwarding` | `packages/experimental/client-ui-office-frame-forwarding` | 5245 |
+| `dsh-client-ui-read-aloud` | `packages/experimental/client-ui-read-aloud` | 1230 |
+| `dsh-experimental-client-ui-stats` | `packages/experimental/client-ui-stats` | 7522 |
+| `dsh-experimental-client-ui-voice-input` | `packages/experimental/client-ui-voice-input` | 2236 |
+| `dsh-experimental-computer-use-cua-driver-mcp` | `packages/experimental/computer-use-cua-driver-mcp` | 72 |
+| `dsh-experimental-computer-use-cua-driver-native` | `packages/experimental/computer-use-cua-driver-native` | 183 |
+| `dsh-experimental-cot-translation-bundle` | `packages/experimental/cot-translation-bundle` | 5 |
+| `dsh-cua` | `packages/experimental/cua` | 4636 |
+| `dsh-cua-bundle` | `packages/experimental/cua-bundle` | 2 |
+| `dsh-cua-macos` | `packages/experimental/cua-macos` | 857 |
+| `dsh-cua-mcp` | `packages/experimental/cua-mcp` | 586 |
+| `dsh-cua-windows` | `packages/experimental/cua-windows` | 783 |
+| `dsh-deepseek-chat-import` | `packages/experimental/deepseek-chat-import` | 3091 |
+| `dsh-environment` | `packages/experimental/environment` | 2160 |
+| `dsh-environment-local` | `packages/experimental/environment-local` | 91 |
+| `dsh-environment-ssh` | `packages/experimental/environment-ssh` | 670 |
+| `dsh-environment-ssh-config` | `packages/experimental/environment-ssh-config` | 379 |
+| `dsh-experimental-forge` | `packages/experimental/forge` | 2160 |
+| `dsh-experimental-forge-bundle` | `packages/experimental/forge-bundle` | 5 |
+| `dsh-experimental-forge-github` | `packages/experimental/forge-github` | 3574 |
+| `dsh-forge-gitlab` | `packages/experimental/forge-gitlab` | 3853 |
+| `dsh-experimental-forge-session` | `packages/experimental/forge-session` | 1354 |
+| `dsh-frame-forwarding` | `packages/experimental/frame-forwarding` | 2471 |
+| `dsh-hook-protocol` | `packages/experimental/hook-protocol` | 759 |
+| `dsh-hooks-claude-code` | `packages/experimental/hooks-claude-code` | 492 |
+| `dsh-hooks-codex` | `packages/experimental/hooks-codex` | 418 |
+| `dsh-experimental-inspector` | `packages/experimental/inspector` | 16733 |
+| `dsh-experimental-inspector-profile` | `packages/experimental/inspector-profile` | 3 |
+| `dsh-experimental-liveshare` | `packages/experimental/liveshare` | 21601 |
+| `dsh-experimental-liveshare-protocol` | `packages/experimental/liveshare-protocol` | 1197 |
+| `dsh-llm-mock` | `packages/experimental/llm-mock` | 56 |
+| `dsh-office-frame-forwarding-bundle` | `packages/experimental/office-frame-forwarding-bundle` | 2 |
+| `dsh-experimental-ralph-bundle` | `packages/experimental/ralph-bundle` | 2 |
+| `dsh-read-aloud` | `packages/experimental/read-aloud` | 636 |
+| `dsh-read-aloud-bundle` | `packages/experimental/read-aloud-bundle` | 5 |
+| `dsh-sandbox-policy-git` | `packages/experimental/sandbox-policy-git` | 221 |
+| `dsh-experimental-session-inspector` | `packages/experimental/session-inspector` | 3397 |
+| `dsh-session-title-all-prompts-llm` | `packages/experimental/session-title-all-prompts-llm` | 175 |
+| `dsh-experimental-session-titles-bundle` | `packages/experimental/session-titles-bundle` | 2 |
+| `dsh-skill-badge` | `packages/experimental/skill-badge` | 60 |
+| `dsh-experimental-speech-to-text` | `packages/experimental/speech-to-text` | 471 |
+| `dsh-speech-to-text-deepseek` | `packages/experimental/speech-to-text-deepseek` | 375 |
+| `dsh-experimental-speech-to-text-sensevoice` | `packages/experimental/speech-to-text-sensevoice` | 925 |
+| `dsh-experimental-subagent-oar` | `packages/experimental/subagent-oar` | 471 |
+| `dsh-experimental-terminal-bundle` | `packages/experimental/terminal-bundle` | 2 |
+| `dsh-terminal-panel` | `packages/experimental/terminal-panel` | 755 |
+| `dsh-text-to-speech` | `packages/experimental/text-to-speech` | 340 |
+| `dsh-text-to-speech-deepseek` | `packages/experimental/text-to-speech-deepseek` | 340 |
+| `dsh-timeline` | `packages/experimental/timeline` | 10927 |
+| `dsh-tool-ralph` | `packages/experimental/tool-ralph` | 525 |
+| `dsh-experimental-tool-subagent-oar` | `packages/experimental/tool-subagent-oar` | 103 |
+| `dsh-tool-terminal` | `packages/experimental/tool-terminal` | 623 |
+| `dsh-experimental-tool-worktree` | `packages/experimental/tool-worktree` | 86 |
+| `dsh-experimental-translator` | `packages/experimental/translator` | 825 |
+| `dsh-experimental-voice-input-bundle` | `packages/experimental/voice-input-bundle` | 5 |
+| `dsh-webhook-github` | `packages/experimental/webhook-github` | 353 |
+| `dsh-experimental-webworker-packer` | `packages/experimental/webworker-packer` | 1490 |
+| `dsh-experimental-webworker-runtime` | `packages/experimental/webworker-runtime` | 14905 |
+| `dsh-experimental-worktree` | `packages/experimental/worktree` | 1445 |
+
+`packages/computer-use/computer-use` (65 lines) went with this step: the list assigns it here, no retained unit referenced it once the CUA packages were gone, so the whole `packages/computer-use` group directory left.
+
+### Step ④ non-package changes
+
+- `packages/util/official-bundles`: `OPTIONAL_BUNDLES` keeps only `session-search` and `plugin-market-bundle`; `EXTENSION_BUNDLES`, `MORE_BUNDLES`, `EXPERIMENTAL_BUNDLES`, and `HIDDEN_BUNDLES` drop the removed units, and `DESKTOP_ONLY_BUNDLES` goes with its only member, `office-frame-forwarding-bundle`, together with the Client page's Desktop test.
+- `tsconfig.host.json`, `tsconfig.client.json`, `apps/web/tsconfig.json`, and `tsconfig.base.json`: project references regenerated by `gen-tsconfig-paths` or edited by hand.
+- `apps/web`: `src/preview.ts`, the `build:preview` script, and Vite's preview page and bootstrap input are gone, and `.github/workflows/build-preview-cloudflare.yml` and `scripts/snapshot-diff-page.ts` with its test are deleted.
+- Generators: `gen-tool-catalog`, `gen-doc-graphs`, `gen-cordis-catalog`, `gen-third-party-notices`, and `gen-official-bundle-catalog` dropped their entries and were rerun; `docs/config-catalog`, `tool-catalog`, `capability-seams`, `persistence-catalog`, `dependency-catalog`, `module-graph`, `experimental-persistence-catalog`, and `THIRD_PARTY_NOTICES.md` follow from those runs or were edited by hand.
+- Tests and fixtures: about 40 Web and CLI end-to-end cases with their fixtures are deleted (CUA, Forge, Timeline, Inspector, voice, read-aloud, auto-review, worktree, chat-import, badge), and the surviving cases name retained units instead (`client-isolation` uses `ui-goal`, `plugin-config` uses `plugin-market-bundle`, `optional-bundle-transitions` keeps `session-search`).
+- Snapshots: 20 `snapshots/session/*` directories whose subject was a removed unit and `snapshots/web/plugin-recommendations` are deleted; `text-turn` loses only its two hook rows.
+- Documentation: the 9 subsystem pages that described only removed units are deleted (`claude-code-mods`, `computer-use`, `environment`, `forge`, `liveshare`, `read-aloud`, `translation`, `voice-input`, `worktrees`); upgrade guides stay as history with dangling links repaired.
+- Agent Notes: 35 triplets are archived (CUA, Forge, environments, auto-review, worktree, Inspector, terminal panel, LiveShare, chat-import, webworker, the signing identity, and the rest) and one proposal owned entirely by a removed capability is deleted; the `dsh-cua-macos-signing` skill goes with its subject.
+
+### Step ④ deviations and residue
+
+- **The real path of plugin recommendations.** The map's step ④ list writes plugin recommendations under packages/experimental; the package is `packages/extensions/plugin-recommendations` (Client half `packages/client/ui-plugin-recommendations`). Both remain for step ⑥.
+- **The PR preview workflow left whole.** `build-preview-cloudflare.yml` existed to publish the webworker preview image, which went with `webworker-*`; the aggregate `pnpm run build` it repeated is still run by `ci.yml`'s `check:ci:build`.
+- **`HOST_BUNDLED_DEPENDENCIES` is now empty.** Its last entry belonged to `subagent-oar`; the mechanism stays for the next package that embeds a dependency.
+- **`snapshots/web/creation-recommendations` still names removed packages in its recorded session.** That fixture belongs to step ⑥ and re-recording needs a key; READMEs and generated catalogs carry no reference.
+- **Historical `docs/upgrade-guide/**` prose stays.** Links into removed packages became plain text; the guides themselves remain as release history.

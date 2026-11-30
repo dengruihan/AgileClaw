@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-11-deepseek-chat-export-import.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-11-11-deepseek-chat-export-import.md
+2026-11-11-deepseek-chat-export-import.md: a8d9ed1b069e89c847557719eb6a3b446ffdf7fb
+2026-11-11-deepseek-chat-export-import.zh.md: 4ac258de3a5cd48788a058cb14da35ca7eb848b2

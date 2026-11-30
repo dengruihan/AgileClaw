@@ -16,7 +16,7 @@ CUA 保留 `agentPreset: ptc`，用默认选择器指定获得原始 `cua` 工�
 
 CUA 在隔离运行时首次接纳运行前，通过 `registerEnvironmentInitializer` 注册一段源码。每个新环境安装本次绑定后执行该程序一次，包括临时提权环境。子进程等待 Host 确认后才开始执行模型代码。初始化与首次运行共享时间和输出预算；失败会丢弃环境并阻止模型代码执行，但不回滚外部效果。独立求值保留模型源码位置。初始化程序所属的作用域只依赖运行时，因此程序工具的依赖重载时仍保留这项注册。PTC 保留显式 bridge 初始化。
 
-这部分取代[原生 CUA 对象](2026-09-17-experimental-cua-object-api.zh.md)中不提供 CUA 程序入口的决定。原记录继续负责对象 API 独立于求值器，以及共享对象与原生操作之间的职责划分。共享 Node 提供方负责求值，CUA 提供受限的绑定和初始化。[可选组合包决策](2026-09-21-experimental-capabilities-as-optional-bundles.zh.md)继续负责分发和启用方式。
+这部分取代原生 CUA 对象中不提供 CUA 程序入口的决定。原记录继续负责对象 API 独立于求值器，以及共享对象与原生操作之间的职责划分。共享 Node 提供方负责求值，CUA 提供受限的绑定和初始化。[可选组合包决策](2026-09-21-experimental-capabilities-as-optional-bundles.zh.md)继续负责分发和启用方式。
 
 ## 考虑过的替代方案
 

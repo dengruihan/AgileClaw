@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-09-12-computer-use-provider-registration.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-09-12-computer-use-provider-registration.md
+2026-09-12-computer-use-provider-registration.md: 9c578eacc2c12104215f67aa6c68da29f95c7026
+2026-09-12-computer-use-provider-registration.zh.md: 7bbbd7abc7472ff8a60b27147f11c5c1a4a9cbc7

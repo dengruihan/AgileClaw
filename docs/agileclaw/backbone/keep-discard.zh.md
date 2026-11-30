@@ -2,7 +2,7 @@
 
 [English](keep-discard.md) | 中文
 
-状态：v0.2（2026-11-30）。本文只回答一个问题：从本仓库这份 dsh 副本里，哪些可分离单元进 AgileClaw、哪些直接丢弃、哪些需要负责人拍板。删除动作按第 5 节的顺序单独立项执行；步骤 ①②③ 已在 M14 执行，执行状态见文末。
+状态：v0.3（2026-12-01）。本文只回答一个问题：从本仓库这份 dsh 副本里，哪些可分离单元进 AgileClaw、哪些直接丢弃、哪些需要负责人拍板。删除动作按第 5 节的顺序单独立项执行；步骤 ①②③ 已在 M14 执行，步骤 ④ 已在 M15 执行，执行状态见文末。
 
 依据：[产品需求文档](../prd/PRD.zh.md)（下称 PRD）第 4 节分级、第 7 节 MVP 路线、8.1 决策 D1 至 D7、附录 A 与附录 B；`docs/agileclaw/survey/` 下四份调研报告，其中 `community-plugin-scan-2026-11-30.txt` 第 5 节给出兼容层必须保留的服务与包清单。基准版本是 tag `dsh-v0.2.3-alpha.3`。
 
@@ -725,3 +725,105 @@
 | `packages/*/*` 包 | 419 | 393 |
 | `vendor/*` 包 | 17 | 11 |
 | `apps/*` 应用 | 6 | 2 |
+
+## 执行状态（M15，步骤 ④）
+
+步骤 ④「实验能力」于 2026-12-01 在分支 `feat/trim-b-remove-experimental-packages-per` 上执行，一个提交。步骤 ③ 已删除的 `im`、`im-bundle`、`im-session-commands` 与 `client-ui-connectors` 不在本步重复计数：`packages/experimental` 79 个单元中，步骤 ③ 删除 4 个、本步删除 68 个，保留 7 个（`browser-use-playwright-mcp`、`browser-use-runtime`、`client-ui-sidechat`、`plugin-market-bundle`、`session-search`、`tool-session-query`、`webhook`）。
+
+| 步骤 | 提交 | 单元 | 生产行数 | 门禁 |
+|---|---|---|---|---|
+| ④ 实验能力 | `chore(trim): remove experimental packages (step 4)` | 68 个实验包，外加 `packages/computer-use/computer-use` | 165,538 | 见下方门禁记录 |
+
+### 步骤 ④：实验能力
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-experimental-api-speech-to-text` | `packages/experimental/api-speech-to-text` | 140 |
+| `dsh-experimental-auto-review` | `packages/experimental/auto-review` | 876 |
+| `dsh-experimental-badge-skill-bundle` | `packages/experimental/badge-skill-bundle` | 2 |
+| `dsh-experimental-browser-use-chrome-devtools-mcp` | `packages/experimental/browser-use-chrome-devtools-mcp` | 43 |
+| `dsh-experimental-browser-use-stagehand-native` | `packages/experimental/browser-use-stagehand-native` | 752 |
+| `dsh-experimental-claude-code-mods` | `packages/experimental/claude-code-mods` | 4209 |
+| `dsh-experimental-client-ui-claude-code-mods` | `packages/experimental/client-ui-claude-code-mods` | 468 |
+| `dsh-experimental-client-ui-cot-translation` | `packages/experimental/client-ui-cot-translation` | 783 |
+| `dsh-experimental-client-ui-forge` | `packages/experimental/client-ui-forge` | 34310 |
+| `dsh-client-ui-office-frame-forwarding` | `packages/experimental/client-ui-office-frame-forwarding` | 5245 |
+| `dsh-client-ui-read-aloud` | `packages/experimental/client-ui-read-aloud` | 1230 |
+| `dsh-experimental-client-ui-stats` | `packages/experimental/client-ui-stats` | 7522 |
+| `dsh-experimental-client-ui-voice-input` | `packages/experimental/client-ui-voice-input` | 2236 |
+| `dsh-experimental-computer-use-cua-driver-mcp` | `packages/experimental/computer-use-cua-driver-mcp` | 72 |
+| `dsh-experimental-computer-use-cua-driver-native` | `packages/experimental/computer-use-cua-driver-native` | 183 |
+| `dsh-experimental-cot-translation-bundle` | `packages/experimental/cot-translation-bundle` | 5 |
+| `dsh-cua` | `packages/experimental/cua` | 4636 |
+| `dsh-cua-bundle` | `packages/experimental/cua-bundle` | 2 |
+| `dsh-cua-macos` | `packages/experimental/cua-macos` | 857 |
+| `dsh-cua-mcp` | `packages/experimental/cua-mcp` | 586 |
+| `dsh-cua-windows` | `packages/experimental/cua-windows` | 783 |
+| `dsh-deepseek-chat-import` | `packages/experimental/deepseek-chat-import` | 3091 |
+| `dsh-environment` | `packages/experimental/environment` | 2160 |
+| `dsh-environment-local` | `packages/experimental/environment-local` | 91 |
+| `dsh-environment-ssh` | `packages/experimental/environment-ssh` | 670 |
+| `dsh-environment-ssh-config` | `packages/experimental/environment-ssh-config` | 379 |
+| `dsh-experimental-forge` | `packages/experimental/forge` | 2160 |
+| `dsh-experimental-forge-bundle` | `packages/experimental/forge-bundle` | 5 |
+| `dsh-experimental-forge-github` | `packages/experimental/forge-github` | 3574 |
+| `dsh-forge-gitlab` | `packages/experimental/forge-gitlab` | 3853 |
+| `dsh-experimental-forge-session` | `packages/experimental/forge-session` | 1354 |
+| `dsh-frame-forwarding` | `packages/experimental/frame-forwarding` | 2471 |
+| `dsh-hook-protocol` | `packages/experimental/hook-protocol` | 759 |
+| `dsh-hooks-claude-code` | `packages/experimental/hooks-claude-code` | 492 |
+| `dsh-hooks-codex` | `packages/experimental/hooks-codex` | 418 |
+| `dsh-experimental-inspector` | `packages/experimental/inspector` | 16733 |
+| `dsh-experimental-inspector-profile` | `packages/experimental/inspector-profile` | 3 |
+| `dsh-experimental-liveshare` | `packages/experimental/liveshare` | 21601 |
+| `dsh-experimental-liveshare-protocol` | `packages/experimental/liveshare-protocol` | 1197 |
+| `dsh-llm-mock` | `packages/experimental/llm-mock` | 56 |
+| `dsh-office-frame-forwarding-bundle` | `packages/experimental/office-frame-forwarding-bundle` | 2 |
+| `dsh-experimental-ralph-bundle` | `packages/experimental/ralph-bundle` | 2 |
+| `dsh-read-aloud` | `packages/experimental/read-aloud` | 636 |
+| `dsh-read-aloud-bundle` | `packages/experimental/read-aloud-bundle` | 5 |
+| `dsh-sandbox-policy-git` | `packages/experimental/sandbox-policy-git` | 221 |
+| `dsh-experimental-session-inspector` | `packages/experimental/session-inspector` | 3397 |
+| `dsh-session-title-all-prompts-llm` | `packages/experimental/session-title-all-prompts-llm` | 175 |
+| `dsh-experimental-session-titles-bundle` | `packages/experimental/session-titles-bundle` | 2 |
+| `dsh-skill-badge` | `packages/experimental/skill-badge` | 60 |
+| `dsh-experimental-speech-to-text` | `packages/experimental/speech-to-text` | 471 |
+| `dsh-speech-to-text-deepseek` | `packages/experimental/speech-to-text-deepseek` | 375 |
+| `dsh-experimental-speech-to-text-sensevoice` | `packages/experimental/speech-to-text-sensevoice` | 925 |
+| `dsh-experimental-subagent-oar` | `packages/experimental/subagent-oar` | 471 |
+| `dsh-experimental-terminal-bundle` | `packages/experimental/terminal-bundle` | 2 |
+| `dsh-terminal-panel` | `packages/experimental/terminal-panel` | 755 |
+| `dsh-text-to-speech` | `packages/experimental/text-to-speech` | 340 |
+| `dsh-text-to-speech-deepseek` | `packages/experimental/text-to-speech-deepseek` | 340 |
+| `dsh-timeline` | `packages/experimental/timeline` | 10927 |
+| `dsh-tool-ralph` | `packages/experimental/tool-ralph` | 525 |
+| `dsh-experimental-tool-subagent-oar` | `packages/experimental/tool-subagent-oar` | 103 |
+| `dsh-tool-terminal` | `packages/experimental/tool-terminal` | 623 |
+| `dsh-experimental-tool-worktree` | `packages/experimental/tool-worktree` | 86 |
+| `dsh-experimental-translator` | `packages/experimental/translator` | 825 |
+| `dsh-experimental-voice-input-bundle` | `packages/experimental/voice-input-bundle` | 5 |
+| `dsh-webhook-github` | `packages/experimental/webhook-github` | 353 |
+| `dsh-experimental-webworker-packer` | `packages/experimental/webworker-packer` | 1490 |
+| `dsh-experimental-webworker-runtime` | `packages/experimental/webworker-runtime` | 14905 |
+| `dsh-experimental-worktree` | `packages/experimental/worktree` | 1445 |
+
+`packages/computer-use/computer-use`（65 行）随本步删除：它在步骤 ④ 清单内，且删除后没有任何保留单元引用它，因此整个 `packages/computer-use` 组目录一并退出。
+
+### 步骤 ④ 的非包面改动
+
+- `packages/util/official-bundles`：`OPTIONAL_BUNDLES` 只保留 `session-search` 与 `plugin-market-bundle`；`EXTENSION_BUNDLES`、`MORE_BUNDLES`、`EXPERIMENTAL_BUNDLES`、`HIDDEN_BUNDLES` 删去已删单元，`DESKTOP_ONLY_BUNDLES` 随其唯一成员 `office-frame-forwarding-bundle` 一并移除，客户端插件页同步去掉 Desktop 判定。
+- `tsconfig.host.json`、`tsconfig.client.json`、`apps/web/tsconfig.json`、`tsconfig.base.json` 的项目引用与别名由 `gen-tsconfig-paths` 重生成或手工删行。
+- `apps/web`：删除 `src/preview.ts`、`build:preview` 脚本、Vite 的 preview 页与 bootstrap 输入；删除 `.github/workflows/build-preview-cloudflare.yml` 与 `scripts/snapshot-diff-page.ts` 及其测试。
+- 生成器：`gen-tool-catalog`、`gen-doc-graphs`、`gen-cordis-catalog`、`gen-third-party-notices`、`gen-official-bundle-catalog` 的清单删条目后重新生成；`docs/config-catalog`、`tool-catalog`、`capability-seams`、`persistence-catalog`、`dependency-catalog`、`module-graph`、`experimental-persistence-catalog`、`THIRD_PARTY_NOTICES.md` 由生成器或手工同步。
+- 测试与 fixture：删除约 40 个 Web／CLI 端到端用例与其 fixture（CUA、Forge、Timeline、Inspector、语音、朗读、Auto-review、worktree、chat-import、badge），并把仍在使用的用例改用保留单元（例如 `client-isolation` 改用 `ui-goal`、`plugin-config` 改用 `plugin-market-bundle`、`optional-bundle-transitions` 只留 `session-search`）。
+- 快照：删除 20 个以已删单元为主题的 `snapshots/session/*` 目录与 `snapshots/web/plugin-recommendations`；`text-turn` 只删去两条 hook 行。
+- 文档：删除 9 个只描述已删单元的子系统页（`claude-code-mods`、`computer-use`、`environment`、`forge`、`liveshare`、`read-aloud`、`translation`、`voice-input`、`worktrees`）；升级指南保留为历史记录，只修复断链。
+- Agent Note：本步归档 35 份三件套（CUA、Forge、环境、Auto-review、worktree、Inspector、终端面板、Liveshare、chat-import、webworker、签名身份等），删除 1 份已被删除能力独占的提案；`dsh-cua-macos-signing` 技能随其主题删除。
+
+### 步骤 ④ 的偏差与残留
+
+- **`packages/extensions/plugin-recommendations` 的真实路径。** 总表把插件推荐写在 packages/experimental 之下，实际是 `packages/extensions/plugin-recommendations`（客户端半侧 `packages/client/ui-plugin-recommendations`）；两者都在，留待步骤 ⑥。
+- **PR 预览工作流整体退出。** `build-preview-cloudflare.yml` 的唯一产出是 webworker 预览镜像，随 `webworker-*` 一起删除；它重复执行的 `pnpm run build` 聚合检查仍由 `ci.yml` 的 `check:ci:build` 覆盖。
+- **`HOST_BUNDLED_DEPENDENCIES` 现为空表。** 该表的最后一个条目属于 `subagent-oar`；机制保留，等下一个需要披露内嵌依赖的包使用。
+- **`snapshots/web/creation-recommendations` 的录制会话仍提到已删包名。** 它是步骤 ⑥ 单元的 fixture，录制文本不在本步重录（需要密钥）；README 与生成目录已无引用。
+- **`docs/upgrade-guide/**` 的历史正文保留。** 指向已删包的链接改为纯文本，指南本身作为历史记录留下。
