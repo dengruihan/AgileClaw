@@ -203,7 +203,7 @@ it('keeps V3 replay input plus bounded declared historical migration coverage', 
   const summary = assertSnapshotCorpusPolicy(inventory)
   expect(summary.baselineRoles).toBeGreaterThan(0)
   expect(summary).toMatchObject({
-    retainedRoles: 12,
-    retainedScenarios: 9,
+    retainedRoles: 11,
+    retainedScenarios: 8,
   })
 })

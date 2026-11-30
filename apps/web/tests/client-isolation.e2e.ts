@@ -10,11 +10,10 @@ import { launchWebScaffold, watchConsole } from './scaffold.ts'
 import { newEnglishPage, saveFailureShot } from './support.ts'
 
 const OVERLAY = fileURLToPath(new URL('./client-isolation.overlay.yml', import.meta.url))
-const FORGE = new URL('../../../packages/experimental/forge-bundle/', import.meta.url)
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-live-client', import.meta.url))
 const LIVE = '@fixture/live-client'
 const SCHEDULE = '@deepseek-ai/dsh-client-ui-schedule'
-const FORGE_UI = '@deepseek-ai/dsh-experimental-client-ui-forge'
+const GOAL = '@deepseek-ai/dsh-client-ui-goal'
 const SIDEBAR = '@deepseek-ai/dsh-client-ui-sidebar'
 
 it('keeps each opted-in package in its own iframe across rebuilds until the package is removed', async () => {
@@ -25,8 +24,8 @@ it('keeps each opted-in package in its own iframe across rebuilds until the pack
   const source = await readFile(file, 'utf8')
   await writeFile(file, `globalThis.fixtureLiveCounters = document.documentElement.dataset\n${source}`)
   const scaffold = await launchWebScaffold({
-    extraOverlayPath: [fileURLToPath(new URL('cordis.patch.yml', FORGE)), OVERLAY],
-    extraInstallAnchors: [fileURLToPath(new URL('package.json', FORGE)), join(fixture, 'package.json')],
+    extraOverlayPath: [OVERLAY],
+    extraInstallAnchors: [join(fixture, 'package.json')],
   })
   onTestFinished(() => scaffold.close())
   const browser = await chromium.launch()
@@ -64,10 +63,10 @@ it('keeps each opted-in package in its own iframe across rebuilds until the pack
       main: performance.getEntriesByType('resource').map(entry => entry.name),
     }
   })
-  expect(boot.isolated).toEqual({ [SCHEDULE]: 'script', [FORGE_UI]: 'script' })
+  expect(boot.isolated).toEqual({ [SCHEDULE]: 'script', [GOAL]: 'script' })
   expect(boot.batched).toContain(SIDEBAR)
   expect(boot.main).toContainEqual(expect.stringContaining(`${SIDEBAR}/client.js`))
-  for (const id of [SCHEDULE, FORGE_UI]) {
+  for (const id of [SCHEDULE, GOAL]) {
     expect(boot.batched).not.toContain(id)
     expect(boot.main).not.toContainEqual(expect.stringContaining(`${id}/client.js`))
     expect(await frameRevisions(id)).toHaveLength(1)

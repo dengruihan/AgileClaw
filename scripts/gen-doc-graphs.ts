@@ -129,13 +129,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['client-ui-plugin-recommendations'],
     note: 'Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click.',
   },
-  {
-    key: 'deepseekChatImport',
-    pkg: 'deepseek-chat-import',
-    title: 'DeepSeek chat export import',
-    mode: 'service',
-    note: 'Serves the owner-only upload route that imports each conversation of a DeepSeek chat export as a Session, and the upload limits the browser checks first.',
-  },
+
   {
     key: 'headlessStartup',
     pkg: 'headless',
@@ -144,21 +138,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['headless'],
     note: 'Supplies parsed task and run options to the headless runner and its sandbox-policy configuration.',
   },
-  {
-    key: 'cotTranslation',
-    pkg: 'experimental-client-ui-cot-translation',
-    title: 'Reasoning translation Remote',
-    mode: 'service',
-    note: 'Serves reasoning translations, reuses saved results, and joins ordinary Session activation for uncached inactive Sessions.',
-  },
-  {
-    key: 'translator',
-    pkg: 'experimental-translator',
-    title: 'Anonymous text translation',
-    mode: 'service',
-    consumers: ['experimental-client-ui-cot-translation'],
-    note: 'Resolves Google or Bing requests and retains shared experimental records through the active Session writer.',
-  },
+
+
   {
     key: 'hmr',
     pkg: 'hmr',
@@ -223,47 +204,11 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['client-connection'],
     note: 'Tries scope-owned credential verifiers in registration order and returns the first live Peer; transport source policy and business authorization stay with their consumers.',
   },
-  {
-    key: 'forge',
-    pkg: 'experimental-forge',
-    title: 'Code host change requests',
-    mode: 'seam',
-    implementations: ['experimental-forge-github', 'forge-gitlab'],
-    consumers: ['experimental-forge-session', 'experimental-client-ui-forge'],
-    note: 'Providers map remote and change request URLs, look up change requests by head branch, and read status in batches; watchers of one change request share one polling loop.',
-  },
-  {
-    key: 'forgeSession',
-    pkg: 'experimental-forge-session',
-    title: 'Session change request bindings',
-    mode: 'service',
-    consumers: ['experimental-client-ui-forge'],
-    note: 'A Session projection derives bindings from shell results and binding records and publishes their URLs without status to clients; push results trigger head-branch discovery, and Session watchers poll bound change requests through the forge registry.',
-  },
-  {
-    key: 'forgePanel',
-    pkg: 'experimental-client-ui-forge',
-    title: 'Forge panel Remote',
-    mode: 'service',
-    note: 'Streams one panel state per followed Session: Git inspection using Session permissions, the recognized code host and its sign-in, and the bound change requests with polled status.',
-  },
-  {
-    key: 'worktrees',
-    pkg: 'experimental-worktree',
-    title: 'Git worktree creation',
-    mode: 'seam',
-    implementations: ['experimental-worktree'],
-    consumers: ['experimental-tool-worktree'],
-    note: 'Explicit experimental creation from a pinned local commit. Existing write permissions govern checkout and shared Git metadata; the working-directory service owns the resulting Session directory.',
-  },
-  {
-    key: 'environments',
-    pkg: 'environment',
-    title: 'Execution environments',
-    mode: 'seam',
-    implementations: ['environment-ssh', 'environment-ssh-config', 'environment-local'],
-    note: 'Providers contribute stable handles, display names and transports. The registry executes each run through the selected handle with one shared protocol.',
-  },
+
+
+
+
+
   {
     key: 'workingDirectory',
     pkg: 'working-directory',
@@ -287,35 +232,17 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'browser-use',
     title: 'Browser-use provider registration',
     mode: 'seam',
-    implementations: ['experimental-browser-use-playwright-mcp', 'experimental-browser-use-chrome-devtools-mcp', 'experimental-browser-use-stagehand-native'],
-    consumers: ['experimental-browser-use-playwright-mcp', 'experimental-browser-use-chrome-devtools-mcp', 'experimental-browser-use-stagehand-native'],
+    implementations: ['experimental-browser-use-playwright-mcp'],
+    consumers: ['experimental-browser-use-playwright-mcp'],
     note: 'One provider-owned name per service instance. Providers own their tools and browser resources per live Session; the shared service has no browser operation API.',
   },
-  {
-    key: 'computerUse',
-    pkg: 'computer-use',
-    title: 'Computer-use provider registration',
-    mode: 'seam',
-    implementations: ['experimental-computer-use-cua-driver-mcp', 'experimental-computer-use-cua-driver-native'],
-    consumers: ['experimental-computer-use-cua-driver-mcp', 'experimental-computer-use-cua-driver-native'],
-    note: 'One provider-owned name per service instance. Each provider also owns its model tools; the service has no common action API, runtime selection, or Session workflow lock.',
-  },
-  {
-    key: 'cuaAccess', pkg: 'cua', title: 'Computer Use permission controls',
-    mode: 'core', consumers: ['cua'],
-    note: 'The native provider owns application consent and cancellation; the optional Client page queries and changes those decisions through its Remote.',
-  },
-  {
-    key: 'cuaPrograms', pkg: 'cua', title: 'Computer Use program environments',
-    mode: 'core', consumers: ['cua-mcp'],
-    note: 'The provider owns the retained cua_run_code runtime; a host without a model releases one Agent\'s environment and reads the configured screenshot request target through it.',
-  },
+
   {
     key: 'sharedTexture',
     pkg: 'shared-texture',
     title: 'Shared-texture presentation',
     mode: 'seam',
-    consumers: ['frame-forwarding'],
+    consumers: [],
     note: 'Desktop Host implements the exclusive Host claim that submits GPU-backed frames to Desktop; the Client half of the package provides the Desktop preload bridge as the Client service. Consumers never touch Mach ports, Win32 handles, or Electron.',
   },
   {
@@ -397,20 +324,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['agent-loop', 'agent', 'session-persistence', 'session-query', 'session-query-sqlite', 'subagent', 'message-feedback'],
     note: 'Owns append-only Session instances and emits the durable session event feed.',
   },
-  {
-    key: 'speechController',
-    pkg: 'experimental-api-speech-to-text',
-    title: 'Experimental transcription Remote',
-    mode: 'core',
-    note: 'Validates bounded browser audio before provider dispatch.',
-  },
-  {
-    key: 'readAloud',
-    pkg: 'read-aloud',
-    title: 'Experimental read-aloud Remote',
-    mode: 'core',
-    note: 'Plans a stored reply as segments and synthesizes one segment per call, so the browser paces what is submitted.',
-  },
+
+
   {
     key: 'sessionStatus',
     pkg: 'client-ui-session-status',
@@ -525,7 +440,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Durable session persistence seam',
     mode: 'seam',
     implementations: ['session-persistence-jsonl'],
-    consumers: ['agent-loop', 'tool-bash', 'hooks-claude-code', 'hooks-codex', 'session-query', 'session-query-sqlite', 'message-feedback'],
+    consumers: ['agent-loop', 'tool-bash', 'session-query', 'session-query-sqlite', 'message-feedback'],
     note: 'The JSONL backend persists the SessionEvent vocabulary as one artifact per Session.',
   },
   {
@@ -689,7 +604,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'session-title',
     title: 'Log-backed session titles',
     mode: 'seam',
-    implementations: ['session-title-first-prompt-llm', 'session-title-all-prompts-llm'],
+    implementations: ['session-title-first-prompt-llm'],
     note: 'Owns the deterministic fallback, latest-title fold, and sole optional asynchronous provider registration.',
   },
   {
@@ -697,7 +612,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'system-prompt',
     title: 'System prompt assembly registry',
     mode: 'core',
-    consumers: ['agent-loop', 'tools', 'tool-fs', 'tool-terminal', 'tool-web'],
+    consumers: ['agent-loop', 'tools', 'tool-fs', 'tool-web'],
     note: 'Collects prompt sections and model-facing tool schemas for each step.',
   },
   {
@@ -705,7 +620,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'tools',
     title: 'Scoped tool registry and root selection',
     mode: 'core',
-    consumers: ['agent-loop', 'tool-ask-user', 'tool-bash', 'tool-cordis', 'tool-fs', 'tool-terminal', 'tool-skill', 'tool-subagent', 'tool-todo', 'tool-web'],
+    consumers: ['agent-loop', 'tool-ask-user', 'tool-bash', 'tool-cordis', 'tool-fs', 'tool-skill', 'tool-subagent', 'tool-todo', 'tool-web'],
     note: 'Registers capabilities and hands each scope\'s selected root registry the registrations it sees. Native and PTC roots supply the model entries; `ctx.tools.execute()` runs raw call batches through the shared pipeline that handles tool policy and dispatch.',
   },
   {
@@ -758,7 +673,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'skill',
     title: 'Skill provider registry',
     mode: 'seam',
-    implementations: ['sandbox-windows-acl', 'skill-badge', 'skill-filesystem', 'skill-office'],
+    implementations: ['sandbox-windows-acl', 'skill-filesystem', 'skill-office'],
     consumers: ['tool-skill'],
     note: 'Merges provider skill catalogs; tool-skill renders the session-prefix catalog and loads complete skill bodies.',
   },
@@ -845,8 +760,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Bash executor seam',
     mode: 'seam',
     implementations: ['bash-local', 'bash-sandbox', 'pwsh-local'],
-    consumers: ['tool-bash', 'tool-pwsh', 'hooks-claude-code', 'hooks-codex'],
-    note: 'The model-facing shell tools and hook bridges consume this seam; sandboxed, remote, or PowerShell executors replace bash-local without touching them.',
+    consumers: ['tool-bash', 'tool-pwsh'],
+    note: 'The model-facing shell tools consume this seam; sandboxed, remote, or PowerShell executors replace bash-local without touching them.',
   },
   {
     key: 'shellEnv',
@@ -861,9 +776,9 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'terminal',
     title: 'Persistent PTY session registry',
     mode: 'seam',
-    implementations: ['terminal-bash', 'terminal-panel'],
-    consumers: ['tool-terminal'],
-    note: 'The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics, while tool-terminal exposes the owner-scoped model tools.',
+    implementations: ['terminal-bash'],
+    consumers: [],
+    note: 'The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics, while the model-facing terminal tool package exposes the owner-scoped tools.',
   },
   {
     key: 'sandbox',
@@ -880,7 +795,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Sandbox policy home',
     mode: 'core',
     implementations: [],
-    consumers: ['bash-sandbox', 'fs-sandbox', 'terminal-bash', 'terminal-panel'],
+    consumers: ['bash-sandbox', 'fs-sandbox', 'terminal-bash'],
     note: 'The one home for the deployment default mode + workspace root; only the sandboxed executor and provider read the service (the tool layers use the pure `sandbox/mode` fold it also exports). Both enforcing families read it so bash and fs cannot confine to different roots.',
   },
   {
@@ -934,27 +849,11 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Subagent provider and continuation service',
     mode: 'seam',
     implementations: ['subagent-spawn-in-process', 'subagent-fork-in-process', 'subagent-codex', 'subagent-claude-code'],
-    consumers: ['tool-subagent', 'tool-subagent-control', 'tool-ralph'],
+    consumers: ['tool-subagent', 'tool-subagent-control'],
     note: 'Providers prepare local children or execute external tasks; one activation manager owns both lifecycles. The delegation tool selects a backend, control tools deliver local follow-ups, and workflows await activation results.',
   },
-  {
-    key: 'speechToText',
-    pkg: 'experimental-speech-to-text',
-    title: 'Experimental speech recognition providers',
-    mode: 'seam',
-    implementations: ['experimental-speech-to-text-sensevoice'],
-    consumers: ['experimental-api-speech-to-text'],
-    note: 'Routes explicit recognizers; the browser uses the authenticated Remote and keeps transcripts in the draft until submission.',
-  },
-  {
-    key: 'textToSpeech',
-    pkg: 'text-to-speech',
-    title: 'Experimental speech synthesis providers',
-    mode: 'seam',
-    implementations: ['text-to-speech-deepseek'],
-    consumers: ['read-aloud'],
-    note: 'Routes text to the configured synthesizer and streams its PCM; the read-aloud Remote is the consumer.',
-  },
+
+
   {
     key: 'agentTeams',
     pkg: 'agent-team',
@@ -963,27 +862,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['tool-agent-team'],
     note: 'Owns the shared task DAG for a subagent tree; tool-agent-team contributes task controls.',
   },
-  {
-    key: 'claudeCodeMods',
-    pkg: 'experimental-claude-code-mods',
-    title: 'Claude Code mods bridge',
-    mode: 'core',
-    note: 'Loads mods that defineMod plugins add, raises their hook chains from harness extension points, and draws the band above the prompt over its Remote.',
-  },
-  {
-    key: 'inspector',
-    pkg: 'inspector',
-    title: 'Cross-realm runtime inspection',
-    mode: 'core',
-    note: 'Owns the Worker-hosted CDP target and the transport-independent Host and Client observation and Cordis-tree query API.',
-  },
+
+
   {
     key: 'jobs',
     pkg: 'jobs',
     title: 'Background job registry',
     mode: 'seam',
     implementations: ['jobs-local'],
-    consumers: ['tool-bash', 'tool-pwsh', 'tool-terminal', 'tool-jobs', 'api-job-controller'],
+    consumers: ['tool-bash', 'tool-pwsh', 'tool-jobs', 'api-job-controller'],
     note: 'Producers (background bash/pwsh and PTY sends) register running work; record-declaring jobs additionally stream raw output for non-consuming observers; tool-jobs is the model-facing controller that reads, lists, and kills it; jobs-local is the process-local registry.',
   },
   {
@@ -1052,15 +939,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Workflow script engine',
     mode: 'seam',
     implementations: ['workflow-ptc'],
-    consumers: ['tool-workflow', 'tool-ralph'],
-    note: 'One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents.',
+    consumers: ['tool-workflow'],
+    note: 'One engine per context, as in bash, with no named-provider registry; the workflow tool starts runs whose agent() calls fan out through ctx.subagents.',
   },
   {
     key: 'webhookRuntime',
     pkg: 'webhook',
     title: 'Webhook rule runtime',
     mode: 'core',
-    consumers: ['webhook-github'],
+    consumers: [],
     note: 'Provider adapters dispatch authenticated deliveries; trusted plugins register independent process-local rules, and the runtime turns non-null results into ordinary Workspace-backed Sessions without delivery or completion state.',
   },
   {
@@ -1088,13 +975,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     consumers: ['tool-cordis'],
     note: 'Registers host inspect providers, mirrors the client provider manifest, and routes client queries through the dynamic Cordis transport.',
   },
-  {
-    key: 'liveshareShares',
-    pkg: 'experimental-liveshare',
-    title: 'Owner share management Remote',
-    mode: 'service',
-    note: 'Publishes the owner share-management operations as one Typert Remote namespace that the owner client face calls; every method delegates to the same operations the same-origin routes used.',
-  },
+
 ]
 
 function generatedHeader(title: string): string[] {

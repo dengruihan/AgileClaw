@@ -22,7 +22,7 @@ interface AskUserQuestionOption {
 
 ## Presentation intent
 
-`AskUserQuestionIntent` changes presentation while preserving option labels and the caller’s decision policy. `plan-review` names the approve option and requires plan detail. `approval` requires one blocking question with detail and distinct reject, approve and optional always-allow labels covering exactly the offered options. It rejects multi-select and timed waits. The CUA frontend renders its fixed approvals through the existing composer chain; ordinary questions and plan review keep their existing renderers.
+`AskUserQuestionIntent` changes presentation while preserving option labels and the caller’s decision policy. `plan-review` names the approve option and requires plan detail. `approval` requires one blocking question with detail and distinct reject, approve and optional always-allow labels covering exactly the offered options. It rejects multi-select and timed waits. A caller-supplied frontend renders those approvals through the existing composer chain; ordinary questions and plan review keep their existing renderers.
 
 ```ts type-equiv
 /**
@@ -243,14 +243,14 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
  *
  * The only call this method can answer is one the projection lists as
  * `continued` on this Session, and it steers a user message into the running
- * turn, so it speaks for the person the Session runs for. A LiveShare reader
+ * turn, so it speaks for the person the Session runs for. A non-owner reader
  * reaches it through the Session read role, which is safe only while an
  * approval question cannot become `continued`: the projection tracks only
  * calls made under the timed `ask_user_question` schema, and a call becomes
  * `continued` only by returning the pending result a timed wait produces (or,
  * for PTC, a pending dispatch) or by resume repair recording
  * `TOOL_OUTCOME_UNKNOWN` for a call the process never finished. Plan review
- * (`plan-review`) and the CUA approvals (`approval`) reach `ctx.userQuestions.ask`
+ * (`plan-review`) and approval-card surfaces (`approval`) reach `ctx.userQuestions.ask`
  * without a `wait` and without a `timeout`, so their result is a settled
  * answer, an abort, or a failure, never a pending result, and they stay out
  * of the projection. A future approval surface must keep asking without

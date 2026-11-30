@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-10-09-forge-panel.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-10-09-forge-panel.md
+2026-10-09-forge-panel.md: a0593b9e3fed29aa42c226589d0a249aba6fe7f7
+2026-10-09-forge-panel.zh.md: be41bcd2e72c87d2ed72f3eb668e72ba00e6d455

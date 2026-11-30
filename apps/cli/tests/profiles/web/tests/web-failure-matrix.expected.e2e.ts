@@ -236,7 +236,10 @@ describe.skipIf(!built)('Web process failure matrix', () => {
   })
 
   for (const required of [false, true]) {
-    const id = required ? 'acp' : 'matrix-optional'
+    // app-boot's required-startup list no longer names `acp` (M14 removed the ACP package);
+    // `headless-runner` is required and absent from a Web profile, so inserting it proves the
+    // enabled-required-entry check without displacing a row the server needs.
+    const id = required ? 'headless-runner' : 'matrix-optional'
     it.each(failures)(`${required ? 'required' : 'optional'} startup %s`, async (failure, diagnostic) => {
       const f = fixture()
       writeFileSync(f.patch, f.render(id, failure))
@@ -333,17 +336,17 @@ describe.skipIf(!built)('Web process failure matrix', () => {
 
   it('native HMR schema failure retains the existing config until a valid correction', async () => {
     const f = fixture()
-    writeFileSync(f.patch, f.render('acp', undefined, 1))
+    writeFileSync(f.patch, f.render('matrix-hmr', undefined, 1))
     const app = start(f)
     try {
       await app.serves()
-      writeFileSync(f.patch, f.render('acp', 'schema', 2))
+      writeFileSync(f.patch, f.render('matrix-hmr', 'schema', 2))
       await app.wait(() => app.logs().includes('matrix schema failure') && app.events().includes('witness apply 2\n'))
       expect(app.events()).toContain('target apply 1\n')
       expect(app.events()).not.toContain('target dispose 1\n')
       expect(app.events()).not.toContain('target apply 2\n')
       await app.serves()
-      writeFileSync(f.patch, f.render('acp', undefined, 3))
+      writeFileSync(f.patch, f.render('matrix-hmr', undefined, 3))
       await app.wait(() => app.events().includes('target apply 3\n'))
       expect(app.events()).toContain('target dispose 1\n')
       await app.serves()
@@ -352,7 +355,9 @@ describe.skipIf(!built)('Web process failure matrix', () => {
 
   it('ignores absent and explicitly disabled required entries at startup', async () => {
     const f = fixture()
-    writeFileSync(f.patch, f.render('acp', 'import') + '- id: acp\n  disabled: true\n')
+    // `headless-runner` is a required startup entry a Web profile never mounts: rendering its
+    // failing import and then disabling it proves a disabled required entry needs to activate.
+    writeFileSync(f.patch, f.render('headless-runner', 'import') + '- id: headless-runner\n  disabled: true\n')
     const app = start(f)
     try {
       await app.serves()

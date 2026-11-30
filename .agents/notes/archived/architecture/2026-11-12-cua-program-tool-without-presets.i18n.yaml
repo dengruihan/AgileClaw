@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-12-cua-program-tool-without-presets.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-11-12-cua-program-tool-without-presets.md
+2026-11-12-cua-program-tool-without-presets.md: ddca101dead1be381bcc0240f6263c96d8a6603d
+2026-11-12-cua-program-tool-without-presets.zh.md: c0cc421f54af3560db375f6608f9e4227da69fb7

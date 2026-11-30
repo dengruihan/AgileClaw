@@ -12,17 +12,17 @@
   en: 5656c117648160c8
   zh: 7f7c3de8e2ea6d9a
 /agent-note-persistent-pty-sessions/decision/package-topology:
-  en: 0187ac573d06a360
-  zh: 13e08f4f22bacfff
+  en: 9ae0b6eca36ad193
+  zh: 9775c46adf19c1fe
 /agent-note-persistent-pty-sessions/decision/agent-ownership-and-identity:
   en: c2a38b8c0403e1e4
   zh: 6063cf5e41a6582e
 /agent-note-persistent-pty-sessions/decision/security-and-process-boundary:
-  en: cf7666742795b0fe
-  zh: 4fccb74f8271dca6
+  en: 1960896cb8abdb73
+  zh: d5df32d6912e68e7
 /agent-note-persistent-pty-sessions/decision/six-model-facing-tools:
-  en: b92715f36550c728
-  zh: e18d7e0e2363347a
+  en: 511e65f3ee06e864
+  zh: 365df746b7c94f4f
 /agent-note-persistent-pty-sessions/decision/local-readiness-detection:
   en: 8f36f06869bd5367
   zh: f3560477a8965cbe
@@ -33,8 +33,8 @@
   en: e96a972845bc3513
   zh: d76d7dfb80985e9d
 /agent-note-persistent-pty-sessions/decision/composition-and-rollout:
-  en: db49b6dff73d8772
-  zh: 1f2182fd2c7dc3af
+  en: 87463fec096aca04
+  zh: a632bb9dfa3f559f
 /agent-note-persistent-pty-sessions/decision/deferred-work:
   en: c0ae6d86dd5c0635
   zh: 737bd3fda903d5e3

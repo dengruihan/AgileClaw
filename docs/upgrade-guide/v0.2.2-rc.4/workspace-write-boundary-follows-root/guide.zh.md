@@ -10,7 +10,7 @@ description: "workspace-write 边界跟随 Session 的工作目录而不是原�
 
 `ctx.sandboxPolicy.resolve({ session })` 返回的 `workspaceRoot` 是 Session 的工作目录，即它所在的检出目录。此前整个 Session 期间返回的都是 Session header 记录的原始项目。通过 `enter_worktree` 或 forge 的"新建工作树"选项进入 worktree 的 Session 现在只能在该 worktree 内写入；原始项目不再可写。Host 每次移动 Session 的目录，边界都随之移动，包括 SDK 的 `setWorkingDirectory`（Python 中为 `set_working_directory`）以及通过 `ctx.subagents.start({ cwd })` 启动的子代理；本版本之前记录的 `working-directory/change` 不移动边界。
 
-仓库的 Git 目录位于链接 worktree 之外。因此在 `workspace-write` 下，`git add`、`git commit` 等写入它的命令在 worktree 内会被拒绝，除非有授权覆盖该目录。此前，位于原始项目内的 worktree 共用项目的边界，其中包含 `.git`。策略不读取任何 Git 文件；worktree 服务挂载[链接工作树授权](../../../../packages/experimental/sandbox-policy-git/README.zh.md)，它在 Windows 之外注册该目录。
+仓库的 Git 目录位于链接 worktree 之外。因此在 `workspace-write` 下，`git add`、`git commit` 等写入它的命令在 worktree 内会被拒绝，除非有授权覆盖该目录。此前，位于原始项目内的 worktree 共用项目的边界，其中包含 `.git`。策略不读取任何 Git 文件；worktree 服务挂载链接工作树授权，它在 Windows 之外注册该目录。
 
 文件树、目录列举与监听、交付物与变更摘要、在应用中打开操作和 Session 行读取同一个目录。`WorkspaceChangesSummary.cwd` 是该轮次开始时所在的目录，不再是原始项目。
 

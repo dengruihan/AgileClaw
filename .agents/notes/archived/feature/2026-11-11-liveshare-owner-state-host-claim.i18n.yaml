@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-11-liveshare-owner-state-host-claim.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-11-11-liveshare-owner-state-host-claim.md
+2026-11-11-liveshare-owner-state-host-claim.md: aacd3e272c6389a3577df924e5e9e0241da11eb9
+2026-11-11-liveshare-owner-state-host-claim.zh.md: a643f52cd8bb205f6fa58ffcd6315ed286770737

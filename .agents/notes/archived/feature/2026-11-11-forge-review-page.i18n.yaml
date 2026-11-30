@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-11-forge-review-page.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-11-11-forge-review-page.md
+2026-11-11-forge-review-page.md: 02fe992450f22511ecc25ab221d2d86f7b6e1ef6
+2026-11-11-forge-review-page.zh.md: 3677e9b684149d1a7ce552175a5ea2cc1c10675d

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
 /keeping-and-discarding-the-dsh-backbone:
-  en: b357de038d18f40f
-  zh: 11f93934ed160740
+  en: f5917c12f5a67384
+  zh: ed60542cc9cb6f27
 /keeping-and-discarding-the-dsh-backbone/summary:
   en: 3bf6be19a05965a1
   zh: 2503c00c12b33403
@@ -45,8 +45,8 @@
   en: f04d412de4e5783b
   zh: c6c2eb07071c711f
 /keeping-and-discarding-the-dsh-backbone/non-package-surfaces:
-  en: 06946f78a20be709
-  zh: 9c39523d1c76e064
+  en: 3733119abfc039c7
+  zh: 21e7466a08978154
 /keeping-and-discarding-the-dsh-backbone/branding-inventory:
   en: d767a3096451a334
   zh: 26e3c05e0202acd3
@@ -77,3 +77,18 @@
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/new-totals:
   en: 367bde548afa4aec
   zh: bb11713d30d535aa
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step:
+  en: 67504ed633066cf0
+  zh: 0c16d59787aa5c33
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-experimental-capabilities:
+  en: 8e470fe81cb6adfa
+  zh: e8fc5a4536522668
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-non-package-changes:
+  en: 8a1f5f488fbfe047
+  zh: 7d8a45c1d9ecab2f
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/step-deviations-and-residue:
+  en: d4ec2db7f976031e
+  zh: a51d5f0600a97861
+/keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/totals-after-step:
+  en: 6d8aff741b033f98
+  zh: c9abf7cc338e95f5

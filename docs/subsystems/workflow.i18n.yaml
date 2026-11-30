@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/workflow.md
 /workflow:
-  en: 4b264eb88e5cedfb
-  zh: 78585763a79cd1c9
+  en: 7caf45b0e509d412
+  zh: a1162bdad5b4a067
 /workflow/the-start-request:
   en: 6c8755833293a36c
   zh: a0f061387fe0d3a6

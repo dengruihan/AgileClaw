@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-07-forge-changes-view-responsiveness.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/bug-fix/2026-11-07-forge-changes-view-responsiveness.md
+2026-11-07-forge-changes-view-responsiveness.md: 3f58f7e8baf1697c9f14fe38c218813115626aa8
+2026-11-07-forge-changes-view-responsiveness.zh.md: d6d871c762eace8341577e755fed63a033da5484

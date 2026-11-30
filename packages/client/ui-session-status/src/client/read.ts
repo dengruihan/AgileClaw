@@ -16,7 +16,7 @@ const CARRIER_LOST: RemoteStreamCarrierFailure['code'] = 'gateway/carrier-lost'
 
 /**
  * Follow Host reading records into the status table's reading model and acknowledge reading in the visible main view.
- * The stream runs only while the current Peer may follow it, so a LiveShare viewer opens no stream and keeps
+ * The stream runs only while the current Peer may follow it, so a non-owner viewer opens no stream and keeps
  * `readingReady` false; carrier reconnection replaces the complete reading baseline.
  * @param ctx - Client root context with `remote`, `remoteAccess`, and `sessions`.
  * @param status - status table whose reading model receives the records.

@@ -81,17 +81,5 @@
     "has-outside-subject": {
       ".sessionRow:has(.pinnedAction) .pinIndicator": 1
     }
-  },
-  "packages/experimental/client-ui-forge/src/client/ChangedFiles.module.css": {
-    "unkeyed-costly-subject": {
-      ".viewed > :not(.chevron):not(.name):not(.threads)": 1
-    }
-  },
-  "packages/experimental/timeline/src/client/timeline.css": {
-    "has-outside-subject": {
-      "body:has(.dsh-timeline[data-timeline-dock-open=\"true\"]) .timeline-dock[data-current-tree=\"true\"] .timeline-dock-action svg": 1,
-      "body:has(.dsh-timeline[data-timeline-dock-open=\"true\"]) .timeline-dock[data-current-tree=\"true\"] .timeline-dock-close": 1,
-      "body:has(.dsh-timeline[data-timeline-dock-open=\"true\"]) .timeline-dock[data-current-tree=\"true\"] .timeline-dock-open": 1
-    }
   }
 }

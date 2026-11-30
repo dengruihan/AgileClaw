@@ -7,7 +7,6 @@ import { scrubSessionSnapshot } from '@deepseek-ai/dsh-session-snapshot'
 import {
   canonicalSessionFixture,
   inspectSessionFixtureLayouts,
-  isPhysicalSessionFixture,
 } from './session-fixture-layout.ts'
 
 const HEADER = `  {"type":"session","version":${SESSION_FORMAT_VERSION},"id":"fixture","createdAt":1,"isSeeded":false,"delegationDepth":0}  `
@@ -195,20 +194,6 @@ describe('canonicalSessionFixture', () => {
   })
 })
 
-describe('isPhysicalSessionFixture', () => {
-  it('recognizes fixtures that preserve physical persistence encoding', () => {
-    expect(isPhysicalSessionFixture(
-      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--dsh-workspace--/main/session.jsonl',
-    )).toBe(true)
-    expect(isPhysicalSessionFixture(
-      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--dsh-workspace--/main/session.v1.jsonl',
-    )).toBe(true)
-    expect(isPhysicalSessionFixture(
-      'packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/README.jsonl',
-    )).toBe(false)
-    expect(isPhysicalSessionFixture('apps/web/tests/snapshots/example/session.jsonl')).toBe(false)
-  })
-})
 
 it('keeps every session-format JSONL fixture projected into canonical event layout', () => {
   const nonCanonical = inspectSessionFixtureLayouts(root)

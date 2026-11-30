@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-10-09-session-change-request-bindings.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-10-09-session-change-request-bindings.md
+2026-10-09-session-change-request-bindings.md: df16bdff173b4de75e26f4407a167e3f77107433
+2026-10-09-session-change-request-bindings.zh.md: 5c8abee8ddfb3349fec4a58d281ea885aa1deaf4

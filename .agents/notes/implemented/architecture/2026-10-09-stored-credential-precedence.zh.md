@@ -4,7 +4,7 @@ Status: implemented
 
 [English](2026-10-09-stored-credential-precedence.md) | 中文
 
-[Headless 环境认证](2026-10-12-headless-environment-auth.zh.md)决策部分取代本文的单次覆盖策略：随附 headless profile 不挂载存储。存储挂载时仍遵循下述顺序。
+已归档的 Headless 环境认证决策部分取代本文的单次覆盖策略：随附 headless profile 不挂载存储。存储挂载时仍遵循下述顺序。
 
 ## 问题
 

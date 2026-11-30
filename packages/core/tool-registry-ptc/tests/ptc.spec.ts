@@ -1968,7 +1968,6 @@ describe('the run_code dispatch bridge', () => {
   it.each([
     { name: 'read_image', count: 0, message: 'Image-producing tools must return exactly one image' },
     { name: 'read_image', count: 2, message: 'Image-producing tools must return exactly one image' },
-    { name: 'cua', count: 2, message: 'Image-producing tools must return exactly one image' },
     { name: 'read_image', count: 1, message: 'Image storage must expose a readable path in the program filesystem' },
   ])('rejects $name with $count images when its program image is unavailable', async ({ name, count, message }) => {
     const { ctx, runtime } = await setup({ mode: 'ptc' })
@@ -2083,7 +2082,8 @@ describe('the run_code dispatch bridge', () => {
     expect(result.content).toEqual([{ type: 'text', text: JSON.stringify([{ type: 'text', text: 'Window selected' }], null, 2) }])
   })
 
-  it.each(['read_image', 'cua'])('reports the policy notice when %s image output is removed', async (name) => {
+  it('reports the policy notice when read_image output is removed', async () => {
+    const name = 'read_image'
     const { ctx, runtime } = await setup({ mode: 'ptc' })
     ctx.tools.register(defineContentToolFixture({
       name, description: 'Return image content.', parameters: {},

@@ -18,5 +18,5 @@ description: "forge-session 不再自行识别 gh 命令；由 forge 提供方�
 ## 迁移
 
 1. 在加载 forge-session 的组合中，同时加载 `@deepseek-ai/dsh-experimental-forge-github` 以识别 `gh` 命令、加载 `@deepseek-ai/dsh-forge-gitlab` 以识别 `glab` 命令，或两者都加载。
-2. 若要绑定其他 CLI 的命令，像 [`packages/experimental/forge-github/src/commands.ts`](../../../../packages/experimental/forge-github/src/commands.ts) 那样，从注入 `forgeSession` 的插件中通过 `ctx.forgeSession.registerCommands` 注册一条 `ForgeCommandRule`，并在其对任何命令的分类发生变化时提高 `version`。
+2. 若要绑定其他 CLI 的命令，像 `packages/experimental/forge-github/src/commands.ts` 那样，从注入 `forgeSession` 的插件中通过 `ctx.forgeSession.registerCommands` 注册一条 `ForgeCommandRule`，并在其对任何命令的分类发生变化时提高 `version`。
 3. 打开一个执行过 `gh pr create` 的 Session；forge 面板列出该命令打印的 pull request 时，迁移即已生效。

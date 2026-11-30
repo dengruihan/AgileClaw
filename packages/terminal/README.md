@@ -40,7 +40,6 @@ Start with the subsystem reference for the shared types and the service surface,
 - [Persistent PTY Agent Note](../../.agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md) — the design decision, alternatives, and deferred work.
 - [Capability seams](../../docs/capability-seams.md) — the Service Definition / Service Provider / Consumer split this family follows.
 
-See [`tool-terminal`](../experimental/tool-terminal/README.md) for the experimental optional capability.
 
 <a id="dev-note"></a>
 ## Dev Note

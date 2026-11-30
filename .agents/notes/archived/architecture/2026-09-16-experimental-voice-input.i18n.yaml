@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-09-16-experimental-voice-input.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-09-16-experimental-voice-input.md
+2026-09-16-experimental-voice-input.md: 3751352d7afe5eb58951d3e1cddec69351853ead
+2026-09-16-experimental-voice-input.zh.md: 8d69b8616ab8ae02fa078c6cbc12792ff828b51a
