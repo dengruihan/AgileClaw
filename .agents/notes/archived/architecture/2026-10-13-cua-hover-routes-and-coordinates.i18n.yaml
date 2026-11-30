@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-10-13-cua-hover-routes-and-coordinates.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-10-13-cua-hover-routes-and-coordinates.md
+2026-10-13-cua-hover-routes-and-coordinates.md: 5a8ab5639f0cbc3991ed4719e82ec9a34266951f
+2026-10-13-cua-hover-routes-and-coordinates.zh.md: 65a44fe3ae0c31b492c52f4ce69df081ee2816be

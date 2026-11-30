@@ -814,17 +814,19 @@
 - `packages/util/official-bundles`：`OPTIONAL_BUNDLES` 只保留 `session-search` 与 `plugin-market-bundle`；`EXTENSION_BUNDLES`、`MORE_BUNDLES`、`EXPERIMENTAL_BUNDLES`、`HIDDEN_BUNDLES` 删去已删单元，`DESKTOP_ONLY_BUNDLES` 随其唯一成员 `office-frame-forwarding-bundle` 一并移除，客户端插件页同步去掉 Desktop 判定。
 - `tsconfig.host.json`、`tsconfig.client.json`、`apps/web/tsconfig.json`、`tsconfig.base.json` 的项目引用与别名由 `gen-tsconfig-paths` 重生成或手工删行。
 - `apps/web`：删除 `src/preview.ts`、`build:preview` 脚本、Vite 的 preview 页与 bootstrap 输入；删除 `.github/workflows/build-preview-cloudflare.yml` 与 `scripts/snapshot-diff-page.ts` 及其测试。
-- 生成器：`gen-tool-catalog`、`gen-doc-graphs`、`gen-cordis-catalog`、`gen-third-party-notices`、`gen-official-bundle-catalog` 的清单删条目后重新生成；`docs/config-catalog`、`tool-catalog`、`capability-seams`、`persistence-catalog`、`dependency-catalog`、`module-graph`、`experimental-persistence-catalog`、`THIRD_PARTY_NOTICES.md` 由生成器或手工同步。
+- 生成器：`gen-tool-catalog`、`gen-doc-graphs`、`gen-cordis-catalog`、`gen-third-party-notices`、`gen-official-bundle-catalog`、`gen-config-catalog`、`gen-persistence-catalog`、`gen-module-graph`、`gen-client-catalog` 与 `gen-tsconfig-paths` 的清单删条目后重新生成；`docs/config-catalog`、`tool-catalog`、`capability-seams`、`persistence-catalog`、`module-graph`、`experimental-persistence-catalog`、`THIRD_PARTY_NOTICES.md` 由生成器或手工同步。`gen-dependency-catalog` 也重跑过，但该目录记录的是已发布 npm 解析结果，删除工作区包不改变它，因此 `docs/dependency-catalog.json` 无 diff。
 - 测试与 fixture：删除约 40 个 Web／CLI 端到端用例与其 fixture（CUA、Forge、Timeline、Inspector、语音、朗读、Auto-review、worktree、chat-import、badge），并把仍在使用的用例改用保留单元（例如 `client-isolation` 改用 `ui-goal`、`plugin-config` 改用 `plugin-market-bundle`、`optional-bundle-transitions` 只留 `session-search`）。
-- 快照：删除 21 个以已删单元为主题的 `snapshots/session/*` 目录（19 个单元场景、`packed-chunks` 与 15 个 hook 场景中的其余部分）与 `snapshots/web/plugin-recommendations`；`text-turn` 只删去两条 hook 行。
+- 快照：删除 42 个以已删单元为主题的 `snapshots/session/*` 目录（单元场景、15 个 hook 场景、`packed-chunks`、`ptc-script-retained`）与 7 个 `snapshots/web/*` 目录（含 `plugin-recommendations`）；`text-turn` 只删去两条 hook 行。v0 的 packed-row 覆盖改由真实录制的 `subagent-multi` fixture 承担，其 `packed-row` 声明与 harness 用例一并改指该场景。
 - 文档：删除 9 个只描述已删单元的子系统页（`claude-code-mods`、`computer-use`、`environment`、`forge`、`liveshare`、`read-aloud`、`translation`、`voice-input`、`worktrees`）；升级指南保留为历史记录，只修复断链。
-- Agent Note：本步归档 35 份三件套（CUA、Forge、环境、Auto-review、worktree、Inspector、终端面板、Liveshare、chat-import、webworker、签名身份等），删除 1 份已被删除能力独占的提案；`dsh-cua-macos-signing` 技能随其主题删除。
+- Agent Note：本步归档 35 份三件套（CUA、Forge、环境、Auto-review、worktree、Inspector、终端面板、Liveshare、chat-import、webworker、签名身份等），删除 1 份已被删除能力独占的提案；`dsh-cua-macos-signing` 技能目录（含 Python 脚本与 `scripts/cua-macos-signing.spec.ts`）随其主题整体删除。
 
 ### 步骤 ④ 的偏差与残留
 
 - **`packages/extensions/plugin-recommendations` 的真实路径。** 总表把插件推荐写在 packages/experimental 之下，实际是 `packages/extensions/plugin-recommendations`（客户端半侧 `packages/client/ui-plugin-recommendations`）；两者都在，留待步骤 ⑥。
 - **PR 预览工作流整体退出。** `build-preview-cloudflare.yml` 的唯一产出是 webworker 预览镜像，随 `webworker-*` 一起删除；它重复执行的 `pnpm run build` 聚合检查仍由 `ci.yml` 的 `check:ci:build` 覆盖。
 - **`HOST_BUNDLED_DEPENDENCIES` 现为空表。** 该表的最后一个条目属于 `subagent-oar`；机制保留，等下一个需要披露内嵌依赖的包使用。
+- **`plugin-recommendations` 的 Web e2e 提前失去覆盖。** `apps/web/tests/plugin-recommendations.e2e.ts` 与 `snapshots/web/plugin-recommendations` 随本步删除：它验证的是保留的 action-card UI，但录制的模型输出点名了已删的 voice-input bundle，重录需要密钥；该单元本身是步骤 ⑥ 的丢弃对象。
+- **`comparesLog` 场景覆盖减少一处。** `packages/test-support/session-snapshot/tests/suite.spec.ts` 原本唯一带 `comparesLog: true` 的 `blocked-log` 场景依赖 `hook/result` 事件，随 hook 包删除；该刷新路径现无场景覆盖，记录为覆盖缺口。
 - **`snapshots/web/creation-recommendations` 的录制会话仍提到已删包名。** 它是步骤 ⑥ 单元的 fixture，录制文本不在本步重录（需要密钥）；README 与生成目录已无引用。
 - **`docs/upgrade-guide/**` 的历史正文保留。** 指向已删包的链接改为纯文本，指南本身作为历史记录留下。
 

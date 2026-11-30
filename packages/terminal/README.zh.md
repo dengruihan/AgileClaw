@@ -40,7 +40,6 @@ kind: "package-group"
 - [持久 PTY Agent Note](../../.agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.zh.md)——设计决策、备选方案与延期工作。
 - [能力 seam](../../docs/capability-seams.zh.md)——本家族遵循的 Service Definition / Service Provider / Consumer 拆分。
 
-实验性可选能力见 `tool-terminal`。
 
 <a id="dev-note"></a>
 ## 开发备注
