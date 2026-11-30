@@ -930,7 +930,7 @@ async function verifyWorktree(log: string, cwd: string): Promise<void> {
   expect(notices).toEqual([
     `The working directory changed from ${JSON.stringify(cwd)} to ${JSON.stringify(checkout)}.`,
     `The working directory changed from ${JSON.stringify(checkout)} to ${JSON.stringify(cwd)}.`,
-    // enter_worktree returns the Session to the first worktree, and exit_worktree leaves it again.
+    // A Host move returns the Session to the first worktree, and a later move leaves it again.
     `The working directory changed from ${JSON.stringify(cwd)} to ${JSON.stringify(checkout)}.`,
     `The working directory changed from ${JSON.stringify(checkout)} to ${JSON.stringify(cwd)}.`,
     `The working directory changed from ${JSON.stringify(cwd)} to ${JSON.stringify(removed)}.`,

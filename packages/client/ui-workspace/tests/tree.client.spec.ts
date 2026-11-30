@@ -52,9 +52,8 @@ const withMain = (state: SessionListState, id: SessionId): SessionListState => (
   },
 })
 /**
- * Projection values one shipped Host publishes for a Session. The `forkLineage` key belongs to the
- * Liveshare package, which this program does not name, so the values are built through the open key
- * space the wire allows.
+ * Projection values one shipped Host publishes for a Session. A key this program does not name still
+ * arrives through the open key space the wire allows.
  */
 const projectionValues = (values: Record<string, JsonValue>): Readonly<Partial<SessionProjectionMap>> => values
 /**
@@ -62,7 +61,7 @@ const projectionValues = (values: Record<string, JsonValue>): Readonly<Partial<S
  * @param items - list rows.
  * @param branchId - Session the facts belong to.
  * @param lineage - the branch fields that case exercises; `origin` is always a fork.
- * @returns the list with that Session's `forkLineage` projection value.
+ * @returns the list with that Session's `branchFacts` projection value.
  */
 const branchedList = (
   items: readonly SessionSummary[],
@@ -77,7 +76,7 @@ const branchedList = (
       [branchId]: {
         ...base.byId[branchId]!,
         projectionValues: projectionValues({
-          forkLineage: { origin: 'fork', authoredByViewer: true, workspaceReadOnly: true, ...lineage },
+          branchFacts: { origin: 'fork', authoredByViewer: true, workspaceReadOnly: true, ...lineage },
         }),
       },
     },
