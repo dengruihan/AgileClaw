@@ -505,6 +505,12 @@ describe('CI workflow', () => {
     expect(nativeTestCommand).toContain('--testTimeout 90000')
     expect(nativeTestCommand).toContain('tool-pwsh/tests/loader.spec.ts')
     expect(nativeTestCommand).toContain('workflow-ptc.spec.ts')
+    // Step ④ deleted the CUA helper solution and both CUA/ralph specs; the Windows
+    // lane must not name them again.
+    expect(nativeTestCommand).not.toContain('cua-windows')
+    expect(nativeTestCommand).not.toContain('tool-ralph')
+    expect(JSON.stringify(windowsWorkflow)).not.toContain('setup-dotnet')
+    expect(JSON.stringify(windowsWorkflow)).not.toContain('dotnet build')
 
     expect(windowsWorkflow.jobs['windows-observational']).toBeUndefined()
     expect(windowsBuild['continue-on-error']).not.toBe(true)
