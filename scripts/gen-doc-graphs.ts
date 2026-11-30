@@ -145,14 +145,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Supplies parsed task and run options to the headless runner and its sandbox-policy configuration.',
   },
   {
-    key: 'im',
-    pkg: 'im',
-    title: 'Persistent IM automation',
-    mode: 'service',
-    consumers: ['im-session-commands'],
-    note: 'Owns durable intake, the hosted sessions of every admitted chat, and explicitly authorized reads and publications.',
-  },
-  {
     key: 'cotTranslation',
     pkg: 'experimental-client-ui-cot-translation',
     title: 'Reasoning translation Remote',
@@ -197,20 +189,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Connector accounts on the Plugins page',
     mode: 'service',
     note: 'Holds the accounts CLI app plugins and MCP connectors register and serves their Host-computed displays to the Plugins page through one Remote; authorization pages and notices stay in the browser that started the operation.',
-  },
-  {
-    key: 'cliAccounts',
-    pkg: 'cli-account',
-    title: 'Vendor CLIs and accounts of CLI app plugins',
-    mode: 'service',
-    note: 'Holds what each CLI app plugin registers: adds the CLI\'s absolute path to required runtime context, runs the plugin\'s account operations one at a time through bounded commands, and registers the account with `ctx.connectorAccounts` while that registry is loaded.',
-  },
-  {
-    key: 'connectors',
-    pkg: 'client-ui-connectors',
-    title: 'Custom MCP servers on the Connectors tab',
-    mode: 'service',
-    note: 'Streams the MCP server rows of the profile\'s composition to the Connectors tab and runs each save, removal, and switch as one Host operation over the configuration editor, the plugin manager, credentials, and the MCP manager; registers the account of each OAuth server row that is on with `ctx.mcpAccounts` while that service is loaded.',
   },
   {
     key: 'pluginMarket',
@@ -783,13 +761,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     implementations: ['sandbox-windows-acl', 'skill-badge', 'skill-filesystem', 'skill-office'],
     consumers: ['tool-skill'],
     note: 'Merges provider skill catalogs; tool-skill renders the session-prefix catalog and loads complete skill bodies.',
-  },
-  {
-    key: 'upstreamSkills',
-    pkg: 'upstream-skills',
-    title: 'Upstream skills of CLI app plugins',
-    mode: 'service',
-    note: 'Holds what each CLI app plugin registers: downloads the pinned upstream files its entry skill indexes from the vendor\'s GitHub repository, verifies and caches them, and lists the entry skill through `ctx.skills` once they are in place.',
   },
   {
     key: 'agents',

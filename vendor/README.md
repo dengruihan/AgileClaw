@@ -19,7 +19,6 @@ This file covers the manifest, the local-modification log, and the procedure for
 | `timer/` | `@deepseek-ai/cordis-plugin-timer` | `@cordisjs/plugin-timer` | 1.1.4 | https://github.com/cordiverse/cordis (`packages/timer`) | `01b396240ce47cf2779c40af9bc445bb748fe112` |
 | `hmr/` | `@deepseek-ai/cordis-plugin-hmr` | `@cordisjs/plugin-hmr` | 1.0.15 | https://github.com/cordiverse/cordis (`packages/hmr`) | `ed8a7755c26a27a72064a21dea036ad1d1d6833c` |
 | `logger-console/` | `@deepseek-ai/cordis-plugin-logger-console` | `@cordisjs/plugin-logger-console` | 1.0.0 | https://github.com/cordiverse/cordis (`packages/logger-console`) | `01b396240ce47cf2779c40af9bc445bb748fe112` |
-| `element/` | `@deepseek-ai/cordis-element` | `@cordisjs/element` | 0.3.0 | https://github.com/cordiverse/element | `14acf617dc60b644ff27d3ae518df86b0fe1377b` |
 | `fetch-file/` | `@deepseek-ai/cordis-fetch-file` | `@cordisjs/fetch-file` | 1.0.3 | https://github.com/cordiverse/fetch-file | `d8c5985df2b3b32a842bc7e04d7f6da5a5d8c0ed` |
 | `http/` | `@deepseek-ai/cordis-plugin-http` | `@cordisjs/http` | 1.6.0 | https://github.com/cordiverse/cordis (`packages/http`, tag `v4.0.0-rc.13`; see P17) | `bc9fae7a92de7f74417e54eaf3decdecf71f937a` |
 

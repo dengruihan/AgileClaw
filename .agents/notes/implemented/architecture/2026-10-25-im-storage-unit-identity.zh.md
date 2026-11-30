@@ -16,9 +16,9 @@ Status: implemented
 
 | 存储域 | unit 名称（v4） | 所属模块 |
 |---|---|---|
-| 消息存储：事件、消息、聊天 | `im_messages` | `packages/experimental/im/src/state.ts` |
-| 托管会话与待处理投递 | `im_sessions` | `packages/experimental/im/src/sessions.ts` |
-| 发送回执 | `im_receipts` | `packages/experimental/im/src/send.ts` |
+| 消息存储：事件、消息、聊天 | `im_messages` | `experimental/im/src/state.ts` |
+| 托管会话与待处理投递 | `im_sessions` | `experimental/im/src/sessions.ts` |
+| 发送回执 | `im_receipts` | `experimental/im/src/send.ts` |
 
 由于每个 v4 存储域均使用全新名称，各自从版本 1 开始。介质上已有的 v3 `im`、`im_conversation` 与 `im_dispatch` unit 保持原样：v4 不读取、不迁移也不删除它们，首次启动 v4 时会自动创建并使用全新的存储单元，无需人工清理步骤。运行过已移除的任务插件的部署，其 `im_tasks` 记录同样保持原样：没有任何 v4 存储域会打开该 unit。
 
@@ -38,4 +38,4 @@ Status: implemented
 
 今后若在这三个存储域内部进行兼容的 schema 变更，只需递增对应 unit 的版本号，并在旧记录符合新 schema 时声明 `compatibleVersions`。
 
-验证：`packages/experimental/im/tests/store.spec.ts` 在预置了 v3 `im` unit（版本 1）的存储介质上启动消息存储，验证 v4 写入落在 `im_messages` 中且 v3 介质保持不变，同时验证以版本 2 打开 `im` 会因 `version-mismatch` 被拒绝。
+验证：`experimental/im/tests/store.spec.ts` 在预置了 v3 `im` unit（版本 1）的存储介质上启动消息存储，验证 v4 写入落在 `im_messages` 中且 v3 介质保持不变，同时验证以版本 2 打开 `im` 会因 `version-mismatch` 被拒绝。

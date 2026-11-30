@@ -45,14 +45,8 @@ interface Rename {
   readonly manifest?: string
 }
 
-/** The mapping this codemod applies; `vendor/README.md` and `vendor/im/README.md` carry the same tables. */
+/** The mapping this codemod applies; `vendor/README.md` carries the same table. */
 const RENAMES: readonly Rename[] = [
-  { directory: 'core', upstream: '@satorijs/core', scoped: '@deepseek-ai/cordis-plugin-im-core', manifest: 'vendor/im/README.md' },
-  { directory: 'adapter-lark', upstream: '@satorijs/adapter-lark', scoped: '@deepseek-ai/cordis-plugin-im-adapter-lark', manifest: 'vendor/im/README.md' },
-  { directory: 'adapter-qq', upstream: '@satorijs/adapter-qq', scoped: '@deepseek-ai/cordis-plugin-im-adapter-qq', manifest: 'vendor/im/README.md' },
-  { directory: 'markdown', upstream: '@satorijs/markdown', scoped: '@deepseek-ai/cordis-plugin-im-markdown', manifest: 'vendor/im/README.md' },
-  { directory: 'element', upstream: '@satorijs/element', scoped: '@deepseek-ai/satori-element', manifest: 'vendor/im/README.md' },
-  { directory: 'element', upstream: '@cordisjs/element', scoped: '@deepseek-ai/cordis-element' },
   { directory: 'http', upstream: '@cordisjs/http', scoped: '@deepseek-ai/cordis-plugin-http' },
   { directory: 'fetch-file', upstream: '@cordisjs/fetch-file', scoped: '@deepseek-ai/cordis-fetch-file' },
   { directory: 'cordis', upstream: 'cordis', scoped: '@deepseek-ai/cordis' },
@@ -90,10 +84,7 @@ interface GenericSkip {
 
 const GENERIC_SKIPS: readonly GenericSkip[] = [
   // Preserve the Cordis plugin metadata key and keyword; dependency keys have exact edits below.
-  { file: 'vendor/element/package.json', upstream: ['cordis'] },
   { file: 'vendor/http/package.json', upstream: ['cordis'] },
-  { file: 'vendor/im/core/package.json', upstream: ['cordis'] },
-  { file: 'vendor/im/markdown/package.json', upstream: ['cordis'] },
   // `Symbol.for('schemastery')` and the `vendor:` metadata field are upstream identifiers.
   { file: 'vendor/schemastery/src/index.ts', upstream: ['schemastery'] },
   // Narrows a Standard Schema by the same upstream `vendor:` identifier.
@@ -234,13 +225,6 @@ const EXACT_EDITS: readonly ExactEdit[] = [
   {
     id: 'http-framework-dependencies',
     file: 'vendor/http/package.json',
-    find: '"cordis": "workspace:~"',
-    replace: '"@deepseek-ai/cordis": "workspace:~"',
-    expect: 2,
-  },
-  {
-    id: 'im-core-framework-dependencies',
-    file: 'vendor/im/core/package.json',
     find: '"cordis": "workspace:~"',
     replace: '"@deepseek-ai/cordis": "workspace:~"',
     expect: 2,
