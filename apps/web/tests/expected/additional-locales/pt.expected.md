@@ -1,5 +1,5 @@
 - listitem:
-  - button "Ver Revisão de autorização automática": Revisão de autorização automática
-  - text: "Experimental Adiciona o modo de acesso “Auto review”: antes de cada chamada de ferramenta, um modelo verifica a chamada em relação ao que você pediu; as chamadas permitidas são executadas imediatamente e as negadas aguardam sua aprovação."
+  - button "Ver Índices de plug-ins personalizados": Índices de plug-ins personalizados
+  - text: Experimental Adiciona a guia “Descubra” a “Plug-ins”, onde você navega e instala plug-ins dos índices de plug-ins que adiciona.
   - status
-  - switch "Ativar Revisão de autorização automática"
+  - switch "Ativar Índices de plug-ins personalizados"

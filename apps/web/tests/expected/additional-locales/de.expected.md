@@ -1,5 +1,5 @@
 - listitem:
-  - button "Siehe Automatische Autorisierungsüberprüfung": Automatische Autorisierungsüberprüfung
-  - text: "Experimentell Fügt den Zugriffsmodus „Auto review“ hinzu: Vor jedem Tool-Aufruf prüft ein Modell den Aufruf anhand Ihrer Anforderung; zugelassene Aufrufe laufen sofort, abgelehnte Aufrufe warten auf Ihre Genehmigung."
+  - button "Siehe Benutzerdefinierte Plugin-Indizes": Benutzerdefinierte Plugin-Indizes
+  - text: Experimentell Fügt unter „Plugins“ den Tab „Entdecken“ hinzu, in dem Sie Plugins aus von Ihnen hinzugefügten Plugin-Indizes durchsuchen und installieren.
   - status
-  - switch "Aktivieren Sie Automatische Autorisierungsüberprüfung"
+  - switch "Aktivieren Sie Benutzerdefinierte Plugin-Indizes"

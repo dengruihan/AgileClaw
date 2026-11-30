@@ -1,5 +1,5 @@
 - listitem:
-  - button "Ver Revisión de autorización automática": Revisión de autorización automática
-  - text: "Experimental Añade el modo de acceso “Auto review”: antes de cada llamada a una herramienta, un modelo comprueba la llamada frente a lo que usted pidió; las llamadas permitidas se ejecutan de inmediato y las denegadas esperan su aprobación."
+  - button "Ver Índices de complementos personalizados": Índices de complementos personalizados
+  - text: Experimental Añade la pestaña “Descubrir” a “Complementos”, donde puede explorar e instalar complementos de los índices de complementos que agregue.
   - status
-  - switch "Habilitar Revisión de autorización automática"
+  - switch "Habilitar Índices de complementos personalizados"
