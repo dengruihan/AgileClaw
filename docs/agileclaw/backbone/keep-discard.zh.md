@@ -708,6 +708,7 @@
 
 - **`sdk/protocol` 保留。** `packages/subagent/subagent-codex`（本次任务不删除的丢弃单元）引用它的按行传输，删掉协议包会让仍在交付的包无法构建。该包仍留在 workspace 中，只是不再作为任何 SDK 应用的一部分发布。
 - **`scripts/build-exe-for-python-sdk-staging.ts` 与 `scripts/verify-runtime-closure.ts` 保留。** 第 ② 步把 `scripts/build-exe-for-python-sdk*` 列为删除对象，但 `build-exe-for-ssh-helper.ts` 从前者导入暂存助手（`materializeStagedLinks`、`deduplicateStagedWorkspacePackages`），从后者导入闭包检查器，因此两者随第 ⑤ 步的 SSH-helper 构建处理。
+- **review-ownership 的 Python 测试迁到独立的 PR 工作流。** `ci-python.yml` 是唯一在每次 PR 中运行 `.github/review-ownership` 的 `unittest` 套件的作业，因此第 ② 步之后，保留的审批与 blame 评分测试不再运行。`.github/workflows/review-ownership.yml` 在 `pull_request` 上恢复该步骤；`weighted-approval.yml` 无法承载它，因为它按设计在 `pull_request_target` 上检出默认分支。
 - **`host/directory-picker-auto` 只挂载浏览后端对。** 原生后端已删除，因此选择器的判定、探测及其测试一并移除。
 - **`scripts/cua-helper` 及其两个工作流已删除。** 它们引用已删除的桌面打包工具箱。这让 `packages/experimental/cua-macos` 在步骤 ④ 删除该包之前失去随附 helper：暂存脚本不再把已签名 helper 复制进包内，`release:publish` 不再校验 `dsh-cua-macos` tarball 中的 helper，仍在交付的包在缺少 helper 时由 `src/native-build.ts` 抛出错误。
 - **被删行为的测试与 fixture 随主体一起删除：** `frame-forwarding` 的桌面桥 e2e、桌面与连接器 Web e2e、ACP 与 SDK 快照适配器、七个连接器会话场景，以及断言已删工作流与包的 SDK/ACP/Python 规格。

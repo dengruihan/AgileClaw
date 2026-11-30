@@ -1775,6 +1775,20 @@ describe('Policy workflow shells', () => {
   )
 })
 
+describe('Review-ownership workflow', () => {
+  it('runs the approval scoring unit tests on every pull request', () => {
+    const workflow = loadWorkflow('.github/workflows/review-ownership.yml')
+    expect(workflow.on).toEqual({ pull_request: null })
+    expect(workflow.permissions).toEqual({ contents: 'read' })
+    const steps = workflowJob(workflow, 'review-ownership').steps
+    if (!Array.isArray(steps)) throw new TypeError('review-ownership must define steps')
+    const commands = steps.filter(isRecord).map(step => typeof step.run === 'string' ? step.run : '')
+    expect(commands).toContain(
+      "uv run --python 3.10 --with-requirements .github/review-ownership/requirements.txt python -m unittest discover -s .github/review-ownership -p 'test_*.py'",
+    )
+  })
+})
+
 describe('Policy workflows', () => {
   const workflows = [
     ['pr-check-on-head-branch.yml', ['master']],
