@@ -1,0 +1,218 @@
+# AgileClaw V2 product capability inventory
+
+> Source record: merged tower survey, 2026-11-30. Body reproduced verbatim from the M2 tower survey report; findings describe the reference checkouts on that date.
+
+Read-only: no files created/modified; branch `feat/survey-agileclaw-v2-product-capability-i` is zero-diff (`git status --porcelain` empty). All findings below are from `/home/raymond/repos/AgileClaw_V2` @ `286b37e28` (`openclaw` v2026.9.8, import `42a56dbd6` 2026-10-04, 715 commits after import of which 174 are merges, last commit 2026-11-29) plus directory/manifest reads of the live `~/.openclaw` (no credentials or state files read).
+
+## 0. Measurement corrections before anything else
+
+| Claim in brief | Measured | Notes |
+|---|---|---|
+| `src/` ~363k LOC | **2.42M** lines in 12,212 non-test `.ts` files (24,627 incl. tests) | Brief is off by ~6.6x. My method: `git ls-files`, exclude `*.test.*`, `*.spec.*`, `__tests__`, `/test/`, `/tests/`, `test-support*`, `test-helpers*`, `*.e2e.*`, `dist`, `node_modules`. Cross-checked per-directory (sum of dirs ≈ total). |
+| `extensions/` ~126k, 174 dirs | **1.05M** lines, **165** dirs with `openclaw.plugin.json` | Per-dir LOC tables included below. |
+| Total tracked files | 52,474 | Prod LOC by layer: `src` 2.42M · `ui/src` 491k · `apps` 418k · `packages` 116k · `extensions` 1.05M · `crates` 14k · `ops` 10k |
+
+Working numbers below are **prod LOC (non-test)** unless stated. Because the corpus is 4.3M lines, treat every "drop" as "drop unless someone names a user", not as a verified zero-use claim.
+
+## 1. extensions/ — 165 bundled plugins, 1.05M LOC
+
+Boundary is enforced (`extensions/AGENTS.md`): plugins import only `openclaw/plugin-sdk/*`. Measured: **zero** `from "../../src/..."` imports except 6 files (browser 3, facetime 2, qa-lab 1). Coupling is therefore expressed as *distinct plugin-sdk subpaths used* — a good proxy for how much core surface a plugin leans on.
+
+| Group | Dirs | LOC | Notes |
+|---|---|---|---|
+| **channels** | 27 | 404,918 | see explicit list below |
+| **LLM/media providers** | 62 | 223,466 | 82 provider ids; `codex` (120.6k) is an agent harness, not a model provider |
+| **memory** | 4 | 56,180 | memory-core 39.2k, memory-wiki 13.4k, memory-lancedb 3.3k, voyage 0.3k |
+| **web tools** | 10 | 74,951 | browser 69.0k (CDP server + tools), firecrawl/tavily/exa/brave/perplexity/searxng/duckduckgo/parallel/web-readability |
+| **developer tools** | 7 | 110,065 | qa-lab 99.8k (QA harness), diffs 3.8k, github 2.2k, onnx 1.9k, beam, typesafe, diffs-language-pack |
+| **voice / meetings** | 16 | 39,489 | voice-call 16.3k, google-meet 8.6k, facetime 7.3k, zoom/teams/slack-huddles, TTS providers |
+| **security** | 7 | 29,013 | policy 18.8k, openshell 2.3k, mxc 2.2k, onepassword 2.0k, visitor-access 1.7k, device-pair 1.4k, vault 0.6k (secrets, **not** the password vault) |
+| **productivity** | 3 | 29,696 | workboard 26.3k, logbook 3.1k, **passwords-vault 248 (fork-only)** |
+| **agent runtimes** | 3 | 23,110 | copilot 8.7k, acpx 8.4k, agentsapi 6.0k |
+| **infrastructure** | 9 | 18,460 | crabbox 8.6k, otel 5.1k, prometheus, code-mode-quickjs, linux-node, cloudflare, bonjour, geolocation, admin-http-rpc |
+| **documents/files** | 4 | 14,457 | file-transfer 6.9k, oc-path 4.6k, canvas 2.7k, document-extract |
+| other | 12 | ~20k | team-reports 7.6k, migrations (claude/hermes 5.4k), cua-computer 4.7k, imap, session-share, pixverse/runway, lobster/llm-task, tokenjuice, image-generation-core |
+
+### Channel list (explicit — this is the multi-channel product surface)
+`discord 68.0k · telegram 57.4k · slack 38.8k · matrix 38.3k · feishu 29.3k · whatsapp 21.6k · msteams 20.3k · imessage 18.1k · signal 12.8k · mattermost 12.2k · line 10.3k · reef 9.8k · zalouser 8.3k · clickclack 7.8k · buzz 7.2k · tlon 7.1k · googlechat 6.1k · sms 4.4k · nostr 4.3k · synology-chat 4.0k · nextcloud-talk 3.9k · irc 3.8k · zalo 3.6k · twitch 3.0k · qa-channel 2.2k (test) · a2a 1.5k · raft 0.8k`.
+
+**Missing from the list and this is the single most important fact of this survey: DingTalk.** The user's daily channel is an out-of-tree plugin at `~/.openclaw/extensions/dingtalk-connector/` (manifest id `dingtalk-connector`, **20.6k LOC**, exposes channel `dingtalk-connector` + tool `dingtalk_ask_user_question` and the `dingtalk-connector.send` gateway call used by `ops/dingtalk-private-notifications`). It is not in the repo, so a refactor that ignores `~/.openclaw/extensions/` silently deletes the user's primary channel.
+
+### Coupling examples (distinct SDK subpaths / import sites)
+telegram 145/989 · codex 118/1133 · feishu 93/326 · openai 62/265 · browser 61/532 · anthropic 44/123 · voice-call 48/169 · memory-core 67/483 · workboard 23/97 · canvas 20/41 · passwords-vault 4/5. Top SDK families used overall: `string-coerce-runtime` (1502), `config-contracts` (678), `plugin-entry` (513), `error-runtime`, `runtime-env`, `agent-harness-runtime`, `channel-outbound/inbound/contract/core`, `provider-model-shared/http/auth`, `gateway-runtime` (75). Channels and memory lean hardest on core; small tools are nearly pure.
+
+Fork-only in extensions: `passwords-vault` (new, 9 files), `browser` +7,461/−53 (vault autofill + human takeover), `alibaba` (+426), and **`active-memory` deleted** in `10bca6bb7` ("extract active-memory into its own repository", now `~/.openclaw/extensions/active-memory`, 4k-line bundle, source at github.com/dengruihan/AgileClaw_active-memory).
+
+## 2. src/ — kernel-like vs product-like (2.42M LOC)
+
+Kernel-like (77% of src):
+
+| Dir | LOC | Responsibility |
+|---|---|---|
+| `agents/` | 482k | Agent runtime: `embedded-agent-runner` 85k (run attempts, streaming, tool loop), `subagents` 59k, `tools` 47k (`tool-catalog.ts`, **~80 core tools**), `sessions` 28k, `harness` 23k (external CLI harnesses), `auth-profiles` 22k, `sandbox` 15k, `cli-runner` 14k, `worktrees` 14k, `command`, `failover`, `main-session-recovery` |
+| `gateway/` | 480k | RPC/WS server. `server-methods` 118k (1,075 files, one handler family per namespace), `worker-environments` 65.8k (cloud/remote session workers: bootstrap, bundle staging, artifact transfer, computer transport), `server` 13.6k, `talk` 9.3k, `agent-turn` 8.1k, `desktop` 5.3k, `terminal` 1.9k, `portals` 1.3k, `methods` (canonical RPC policy table), `health`, `office-preview` (fork), `provider-browser-auth`, `mcp-http` |
+| `infra/` | 217k + `outbound` 26k | Transport/outbound delivery, net, TLS, exec approvals, state migrations, updater, restart, diagnostics |
+| `config/` | 157k | Config schema/IO, per-session config, migrations |
+| `plugins/` | 148k | Plugin loader, registry, contracts, runtime, doctor repair |
+| `commands/` | 152k | CLI command implementations (`agent`, `doctor`, `models`, `onboard`, `migrate`, `gateway-status`, `status-all`, …) |
+| `cli/` | 136k | CLI process/program plumbing, update/daemon/node/fleet/cron CLIs |
+| `auto-reply/` | 113k | Inbound→turn→reply pipeline (channel-agnostic), usage bar |
+| `state/` | 55k | SQLite schema (`openclaw-state-schema.sql`, `openclaw-agent-schema.sql`), admission, retirements |
+| `plugin-sdk/` | 45k | 653-file public plugin SDK, 300+ subpath entrypoints (`scripts/lib/plugin-sdk-entrypoints.json`) |
+| `channels/` | 43k | Channel contract: allowlists, inbound events, message actions, transport, turn |
+| `cron/` | 44k | Scheduled automations: store, service, `sessionTarget: isolated|current`, `lightContext` runs |
+| `skills/` | 34k | Skill discovery/loading/lifecycle/library/runtime/security + `workshop` 8.6k (upstream curator) + `experience` 1.4k (**fork**) |
+| `node-host/` 25k, `secrets/` 22k, `process/` 19k, `daemon/` 33k, `logging/` 18k, `system-agent/` 17k, `plugins/`+`plugin-state/`, `security/`, `audit/` (7.9k, fork-extended), `hooks/`, `transcripts/` (6.8k), `snapshot/`, `storage/`, `routing/`, `pairing/` |
+
+Product-like (23%):
+
+| Dir | LOC | Responsibility | Verdict hint |
+|---|---|---|---|
+| `claws/` | 17.9k | Packaged agent bundles ("claws") from fixtures/packages | ? |
+| `meeting-bot/` | 15.5k | Bot joining meetings | likely drop |
+| `acp/` | 15.2k | Agent Client Protocol bridge (editor integration) | ? |
+| `wizard/` | 13.2k | Setup wizard | reimplement thin |
+| `flows/` + `shared/` | 12.5k + 13.2k | Composable flows, shared helpers | ? |
+| `tui/` | 16.0k | Terminal UI | ? |
+| `talk/` | 10.0k | Realtime voice talk mode | low use |
+| `media/` 9.1k, `media-understanding/` 7.8k, `tts/` 4.8k, `image-generation/` 0.9k, `video-generation/` 1.8k, `music-generation/` 0.6k, `media-generation/` 1.0k, `realtime-transcription/` 0.7k | ~26k | Media gen/understanding/TTS | drop-candidates |
+| `worker/` 9.1k, `fleet/` 4.3k | 13k | Remote worker & fleet management | ? |
+| `trajectory/` 3.4k, `boards/` 3.0k, `context-engine/` 2.5k, `snapshot/` 3.1k, `projects/` 1.5k, `canvas/` 1.5k, `web/`+`web-fetch`+`web-search` 0.9k, `memory/` 0.3k, `session-cards/` 0.4k, `decisions/` 1.2k, `interactive/` 1.2k | ~22k | Boards, canvas, receipts, decision models | mostly drop/thin |
+
+`packages/` (116k): `ai` 34.7k (model SDK layer), `gateway-protocol` 26.2k (**the UI contract**), `memory-host-sdk` 9.2k, `agent-core` 8.2k, `gateway-client` 6.4k, `markdown-core` 6.4k, then normalization, tool-call-repair, media, terminal, llm-core, sdk, **`model-catalog-core` 3.5k**, `worker-runtime`, `workboard-contract`, `session-url-contract`, `mermaid-renderer`, `net-policy`, `retry`.
+
+`crates/`: `openclaw-node-host` 13.5k Rust + `openclaw-gateway-client` 3.7k (the device node binary).
+
+## 3. ui/ + apps/ + the Gateway protocol contract
+
+`ui/src` 491k prod lines, 4,791 files. `pages` 246k (`chat` **123.7k** — 562 files, the whole conversation surface; `new-session` 16.4k; `config` 11.5k; `plugins` 8.9k; `agents` 8.5k; `model-providers` 7.3k; `usage` 6.9k; `skill-workshop` 5.9k; `activity` 5.5k; `cron` 4.3k; `sessions` 3.9k; `channels` 3.9k; `devices` 3.7k; `model-setup` 3.6k; `skills` 3.3k; `cloud-workers` 3.1k; `dashboards` 2.4k; `passwords` 1.2k). `components` 90k, `styles` **64k**, `lib` 55k, `app` 27k, `i18n` 11.8k (complete zh-CN), `e2e` 14k.
+
+Fork-only UI work: 192 new files (chat 52, model-providers 23, dashboards 10, skill-workshop 5, devices 4, passwords-vault lib 4, browser 4, passwords 3); ~64k of CSS churn for the neumorphic/skeuomorphic shell, continuous-curvature corners, console-key press physics, ZCode-derived shell motion; removed `pages/custodian` (35 files, `02c35a673`), `lobsterdex` pet, `systems` page (merged into dashboards), command palette, themes.
+
+**The real contract** is `packages/gateway-protocol` (26.2k) + `src/gateway/methods/core-descriptors.ts` (686 lines, **519 core RPC methods**, each with scope + since-version + write policy). Fork added **37 methods and removed 7**:
+
+- added: `vault.*` **19** (create/list/update/delete/reveal/copy/generate/saveLogin/unlock/lock/status/setAutoLock/initialize/purge/restore/audit.list/fill.preview/fill.execute/fill.approval.request)
+- added: `sideConversations.*` **7** (create/list/close/reopen/merge/abandon/delete)
+- added: `skills.experience.*` **7** (create/list/read/update/promote/retire/restore)
+- added: `node.device.enable/disable/update` 3, `models.authInspectApiKey` 1
+- removed: `themes.*` 5, `sessions.companion.*` 2
+
+Protocol schema files the fork *created* are the cleanest feature index: `schema/vault.ts` (275), `schema/side-conversations.ts` (271), `schema/office-preview.ts` (413), `schema/skill-experience.ts` (187), plus deltas to `devices.ts` (+42), `nodes.ts` (+60), `model-provider-connection.ts` (+74), `artifacts.ts` (+36), `chat-retry.ts` (+70), `sessions*.ts`. 46 protocol files changed, +2,341/−991.
+
+`apps/` 418k: android 121k (Kotlin), macos 103k (Swift), shared 84k, ios 62k, linux 45k (Tauri v2), macos-mlx-tts, swabble. Fork touched only 28 files (+5.0k): the Tauri **controlled executor** flow — `apps/linux/src-tauri/src/executor_node.rs`, `ui/executor.{html,css,js}`, `permissions/executor.toml`, `tests/executor_*.py` (M128–M130). UI also has `export-pdf` (1.8k, M194), `talk` (6.4k), web-push/native notification glue.
+
+## 4. Fork-only product work (highest preservation value)
+
+Base = `42a56dbd6`. Every row verified by `git log/diff` on its paths.
+
+| # | Feature | What it does | LOC (prod) | Owned files | Coupling to core | Upstream equivalent |
+|---|---|---|---|---|---|---|
+| F1 | **Password vault** | Encrypted website-login vault: master passphrase, worker-thread DEK, AES-256-GCM per field, auto-lock, audit, soft delete, agent `vault_save_login` via X25519 write-only key while locked, agent fill via opaque `itemRef` + approval, browser autofill with CDP + human takeover, Control UI page, 19 RPCs | **8.6k** (src/vault 4.3k · browser 1.8k · UI 2.0k · protocol 0.3k · plugin 0.25k) | `src/vault/*` (24 files), `extensions/passwords-vault/`, `extensions/browser/src/browser/{vault-fill-scrub,vault-fill-document,vault-fill-navigation}.ts`, `routes/agent.vault.ts`, `routes/vault-fill-cdp.ts`, `browser-tool.vault-fill.ts`, `ui/src/pages/passwords`, `ui/src/lib/passwords-vault`, `styles/passwords-vault.css`, `packages/gateway-protocol/src/schema/vault.ts`, `docs/gateway/passwords-vault.md` | Medium: vault is a self-contained worker + DB tables; touches gateway, browser, UI protocol, audit, exec-approval | **None** (upstream ships `secrets` for API keys only) |
+| F2 | **Office PDF preview (Gotenberg)** | DOCX/XLSX/PPTX → PDF through an isolated Gotenberg 9, preserving page/slide geometry; in-memory LRU cache, 8 MiB in/16 MiB out caps | **1.4k code + deploy** | `src/gateway/office-preview/*` (8 files), `packages/gateway-protocol/src/schema/office-preview.ts`, `deploy/gotenberg/{compose,compose.host}.yaml|verify.sh|fixtures/`, `docker-compose.yml` `gotenberg` service, `docs/gateway/office-pdf-preview.md`, UI PDF viewer | Low: one gateway route + one protocol type + a sidecar container | None |
+| F3 | **Side conversations** | Persistent hidden child sessions with own transcript/model/worktree, seeded from a frozen parent snapshot; close/reopen/merge/abandon handoff; ≤32 per parent; UI side rail + panes | **7.7k** (src 6.5k · UI 0.9k · proto 0.27k) | `src/config/sessions/side-conversation-*`, `src/sessions/side-conversation-*`, `src/agents/worktrees/side-conversation-merge.ts`, `src/gateway/server-methods/side-conversations*.ts` (8), `ui/src/pages/chat/side-conversation-*`, `ui/src/lib/chat/side-conversations.ts`, protocol schema | High: sessions registry, worktrees, gateway RPC, chat UI | None (upstream has ephemeral `/btw`) |
+| F4 | **Skill Experience layer** | Fork's layer over upstream skill workshop: reviewable "experience documents" per skill/project with evidence, promote/retire/restore, curator + review scheduler | **1.4k** + 7 RPCs + UI 1 new page section | `src/skills/experience/*` (4 files), `src/skills/workshop/experience-review*.ts`, `packages/gateway-protocol/src/schema/skill-experience.ts`, `ui/src/pages/skill-workshop/*` (5 new), `ui/src/lib/skill-workshop` | Medium: reads skill roots/frontmatter, workshop curator, protocol | Partial: upstream skill workshop/curator (8.6k) exists; Experience is new |
+| F5 | **Device/fleet executor + routing** | Per-device registry/policy, node occupancy, per-device allowlists, device lease audit facts, GUI-controlled executor onboarding (Tauri), session/device scope in prompts, `use_device` tool | ~4.2k new/changed in `src` + 5.0k apps + 100 RPC-adjacent | `src/gateway/node-registry*.ts`, `src/node-host/*` (34 files changed, +3.2k), `src/agents/tools/device-lease-lifecycle.ts`, `src/audit/device-lease-*`, `apps/linux/src-tauri/src/executor_node.rs`, `ui/src/pages/devices` (4 new), protocol `devices.ts`/`nodes.ts` | High: node-host, gateway, audit, UI, native app | Partial: upstream had nodes/pairing |
+| F6 | **Web push + native session-completion notifications** | Session-title/outcome push to browsers and the mac/Android apps, presence-aware (focused session suppressed) | ~0.3k core delta + UI/app | `src/gateway/event-web-push.ts` (+170), `server-methods/push.ts`, `ui/src/app/native-notifications.ts`, `apps/macos` DashboardNotificationsBridge | Low | Partial |
+| F7 | **Control UI design shell** | Neumorphic/skeuomorphic material, continuous-curvature corners, console-key press physics, recessed composer, ZCode-ported shell motion, sidebar session "well" | ~64k CSS + component churn (net, across 1,721 UI files) | `ui/src/styles/*` (app-sidebar 1.1k, dashboards, layout, model-providers, skill-workshop, passwords-vault, corner-shape), `ui/src/pages/chat/components/*` | Low code coupling, high product identity | None (upstream UI is plain) |
+| F8 | **Brand + zh-CN** | 玲珑 in zh-CN/zh-TW, AgileClaw elsewhere; 137 brand strings, 3,680 TM entries, jade mascot/favicons, CLI banner | `31e2ef7b0` (~1,950 brand words in src) | `ui/index.html`, `ui/src/i18n/*`, `src/cli/tagline.ts`, assets | Cross-cutting, no logic | None |
+| F9 | **Provider templates / model picker** | Provider template picker + editor prefill, brand icons, composer provider suffixes, decision-model picker, stable ordering, rekey leftovers | ~7.3k UI + 74 protocol | `ui/src/pages/model-providers/*` (23 new), `ui/src/components/{provider-icon*,decision-model-picker}.ts`, `packages/gateway-protocol/src/schema/model-provider-connection.ts`, `styles/provider-icon-picker.css` | Medium | Partial |
+| F10 | **Collector / Agenda / DingTalk automation stack** | Not repo runtime: 14 reproducible deployment packages that install/verify live cron automations, workspace skills, notify scripts | **10k code + 9k docs** in `ops/` | `ops/{collector-phase2, collector-mail-agent-triage, collector-dingtalk-detail-triage, collector-skill-dispatcher, collector-agenda-wording-fix, collector-course-sync, collector-mail-notify-example, collector-language-style, dingtalk-direct-text-replies, dingtalk-private-notifications, agenda-course-schedule, agenda-desktop-day-view, live-skill-visibility-simplification, light-effect-cleanup}` | Zero code coupling; operates `~/.openclaw` live state via `openclaw` CLI + `gateway call` | None |
+| F11 | Browser human takeover | Human-controlled browser session handoff surface (desktop + narrow) | 1.1k | `extensions/browser/src/browser/human-control.ts`, `routes/human-control.ts`, `docs/tools/browser/human-takeover.md`, 4 screenshots | Medium | None |
+| F12 | Removals | Custodian ("Ask AgileClaw") UI+skills surface, lobster pet, themes, fast mode, command palette, systems page, `sessions.companion`, active-memory extraction | −~25k | `02c35a673`, `78ef1ba42`, `8641715bc`, `10bca6bb7` | — | upstream has them |
+
+Note: `skills/` and `custodian-skills/` are **byte-identical to the import** (zero diff in 715 commits) — `custodian-skills/` is upstream, not fork-only, despite the brief listing it as fork-only. `deploy/` existed at import with 5 files; the fork added `gotenberg/`, `lightpanda/`, `fly.private.toml`.
+
+## 5. skills/ and custodian-skills/
+
+- `skills/`: **49 skill dirs** (50 entries with `pyproject.toml`), 8,043 lines total, each `<name>/SKILL.md` with YAML frontmatter (`name`, `description`) plus optional `references/`, `scripts/`. Coverage is desktop/CLI plumbing: apple-notes/reminders, bear, notion, obsidian, things, trello, github/gh-issues, gog (Google Workspace), tmux, peekaboo, whisper, tts (sag/sherpa-onnx), diagram-maker, visualize, summarize, weather, clawhub, skill-creator, control-ui, node-connect.
+- `custodian-skills/`: 4 dirs (277 lines): `add-model-provider`, `cloud-image-bake`, `configure-channel`, `diagnose-gateway` — the now-orphaned half of the removed Custodian feature.
+- Both trees reference OpenClaw tool names rather than being tool-agnostic: `browser` 51 refs, `gateway` 28, `exec` 17, `web_fetch` 7 across `skills/*/SKILL.md`. Any port must map `exec`, `browser`, `web_fetch`, `gateway`, `nodes`, `sessions_*` names or the bundled skills break.
+- **The user's real skills are not here.** They live in `~/.openclaw/workspace` (e.g. `collection/skills/collector-*`) and are installed by `ops/*` packages with baseline-hash drift checks.
+
+## 6. Bundled LLM providers (coverage checklist for dsh)
+
+62 dirs → 82 provider ids (`extensions/*/openclaw.plugin.json` `providers`). Frontier/hosted: `openai, anthropic, anthropic-vertex, google (google|google-gemini-cli|google-vertex), xai, deepseek, moonshot, zai, minimax (|minimax-portal), mistral, cohere, meta, groq, cerebras, fireworks, together, nvidia, arcee, featherless, baseten, deepinfra, novita, chutes, venice, synthetic, gmi, longcat, qianfan, stepfun (|stepfun-plan), byteplus (|byteplus-plan), volcengine (|volcengine-plan), tencent (tencent-tokenhub|tencent-tokenplan), xiaomi (|xiaomi-token-plan), alibaba, qwen (qwen|qwencloud|modelstudio|dashscope|qwen-token-plan|bailian-token-plan), kimi (kimi|kimi-code|kimi-coding), radius, kilocode, opencode (|opencode-go), clawrouter`. Aggregators/gateways: `openrouter, litellm, vercel-ai-gateway, cloudflare-ai-gateway, copilot-proxy, github-copilot, microsoft-foundry, amazon-bedrock (|mantle), huggingface`. Local: `ollama (|ollama-cloud), llama-cpp, lmstudio, vllm, sglang, apple-fm`. Auth-less/testing: `comfy, fal, kie, vydra` (media). Harnesses in the same list: `codex` (120.6k), plus `copilot`/`acpx`/`agentsapi` under agent-runtimes.
+Supporting code: `src/llm` 3.2k (`ai-transport-host`, `model-registry`, `oauth`, `stream`), `src/model-catalog` 1.6k (bundled stamp, remote bundle/overlay/refresh, pricing v1+v2, `manifest-planner`), `packages/model-catalog-core` 3.5k, `packages/ai` 34.7k. Per-provider `modelCatalog` blocks + `image/speech/video-generation-provider.ts` files (28) make media coverage per-provider too. Fork deltas are small (ollama −341, openrouter −251, openai −174, xai −146 …) and `alibaba` +426; M283 already surveyed "built-in provider removal feasibility", so this layer is a live design question, not settled.
+
+## 7. Secret sauce — what makes AgileClaw AgileClaw (ranked)
+
+Evidence-weighted; "must survive" is my judgement, not a decision.
+
+1. **A cron-driven proactive agent that owns the user's day** (`src/cron` 44k + the live `collector` automation). Isolated sessions with `lightContext`, every 10 min, triaging mail (notmuch), DingTalk read/reply state, Agenda course schedule and to-dos, escalating only real deltas. This is the product's heartbeat and the only capability that produces unprompted value. Evidence: `ops/collector-*` (7 packages), `src/cron/session-target.ts`, missions M1–M24, M10 "skill dispatcher cutover".
+2. **DingTalk as a first-class channel + outbound notify** (out-of-tree 20.6k + `ops/dingtalk-*` + `phone-notifications` 4.9k + light effects). The assistant speaks where the user lives; the in-tree 27 channels are breadth, DingTalk is depth. Losing it loses the product.
+3. **The Control UI as a daily-use desktop app** (`ui/src/pages/chat` 124k, shell design 64k CSS). Composer with attachments (1 GiB), TeX, PDF/Office preview, side chat, session sidebar with children/groups, presence, notifications, zh-CN. Missions show ~94 titles about shell/sidebar/motion/composer — this is where the user spends attention and where "AgileClaw feels different from a chat box" lives.
+4. **Skills as the unit of product extension, with an Experience/workshop loop** (`src/skills` 34k + workshop 8.6k + experience 1.4k). The agent writes and curates its own procedures as reviewable documents, with curator runs, review scheduler and promote/retire. This is the self-improvement story that a generic harness lacks; the user's live skills are the concrete artifacts.
+5. **Memory** (`packages/memory-host-sdk` 9.2k + memory-core 39k + out-of-tree `active-memory`). Pre-reply bounded recall, per-agent "Remember", transcript watching. Out-of-tree today, still core to the product.
+6. **Password vault + browser autofill with human takeover** (F1). A trust/security capability no chat product has: the assistant can log in for you, or hand the browser to you mid-flow, without the model ever seeing plaintext.
+7. **Office/document fidelity** (F2 + `document-extract` + `canvas` + session-chat PDF export). Knowledge-work documents keep layout; this is what makes it usable for coursework and reports.
+8. **Session model: branches, fork, rewind, side conversations, multi-human roster with credits** (`sessions.*` 61 RPCs, `users.*` 29, `sideConversations.*` 7, `ui/src/pages/sessions`). Work happens in parallel forks of a conversation with worktrees — closer to an IDE than a chat.
+9. **Device fleet + computer use** (`crates/openclaw-node-host` 13.5k, `src/node-host` 25k, `apps/*` 418k, `cua-computer`). The "runs on your devices" promise; currently thin in the user's mission history (49 mentions, mostly executor onboarding) → preserve the seam, not necessarily the breadth.
+10. **Provider breadth and cost control** (82 provider ids, model catalog with pricing v2, decision models, provider templates). Cheap insurance against model churn; the user actively manages this (52 mission titles).
+
+Conversely, ~60% of the 4.3M lines is upstream OpenClaw surface the user's 283 missions never exercised: voice/meetings (voice-call, google-meet, facetime, zoom/teams), media generation, canvas, TUI, cloud workers (`worker-environments` 65.8k), qa-lab (99.8k), most of the 62 providers, and 3 of 4 native apps. That is the cheapest place to cut.
+
+## 8. Prioritized capability inventory (primary deliverable)
+
+Verdicts are **hypotheses for the planning phase**, not decisions. LOC = prod non-test.
+
+| # | Capability | Layer | LOC | Coupling | Fork-only | Verdict (hypothesis) |
+|---|---|---|---|---|---|---|
+| 1 | Cron automations (`src/cron` + isolated/light runs) | core | 44k | gateway, agents, sessions, skills | no | **keep** — top value |
+| 2 | DingTalk channel (out-of-tree `dingtalk-connector`) | channel | 20.6k | plugin-sdk channel contract | external | **keep/must-port** |
+| 3 | Notification out (phone-notifications, web push, mac/Android) | channel/product | 4.9k + 0.4k | node-host, gateway push | partly (F6) | **keep** |
+| 4 | Control UI chat surface | ui | 124k | gateway-protocol, gateway-client | no | **keep** |
+| 5 | Control UI shell/design system | ui | ~64k CSS + components | none | **yes** (F7) | **keep** (identity) |
+| 6 | Sessions: list/branches/fork/rewind/groups/children | core+ui | ~40k + ui | state, gateway, UI | no | **keep** |
+| 7 | Side conversations | product+ui | 7.7k | sessions, worktrees, RPC | **yes** (F3) | **keep** |
+| 8 | Agent runtime (runner, streaming, tool loop) | core | 482k | everything | no | **reimplement on dsh core** |
+| 9 | Agent tool catalog (~80 tools) | core | 47k | agents, gateway, node-host | no | **reimplement, trim to used set** |
+| 10 | auto-reply turn pipeline | core | 113k | channels, agents, plugins | no | **reimplement** |
+| 11 | Gateway RPC surface (519 methods) | core | 132k (methods+server) | all | no | **reimplement, start at ~150** |
+| 12 | Gateway protocol package | core | 26k | UI + native clients | no | **keep as contract** (schema files are portable) |
+| 13 | Plugin SDK + loader | core | 193k | extensions | no | **reimplement thin** (300+ subpaths is over-fit) |
+| 14 | Channel contract + 27 channel plugins | channel | 43k + 405k | SDK | no | **keep 2–4 (dingtalk/feishu/telegram), drop rest** |
+| 15 | Skills: discovery/loading/lifecycle/library | core | 34k | agents, workshop | no | **keep** |
+| 16 | Skill workshop/curator | core+ui | 8.6k + 16k | skills, protocol | no | **keep (thin)** |
+| 17 | Skill Experience documents | core+ui | 1.4k + UI | skills, protocol | **yes** (F4) | **keep** |
+| 18 | Memory host SDK + memory plugins | core/plugin | 9.2k + 56k | agents, sessions | no | **keep one memory path** |
+| 19 | active-memory plugin | memory | 4k bundle | plugin | external | **keep (external)** |
+| 20 | Password vault (full stack) | product+ui+channel | 8.6k | gateway, browser, audit | **yes** (F1) | **keep** |
+| 21 | Browser automation + vault autofill + human takeover | product/tool | 69k (browser) | CDP, gateway | partly (F11) | **keep core, drop extras** |
+| 22 | Office PDF preview (Gotenberg) | product+deploy | 1.4k + compose | gateway route, protocol | **yes** (F2) | **keep** |
+| 23 | File/attachment pipeline (1 GiB, video posters, PDF export) | product+ui | ~10k | media, UI | partly | **keep** |
+| 24 | State/SQLite + schema migrations + audit | core | 55k + audit 8k | everything | partly | **keep (simplify)** |
+| 25 | Config + doctor/migrations | core | 157k + commands | everything | no | **reimplement thin** |
+| 26 | CLI | core | 136k | all | no | **keep subset** |
+| 27 | Provider catalog (62 dirs / 82 ids) | provider | 223k | SDK provider-entry | no | **reimplement ≤6 providers + openai-compat** |
+| 28 | Model catalog + pricing + decision models | core | 5k + 3.5k | providers, UI | no | **keep** |
+| 29 | Provider templates + model picker UI | ui | 7.3k | protocol | **yes** (F9) | **keep** |
+| 30 | Device/node fleet + executor onboarding | core+app | ~29k + apps | node-host, gateway, audit | partly (F5) | **keep seam, defer breadth** |
+| 31 | Computer use (CUA, screen, cua-computer) | product | 4.7k + tools | node-host | no | **uncertain / drop** |
+| 32 | Voice: talk, tts, voice-call, meeting bots | product | 10k+4.8k+16.3k+15.5k+meetings ext | agents, media | no | **drop (unused)** |
+| 33 | Media generation/understanding (image/video/music) | product | ~26k + ext | providers, agents | no | **drop** |
+| 34 | Canvas / boards / workboard / dashboards | product+ui+plugin | 1.5k+3k+26k+2.4k | UI, protocol | partly | **drop or thin** |
+| 35 | TUI / wizard / ACP / claws / fleet / cloud workers | product | 16k+13k+15k+18k+4k+66k | all | no | **drop** |
+| 36 | Native apps: macos/ios/android/linux(Tauri) | app | 418k | gateway-client, WS | partly (executor) | **keep linux/macOS shell, drop iOS/Android** (M166/M167 already surveyed removal) |
+| 37 | Brand + zh-CN i18n | ui+core | ~1.2k code + 12k i18n | none | **yes** (F8) | **keep** |
+| 38 | Collector/Agenda/DingTalk ops packages | docs/ops | 10k | live `~/.openclaw` only | **yes** (F10) | **keep as migration spec** |
+
+## 9. The uncomfortable finding: half the product is not in this repo
+
+The tree is 4.3M lines, but "AgileClaw as the user runs it" = repo + `~/.openclaw`:
+
+- `~/.openclaw/extensions/`: `dingtalk-connector` 20.6k (primary channel), `active-memory` 4k (memory), `agenda` 2.4k (course schedule/tasks, source in `~/repos/agenda`), `phone-notifications` 4.9k (push + light effects).
+- `~/.openclaw/workspace`: live skills (`collection/skills/collector-*`), `dingtalk-notify.mjs`, `trigger-collector.mjs`, SOUL.md/IDENTITY.md persona — deployed by `ops/` packages with hash baselines.
+- One live cron automation `collector` (`6a45be21-…`, "统一事项收集", every 10 min, isolated + lightContext, 600 s timeout) that is the actual product loop.
+
+Any refactor plan must treat these as **first-class inputs**: they define the plugin SDK seams that must survive (channel contract, gateway tool calls, memory provider, cron payload, skill loader), and `ops/*/README.md` is effectively a written requirements spec for them.
+
+## 10. Open questions / uncertainties
+
+1. **LOC baseline**: the brief's 363k/126k don't reproduce; if a specific tool produced them, reconcile before using any ratio in planning.
+2. **`worker-environments` (65.8k) and cloud workers**: no mission evidence of use. Confirm with the user before budgeting either way.
+3. **dsh core coverage** is M1/M3's territory: whether dsh ships a session store, cron, plugin model, and channel contract decides how much of rows 8–14 is "port" vs "rebuild".
+4. **DingTalk connector licensing/origin** ("DingTalk Real Team", v0.8.27-claw.1) — is it forkable into the new repo?
+5. **`~/.openclaw` state volume** (sessions, vault DB, cron history) — needed to size a migration path; not measured here.
+6. Verdicts on voice/media/native apps are inference from mission titles + code size, not from live config. `~/.openclaw/openclaw.json` (not read) would settle which channels/providers are actually enabled.
+
+Zero files were created or modified anywhere; worktree `wt-2` remains at `981fa48` with no diff.

@@ -1,0 +1,176 @@
+# Consuming dsh: integration strategy survey
+
+> Source record: merged tower survey, 2026-11-30. Body reproduced verbatim from the M3 tower survey report; findings describe the reference checkouts on that date.
+
+Read-only survey. Zero diff on `feat/survey-dsh-dependency-versus-fork-integr` (verified `git status --porcelain` empty). All evidence from `/home/raymond/repos/deepseek-harness` (master at tag `dsh-v0.2.3-alpha.3`), `/home/raymond/repos/AgileClaw_V2`, and `npm view`.
+
+## TL;DR
+
+**dsh is fully consumable from npm today** — 425 packages, all published at `0.2.3-alpha.3` on the `alpha` dist-tag, MIT, no native compile on install. **Recommended strategy: A (depend on the published packages), with AgileClaw as its own *carrier* binary that boots its own dsh *profile* built from AgileClaw-owned *bundles*.** Pin the exact version `0.2.3-alpha.3` (or the newest `alpha` at adoption time) everywhere and freeze it in the lockfile; never rely on the `latest` dist-tag, which currently lags a full release behind (`0.2.2-rc.5`). Fork (B) only becomes necessary if AgileClaw needs kernel hooks that app-boot/plugin seams do not expose; the sanctioned middle path is consuming pinned tarballs and applying `pnpm patch` deltas. The real cost of A is not installation but **API churn**: 40 tagged releases in 90 days and 231 upgrade guides in 19 releases, with 11 breaking (`!`) commits in November alone.
+
+---
+
+## Task 1 — Is dsh consumable from npm? Yes, decisively.
+
+**Manifests.** `apps/cli/package.json:1-8` — `"name": "@deepseek-ai/dsh"`, `version 0.2.3-alpha.3`, `publishConfig.access: "public"`, `bin.dsh: "lib/bin.js"`, `files: [lib/*.js, lib/*.js.map, lib/types/*.d.ts, …, docs, src]`, `engines.node: "^24.22.3 || >=26.13.1"`. Root `package.json` is `private: true` (the workspace root is not published); `packageManager: pnpm@11.28.5`.
+
+**Uniform version line.** 425 manifests under `packages/*/*` + `apps/*` all carry version `0.2.3-alpha.3` (verified by script across every manifest: `425 0.2.3-alpha.3`). `.github/workflows/release.yml:1-4` states it: *"Pack the dsh release sequence: every package under packages/ plus the apps/ entries, all on one version."* Only 5 manifests are `private: true`: `@deepseek-ai/dsh-ssh-helper-runtime`, `@deepseek-ai/dsh-desktop-host`, `@deepseek-ai/dsh-desktop`, `@deepseek-ai/dsh-desktop-publisher`, `@deepseek-ai/dsh-plugin-market-generator`. Everything else ships.
+
+**Actually published (registry evidence, `npm view`):**
+- `@deepseek-ai/dsh` → `latest: 0.2.2-rc.5`, `next: 0.2.2-rc.5`, `alpha: 0.2.3-alpha.3`, modified `2026-11-28T12:35:25Z`; tarball `dsh-0.2.3-alpha.3.tgz`, **712 files, 7.11 MB unpacked**, signed.
+- `@deepseek-ai/dsh-plugin-manager` → `alpha: 0.2.3-alpha.3`; `@deepseek-ai/dsh-app-boot` → `alpha: 0.2.3-alpha.3`; sampled family members all carry the same `alpha` tag.
+- Vendor line is separate, as documented in `scripts/release/families.ts:1-10` (three independent publish sequences: dsh, vendor, native): `@deepseek-ai/cordis` `4.1.0` (latest) / `4.2.0-alpha.2` (next); `@deepseek-ai/node-addon-system` `0.1.2` with per-platform packages (`-linux-x64` `0.1.2`).
+- `@deepseek-ai/dsh@alpha` declares **96 direct dependencies, 88 of them `@deepseek-ai/dsh-*` pinned to the exact `0.2.3-alpha.3`**, plus `@deepseek-ai/cordis ~4.2.0-alpha.2`, `@deepseek-ai/schemastery ~3.20.0-alpha.2`, and three externals (`js-yaml`, `commander`, `node-addon-require-builtin`). `pnpm pack` rewrites `workspace:*` to exact versions — the registry output proves the rewrite works.
+
+**Release mechanics.** `.github/workflows/release-publish.yml` is `workflow_dispatch` only and requires a `dsh-v*` tag (or an explicit `skip-tag-check`); it repacks the tree before publishing so the bytes are exactly what the dispatch produced. `scripts/release/publish.ts:1-12` publishes per package against the registry: absent version → publish, identical integrity → skip, different integrity → fail. `.github/workflows/release.yml` runs dependency-layout and pack rehearsals on every PR/master push without credentials. So releases are deliberate, reproducible, and idempotent.
+
+**What a consumer installs, and the pin strategy.**
+- `npm i -g @deepseek-ai/dsh@0.2.3-alpha.3` (or as a dependency of AgileClaw) gives a working `dsh` bin including the built Web frontend: `apps/web/package.json` (`@deepseek-ai/dsh-web-frontend`, not private, `files: ["dist", …]`) is a runtime dependency of `@deepseek-ai/dsh-web-app`, so `dsh web` needs no local build. Native code is prebuilt (`native/system/README.md:8-16` — "Platform packages contain the precompiled binaries; consumer installation never builds native code").
+- Scale/cost fact: `scripts/verify-npm-install-layout.ts:1-40` measures the npm graph at **341 packages and 3,332 internal edges per release**, with npm resolution measured at **96.2–101.7 s on an M5 Pro**; the gate also proves two incompatible dsh releases coexist in one npm tree (`dsh-previous` alias).
+- **Viable pin: exact version.** Because the whole family shares one version and cross-pins exactly, `"@deepseek-ai/dsh": "0.2.3-alpha.3"` pins all 88 siblings. A range such as `^0.2.3-alpha.3` admits every later `0.2.3-alpha.*` prerelease — too loose given the cadence below. Do **not** use `latest` (it is `0.2.2-rc.5`, older than `alpha`), and do not use `alpha` as a moving tag in a lockfile you must reproduce. dsh's own compatibility channel is `engines.dsh` (`packages/boot/app-boot/README.md`, "Profile" section): a plugin declaring `engines.dsh` is refused at install and at profile start when the running runtime is out of range; absent that, the `@deepseek-ai/dsh*` peer ranges are checked. AgileClaw bundles should declare `"engines": {"dsh": ">=0.2.3-alpha.3 <0.3.0"}`.
+
+**Verdict:** the npm route is not hypothetical; the `alpha` channel at HEAD is the current released product (tag `dsh-v0.2.3-alpha.3` exists in git and on npm with matching timestamp).
+
+---
+
+## Task 2 — The third-party plugin path, end to end
+
+**CLI surface.** `apps/cli/src/args.ts:197-211` — `dsh plugin --profile <name> <pnpm args…>` forwards the remaining argv to pnpm *inside the profile directory*; only `allow-version` / `revoke-version` / `version-exemptions` are intercepted by dsh (`apps/cli/src/plugin.ts:23-68`). Everything else is literally pnpm: `add pkg@ver`, `add github:org/repo#sha`, `add ./local-dir` (becomes `link:`), `add ./pkg-0.1.0.tgz`, `remove`. `apps/cli/src/plugin.ts:71-110` (`runPlugin`) wraps that with: profile compatibility warnings, the profile write lock (`withFileLock`, 120 s), `runPluginCommand` from `@deepseek-ai/dsh-plugin-manager/operations`, a "pnpm was not found" hint on exit 127, and the git-`prepare`-script `allowBuilds` hint.
+
+**Where things land.** Profile dir = `$DSH_HOME/profiles/<name>` (`packages/boot/app-boot/src/profile.ts:40,194`); `DSH_HOME` defaults to `~/.dsh` (`packages/util/home-paths/src/index.ts:14-25`). `initProfile` (`profile.ts:227-246`) writes exactly three files: `package.json` (`{private:true, dependencies:{}, dsh:{profile:{bundles:[…]}}}`), `cordis.patch.yml` (`[]` template, `profile.ts:203-207`), and `pnpm-workspace.yaml` (`profile.ts:213-218`: `packages: [.]`, `nodeLinker: hoisted`, `autoInstallPeers: false`). Installed plugins live in `<profile>/node_modules` via pnpm; dsh also writes `compatibility.json` (version exemptions) and `.plugin-manager/` (`run.json` operation record, `logs/`).
+
+**Two manifests, two questions** (`docs/user/develop/basic/publish.md:11-20`):
+- **Bundle** (what you publish): `package.json` with `dsh.bundle.patch` = one patch file path *or an ordered list of paths*, optional `dsh.bundle.platforms` (Node platform names + `wsl`), optional `engines.dsh`. Minimum example (`publish.md:30-50`): `{name, version, type:"module", main:"index.js", files:["index.js","cordis.patch.yml"], dsh:{bundle:{patch:"./cordis.patch.yml"}}}` plus a YAML patch array whose rows name the package: `- insert: [{id: hello, name: dsh-hello-plugin}]`. A package *without* `dsh.bundle` still installs as a plain dependency — `dsh plugin` warns and activates no layer.
+- **Profile** (what a user boots): `<profile>/package.json` with `dsh.profile.bundles` (ordered layer list) + `<profile>/cordis.patch.yml` (user layer). Per `publish.md:59-63`, *"You never write a profile manifest by hand"* — it is created by `dsh --profile <name> --from-default-profile <template>` or by `dsh plugin`. **A third party cannot ship a `dsh.profile` package**: `dsh.bundle` is the distributable unit; profile composition is local. The shipped template names are hardcoded in `@deepseek-ai/dsh-official-bundles` (`packages/util/official-bundles/src/bundles.ts:9-27`: `acp`, `web`, `headless`, `sdk`, `sdk-minimal`), so a product cannot register its own template short name without forking — it must ship a carrier (see Task 7) or rely on `dsh plugin add` ordering.
+
+**Layer order** (`publish.md:121-131`, `packages/boot/app-boot/README.md`): bundle layers in `dsh.profile.bundles` order → profile `cordis.patch.yml` → `$DSH_HOME/cordis.patch.yml` → each `--patch` overlay in argv order. Later layers win per row and a patch **replaces the whole `config` object**, not a deep merge.
+
+**Plugin manager service** (`packages/boot/plugin-manager/README.md`) does the same operations from the Web Plugins page and the `plugin_manager` tool, with more policy than the CLI: registry fallback order (`registry` → `fallbackRegistries` default `https://registry.npmmirror.com/`), `saveExact: true` for official on-demand installs, `expected: {name, version}` rollback when a spec installs the wrong thing, `git ls-remote` pre-checks for GitHub hosts, `allowBuilds` approval flow, and exact-version exemptions in `compatibility.json`.
+
+**Plugin market.** `apps/plugin-market-generator` (private, standalone Node program) turns a plain list of npm names / Git URLs into a `format: 1` index JSON with versions, `engines.dsh`, icons, stars, weekly downloads; it never installs or executes package code. Users enable the experimental *Custom plugin indexes* bundle, add an index URL, and the **Discover** tab installs listed versions (`docs/user/guide/plugin-market.md`). The format is documented in that page; `packages/util/plugin-market-index` validates it. **This is AgileClaw's distribution channel for community bundles for free.**
+
+---
+
+## Task 3 — Out-of-repo development loop, HMR, and tests
+
+**Developing a plugin outside the dsh repo is supported and documented.**
+- Minimal loop (`docs/user/develop/basic/index.md`): a `.ts` module exporting `apply(ctx)`, mounted by a `--patch` overlay whose `name:` is an **absolute path** (or `./relative` resolved beside the patch file — `packages/boot/app-boot/README.md`: patch loading converts absolute and `./`/`../` plugin names to file URLs). `dsh web --patch ./scratch-plugin/cordis.yml`.
+- Config + HMR (`docs/user/develop/basic/config.md`): export `Config` as a **Schemastery schema** (a plain object is rejected — Cordis requires Standard Schema); "A configuration edit hot-replaces the plugin".
+- Package as a bundle and install it into a profile: `dsh plugin --profile demo add ./hello-plugin` → `link:` dependency + auto-appended bundle (`publish.md:67-100`).
+
+**HMR (`packages/boot/hmr`, `@deepseek-ai/dsh-hmr`).** Base bundle enables HMR with `root: []` when the launcher supplies a profile context; enable source watching with `- id: hmr / disabled: false / config: {root: ["."]}` (README lines 27-44; `base` = context base URL, `ignored` defaults to `["**/node_modules", "**/.*", "cache", "data"]`). Out-of-repo specifics that matter:
+- Profile recomposition *also* replaces plugins whose loaded files changed **including the targets of `link:`ed packages** (README:49) — so a linked checkout that rebuilds takes effect without restart at the next recomposition, without adding it to `root`.
+- HMR watches the profile manifest, both user patch files, and each `--patch` overlay (README:61).
+- Limitations: TSX loaders and application-created Workers are outside the cache-refresh scope (README:119); compatibility checks do not rerun for rows changed outside Plugin Manager (README:114).
+
+**Tests against dsh packages from another repo — what works and what does not.**
+- dsh's own suite is source-aliased, not consumable: `vitest.config.ts:23` builds `tsconfigPaths({projects: ['./tsconfig.base.json']})`, and `tsconfig.base.json` maps `@deepseek-ai/dsh-*` to `./packages/*/*/src`. That mapping exists only inside the dsh checkout. An external repo must run against the **published `lib/` output** (npm install or `link:`), not `src`.
+- `workspace:*` is a pnpm-workspace protocol and cannot be used outside the workspace; published manifests carry exact versions instead (registry evidence in Task 1). Declare dsh packages your plugin must share with the host under **both `peerDependencies` and `devDependencies`** (`publish.md:83-89`); note the profile sets `autoInstallPeers: false`, so peers are satisfied by dsh's runtime resolution, and independently versioned libs must go in `dependencies`.
+- Test support **is published**: `packages/test-support/*` are not private — e.g. `@deepseek-ai/dsh-tool-testkit` `alpha: 0.2.3-alpha.3`, plus `agent-loop-testkit`, `llm-mock-server`, `llm-replay`, `loader-smoke`, `session-snapshot`, `tool-testkit`, `client-runtime`, `remote-mock`. Declarations are validated for external consumers by dsh's own `publint` and `verify-node-next-types` gates (`docs/development.md`, hygiene section), so NodeNext consumers get working types.
+
+**Practical external loop that works today:** bundle package in AgileClaw's repo → `dsh plugin --profile dev add ./path` (or `link:`) → `dsh --profile dev` with HMR `root: ["."]` → rebuild → recomposition picks up the linked build → `dsh --profile dev --dump-config` to assert your layer and row ordering.
+
+---
+
+## Task 4 — Versioning risk, with computed numbers
+
+**Session format policy** (`docs/session-format-status.md`): `SESSION_FORMAT_VERSION` in `packages/core/session/src/types.ts:90` is **4**; `latestFinalizedVersion: 4`; `latestReleasedVersion: 4` with `evidenceTag: dsh-v0.2.0-rc.2`. Policy is explicit that *"An alpha, beta, or release-candidate product publication establishes released Session-format obligations. GitHub's prerelease flag does not make persisted user data disposable."* Bumps must be adjacent (N→N+1) with an immutable checkpoint; V4 additions may continue without a bump when reader-compatibility rules hold.
+
+**Actual bump cadence** (`git log -G SESSION_FORMAT_VERSION -- packages/core/session/src/types.ts`): 5 commits touched the constant — `2026-06-21`, `2026-08-31`, `2026-09-01`, `2026-09-06`, `2026-09-16`. **Four increments in 17 days (08-31 → 09-16), then zero for 75 days.** So the format has been stable since 09-16, but it moved violently once.
+
+**Release cadence.** 45 `dsh-v*` tags total; **40 of them in the last 90 days** (since 2026-08-30), **9 in the last 30 days**. npm publish timestamps confirm 14 releases between `0.2.1-rc.2` (2026-10-17) and `0.2.3-alpha.3` (2026-11-28) — **one release every ~3 days**, alternating rc/alpha.
+
+**Upgrade guides = the real API-break ledger.** `docs/upgrade-guide/` holds **19 release directories and 231 `guide.md` files**, first directory added 2026-09-29; **~12 guides per release**. 54 of 231 (23%) name a core surface in their path (`bundle|plugin|profile|cordis|session|sdk|acp|persistence|server`); the rest are largely Client/UI (`slot-class-name-props`, `hoc-slot-children-outlet`, `list-item-roots`, …).
+
+**Commit flow and `!` breaks.** 10,997 non-merge commits on master since 2026-08-30 (~855/week, ~122/day). Conventional `!` breaking commits: **19 in 90 days (~1.5/week)**, distributed 4 in August, 2 September, 2 October, **11 in November**; 4 commits carry a `BREAKING CHANGE:` body. Examples: `feat(session)!: store SQLite events as rows with derived tables`, `refactor(ptc)!: remove all Python PTC support`, `fix(app-boot)!: load bundle plugin rows from the packages their bundles select`.
+
+**What a consumer must do per break — worked example.** `docs/upgrade-guide/v0.2.3-alpha.2/bundle-row-package-selection/guide.md` (shipped in the *current* alpha): bundle row packages now resolve through the bundle's own `dependencies`/`optionalDependencies` instead of `<profile>/node_modules`. Migration is a 2-step manual edit (disable the row, insert a path row) or moving a dependency to `peerDependencies`+`devDependencies`. That is the shape of every break: small, precise, but **you must read the guide for each release and re-test the profile**.
+
+**Risk summary:** low package-availability risk, **high semantic churn risk**. A consumer must budget one upgrade pass per release (~12 guides, ~1.5 breaking commits/week) or pin and skip releases. Pinning without upgrading is safe only while you do not need a newer capability; the `engines.dsh` gate makes an accidental mixed-version install fail loudly rather than silently.
+
+---
+
+## Task 5 — A / B / C on concrete facts
+
+| Dimension | A. Depend on `@deepseek-ai/dsh-*` | B. Fork dsh and build inside | C. Vendor pinned copy |
+|---|---|---|---|
+| Upgrade path | `npm i @deepseek-ai/dsh@X` + regenerate lockfile; read ~12 guides; bump `engines.dsh` | `git merge`/rebase upstream master (855 commits/week) into a 4.3k-file fork | Re-run `pnpm pack` on the new tag, commit 341 tarballs, rebase local patches |
+| Patching the kernel | Not possible without `pnpm patch`; if a needed seam is missing, A fails | Full control, at the cost of perpetual merge conflicts | Possible (`patches/`), but every patch must be re-cut per release |
+| Build on CI | **None from dsh** — consume `lib/` + Web `dist` from npm; no 8 GiB tsc, no native build | Inherit dsh's toolchain: pnpm 11.28.5, node ^24.22.3‖>=26.13.1, tsc project references (Host+Client aggregates, 8 GiB old-space each), tsdown host+client passes, native Landlock/flock addon build, 217 root scripts, 36 workflows, 2,501 spec files | No dsh build; you do build/ship 341 tarballs (7.1 MB for the `dsh` member alone) and own their source integrity |
+| Install cost for users | npm resolves 341 packages / 3,332 edges (~100 s measured); pnpm much faster | Same, from your own registry or workspace | Same, from `file:`/tarball deps; registry-free |
+| Blast radius of one breaking change | Contained: your bundles + carrier; dsh breaks fail at boot with `StartupError` and a named row | You own the fix inside the fork, but you inherit every consumer-facing break | Contained, plus you must re-verify your patches apply |
+| Native bits | Prebuilt platform packages (`@deepseek-ai/node-addon-system-*`), no compiler on user machines | You build them per platform | You must ship per-platform artifacts yourself |
+| Toolchain coexistence | AgileClaw can keep pnpm 12.5.1 / tsdown 0.23 / vitest 5 — dsh's pnpm 11.28.5 is only dsh's own repo pin | Must reconcile pnpm 11.28.5 vs 12.5.1 and TypeScript 6 vs 7-dev | Free choice, but you rebuild dsh with *your* toolchain |
+| Licensing | MIT (`LICENSE`, "Copyright (c) 2026 DeepSeek"); retain notice by shipping `THIRD_PARTY_NOTICES.md`-style attribution | Same + your fork is a derivative; **`BRAND_GUIDELINES.md` forbids "DeepSeek Harness" in project names and uses of official marks implying endorsement — use the "DSH" abbreviation** | Same as A; dsh's own notices model (`scripts/gen-third-party-notices.ts`, gated by `verify-third-party-notices`) is a good template |
+| Failure mode | A missing seam forces either `pnpm patch` or a late pivot to B | Merge debt compounds weekly | Tarball drift / supply-chain regression in your own repo |
+
+**Why A is materially cheaper:** dsh's build is the expensive artifact (`docs/development.md`: Host and Client aggregates each type-check with an 8 GiB old-space limit; `pnpm run build:official --serial`; the release workflow builds the whole tree). A consumes the result of that build from npm. Strategy B would put that cost — plus upstream's 855 commits/week — on AgileClaw's CI permanently. Sizes for context: dsh = 425 packages, 4,305 non-test `.ts` + 2,501 `.spec.ts`, 36 workflows, first commit 2026-06-10; AgileClaw_V2 = 24 packages + 165 extensions, 24,627 `src/**/*.ts`, 16,796 test files.
+
+**Where A is genuinely weaker:** a needed kernel hook. Today's documented escape hatches are (1) `cordis.patch.yml` layers with `!!js` expressions, (2) `--patch` overlays, (3) `ctx` extension points (the feature→mechanism map in `docs/cookbook/extension-cookbook.md`), (4) `pnpm patch` on a published tarball. If AgileClaw needs a change inside `packages/core/session` or the agent loop itself, A degrades to C-with-patches quickly.
+
+---
+
+## Task 6 — Mapping AgileClaw_V2's delivery surface onto dsh
+
+AgileClaw_V2 (`/home/raymond/repos/AgileClaw_V2`, product name **OpenClaw**, version `2026.9.8`, pnpm 12.5.1, node `>=24.16.0 <25 || >=26.1.0`, 65 deps + 63 devDeps) is a multi-channel gateway. Item by item:
+
+| V2 surface | Exact file(s) | dsh counterpart | Gap / new work |
+|---|---|---|---|
+| Multi-stage image, tini, `HEALTHCHECK dist/docker-healthcheck.js`, non-root `node` user, `node:24-bookworm` pinned by digest | `Dockerfile` (5 stages: workspace-deps → dependency-inputs → production-deps/build → runtime-assets → runtime) | **None.** No `Dockerfile`, `docker-compose*` anywhere in dsh (`find` returns nothing) | AgileClaw writes its own image. Note `dsh web` refuses `--host 0.0.0.0` (`apps/cli/reference/README.md:111` — "must name one concrete local address, not a wildcard"), so a container must pass the container IP or a concrete bind address and put a proxy in front |
+| Container activation/repair, gateway argv rewriting | `docker-entrypoint.mjs` | None | New work; `dsh` has no entrypoint/supervision concept |
+| Local compose stack | `docker-compose.yml` (7.6 KB) | None | New work |
+| Fly.io blueprint (`/startupz` check, `/data` volume, `node dist/index.js gateway --allow-unconfigured --port 3000 --bind lan`) | `fly.toml` | None | New work; dsh has **no health endpoints at all** (`grep -rn healthz` over `packages/host`, `packages/web`, `apps/cli` → no match), so AgileClaw must add `/healthz`//`/readyz` routes on `dsh-host-webserver` (named-route registration is supported) |
+| Render blueprint (`healthCheckPath: /startupz`) | `render.yaml` | None | New work, same as above |
+| launchd / systemd(user+system) / Windows scheduled task install, restart handoff, update handoff, stop timeouts, runtime pin | `src/daemon/` — **271 files**, incl. `launchd.ts`, `launchd-service-files.ts`, `launchd-lifecycle.ts`, `systemd.ts`, `systemd-install.ts`, `systemd-service-files.ts`, `systemd-user-transport.ts`, 40+ `schtasks*.ts`, `service.ts` (platform registry) | **None.** `grep -rln "systemd\|launchd\|LaunchAgent"` in dsh only hits `subprocess-local` (Linux scope sandboxing) and desktop packaging docs | New work — a substantial subsystem. `dsh` has no `daemon`, `detach`, or `service` command at all (`grep detach\|daemon apps/cli/src/*.ts` → empty) |
+| `openclaw gateway install` | `src/cli/command-catalog.ts` + `src/daemon/service.ts` | None | New CLI subcommand in AgileClaw's carrier |
+| Long-running multi-channel server with `/healthz`, `/startupz`, `/readyz` | `src/`, `src/daemon/` | `dsh web` (`packages/host/webserver`: `node:http`/`node:https`), plus `packages/api/gateway` — but that "gateway" is **Typert Client↔Host RPC**, not an external API gateway (name collision, not a counterpart) | New work |
+| Channels: Telegram, Discord, Slack, WhatsApp, Signal, iMessage, Matrix, Teams, … | `extensions/` (165 packages) | dsh ships **connectors**, not channels: `packages/connector/{feishu,wecom,dingtalk,linear,notion,tencent-docs,tencent-meeting,cli-account,upstream-skills}` — each uses Skills/MCP/subprocess, no inbound chat transport loop; `vendor/im/*` has Lark + QQ adapters only | **Largest new-work item.** Each channel becomes a Cordis plugin: inbound → `agent.followup()`, outbound → `agent/assistant-stream` / `session/event` (`docs/cookbook/extension-cookbook.md`, "A UI plugin" and "An external protocol driver") |
+| Web Control UI | `ui/` (Vite) | `@deepseek-ai/dsh-web-frontend` (built `dist`, served by `dsh-host-webserver`), Client plugin system with `dsh.client`, slots, `ConversationNodeDefinition` | Reuse dsh Web or build AgileClaw UI as Client plugins over `ctx.slots` / routes; fork the frontend only if branding demands it |
+| Native desktop apps | `apps/` + `crates/` (Rust gateway client + node host) | `apps/desktop` = Electron, **macOS + Windows only** (`apps/desktop/packaging/README.md`: `package:mac:arm64|x64`, `package:win:x64`), with update feeds | macOS/Windows can start from dsh Desktop; iOS/Android/Linux are new work |
+| Update channel (self-update, handoff) | `src/infra/update-*.ts` (~100 files) | dsh Desktop has update feed + publishing; CLI has none | New work for the server product |
+| Bundled skills, cron/heartbeat automations | `skills/`, `custodian-skills/` | `@deepseek-ai/dsh-skill`, `dsh-skill-filesystem`, `dsh-tool-schedule`, `dsh-schedule`, `dsh-goal`, `dsh-tool-workflow` | Mostly reusable as-is |
+| Plugin SDK for third-party extensions | `packages/*` + `dist/plugin-sdk` (60+ `.d.ts` in `files`) | dsh bundle manifest + `dsh plugin` + plugin market index + `compatibility.json` exemptions | dsh's model is stricter and richer; port V2 extension semantics onto bundles |
+
+**Net:** dsh covers the agent core, plugin lifecycle, Web GUI, desktop (mac/win), SDK/ACP/headless profiles, skills, MCP, scheduling, and bundle distribution. AgileClaw must add **service lifecycle, container/hosting artifacts, health endpoints, chat channels, mobile/Linux surfaces, and its own branding** — a product shell around a harness, not a rewrite of the harness.
+
+---
+
+## Task 7 — Decision memo
+
+**Recommendation: A, with the carrier pattern. Do not fork.**
+
+Concretely, the new AgileClaw repo is a pnpm workspace containing:
+1. `packages/carrier` — the `openclaw` bin. Depends on `@deepseek-ai/dsh` (exact) and either imports `@deepseek-ai/dsh/profile-boot` (a declared export: `apps/cli/package.json` `exports["./profile-boot"]`), or calls `runCli()` from `@deepseek-ai/dsh/lib/installed-bin.js` (the published `./lib/*` catch-all; this is how Desktop's carrier runs the CLI), or — cleanest — owns its profile directly through the **published** `@deepseek-ai/dsh-app-boot` root exports: `initProfile`, `loadProfile`, `loadProfileDirectory`, `writeProfileManifest`, `createRuntimeResolution`, `boot`, `resolveProfileDir`, `PROFILES_DIR`, `sanitizeProfile` (`packages/boot/app-boot/src/index.ts:39-95`). This is the decisive finding that makes A sufficient: **you can own your profile, bundle list, and home directory without forking.** You give up only the hardcoded template short names in `official-bundles`.
+2. `packages/bundles/*` — one bundle per product area (`agileclaw-core`, `agileclaw-channels`, `agileclaw-gateway-service`, `agileclaw-control-ui`), each with `dsh.bundle.patch` and `engines.dsh`.
+3. `packages/channels/*` — Cordis plugins per transport.
+4. `packages/service` — launchd/systemd/schtasks install modeled on V2 `src/daemon/`, exposed as `openclaw gateway install`.
+5. `deploy/` — Dockerfile, compose, fly, render, owned by AgileClaw.
+
+**Version pin.** `"@deepseek-ai/dsh": "0.2.3-alpha.3"` (exact) in the carrier and in every bundle's `devDependencies`; the shared `@deepseek-ai/dsh-*` peers mirrored in `peerDependencies` **and** `devDependencies` at the same exact version; `engines: {dsh: ">=0.2.3-alpha.3 <0.3.0"}` on every bundle; `save-exact` on and a committed lockfile. Bump as one atomic change across carrier + all bundles, never partially. Rationale: the family is one version; `latest` is stale (`0.2.2-rc.5`); `^` on a prerelease admits every `0.2.3-alpha.*`.
+
+**Kernel-patch escape hatch (stays inside A).** `pnpm.patchedDependencies` on the published tarballs for 1–3 line fixes (pnpm-native, survives upstream releases). Trigger to reconsider B: more than ~3 patch files, or a required change inside `packages/core/session` / the agent loop / runtime resolution, or two consecutive releases where the needed hook only exists upstream.
+
+**Fallback if the npm route becomes unavailable** (unlikely — 425 packages are public and the pipeline is tag-gated): commit `pnpm pack` tarballs under `vendor/dsh/` and reference them with `file:` specs; keep the same carrier/bundle code so switching back is a lockfile change. Only if both fail, fork at the last pinned tag and use upstream releases as a reference diff — budget for it explicitly, because upstream moves ~855 commits/week.
+
+**Three-phase migration.**
+- *Phase 1 — prove the carrier (2–3 weeks).* New repo skeleton; consume `@deepseek-ai/dsh@0.2.3-alpha.3`; `openclaw` bin boots a profile from `@deepseek-ai/dsh-base` + one `agileclaw-core` bundle that mounts one trivial tool and one `session/event` listener; own home dir; `dsh web` reachable with `--host <concrete ip>` and TLS flags. Smoke: `--dump-config`, headless one-shot with a real key, Web SPA loads. First steps: (a) put the version in one `dsh-version.ts` constant consumed by all manifests; (b) write the carrier as a ~200-line bin over `profile-boot`/app-boot; (c) add a CI gate that fails when any `@deepseek-ai/dsh` spec drifts from the constant.
+- *Phase 2 — port the product surface (6–10 weeks).* Channels as Cordis plugins on `agent.followup()` / `assistant-stream`; config as Schemastery schemas so users can override in `cordis.patch.yml`; Control UI as dsh Client plugins or routes on `dsh-host-webserver`; service package (launchd/systemd user+system/schtasks) + `openclaw gateway install`; `deploy/` Dockerfile/compose/fly/render with AgileClaw-owned `/healthz`, `/startupz`, `/readyz`; a private plugin index via `apps/plugin-market-generator`.
+- *Phase 3 — upgrade discipline (from week 1 of phase 2).* Runbook: read `docs/upgrade-guide/v<new>/` (expect ~12 guides), grep for rows your bundles insert, bump the constant, run the profile boot suite + a channel round-trip + `--dump-config` diff, regenerate the lockfile. Track upstream `dsh-v*` tags (40 in 90 days) and upgrade on a chosen cadence (e.g. every 2nd release) rather than continuously.
+
+---
+
+## Open questions for the human
+
+1. **UI:** keep dsh's Web GUI (cheapest), or build AgileClaw's own UI as Client plugins / routes? Decides whether `agileclaw-control-ui` is a bundle patch or a frontend project.
+2. **Channels:** must phase 1 ship a chat channel, or is Web + headless enough to prove the carrier? Telegram/Discord/Slack have no dsh counterpart and are the critical path.
+3. **Gateway identity:** is "gateway" one `dsh web` process plus a service wrapper, or a separate always-on process exposing a public API? `packages/api/gateway` is Client↔Host RPC only.
+4. **Platform scope:** are iOS/Android/Linux desktop in scope for the rebuild, or can AgileClaw launch on macOS/Windows Electron (what dsh Desktop already builds)?
+5. **Name/trademark:** `BRAND_GUIDELINES.md` forbids "DeepSeek Harness" in a project name and rules on endorsement; "DSH" is the sanctioned abbreviation. Does the product name stay AgileClaw/OpenClaw?
+6. **Node floor:** dsh requires `^24.22.3 || >=26.13.1`; V2 declares `>=24.16.0 <25 || >=26.1.0`. The new repo must adopt dsh's stricter floor.
+7. **pnpm:** profile package operations shell out to `pnpm` from PATH (`pnpmCommand` default) and the profile uses `nodeLinker: hoisted` + `autoInstallPeers: false`; pnpm 12 vs dsh's 11.28.5 is untested — verify early in phase 1 (not runnable in this read-only survey).
+
+## Verification performed
+
+- Worktree `wt-3` clean (`git status --porcelain` empty, HEAD `981fa48 tower: init`); no files created, modified, or deleted anywhere.
+- No installs, builds, or tests run (per tower instruction). Registry facts are `npm view` reads; repo facts are reads, `git log/show/for-each-ref`, `wc`, `find`, `grep`.
+- Computed, not estimated: 425 manifests scanned for version/private; 231 `guide.md` counted; 19 upgrade-guide dirs dated with `git log --diff-filter=A`; 40 tags since 2026-08-30; 10,997 non-merge commits since 2026-08-30; 19 `!` commits regex-matched and bucketed by month; SESSION_FORMAT_VERSION history via `git log -G`; npm publish times for the last 14 releases.

@@ -1,0 +1,161 @@
+# dsh as a multi-channel assistant host: kernel fit survey
+
+> Source record: merged tower survey, 2026-11-30. Body reproduced verbatim from the M1 tower survey report; findings describe the reference checkouts on that date.
+
+调研对象：`/home/raymond/repos/deepseek-harness`（master，`dsh-v0.2.3-alpha.3`，45 个 tag）。产品参照：`/home/raymond/repos/AgileClaw_V2`（仅用于理解 chat-gateway 模型）。全程只读，worktree 零 diff、零 commit。
+
+**一句话结论（详见第 8 节）**：能——dsh 已自带一条实验性的多通道 IM 路径（`packages/experimental/im` + vendored Satori IM 框架 + 飞书/QQ 适配器），整条链路挂在既有缝上（`im/message` waterfall、`ctx.im.sessions`、`ctx.im.send`），不需要改 agent loop。但 OpenClaw 式网关仍缺 4 类实现件：更多 channel 适配器、按 chat 路由插件、自动回帖 renderer、IM 侧审批应答器；且 `im` 为 experimental、单进程、无常驻进程托管。
+
+---
+
+## 1. 概念映射（任务 1）
+
+路径相对 dsh 仓库根；`GAP` = 无对应 owner 包。
+
+| OpenClaw 概念 | dsh 最近 owner | 证据 | 判定 |
+|---|---|---|---|
+| **Gateway** | `dsh` 启动器 + profile 运行时：`apps/cli/src/bin.ts`、`apps/cli/src/profile-boot.ts`、`packages/boot/app-boot` | `packages/boot/app-boot/src/profile.ts:224-240`（`initProfile`）；`apps/cli/src/profile-boot.ts:283` | 部分：有长驻进程模型，但**无**统一控制面协议，**无** `service install`/守护（仅 SIGTERM 优雅退出，`apps/cli/reference/README.md:129`） |
+| **Control UI** | `apps/web` + `packages/bundle/web-app` + `packages/client/*` + `packages/host/webserver` | `packages/bundle/web-app/cordis.patch.yml`；`docs/user/guide/public-deployments.md`（默认 3080、`--public-url`/`--trusted-host`/TLS） | 有 |
+| **Channel** | `vendor/im/core`（`Satori`/`Bot`/`Adapter`）+ `packages/experimental/im`（准入） | `vendor/im/core/src/index.ts:121`；适配器仅 `vendor/im/adapter-lark`、`adapter-qq` | 部分：**只有飞书/Lark 与 QQ**；Telegram/Discord/Slack/WhatsApp/Signal/iMessage/Matrix/Teams/钉钉 均 GAP（`packages/connector/{feishu,dingtalk,wecom}` 是「让 agent 调厂商 CLI」，不是收消息的 channel） |
+| **Session** | `packages/core/session` + `packages/session/session-persistence-jsonl\|-sqlite` | `packages/core/session/src/types.ts:90`（`SESSION_FORMAT_VERSION=4`）、`:302`（`SessionEventMap`）；`packages/bundle/base/cordis.patch.yml:142-145` | 有 |
+| **Agent** | `packages/core/agent` + `packages/core/agent-loop` | `packages/core/agent/src/runtime-types.ts:136,291`；`packages/core/agent/README.md:60` | 有 |
+| **Agent preset / 每 chat 模型** | `packages/preset/{agent-preset,agent-preset-registry}` | `agent-preset-registry/README.md`（一进程多 composition）；`packages/experimental/im/src/sessions.ts:90`、`hosting.ts:93-97` | 有 |
+| **Tool** | `packages/core/tools` + `tool-registry-native`/`-ptc` | `docs/architecture.md:150-160` | 有 |
+| **Plugin / extension** | `vendor/cordis` + `packages/bundle/*` + `packages/extensions/*` | `docs/architecture.md:11-27`、`docs/cordis-primer.md` | 有，但编程模型不同（Cordis `apply(ctx)`+`ctx.effect`，非清单+SDK） |
+| **Skill** | `packages/skill/{skill,skill-filesystem,tool-skill}` | `packages/skill/skill-filesystem/README.md:36-38`；`docs/subsystems/skills.md:64-75` | 有；`SKILL.md` 基本兼容（`name`/`description` 必填，可选 `whenToUse`/`metadata`/`disable-model-invocation`/`user-invocable`），**不支持** `allowed-tools`、嵌套发现 |
+| **Memory** | — | 无 `packages/*/memory`；`docs/cookbook/extension-cookbook.md` 只把 Memory 列为模式；实际靠外挂 MCP：`docs/user/guide/mcp-memory.md` | **GAP** |
+| **Cron** | `packages/schedule/schedule` + `tool-schedule` | `docs/subsystems/schedule.md:5,42-43,85`（`after/at/every/daily/weekly/cron/rrule`） | 有（投递目标是 session，不是 chat） |
+| **Heartbeat** | — | 全仓无此语义（grep 仅命中教程示例） | **GAP**（可用 `every` 近似，无空闲抑制） |
+| **Routing / auto-reply** | `packages/experimental/im`：`im/message` + `sources` + `defaultDispatch` | `im/src/api.ts:226`；`im/src/dispatcher.ts:26` | 部分：有路由缝、**无声明式路由表**、**无自动回帖**（默认 `output:'none'`） |
+| **Native apps** | `apps/desktop`（Electron） | `apps/desktop/README.md`；`apps/` 无移动端 | 部分：桌面有，iOS/Android **GAP** |
+| **Secrets / credentials** | `packages/credentials/{credentials,credentials-local}` + `packages/account/*` + `packages/settings/settings` | 各自 README（`.credentials.yaml`、volatile 字段写回 patch） | 有 |
+| **Storage** | Session 日志 + `packages/storage`（`storages/`）+ `packages/attachment` | `packages/bundle/base/cordis.patch.yml:184-192`；`packages/util/home-paths/README.md` | 有 |
+| **多用户 / 每 chat 身份** | `packages/api/remote-access`；IM 侧仅 `sources[].users` + `ImBinding` | `remote-access/README.md`；`im/README.md` | 部分：**无账号体系**；Web 是单 owner token + liveshare 分享层级 |
+
+---
+
+## 2. 外部消息 → turn → 回帖（任务 2）
+
+| 入口 | 传输/文件 | 如何成为 turn | 回复如何被观察 | 如何回到外部 | 定位 |
+|---|---|---|---|---|---|
+| **IM channel（飞书/QQ）** | WS 长连接：`vendor/im/adapter-lark`、`adapter-qq` → `Bot.receive()` → `vendor/im/core/src/bot.ts:993` `parallel('satori/receive')` | `im/src/index.ts:153` 注册 → `intake.ts:132 receive()`（去重+准入+**先落盘后 ACK**）→ `intake.ts:544 dispatch()` 跑 `im/message` waterfall → `dispatcher.ts:90 ensure()` / 自定义 listener → `sessions.ts:298 deliver()`（持久化投递意图后写 agent inbox）→ 普通 turn | ①`im/activity`（start/delta/tool/end）②`session/event` 的 `assistant/message` ③`agent/assistant-stream` 实时 chunk ④模型显式 `im_send`/`im_reply` | `ctx.im.send`（`send.ts:183 publishNow`）→ `Bot.send`，带 `im_receipts`（confirmed/failed/partial/uncertain） | **第三方 channel 的预期缝** |
+| **通用 webhook** | `packages/experimental/webhook`（`ctx.webhookRuntime`）+ provider 适配器（示例 `webhook-github`） | `webhook/src/index.ts:126 dispatch()` → `:145 createWebhookSession()` → `agents.create` + `followup`（`source.kind:'webhook'`） | 无（不监听 Agent 状态） | **无**（fire-and-forget：无重试/去重/完成结果） | **仅自动化触发** |
+| **SDK JSON-RPC** | stdio NDJSON，`packages/sdk/server` | `session/prompt`/`session/query`（`packages/sdk/protocol/src/types.ts:218-223`） | 服务端推 `session.event` + status | 无 | 自动化/嵌入 |
+| **ACP** | stdio ACP v1，`packages/acp/acp` | `session/new`→`session/prompt` | `session/update` | 无 | automation-only（README 明写） |
+| **Web Control UI** | 浏览器 `/api` Remote → `ctx.sessionController` | prompt 写入 inbox | Session-follow WS + `agent/assistant-stream` | 无 | 人机界面 |
+| **Schedule** | Host 定时器 | 到期 `followup(..., {source:{kind:'schedule'}})` | 同普通 turn | 无 | 定时 |
+| **Headless** | `dsh --profile headless` | 新建/续接 session 跑一次 | stdout/JSON 事件 | 无 | CI |
+
+**结论**：第三方 channel 的正解是 **IM 适配器 + `dsh-im`**；`webhookRuntime` 天生单向（`docs/subsystems/webhook.md`「Fire-and-forget dispatch」）只适合自动化。写一个 channel 时必须自行补上 `dsh-im` 的三个空位：**路由插件**（`sessions.ensure` 按 chat 建会话，否则全落到共享 `im:dispatcher`）、**输出 renderer**（`ImOutputRenderer`，`api.ts:652`；否则「已读不回」）、**审批应答器**（IM 侧无 `approval/request` 实现）。
+
+---
+
+## 3. 插件编写与组合（任务 3）
+
+- 插件形态（`docs/user/develop/basic/index.md:18-26`）：`export const name/inject/Config` + `apply(ctx)`；Service 包 default-export Service 子类（`packages/AGENTS.md` 第 4 条，混用会让 Loader 丢弃命名空间）。
+- 注册一律 effect：`ctx.effect()` / `ctx.on()`，卸载/HMR 自动反注册（`docs/cordis-primer.md`）。事件 5 种模式 `emit/waterfall/parallel/serial/bail`；waterfall 监听器不给 `next()` 即短路。
+- 能力缝三角：Service Definition / Provider / Consumer，缺一不可（`docs/glossary.md` capability-seam；`packages/AGENTS.md`「Design Service Definitions for all current Consumers」）。
+- 声明：bundle 用 `package.json` 的 `dsh.bundle.patch`（`packages/bundle/base/package.json`、`web-app` 的 5 个 patch 数组）；profile 用 `dsh.profile.bundles`（`packages/boot/app-boot/src/profile.ts:229-240`）；官方模板在 `packages/util/official-bundles/src/bundles.ts:10`。
+- 层叠（`docs/architecture.md:25`、`apps/cli/README.md`）：空 root → bundles 顺序 → profile `cordis.patch.yml` → `$DSH_HOME/cordis.patch.yml` → `--patch`。patch 可按 id 整体替换 config / insert / disabled / isolate / inject；预设行内部 `config.plugins` 同一规则；`--dump-config` 可预览。
+- 每会话 preset：`agent-preset` 一行 + `config.plugins` 子行（示例 `packages/bundle/web-app/presets/standard.patch.yml:8-40`），registry 为每个 preset 建独立 scope，session 记录 preset id。
+
+---
+
+## 4. 常驻 / 多会话（任务 4）
+
+| 问题 | 事实 | 证据 |
+|---|---|---|
+| 进程 | 一个 `dsh --profile <name>` = 一个长驻 Node 进程；`web` 起 HTTP(S)+WS | `apps/cli/README.md` |
+| 停机 | 首个 SIGINT/SIGTERM → ≤5s 释放；SIGTERM 退出 0 | `apps/cli/reference/README.md:129` |
+| 服务托管 | **无** systemd/launchd/安装命令 | GAP |
+| 一进程多会话 | 是；`agents.create/resume` 每 session 一 handle；IM 每 key 一 hosted session | `packages/core/agent/README.md:32`；`im/src/hosting.ts:102-105` |
+| 每会话独立 preset/模型 | 是（`ImSessionRecord` 存 preset/cwd/provider/model/restrict） | `im/src/sessions.ts:90`、`hosting.ts:93-97` |
+| 并发 | 同 chat 按 `seq` 串行，不同 chat 并行 | `im/README.md`（"different chats dispatch concurrently"） |
+| 定时 | 7 种 timing、持久化、重启只补最近一次 missed | `schedule/schedule/README.md` |
+| 后台 job | 进程内注册表，**随进程死亡** | `jobs/jobs/README.md` |
+| 子代理 | in-process spawn/fork、ACP、Codex、Claude Code、dsh-SDK | `packages/subagent/README.md:28-33` |
+| Team | `ctx.agentTeams` 共享任务板 | `packages/team/README.md` |
+| 每 chat 身份/多用户 | `sources[].users`、`ImBinding{writable,home,thread}`；Web owner token + Peer roles | `im/README.md`、`api/remote-access/README.md` |
+| 内存 | hosted agent **不回收**（非 ephemeral 常驻） | `im/README.md` Known Limitations |
+| 单进程 | 同一 `$DSH_HOME` 的 IM 三域只能一个进程 | `im/README.md:277`、`im-bundle/README.md:116` |
+
+---
+
+## 5. LLM 缝（任务 5）
+
+- 缝 `ctx.llm`（`packages/llm/llm`）；消息/块/流 chunk 为全局词汇（`docs/subsystems/llm-streaming.md`）。
+- 注册：`ctx.llm.registerAdapter(['provider'], adapter)`，effect 化，重复 provider 抛错（`docs/cookbook/adding-an-llm-adapter.md`）。
+- 随发行携带：`llm-deepseek`（+`-api-key`/`-account` 两种鉴权）、`llm-pi-ai`（pi-ai catalog 提供 openai/anthropic/google 等 + 手写 `baseURL` 的 OpenAI 兼容网关，`packages/llm/llm-pi-ai/README.md`）。
+- 流契约：`usage` 先于 `finish`、`finish` 后不得再发；tool-call `arguments` 全程原始 JSON 字符串；block index 按首见顺序；错误只能 throw 或 `finish{kind:'error'|'aborted'}`；必须传 `signal`；不支持的选项抛 `UNSUPPORTED_OPTION`。
+- 非 DeepSeek provider：①在 pi-ai catalog 内 → 零代码，写一行配置（`apiKeyEnv`）；②否则写 `LlmAdapter` 子类；③要出现在 GUI 选择器还需 `listModels()`。
+- 另有 `llm-retry`（durable step 边界重试）、`token-meter`。
+
+---
+
+## 6. Skills / MCP / Memory / 设置与凭据 / 存储 / 审批（任务 6）
+
+- **Skills**：`SKILL.md` frontmatter 必填 `name`(kebab)/`description`，可选 `whenToUse`/`metadata`/`disable-model-invocation`/`user-invocable`；形态 `<name>/SKILL.md` 或 `<name>.md`，**只扫一层**；优先级 `.dsh/skills`(100) > `.agents/skills`(200) > custom(300) > `$DSH_HOME/skills`(400) > `~/.agents/skills`(500) > bundled(600)（`docs/subsystems/skills.md:64-75`）。Claude 风格正文可用，`allowed-tools` 等字段不识别。
+- **MCP**：`packages/mcp/{mcp-client,mcp-manager,mcp-resources,mcp-account}`，工具名 `mcp__<server>__<tool>`，全局可见 → 对每个 IM hosted session 天然可用。
+- **Memory**：**GAP**，无原生插件、无工具、无嵌入存储；只能外挂 memory MCP（`docs/user/guide/mcp-memory.md`）。
+- **Settings/Credentials**：settings 只暴露 `.volatile()` 字段并写回 profile patch（带 revision）；credentials 配置只放 key 名，值在 `.credentials.yaml`/env；`account/*` 是 DeepSeek 账号。
+- **Home 布局**：`$DSH_HOME`（默认 `~/.dsh`）：`sessions/`、`profiles/<name>/`、`skills/`、`.env`、`.credentials.yaml`、`settings.yaml`、`cordis.patch.yml`、`storages/`、`cache|data|state|backup`；共享 agent 根 `~/.agents`（`packages/util/home-paths/README.md`）。
+- **审批**：`ctx.approval` + `approval/request` waterfall，**fail-closed**；`never` 策略在 answerer 之前生效（`docs/subsystems/approval.md`）。现成 answerer：Web、SDK、ACP；**IM 无 answerer**（`im-bundle/README.md` 说审批等 profile 自己的 UI）→ GAP。沙箱 `ctx.sandbox` + `permission-presets`（`read-only/workspace-write/danger-full-access`，`base/cordis.patch.yml:269-286`）。
+
+---
+
+## 7. 稳定性与迁移风险（任务 7，带证据）
+
+| 维度 | 证据 |
+|---|---|
+| API 政策 | `AGENTS.md:7`「Public APIs are pre-stable; update every consumer」 |
+| 破坏变更制度 | `AGENTS.md:11` 每个外部可见破坏立即写 upgrade guide；`.agents/skills/dsh-create-upgrade-guide/SKILL.md` 定义范围 |
+| 迁移体量 | `docs/upgrade-guide/` **19 个版本目录、231 篇 guide**；峰值 `v0.2.1-rc.2` 33 篇、`v0.2.3-alpha.2` 30 篇、`v0.2.2-rc.1` 24 篇 |
+| 发布节奏 | 45 tag，2026-08-17→2026-11-28（约 13/月，alpha/rc 交替） |
+| Session 格式 | 当前 V4（`core/session/src/types.ts:90`）；V0 `dsh-v0.1.2-rc.1`、V2 `dsh-v0.1.3-alpha.2`、V3/V4 均 PR #4320 前后（`docs/persistence-changes/historical-formats/README.md`）；`latestFinalizedVersion: 4`、`latestReleasedVersion: 4`（evidence `dsh-v0.2.0-rc.2`，`docs/session-format-status.md:32,45-46`） |
+| 同版本安全变更 | 新增事件须 `ignorable:true` 或安全读取（`AGENTS.md:7`、`docs/cookbook/reviewing-persistence-type-changes.md`） |
+| Experimental | `packages/experimental/README.md#status`：可变、可撤回；`im`、`im-bundle`、`webhook` 全在此列 |
+| 双 SDK | agent-loop/SessionEventMap 变更须同 PR 更新 TS+Python SDK 期望输出（`AGENTS.md`） |
+
+**消费者每次 break 要做的**：读完当期 `docs/upgrade-guide/v<上一版>/` → 改 profile patch 键名/cordis.yml 行 → 确认 Session 读侧能解码旧代次 → 重跑自身 e2e。**无 codemod**。
+
+---
+
+## 8. 结论（任务 8）
+
+### 8.1 能否纯靠插件承载常驻多通道网关？
+
+**能，但缺实现件而非缺缝**。dsh 已把「channel 收发 → 会话 → turn → 回帖」拆成 4 段可插拔（`satori` 适配器 / `dsh-im` 准入与会话 / `im/message` 路由 / `im.outputs` 渲染），没有一处需要改 loop。
+
+### 8.2 最小新增插件集
+
+| # | 插件 | 挂点 | 说明 |
+|---|---|---|---|
+| 1 | 每平台 channel 适配器 | `vendor/im` 的 `Adapter`/`Bot` | 最大工作量；Lark 适配器约 12 模块（`vendor/im/README.md` I11），不可直接拷上游 Satori |
+| 2 | 按 chat 路由插件 | `ctx.on('im/message')` + `ctx.im.sessions.ensure({key})` + `event.deliver()` | 替代共享 `im:dispatcher`；把 agent-binding 配置翻译成 sources+preset |
+| 3 | 自动回帖 renderer | `ctx.im.outputs.register` | 否则必须模型主动 `im_send` |
+| 4 | IM 审批应答器 | `approval/request` + `im/button` | 否则 `ask` 策略下 fail-closed 或跑到浏览器 |
+| 5 | 记忆（可选） | `systemPrompt.section` + `tools.register`（或 MCP） | 无原生 |
+| 6 | heartbeat（可选） | `schedule every` + 幂等 guard | 无原生语义 |
+
+### 8.3 主要风险
+
+1. `im` 全栈 experimental，且 `im-bundle` 不在 `OPTIONAL_BUNDLES`/`CONNECTOR_BUNDLES`（`official-bundles/src/bundles.ts`），需 `dsh plugin add` 显式安装。
+2. pre-stable + 高频 breaking（231 篇 guide / 45 tag）→ 自有代码应尽量收敛在适配器与自有插件，少耦合内建服务签名。
+3. channel 覆盖零起点：仅飞书/QQ；每个平台的元素/卡片/按钮/线程映射都要写，且 Satori core 是重写版。
+4. 常驻运维缺口：无服务安装、IM 单进程独占存储、hosted agent 不回收。
+5. 多用户/权限缺一层：无账号体系；任意被准入 chat 成员可引导模型。
+6. Session 格式迁移责任在消费方，旧代次不保证降级。
+7. 回帖语义与 OpenClaw 不同：默认不自动回帖，renderer 要自写且重启不续传（`im` Known Limitations）。
+
+---
+
+## 9. GAP 汇总
+
+原生 memory；heartbeat；>2 个 channel 适配器；声明式 routing + auto-reply；IM 审批应答器；用户账号/多租户；进程守护/服务安装；移动端 App。
+
+## 10. 待确认
+
+1. 是否接受 experimental `im` 作为底座（否则从「写适配器」升级为「自建 channel 层」）。
+2. 首批 channel 优先级（Telegram 最易验证）。
+3. `webhookRuntime` 是否用于「只推不收」的第三方回调。
+4. 多用户目标：一个 `$DSH_HOME` = 一个部署，还是一进程多用户（当前实现假设前者）。
