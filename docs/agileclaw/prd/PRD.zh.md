@@ -77,7 +77,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | 内核 | 自研 2.42M 行 | 会话、agent 循环、工具、审批、沙箱均为独立包 | 采用为骨干，之后由本项目维护 |
 | 插件模型 | 653 文件 SDK、300+ 子路径 | Cordis effect + bundle/patch 分层 | 产品壳以 bundle 组织，边界清晰 |
 | 控制台 | 自研 491k 行 UI | 完整 Web 应用，含中文语言包 | 采用为骨干，只换品牌 |
-| 通道 | 27 个通道 | 实验性 IM（飞书/Lark、QQ），钉钉只有 CLI connector | 通道改接社区插件，自研压力消失；插件是否存在见 8.3 |
+| 通道 | 27 个通道 | 实验性 IM（飞书/Lark、QQ），钉钉只有 CLI connector | 通道改接社区插件：钉钉首选插件已找到，风险见第 4 节 |
 | 记忆 | 自研 + 外挂插件 | 无 | 缺口，先不做，等社区插件 |
 | 办公文档 | Gotenberg 旁挂服务 | office-kit（LibreOffice Kit + Poppler）与预览侧栏 | 采用为骨干，少一个容器 |
 | 保险箱 | 自研 8.6k 行 | 无 | 缺口，从 V2 迁移 |
@@ -157,9 +157,9 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | AG-02 | 自检、健康检查与运行日志 | Must | 无人值守时必须一眼看出活着还是卡住 | 场景 S8；dsh 无健康端点 |
 | AG-03 | 品牌与中文界面（玲珑、AgileClaw） | Must | 负责人已定的品牌升级，越早做越省 | F8；dsh 内置 zh 语言包 |
 | AG-04 | 模型接入（DeepSeek 与 OpenAI 兼容） | Must | 默认模型与备用模型都要能配 | 库存 #27 #28；密方 #10 |
-| AG-05 | 钉钉双向通道 | Must | 主人的日常就在钉钉里，丢了它产品就没了 | 库存 #2；密方 #2；实现：接入社区插件 |
+| AG-05 | 钉钉双向通道 | Must | 主人的日常就在钉钉里，丢了它产品就没了 | 库存 #2；密方 #2；实现：接入 `@dingtalk-real-ai/dsh-dingtalk`（风险见本节） |
 | AG-06 | 通知出站（钉钉与桌面） | Must | 主动能力最终要靠一条推送落地 | 库存 #3；F6 |
-| AG-07 | 其他 IM 通道（飞书、企微、Telegram） | Later | 广度不是当前瓶颈 | 库存 #14；实现：接入社区插件 |
+| AG-07 | 其他 IM 通道（飞书、企微、Telegram） | Later | 广度不是当前瓶颈 | 库存 #14；实现：接入 `dsh-connect`，需实测 |
 | AG-08 | 定时任务与收集器循环 | Must | 产品的“心跳”，唯一能主动产出价值的部件 | 库存 #1；密方 #1；dsh: `docs/subsystems/schedule.md` |
 | AG-09 | 外部事件触发（邮件、日历、webhook） | Should | 轮询改事件驱动更省更准 | F10；dsh: `docs/subsystems/webhook.md` |
 | AG-10 | 心跳与空闲巡检 | Later | dsh 无此语义，先用定时任务近似 | dsh 缺口 |
@@ -171,7 +171,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | AG-16 | 工具集（文件、命令、网页、文档） | Must | 助理的下限由工具决定 | 库存 #9；dsh: `docs/tool-catalog.md` |
 | AG-17 | 技能（SKILL.md 与迁移） | Must | 技能是产品的扩展单位 | 库存 #15；密方 #4；dsh: `docs/subsystems/skills.md` |
 | AG-18 | 技能经验与工坊 | Should | 让技能可评审、可提升、可退役 | 库存 #16 #17；F4；dsh 缺口 |
-| AG-19 | 记忆 | Later | 记不住就永远是陌生人；先不做，等社区插件 | 库存 #18 #19；密方 #5；实现：接入社区插件 |
+| AG-19 | 记忆 | Later | 记不住就永远是陌生人；先不做 | 库存 #18 #19；密方 #5；实现：走 in-tree MCP 记忆路线 |
 | AG-20 | MCP 外部工具接入 | Should | 第三方能力的标准入口 | dsh: `docs/subsystems/mcp.md` |
 | AG-21 | 办公文档（预览、转换、重算） | Must | 功课与报告都在 Office 文件里 | 库存 #22；密方 #7；dsh: `docs/subsystems/office-kit.md` |
 | AG-22 | 附件与文件投递 | Must | 收发文件是日常动作 | 库存 #23；dsh: `docs/subsystems/attachment.md` |
@@ -192,9 +192,15 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 
 分级统计：Must 14 项，Should 7 项，Later 9 项，Won't 6 项。
 
-实现路线只有三种：复用提取后的骨干代码、接入社区为 dsh 制作的插件、本项目自研。通道与记忆一律走社区插件，不自研。
+实现路线只有三种：复用提取后的骨干代码、接入社区为 dsh 制作的插件、本项目自研。通道与记忆一律走社区插件或仓库内既有路线，不自研。
 
 名词解释：桌面壳指 dsh 自带的 Electron 桌面应用——把控制台装进一个原生窗口，带托盘、系统通知和安装包；不做它就用浏览器打开控制台。本轮已决定不做（AG-12 降到 Later）：提取骨干时裁掉 `apps/desktop`、`apps/desktop-host` 与 `apps/desktop-publisher`，以后确实需要可从 git 历史取回重新接入。替代方案零成本：Web 控制台本身可作 PWA 安装（`apps/web/public/manifest.webmanifest` 已带 icon-192、icon-512 与 maskable 图标），装完是独立窗口，观感接近桌面应用。
+
+钉钉路线的候选与风险：`@dingtalk-real-ai/dsh-dingtalk` 0.10.2（MIT、双向 Stream 通道、Linux 官方支持、兼容性雷达判 ok、★31），注入面最小（4 个核心服务）。三点风险要说清楚：它没有声明 `engines.dsh`，dsh 的兼容门因此不会替你验证；它最后一次发布是 2026-10-14，早于 dsh 0.2.3-alpha.3 的 11 月版本；发布组织 `DingTalk-Real-AI` 未经 GitHub 认证，名字里的“官方”指钉钉侧团队，不是 DeepSeek 官方。所以 MVP-2 的通过条件是真机连通验证，需要主人的钉钉企业内部应用凭证。
+
+飞书路线的候选：`dsh-connect`（雷达 ok，但作者自述只在 Windows 上对 dsh 0.2.0-rc.2 做过端到端验证），属可用但需磨合；功能最全的 `dsh-plugin-feishu` 与 `@aiwayds/dsh-feishu` 被兼容性雷达判为 incompatible，不建议直接用。
+
+记忆路线：走仓库内已文档化的 MCP 记忆路径（`docs/user/guide/mcp-memory.md`，钉了三个服务器），只依赖 `packages/mcp/mcp-client`，与 dsh 内部 API 零耦合；DSH 原生记忆插件（50 多个）作为备选。仍然先不做，等真要记忆时再选。
 
 ## 5 验收标准
 
@@ -336,6 +342,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | 品牌 | 中文“玲珑”、英文“AgileClaw”；不沿用 DeepSeek 产品名 | 走查界面、命令行、安装包、通知文案 |
 | 语言 | 中文优先、英文同步；界面文案全部走词典，不硬编码 | 缺键扫描加中英切换走查 |
 | 维护方式 | 骨干提取后自行维护：无上游同步；安全修复与依赖升级由本项目负责 | 独立维护演练：在本仓库内升级一个依赖并发布，不触及上游 |
+| 插件契约兼容 | 社区 dsh 插件可不改代码接入：Cordis 服务名、`dsh.*` 清单键与 `engines.dsh` 保持不变（待 8.3 Q5 拍板） | 选一个钉钉插件装进 profile 并跑通，不做任何代码改动 |
 | 隐私 | 遥测默认关闭；外部请求仅限配置过的 provider 与通道 | 抓包核对加配置审查 |
 | 数据与备份 | 数据集中在 `~/.agileclaw`；会话、附件、记忆、保险箱分目录；备份只需整目录 | 备份恢复演练：换机后历史与记忆可用 |
 
@@ -351,7 +358,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 |---|---|---|---|---|
 | MVP-0 骨架 | 换品牌，并证明裁剪后的骨干仍能跑 | AG-03 | 无 | 新仓库里的骨干可启动；控制台显示“玲珑”；headless 跑通一次真实模型调用 |
 | MVP-1 常驻可用 | 每天能打开控制台干活 | AG-01 AG-02 AG-04 AG-11 AG-13 AG-15 AG-16 AG-25 | MVP-0 | 服务装好并自恢复；控制台完成一次带工具的多轮会话；危险命令被拦一次；成本可见 |
-| MVP-2 钉钉双向（接入社区插件） | 主人日常在钉钉里用它 | AG-05 AG-06 | MVP-1 | 前提：存在可用于 dsh 的社区钉钉插件且在 Linux 上跑通（不存在则按 8.3 的兜底问题处理）；私聊到回帖闭环；文件收发；私聊通知到达 |
+| MVP-2 钉钉双向（接入社区插件） | 主人日常在钉钉里用它 | AG-05 AG-06 | MVP-1 | 真机连通验证通过（需主人的钉钉企业内部应用凭证）；私聊到回帖闭环；文件收发；私聊通知到达 |
 | MVP-3 主动循环 | 它开始主动干活 | AG-08 | MVP-2 | 每 10 分钟任务连续 24 小时零遗漏；只在有真变化时推送 |
 | MVP-4 技能与扩展 | 主人能自己教它做事 | AG-17 AG-18 AG-20 | MVP-1 | 迁移三个真实技能并跑通；经验文档可评审；一个 MCP server 接入 |
 | MVP-5 文档办公 | 功课与报告能在里面完成 | AG-21 AG-22 | MVP-1 | Office 与 PDF 预览保版式；表格重算回传；附件往返 |
@@ -359,7 +366,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | MVP-7 事件触发 | 收集器从轮询升级到事件 | AG-09 | MVP-3 | 邮件或日历事件 30 秒内触发；重复投递不重复跑 |
 | MVP-8 分支与侧会话 | 并行探索不打断主线 | AG-14 | MVP-1 | 分支保留父前缀；侧会话可合并或放弃 |
 
-记忆（原 MVP-5）已移出当前路线：分级降到 Later，只有社区记忆插件出现后才重新排期（见 8.1 D4 与 8.3 的兜底问题）。
+记忆（原 MVP-5）已移出当前路线：分级降到 Later，路线是按需接入仓库内的 MCP 记忆（见 8.1 D4），真要记忆时再排期。
 
 为什么是这个顺序：先把骨干收进新仓库并跑通，再把“每天都要用”的控制台与常驻做扎实，然后才接钉钉——通道的价值最大，但它依赖一个可用的社区插件，所以排在稳定的内核之后；主动循环依赖钉钉才能把价值送到主人手里，所以紧跟通道；技能、文档与保险箱各自独立，按使用频率排序；分支是体验优化，随时可提前；桌面壳不做，用 PWA 安装代替；记忆不在当前路线内。
 
@@ -380,9 +387,9 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 ### 8.1 已定决策（负责人 2026-11-30 拍板）
 
 - D1 独立项目：AgileClaw 是新项目，骨干从 dsh 提取（Cordis、boot、会话、agent、工具、模型、技能、调度与 Web 控制台），提取后由本项目独立维护；不依赖已发布的 dsh 包，不同步上游（原假设 A5 作废）。
-- D2 钉钉：不自行开发，不搬 V2 的 20.6k 行 connector；接入社区为 dsh 制作的钉钉插件。
-- D3 飞书：与钉钉同一路线，接入社区插件。
-- D4 记忆：先不做，等社区记忆插件；出现后再排期重新接入（原假设 A12 作废）。
+- D2 钉钉：不自行开发，不搬 V2 的 20.6k 行 connector；接入社区插件 `@dingtalk-real-ai/dsh-dingtalk`（无 `engines.dsh` 声明、发布早于当前 dsh、组织未认证，风险与验证条件见第 4 节与 MVP-2）。
+- D3 飞书：与钉钉同一路线，接入社区插件；首选 `dsh-connect`，可用但需在 Linux 上实测。
+- D4 记忆：先不做；真要记忆时走仓库内已文档化的 MCP 记忆路径（只依赖 `packages/mcp/mcp-client`），DSH 原生记忆插件作为备选（原假设 A12 作废）。
 - D5 社区插件扫描：一份只读扫描正在并行进行，结论以该报告为准；本文不预判插件是否存在、叫什么名字。
 - D6 桌面壳：不做桌面版（AG-12 降到 Later）；提取骨干时裁掉 `apps/desktop`、`apps/desktop-host` 与 `apps/desktop-publisher`，以后需要可从 git 历史取回；替代为把 Web 控制台作 PWA 安装。
 
@@ -410,10 +417,9 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 
 - Q1 常驻宿主与部署形态：Linux 服务器为主还是个人 Mac 为主？推荐默认：Linux 为主、Mac 同等支持，两个安装脚本同期做。
 - Q2 保险箱是否提前：要不要从 MVP-6 提到 MVP-4？推荐默认：维持 MVP-6，因为它依赖浏览器自动化成熟。
-- Q3 旧数据迁移范围：会话历史要不要迁？推荐默认：只迁技能、保险箱，以及社区记忆插件能读的格式；会话历史不迁，旧数据保持只读可查。
+- Q3 旧数据迁移范围：会话历史要不要迁？推荐默认：只迁技能与保险箱；记忆若走 MCP 路线，按所选 MCP 服务器的导入格式另行评估；会话历史不迁，旧数据保持只读可查。
 - Q4 是否公网访问：控制台要不要暴露到公网？推荐默认：不暴露；需要时用隧道加令牌。
-- Q5 兜底：社区钉钉插件不存在，或存在但在 Linux 上跑不通，怎么办？选项：继续等社区插件，或先用 dsh 自带的实验性 IM 路径过渡（只有飞书/Lark 与 QQ 适配器）；不自研。推荐默认：先用实验性 IM 过渡，同时继续等社区钉钉插件。
-- Q6 兜底：社区记忆插件长期不出现，怎么办？选项：继续等，或外挂一个 MCP 记忆服务。推荐默认：外挂 MCP 记忆服务，不自研。
+- Q5 接口冻结（插件契约兼容）：品牌升级要不要连插件面向的契约一起改？社区通道插件并不使用 `ctx.im`，而是按名字注入核心服务（`agents`、`sessions`、`agentDefaultModel`、`agentPresets`、`credentials`、`workspaceRegistry`、`sessionQuery`、`llm`），并依赖 `dsh.*` 清单键与 `engines.dsh`；改这些名字会把「直接接入」变成「自研适配」。推荐默认：用户可见的一切与 npm 包作用域改成 `@agileclaw/*`（头部候选插件运行时并不 import dsh 包），但插件面向的契约保持原样——Cordis 服务名、`dsh.*` 清单键、`engines.dsh`、`dsh` 命令与 `DSH_HOME` 都作为兼容别名保留。代价是品牌不彻底：仓库与界面叫 AgileClaw，插件生态里仍看到 `dsh` 字样；换来的是社区插件不改代码即可接入。
 
 ## 附录 A：V2 能力清单（38 项）→ 本产品归属
 
@@ -422,7 +428,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | # | V2 能力 | 归属 | 对应功能 | 说明 |
 |---|---|---|---|---|
 | 1 | Cron 自动化 | 复用骨干 | AG-08 | dsh 定时任务有七种时制，投递到会话 |
-| 2 | 钉钉通道 | 接入社区插件 | AG-05 | 行为基线取 V2；不自研、不搬 V2 代码 |
+| 2 | 钉钉通道 | 接入社区插件 | AG-05 | `@dingtalk-real-ai/dsh-dingtalk`；行为基线取 V2，但不搬 V2 代码 |
 | 3 | 通知出站 | 自研 | AG-06 | IM 发送可用，桌面通知要补 |
 | 4 | 控制台 chat 界面 | 复用骨干 | AG-11 | 直接用 Web 应用，只换品牌 |
 | 5 | 控制台皮肤与设计系统 | 放弃 | AG-03 | 64k 样式与新界面结构不兼容 |
@@ -430,16 +436,16 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | 7 | 侧会话 | 从 V2 迁移 | AG-14 | dsh 有 experimental sidechat，行为按 V2 对齐 |
 | 8 | Agent 运行时 | 复用骨干 | 内核 | 不改 agent 循环 |
 | 9 | 工具目录约 80 个 | 复用骨干 | AG-16 | 按用到的裁剪，不追求数量 |
-| 10 | 收消息到回帖的管道 | 接入社区插件 | AG-05 | 收发管道随社区插件提供；骨干只提供 IM 抽象 |
+| 10 | 收消息到回帖的管道 | 接入社区插件 | AG-05 | 收发管道随社区插件提供；社区插件不用 `ctx.im`，直接注入核心服务 |
 | 11 | 网关 RPC 519 个方法 | 放弃 | 内核 | dsh 用 Typert RPC 与直连 |
 | 12 | 网关协议包 | 放弃 | 内核 | 界面契约由 dsh 自带 |
 | 13 | 插件 SDK 与加载器 | 放弃 | 内核 | 改用 Cordis bundle 与 patch |
-| 14 | 通道契约与 27 个通道 | 放弃广度 | AG-05 AG-07 | 只留钉钉，第二条通道待定 |
+| 14 | 通道契约与 27 个通道 | 放弃广度 | AG-05 AG-07 | 只留钉钉；飞书首选 `dsh-connect`，待实测 |
 | 15 | 技能发现与加载 | 复用骨干 | AG-17 | SKILL.md 兼容，缺 allowed-tools 与多层扫描 |
 | 16 | 技能工坊与策展 | 自研 | AG-18 | 薄实现，评审流程保留 |
 | 17 | 技能经验文档 | 从 V2 迁移 | AG-18 | 提升、退役、恢复三段行为照搬 |
-| 18 | 记忆宿主与插件 | 接入社区插件 | AG-19 | 先不做，等社区插件；只保留行为规格 |
-| 19 | active-memory 插件 | 接入社区插件 | AG-19 | 只作行为参考，不迁代码 |
+| 18 | 记忆宿主与插件 | 接入社区插件 | AG-19 | 走 in-tree MCP 记忆路线；DSH 原生记忆插件作为备选 |
+| 19 | active-memory 插件 | 放弃 | AG-19 | 只作行为参考，不迁代码；记忆首选 MCP 路线 |
 | 20 | 密码保险箱 | 从 V2 迁移 | AG-23 | 8.6k 行，安全模型照搬 |
 | 21 | 浏览器自动化与代填、接管 | 自研 | AG-24 AG-23 | 用骨干里的实验性浏览器 provider，代填与接管从 V2 迁移 |
 | 22 | 办公 PDF 预览（Gotenberg） | 复用骨干 | AG-21 | office-kit 取代旁挂容器 |
@@ -475,9 +481,10 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | 沙箱与权限档位 | bwrap、Landlock、Seatbelt 三种后端，三档权限 | 原生 | 直接用（AG-15） |
 | 技能 | SKILL.md 加载与分层优先级；不识别 allowed-tools，只扫一层 | 原生 | 直接用，迁移期改写技能（AG-17） |
 | 技能经验与工坊 | 无 | 缺口 | 自研（AG-18） |
-| 记忆 | 无原生实现，只能外挂 MCP | 缺口 | 接入社区插件，先不做（AG-19） |
-| IM 通道 | 实验性：飞书/Lark 与 QQ 适配器，默认所有会话共享一个会话，无自动回帖，无审批应答 | experimental | 自建适配与路由（AG-05） |
-| 钉钉 | 只有 CLI connector：官方 dws 加技能，能出站与调接口，不能收消息；dws 只支持 macOS 与 Windows x64 | 原生（工具侧） | 接入社区插件，官方 CLI 只作补充；兜底见 8.3（AG-05） |
+| 记忆 | 无原生实现；`docs/user/guide/mcp-memory.md` 已给出三个钉版本的 MCP 记忆服务器 | 缺口 | 走 in-tree MCP 路线，只依赖 `packages/mcp/mcp-client`，先不做（AG-19） |
+| IM 通道 | 实验性：飞书/Lark 与 QQ 适配器，默认所有会话共享一个会话，无自动回帖，无审批应答 | experimental | 可丢弃：社区通道插件不使用 `ctx.im` 与 `vendor/im`（AG-05） |
+| 钉钉 | 只有 CLI connector：官方 dws 加技能，是给模型的工具，不是消息通道；dws 只支持 macOS 与 Windows x64 | 原生（工具侧） | 接入社区插件 `@dingtalk-real-ai/dsh-dingtalk`（AG-05） |
+| 连接器（厂商 CLI） | `packages/connector/*`：把厂商 CLI 交给模型，不是消息通道 | 原生（工具侧） | 可丢弃（除非需要文档或表格能力） |
 | 办公文档 | office-kit 提供渲染、转换、重算，加上预览侧栏 | 原生 | 直接用（AG-21） |
 | 附件 | 内容寻址存储、上传、拖拽与图片注入 | 原生 | 直接用（AG-22） |
 | 浏览器自动化 | 实验性：Playwright、Chrome DevTools、Stagehand 三个 MCP provider | experimental | 选一个（AG-24） |
@@ -495,3 +502,25 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | 移动端 | 无 | 缺口 | 不做（AG-35） |
 | 遥测 | OpenTelemetry 与产品分析 | 原生 | 默认关闭（A12） |
 | 会话分享 | 实验性 LiveShare | experimental | 以后（AG-29） |
+### 骨干的保留与丢弃（扫描 §5 建议）
+
+从候选插件的实际 `inject` 与 `ctx.get` 反推，下面这些服务名必须保持不变，社区插件才能不改代码接入；这就是 8.3 Q5 所说的「接口冻结」清单，也是骨干裁剪时的保留基线。
+
+- `packages/core/agent`（`ctx.agents`）
+- `packages/core/session`（`ctx.sessions`）
+- `packages/core/agent-default-model`（`ctx.agentDefaultModel`）
+- `packages/core/tools` 与 `tool-registry-native`（`ctx.tools`）
+- `packages/core/system-prompt`（`ctx.systemPrompt`）
+- `packages/preset/agent-preset-registry`（`ctx.agentPresets`）与权限预设
+- `packages/credentials/authorization`（`ctx.credentials`）
+- `packages/workspace/workspace`（`ctx.workspaceRegistry`）
+- `packages/session-query`（`ctx.sessionQuery`）
+- `packages/llm`（`ctx.llm`）
+- `packages/schedule`（定时与心跳）
+- `packages/mcp/mcp-client`（记忆走 MCP 时唯一必需）
+- Web 侧：`client-runtime`、`client-ui-slots`、`client-ui-settings`、`client-locale`、`client-connection`、`api-remotes`、`api-session-controller`
+
+可以丢弃，因为没有社区插件依赖它们：
+
+- `packages/experimental/im`、`packages/experimental/im-bundle` 与 `vendor/im/*`
+- `packages/connector/*`（厂商 CLI 包装；若以后需要文档或表格能力再议）

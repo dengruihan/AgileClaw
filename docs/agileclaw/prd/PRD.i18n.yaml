@@ -27,8 +27,8 @@
   en: 86bd12bb90fea820
   zh: d9b81b9512d91e82
 /agileclaw-product-requirements/2-background-and-motivation/2-2-why-reopen-the-project-on-the-dsh-backbone:
-  en: 3e97fb33918f62e6
-  zh: 0d28abce76ed9187
+  en: 3ab91066b295e4ff
+  zh: a0b4060ba4d33c63
 /agileclaw-product-requirements/2-background-and-motivation/2-3-constraints-on-this-rebuild:
   en: 46255a5016ce79a1
   zh: f3f085a61582a1a9
@@ -60,8 +60,8 @@
   en: 53d0273f4f3e5b4f
   zh: b862a4d7886aa347
 /agileclaw-product-requirements/4-feature-scope:
-  en: 009cf77268146830
-  zh: 5297635a69598f3b
+  en: 291e7bbbb7cb0634
+  zh: 6fd2e4f5ea81b09d
 /agileclaw-product-requirements/5-acceptance-criteria:
   en: d02d8acd103a745e
   zh: a4a80e7ecf416640
@@ -129,29 +129,32 @@
   en: 8ce0c36d3ebe4c0b
   zh: 2e64aa059cc93ce7
 /agileclaw-product-requirements/6-non-functional-requirements:
-  en: ed055b04f62bf0d5
-  zh: f11fb3913836a02f
+  en: 5f6c0fbf607c5627
+  zh: 802c2c41cecdbbe1
 /agileclaw-product-requirements/6-non-functional-requirements/6-1-consequences-of-independent-maintenance:
   en: b22a2cf6a4c5fefb
   zh: 082a85972d2c8132
 /agileclaw-product-requirements/7-mvp-roadmap:
-  en: 0ec46c83a32d5b94
-  zh: 33b053c323885dbe
+  en: 84f55eb3e1b2040c
+  zh: d0510e944943f8d6
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions:
   en: de4af2585f0728df
   zh: 6130c3667b844cce
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-1-settled-decisions-owner-2026-11-30:
-  en: c0afe4164bc528f7
-  zh: db722886c14b80b7
+  en: a3f681c719c55084
+  zh: b17f7ae011d8bbd1
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-2-assumptions:
   en: 87f14aa409628175
   zh: 09c955274d847ac7
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-3-open-questions-each-with-a-recommended-default:
-  en: b45743876c7a3af3
-  zh: f5564e4ed689bec9
+  en: d44bad0401f05584
+  zh: 978da5ae2c2833ed
 /agileclaw-product-requirements/appendix-a-v2-capability-inventory-38-items-to-product-ownership:
-  en: f4b5aebc16fa6a45
-  zh: 35499fbfb59c4cad
+  en: ce6d273c41803b0b
+  zh: 2ffda189f58d4a4d
 /agileclaw-product-requirements/appendix-b-dsh-capability-coverage:
-  en: a55d32a2e333abe4
-  zh: de4aee916d81aa4f
+  en: 90022a27cf7b9c1b
+  zh: 62fe391907d26a7d
+/agileclaw-product-requirements/appendix-b-dsh-capability-coverage/backbone-keep-and-discard-scan-5-recommendation:
+  en: 01a7f3397c0bbad5
+  zh: 3b586f2bc6282d1a

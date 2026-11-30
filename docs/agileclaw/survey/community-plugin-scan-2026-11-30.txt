@@ -1,0 +1,236 @@
+# M12 社区插件扫描报告 — dsh-v0.2.3-alpha.3（Linux 主机）
+
+> Source record: merged tower survey M12, 2026-11-30; body reproduced verbatim from the community-plugin-scan survey summary, and findings describe the checkouts and registry state on that date.
+
+扫描日期：2026-11-30。基线：tag `dsh-v0.2.3-alpha.3`（`apps/cli` 版本 0.2.3-alpha.3，`vendor/cordis` 4.2.0-alpha.2，`vendor/im/core` 5.0.1-alpha.2）。只读：worktree `git status --porcelain` 为空，无提交。
+
+---
+
+## 0. 一句话结论
+
+三个需求都**有社区插件**，没有一个是「none found」。但**一个都不能算开箱即用**：DSH 生态在 2026-08 至 11 爆量（npm 上以 dsh 为关键词的包 3.6 万个，DSH Plugin Radar 已收录 35,148 条仓库记录），同时 dsh 仍是 pre-stable alpha，绝大多数插件**不声明 dsh 版本**，装上就能装、跑不跑得动要实测。
+
+- **钉钉**：可接，首选 `@dingtalk-real-ai/dsh-dingtalk` 0.10.2（MIT，★31，双向 Stream 通道，**官方支持 Linux**）。
+- **飞书**：可接，但最"功能全"的两个（`dsh-plugin-feishu`、`@aiwayds/dsh-feishu`）被第三方兼容性雷达判为 incompatible；可用候选是 `dsh-connect`（雷达 ok，但作者自述只在 Windows 上对 0.2.0-rc.2 做过端到端）。
+- **记忆**：供给严重过剩（DSH 原生记忆插件 50+ 个），**首选不是插件而是 in-tree 已文档化的 MCP 记忆路线**（`docs/user/guide/mcp-memory.md` 钉了 3 个服务器且已验证），它只依赖 `packages/mcp/mcp-client`，与 dsh 内部 API 零耦合 —— 对「独立维护、不跟上游」的新项目风险最低。
+- **骨干提取的关键结论**：社区 channel 插件**全部不使用** in-tree 的 `ctx.im` / `vendor/im`，而是直接注入核心服务（`agents` / `sessions` / `agentDefaultModel` / `agentPresets` / `credentials` / `workspaceRegistry` / `sessionQuery`）。所以 `packages/experimental/im` + `vendor/im/*` 可以丢弃，而 `packages/core/*`、`packages/preset`、`packages/credentials`、`packages/workspace`、`packages/llm`、`packages/session-query` 必须保留。
+
+---
+
+## 1. in-tree：第三方插件怎么被发现和安装（对应任务 1）
+
+### 1.1 `dsh plugin` = profile 里的 pnpm + 兼容门
+
+- 入口：`apps/cli/src/plugin.ts:68`（`runPlugin`）→ `@deepseek-ai/dsh-plugin-manager/operations`（`packages/boot/plugin-manager/src/operations.ts:299` 起）。语义见 `apps/cli/reference/README.md:85`：`dsh plugin --profile <name> <args...>` 把参数原样转发给 **pnpm**（`add`/`remove`/`why`/`update` 全可用），相对路径相对调用目录解析，成功后按 `package.json` 的 `"dsh": { "bundle": { "patch": ... } }` 声明把包追加进 `dsh.profile.bundles`；没有该声明的包只作为普通依赖安装并警告。
+- git 源安装的坑：`apps/cli/reference/README.md:107` —— `github:` 包靠 `prepare` 构建，pnpm ≥10 默认拦截，需在 profile 的 `pnpm-workspace.yaml` 写 `allowBuilds` 后重跑（`apps/cli/src/plugin.ts:126` 会打印这条提示）。
+- 外部 bundle 安装命令原文：`apps/cli/reference/README.md:143`「Install external plugin bundles through `dsh plugin --profile <name> add <package-or-git-spec>`.」
+
+### 1.2 两个概念：bundle 与 profile
+
+`docs/user/develop/basic/publish.md:13,64` —— bundle = 带 `cordis.patch.yml` 层的 npm 包（manifest 声明 `dsh.bundle`）；profile = `$DSH_HOME/profiles/<name>` 下的目录，manifest 声明 `dsh.profile.bundles` 有序列表。
+
+### 1.3 兼容门的确切规则（**这是选型里最容易踩的坑**）
+
+`docs/user/develop/basic/publish.md:66` 与 `packages/boot/app-boot/src/plugin-compatibility.ts:77`（`evaluatePluginCompatibility`）：
+
+1. 若声明 `engines.dsh`，**只看它**，忽略 peerDependencies；
+2. 否则只看 `@deepseek-ai/dsh` 或 `@deepseek-ai/dsh-*` 的 peer 范围；
+3. 预发布版本参与匹配（`includePrerelease: true`），所以 `0.2.3-alpha.3` 满足 `>=0.2.1-rc.3 <0.3.0-0`；
+4. 被拒绝时用 `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk` 精确豁免（`apps/cli/src/plugin.ts:22`）。
+
+**漏洞**：只把 `@deepseek-ai/cordis` 写进 `peerDependencies` 的插件，兼容门**完全不检查** dsh 版本（`cordis` 不是 `dsh`/`dsh-*` 名字）。本次候选里 `@dingtalk-real-ai/dsh-dingtalk`、`dsh-dingtalk-channel`、`dsh-lark-channel` 都属于这种：门禁放行 ≠ 兼容。
+
+### 1.4 市场/索引：DSH 不自带目录
+
+- `docs/user/guide/plugin-market.md:23`：「**DSH ships no index source.**」索引是「一份 JSON + 图标」的静态文件，用户自己在 Discover 里加索引源 URL。
+- `apps/plugin-market-generator/` 只是**参考生成器**（`apps/plugin-market-generator/README.md`），输入是用户自己写的 `plugins.txt`，仓库里**没有任何社区插件清单**。
+- 因此 tower 的 hint（"plugin-market-generator 可能是插件目录"）核实结论：**它是生成器，不是目录**，仓库内不存在可枚举的社区插件源。DSH 官方只维护自己的 bundle 名单：`packages/util/official-bundles/src/bundles.ts:58` `OPTIONAL_BUNDLES`、`:82` `ON_DEMAND_BUNDLES`、`:92` `CONNECTOR_BUNDLES`（7 个官方 connector，含 `@deepseek-ai/dsh-feishu`、`@deepseek-ai/dsh-dingtalk`）。
+
+### 1.5 社区实际怎么被"发现"（实测）
+
+GitHub `dsh-plugin` topic（awesome 列表的 PLUGINS.md 每日从该 topic 刷新）、`awesome-dsh-plugins`（★187，带每日兼容性记录与机器可读 JSON）、npm 关键词搜索、以及一批第三方索引站。本次最有价值的是 **DSH Plugin Radar**：`https://raw.githubusercontent.com/AdamPlatin123/dsh-plugin-radar/main/data/plugins-all.json`（快照 `2026-11-30T03:00:10Z`，35,148 条，判定 ok / incompatible / pending / untested = 21,061 / 8,842 / 5,227 / 18）。它的自述局限：公开清单未逐条附 commit、被测版本与日志，"历史可用"不等于在最新版本验证过。
+
+### 1.6 可插接的接缝（seams）
+
+| 接缝 | in-tree 提供者 | 用途 |
+|---|---|---|
+| `ctx.im` | `packages/experimental/im/src/api.ts:226`（`im/message` waterfall）；工具 `im_read/im_send/im_reply/im_send_file`（`packages/experimental/im/README.md:39`） | 持久 IM 收件、会话托管、出站回执 |
+| Satori 适配器 | `vendor/im/core`（提供 `satori` 服务）、`vendor/im/adapter-lark`、`vendor/im/adapter-qq`；组装层 `packages/experimental/im-bundle/cordis.patch.yml` | 平台协议适配；`dsh plugin --profile web add @deepseek-ai/dsh-im-bundle`（`packages/experimental/im-bundle/README.md:28`） |
+| 核心 Agent 服务 | `packages/core/agent/src/index.ts:257` `AgentRegistry`（`agents`）、`packages/core/session/src/index.ts:822` `SessionStore`（`sessions`）、`packages/core/agent-default-model`、`packages/preset/agent-preset-registry:28`（`agentPresets`）、`packages/credentials/authorization/src/index.ts:189`（`credentials`）、`packages/workspace/workspace/src/index.ts:187`（`workspaceRegistry`）、`packages/session-query` | **社区 channel 实际使用的就是这一层** |
+| 工具 | `ctx.tools.register` + `defineTool`（`docs/user/develop/basic/tool.md:20`） | 给模型加能力 |
+| 系统提示 | `ctx.systemPrompt.section()`（`packages/core/system-prompt/src/index.ts:547`） | 注入人设/规则 |
+| 定时 | `packages/schedule`（`schedule_create/list/view/edit`，RFC 5545；`packages/schedule/README.md`） | 心跳/cron；注意它投递到 Session，**不是**邮件/短信/推送 |
+| MCP | `packages/mcp/mcp-client`；用法见 `docs/user/guide/mcp-memory.md` | 接外部记忆/服务，零 dsh 内部 API 耦合 |
+| Connector CLI 模式 | `packages/connector/cli-account`（`ctx.cliAccounts`）、`packages/connector/dingtalk`、`packages/connector/feishu` | 把厂商 CLI 交给模型（**不是**消息通道） |
+| Webhook | `packages/experimental/webhook`（`ctx.webhookRuntime`，外部事件 → 新 Session） | 事件驱动入口 |
+| 客户端槽位 | `slots` / `connection` / `client-ui-settings` 等（插件在侧栏注册面板） | 配置页与状态面板 |
+
+---
+
+## 2. 候选插件表（对应任务 2；所有数据 2026-11-30 取自 npm registry / GitHub API / Radar）
+
+### (a) 钉钉
+
+| 包 / 仓库 | 许可证 | 最新发布 | 声明兼容 | 注入的 dsh 接缝 | Radar | 星 | Linux |
+|---|---|---|---|---|---|---|---|
+| `@dingtalk-real-ai/dsh-dingtalk` 0.10.2 ／ `DingTalk-Real-AI/dsh-dingtalk` | MIT | npm 2026-10-14；仓库 push 2026-10-14 | **无 `engines.dsh`**；peer 仅 `@deepseek-ai/cordis ^4.0.1` → 门禁不检查 | `inject: ['agents','agentDefaultModel','credentials','llm']` | ok | 31（fork 6，open issue 4） | ✅ README 原文「macOS and Linux are supported; Windows is experimental」，仅 `web` profile |
+| `dsh-dingtalk-channel` 0.1.0 ／ `ttmouse/dsh-dingtalk-channel` | MIT | npm 2026-08-15 | 无 `engines.dsh`；peer 仅 cordis ^4.0.1 | `inject ['agents']` + `ctx.get agentDefaultModel/agentPresets/commands/loader/settings` | ok | 2 | Node 22+，无原生依赖 |
+| `dsh-plugin-dingtalk-bridge` 0.4.9 ／ `gcggcg/dsh-plugin-dingtalk-bridge` | MIT | npm 2026-11-26 | `engines.dsh ">=0.2.1-rc.3 <0.3.0-0"` ✅ | 依赖 `dws` CLI；`inject ['webServer']`（Host）+ 客户端 `slots/connection` | 不在 Radar | 6 | README 里出现 `%APPDATA%` 路径，Linux 未声明 |
+| `dsh-dingtalk-self` 0.15.0 ／ `MinEagle/dsh-dingtalk-self` | MIT | npm 2026-11-18 | `dsh.compatibility.dsh ">=0.2.1-rc.1 <0.3.0-0"`（自定义字段，门禁不读） | peer `@deepseek-ai/schemastery` | ok | 2 | 纯 Node |
+| `dsh-dingtalk` 0.4.10 ／ `STARDUSTLC666/dsh-dingtalk` | MIT | npm 2026-11-28 | `engines.dsh ">=0.2.2-rc.3"` ✅ | 仅群 webhook 通知 | ok | 3 | 纯 Node |
+| `HiQ-AI/dingtalk-dsh-assistant` | **无 LICENSE 文件** | push 2026-11-09 | 未声明 | 群聊常驻助理（独立架构） | ok | 12 | 未知 |
+| `@lijian-ui/dsh-im-gateway` 0.3.5 | MIT | npm 2026-09-30 | 17 个 `@deepseek-ai/dsh-*` peer `>=0.1.0 <0.3.0-0` ✅ | 自建 `ctx.imGateway`，不用 `ctx.im` | **incompatible** | 6 | 纯 Node |
+| `dsh-dingtalk-connector` 1.1.1 ／ `yiyunet/…` | MIT | npm 2026-11-08 | `dsh.compatibility.dsh` 只列 0.1.2-alpha.4 … 0.1.5-alpha.1 → **明确不覆盖 0.2.x** | `dws` CLI + 客户端 slots | ok | 2 | 纯 Node |
+| `deepseek-harness-dingtalk` 0.1.5 ／ `sliverp/…` | MIT | npm 2026-08-25 | peers `>=0.1.0-rc.7`（3.5 个月前） | `dsh-agent/session/attachment/credentials/llm/…` | ok | 2 | 纯 Node |
+
+### (b) 飞书 / Lark
+
+| 包 / 仓库 | 许可证 | 最新发布 | 声明兼容 | 接缝 | Radar | 星 | 备注 |
+|---|---|---|---|---|---|---|---|
+| `dsh-connect` 1.0.23 ／ `IvanWu2015/dsh-connect` | MIT | npm 2026-11-24 | peers `dsh-llm/agent/session ^0.2.0-rc.2` ✅ | `inject ['agents','sessions','agentDefaultModel','credentials']` + `workspaceRegistry/sessionQuery/loader/llm` | ok | 2 | 飞书+Telegram+钉钉+Web 镜像；作者自述「最后验证 2026-10-10 对 DSH 0.2.0-rc.2，Windows」，钉钉/Telegram 通道未做真实端到端 |
+| `dsh-plugin-feishu` 0.7.2 ／ `suveng/dsh-plugin-feishu` | MIT | npm 2026-11-05 | `engines.dsh ">=0.2.1-rc.2 <0.3.0"` ✅ | `inject ['agents']` + `agentPresets/permissionPresets/workspaceRegistry/sessionQuery/sessions` + 客户端 `slots` | **incompatible** | 3 | 功能最全（流式卡片、审批单、选择题、扫码建应用、`plugins.bundle.config` 配置页） |
+| `@dsh-feishu/dsh-feishu` 0.3.8 | MIT | npm 2026-11-24 | peers **钉死 `0.2.2-rc.5`** → 兼容门直接拒绝 0.2.3-alpha.3 | 全套核心服务 | — | — | 只能靠 `allow-version` 豁免 |
+| `@aiwayds/dsh-feishu` 0.18.1 ／ `fan56/dsh-feishu` | Apache-2.0 | npm 2026-11-24 | peer `dsh-skill >=0.2.2-rc.1` ✅ | 核心服务 | **incompatible** | 4 | — |
+| `dsh-lark-channel` 0.0.7 ／ `omdsh-dev/dsh-lark` | BSD-3-Clause | npm 2026-08-19 | 无 `engines.dsh`；peer 仅 cordis ^4.0.1 | — | pending | 62（fork 20，open issue 35） | 被钉钉 channel 沿用架构，但 3.5 个月未更新 |
+| `ax-feishu-bridge` 0.4.9 ／ `AX1202/ax-feishu-bridge` | MIT | npm 2026-08-27 | peers `^0.1.0-rc.6`（旧） | `dsh-agent/agent-presets/llm/session/session-query` | ok | 59 | Pi + DSH 双平台 |
+| `@moyu-good/dsh-lark-bridge` 0.6.1 | — | npm 2026-09-03 | 未核 | — | ok | 7 | 每会话一个 agent |
+| `dsh-feishu-lark-notify` 0.30.1 ／ `Nisbig/dsh-feishu-notify` | MIT | npm 2026-11-29 | `engines.dsh ">=0.2.0-rc.2"` ✅ | 通知/审批/选择题回填 | 不在 Radar | — | 通知类，见 (d) |
+
+### (c) 记忆（抽样；该品类有 50+ 个 DSH 原生实现）
+
+| 包 / 仓库 | 许可证 | 最新发布 | 声明兼容 | 接缝 | Radar | 星 |
+|---|---|---|---|---|---|---|
+| **in-tree MCP 路线**：`docs/user/guide/mcp-memory.md`（pin：memorix 1.3.0 / `@modelcontextprotocol/server-memory` 2026.7.4 / engram v1.20.0） | 各自 | — | 官方文档 | 仅 `packages/mcp/mcp-client` | — | — |
+| `dsh-fish-memory` 1.6.7 ／ `Yuuyuko-uu/dsh-fish-memory` | 「SEE LICENSE IN LICENSE」（非 SPDX） | npm 2026-11-25 | `engines.dsh ">=0.2.1-rc.2"` ✅ | peers `dsh-llm`/`dsh-tools` | ok | 544 |
+| `@furongjun1999/dsh-memory` 0.11.2 ／ `FuRongJun-1999/dsh-memory` | — | npm 2026-11-30 | 未核 | 认知图/Markdown | ok | 737 |
+| `Phant0Meow/dsh-meow-memory` | — | — | — | 七层 SQLite | ok | 404 |
+| `@restregular/dsh-memory` 0.53.0 | MIT | npm 2026-11-28 | peers `dsh-llm`/`dsh-tools: "*"` ✅ | `sessions/workspaceRegistry/llm/sessionTitle/skills/subagents` | ok | 22 |
+| `dsh-longterm-memory` 0.4.1 ／ `bufan528/…` | MIT | npm 2026-11-23 | `engines.dsh ">=0.2.1-rc.3 <0.3.0-0"` ✅ | `llm/agentDefaultModel/systemPrompt/webServer` | ok | 11 |
+| `dsh-memory-palace` 1.8.6 ／ `lovezi0/…` | MIT | npm 2026-11-17 | `engines.dsh "^0.2.1-rc.5"` ✅ | 客户端 slots/api-remotes | **incompatible** | 32 |
+| `@openviking/dsh-memory-plugin` 0.5.44（volcengine/OpenViking） | Apache-2.0 | npm 2026-11-26 | peers `dsh-llm/mcp-client/skill-filesystem` | 需外部 OpenViking 服务 | pending | 42,616 |
+
+### (d) 通知 / 定时
+
+| 包 | 许可证 | 最新发布 | 兼容 | 说明 |
+|---|---|---|---|---|
+| in-tree `packages/schedule` | 仓库 MIT | — | 内置 | 覆盖 cron/心跳的"定时"，但投递目标是 Session，**不是**外部推送 |
+| `dsh-feishu-lark-notify` 0.30.1 | MIT | npm 2026-11-29 | `engines.dsh ">=0.2.0-rc.2"` ✅ | 任务完成/待办推飞书，可点审批、答选择题 |
+| `dsh-dingtalk-interact` 0.4.3 | MIT | npm 2026-11-19 | 未声明 engines；peer 无 dsh | 审批/`ask_user_question` 推钉钉 + 完成/出错通知 |
+| `dsh-notify` 0.2.1 ／ `Pasumao/dsh-plugin-notify` | MIT | npm 2026-11-29 | 无 dsh 声明 | **仅 Windows toast，Linux 不可用** |
+| `ly6170/dsh-messager` | — | — | — | 飞书/企微/钉钉/Telegram/Discord 推送，Radar ok，★10 |
+
+---
+
+## 3. 逐需求判定与建议路线（对应任务 3/4）
+
+### 3.1 钉钉双向通道 → **可用（ready，需 30 分钟实测）**
+
+路线：`dsh plugin --profile web add @dingtalk-real-ai/dsh-dingtalk@latest`（README 原文命令），按 Stream 模式建企业内部应用，填 `DINGTALK_CLIENT_ID` / `DINGTALK_CLIENT_SECRET`。
+
+理由：唯一同时满足「Linux 正式支持 + 当前有维护 + Radar ok + 无 DWS 依赖即可用（DWS 仅"数字员工"通道需要）+ 收发文件（≤20MB）」的候选；注入面最小（4 个核心服务，不需要客户端插件）。
+必须实测的三点：① 它在 2026-10-14 之后没发版，而 dsh 0.2.3-alpha.3 在 11 月；② 它**没声明 `engines.dsh`**，兼容门不会替你验证；③ GitHub 组织 `DingTalk-Real-AI` 未认证（`is_verified: false`），"Official" 指钉钉侧团队，不是 DeepSeek 官方 —— DeepSeek 官方那个 `@deepseek-ai/dsh-dingtalk` 是另一个东西（见 §4）。
+备选：`dsh-dingtalk-channel` 0.1.0（最小实现，但 8 月发布、v0.1、不收图片文件）；`dsh-plugin-dingtalk-bridge` 0.4.9（声明了 `engines.dsh` 且 11-26 更新，但绑 `dws` CLI，偏"私信建议回复"）。
+
+### 3.2 飞书通道 → **可用但需磨合（usable-with-work）**
+
+路线：先试 `dsh-connect`（唯一 "Radar ok + 11 月发布 + 覆盖飞书" 的多通道包），若其飞书卡片行为不达标，再拿 `dsh-plugin-feishu` 做对照实测（功能最全，但 Radar 判 incompatible，需要自己复现失败点）。
+
+明确不建议：`@dsh-feishu/dsh-feishu`（peer 钉死 `0.2.2-rc.5`，0.2.3-alpha.3 会被兼容门直接拒绝）；`dsh-lark-channel` / `ax-feishu-bridge`（8 月发布，peer 是 0.1.x）。
+
+### 3.3 持久记忆 → **可用（供给过剩），但推荐先走 MCP**
+
+路线（按风险递增）：
+1. **MCP 记忆**（首选，零耦合）：`docs/user/guide/mcp-memory.md` 已给出三个可直接跑的 overlay（`apps/cli/config/examples/mcp-memory/*.cordis.yml`），版本已钉、已验证。骨干提取只需保留 `packages/mcp/mcp-client`。
+2. **DSH 原生记忆插件**：选一个 `engines.dsh` 覆盖 0.2.x + Radar ok + 11 月仍在发版的，例如 `dsh-longterm-memory` 0.4.1（声明最规范）、`dsh-fish-memory` 1.6.7（最活跃，但许可证要在 LICENSE 文件里核对）、`@restregular/dsh-memory` 0.53.0（本地向量，需下载 BGE-M3）。
+   **不要**按星数选：`dsh-memory-palace`（engines 通过门禁）和 `@aiwayds/dsh-feishu` 都被 Radar 判为 incompatible。
+3. 全部插件方案都可以后置 —— 与 owner「记忆先不搞」一致。
+
+### 3.4 心跳/定时 + 推送 → **in-tree 够用 + 可选插件**
+
+定时用内置 `packages/schedule`（RFC 5545，Agent 侧 `schedule_create` 等工具）；"任务完成推到我手机"再接一个 notify 插件：钉钉用 `dsh-dingtalk-interact`，飞书用 `dsh-feishu-lark-notify`。注意 `dsh-notify` 只支持 Windows toast，Linux 主机不要装。
+
+---
+
+## 4. 与 in-tree 方案对比 —— **官方 connector 在 Linux 上不可用（关键事实）**
+
+| in-tree 方案 | 是什么 | Linux | 结论 |
+|---|---|---|---|
+| `packages/connector/dingtalk` → `@deepseek-ai/dsh-dingtalk`（`cordis.patch.yml` 行 id `dingtalk`） | 下载官方 `dws` CLI + 技能包，把 CLI 路径给模型；**这是给模型用的工具，不是消息通道** | ❌ `packages/connector/dingtalk/README.md:167`「Only macOS and Windows x64 are supported. The pinned Linux archives are unverified.」 | 不能替代钉钉接入 |
+| `packages/connector/feishu` → `@deepseek-ai/dsh-feishu` | 同上，`lark-cli` + skill | ❌ `packages/connector/feishu/README.md:169` | 同上 |
+| `packages/experimental/im` + `packages/experimental/im-bundle`（`vendor/im/adapter-lark` 有飞书长连接，`adapter-qq` 有 QQ） | 真正的双向 IM 通道，存证/回执/托管会话齐全 | ✅ 纯 Node | 能用，但**实验性**、无钉钉适配器，且社区插件没人用它（见 §5） |
+| `docs/user/guide/mcp-memory.md` | 3 个钉版本的记忆 MCP 服务器 | ✅ | 记忆首选 |
+
+补充：Satori 生态里有 `@satorijs/adapter-dingtalk@2.5.2`（2026-08-17，MIT），理论上可给 `ctx.im` 补钉钉适配器；但 DSH 的 `vendor/im/core` 是对 Satori 的重写（`vendor/im/README.md` I5/I8/I11/I12，版本 5.0.1-alpha.2，cordis v4），**不是 drop-in**，直接把上游 adapter 装进去不成立。
+
+---
+
+## 5. 骨干提取的必须保留清单（对应任务 3）
+
+从候选插件的实际 import / `inject` / `ctx.get` 反推（**不含** `ctx.im`）：
+
+**必须保留**
+- `packages/core/agent`（`ctx.agents` — 所有 channel 都注入）
+- `packages/core/session`（`ctx.sessions`、持久化）
+- `packages/core/agent-default-model`（`ctx.agentDefaultModel`）
+- `packages/core/tools` + `tool-registry-native`（`ctx.tools`，记忆/通知类全靠它）
+- `packages/core/system-prompt`（`ctx.systemPrompt.section`）
+- `packages/preset/agent-preset-registry`（`ctx.agentPresets`）+ 权限预设（`permissionPresets`）
+- `packages/credentials/authorization`（`ctx.credentials`）
+- `packages/workspace/workspace`（`ctx.workspaceRegistry`）
+- `packages/session-query`（`ctx.sessionQuery`）
+- `packages/llm`（`ctx.llm`）
+- `packages/schedule`（定时；如要保留心跳能力）
+- `packages/mcp/mcp-client`（记忆走 MCP 时唯一必需）
+- Web 侧：`client-runtime`、`client-ui-slots`、`client-ui-settings`、`client-locale`、`client-connection`、`api-remotes`、`api-session-controller`（插件的配置页/侧栏面板依赖这些 key 与 `plugins.bundle.config` 槽）
+
+**可以丢弃（无社区依赖）**
+- `packages/experimental/im`、`packages/experimental/im-bundle`、`vendor/im/*`（core/element/markdown/adapter-lark/adapter-qq）
+- `packages/connector/*`（含 dingtalk/feishu 的 CLI 包装）—— 前提是新项目不走"给模型一个厂商 CLI"的路线；若要保留文档/表格能力则另议
+
+**风险提示**：上面这份"必须保留"清单正是 dsh 最易变的一层（pre-stable 核心服务名）。新项目若想让它长期可用，要么原样保留这些服务名与事件名，要么给社区插件加适配层 —— 后者等于自建，与 owner 的规则冲突。**这是本报告最需要 human 拍板的地方。**
+
+---
+
+## 6. 开放问题（需要 human 决定）
+
+1. 钉钉接入选 `@dingtalk-real-ai/dsh-dingtalk`（功能全、Linux 正式支持、但无 dsh 版本声明、6 周未发版）还是 `dsh-dingtalk-channel`（最小、更旧）？建议前者，先做一次真机连通验证。
+2. 飞书是否接受"Radar ok 但作者只在 Windows 验证过"的 `dsh-connect`？若不接受，只能等社区或退回 `ctx.im` + `vendor/im/adapter-lark`（实验性）。
+3. 记忆走 MCP（零耦合、可立即用）还是等 DSH 原生插件稳定？建议 MCP。
+4. §5 的保留清单是否作为新项目的"接口冻结清单"？这决定了能否"直接接入社区插件"。
+5. 法律：`HiQ-AI/dingtalk-dsh-assistant` 无 LICENSE；`dsh-fish-memory` 用非 SPDX 的「SEE LICENSE IN LICENSE」。若考虑这两个，需先核许可证。
+
+---
+
+## 7. 咨询过的 URL（均为 2026-11-30）
+
+**实际抓取**
+- https://github.com/ttmouse/dsh-dingtalk-channel
+- https://github.com/suveng/dsh-plugin-feishu
+- https://github.com/nortejiang-tech/awesome-deepseek-harness-plugins-1
+- https://github.com/AdamPlatin123/awesome-dsh-plugins
+- https://raw.githubusercontent.com/AdamPlatin123/dsh-plugin-radar/main/data/plugins-all.json
+- https://registry.npmjs.org/<pkg>（逐个 API 读取 manifest 与发布时间）：`dsh-dingtalk-channel`、`dsh-plugin-feishu`、`dsh-notify`、`dsh-lark-channel`、`dsh-dingtalk`、`@dingtalk-real-ai/dsh-dingtalk`、`dsh-dingtalk-interact`、`dsh-dingtalk-self`、`dsh-dingtalk-connector`、`@lijian-ui/dsh-im-gateway`、`dsh-connect`、`dsh-plugin-dingtalk-bridge`、`deepseek-harness-dingtalk`、`@restregular/dsh-memory`、`dsh-longterm-memory`、`dsh-memory-palace`、`@tr1v3r/dsh-ltm`、`@openviking/dsh-memory-plugin`、`@aiwayds/dsh-feishu`、`@dsh-feishu/dsh-feishu`、`dsh-feishu-lark-notify`、`@satorijs/adapter-dingtalk`、`@xmanrui/dsh-im`、`dsh-fish-memory`、`ax-feishu-bridge`、`dsh-channels`
+- https://registry.npmjs.org/-/v1/search?text=…（`dsh+dingtalk`、`dsh+feishu`、`dsh+lark`、`dsh+memory`、`satori+adapter+dingtalk`、`cordis-plugin-im`、`dsh-im-adapter`）
+- https://api.github.com/repos/<owner>/<repo>（13 个候选的 stars/forks/pushed_at/license）
+- https://api.github.com/orgs/DingTalk-Real-AI
+- 各 npm tarball 内部文件（`package.json`、`cordis.patch.yml`、`README`、`lib/*.js` 的 import 与 inject 分析）
+
+**仅搜索摘要（未逐页抓取，结论未依赖其独有事实）**
+- https://dsh-plugin.org/zh/plugins/dingtalk-real-ai/dsh-dingtalk
+- https://dsh-plugin.org/zh/plugins/ttmouse/dsh-dingtalk-channel
+- https://dsh-plugin.org/zh/tutorials/dsh-memory-plugins
+- https://dsh-plugin.org/zh/tutorials/dsh-memory-plugins-compared
+- https://github.com/HiQ-AI/dingtalk-dsh-assistant
+- https://github.com/deepseek-ai/deepseek-harness/discussions/5044
+- https://blog.yeyupiaoling.cn/article/1793827911151?lang=zh-cn（dsh-notify）
+- https://blog.yeyupiaoling.cn/article/1793771394174?lang=zh-cn（dsh-dingtalk-self）
+- https://dshmarket.com/zh/p/Scorp1o117/dsh-tdai-memory/
+- https://dsh.deepseek404.com/index.php?q=dsh-memory
+- https://deepseek-harness-plugin.com/zh-CN/plugins/dsh-memory-evolve/
+- https://dshplugin.app/zh/plugins/dsh-memory-evolve
+- https://awesome-dsh-plugin.com/zh/p/Jesse-njx/dsh-memory/
+- https://help.aliyun.com/zh/hologres/user-guide/integrate-hologres-long-memory-service-with-deepseek-harness
+- https://dsh-meme-hub.cdqyfdbymn.me/zh/plugins/memory
+- https://blog.gitcode.com/965db1b74c0f0781e43f4e7127dd517d.html（OpenViking）
+
+**in-tree 引用**：`apps/cli/src/plugin.ts:22,68,126`、`apps/cli/reference/README.md:85,107,143`、`docs/user/develop/basic/publish.md:13,64,66`、`docs/user/guide/plugin-market.md:23`、`docs/user/guide/mcp-memory.md`、`packages/boot/app-boot/src/plugin-compatibility.ts:77`、`packages/boot/plugin-manager/src/operations.ts:299`、`packages/util/official-bundles/src/bundles.ts:58,82,92`、`packages/experimental/im/src/api.ts:226`、`packages/experimental/im-bundle/cordis.patch.yml`、`vendor/im/README.md`、`packages/connector/dingtalk/README.md:167`、`packages/connector/feishu/README.md:169`、`packages/core/system-prompt/src/index.ts:547`、`packages/schedule/README.md`、`docs/user/develop/basic/tool.md:20`。
