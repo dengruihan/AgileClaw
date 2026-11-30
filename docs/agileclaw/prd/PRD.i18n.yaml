@@ -1,0 +1,160 @@
+# Bilingual-pair consistency record for PRD.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/agileclaw/prd/PRD.md
+/agileclaw-product-requirements:
+  en: a339020e9e1bc7c2
+  zh: 02eb0ec8431c5e1d
+/agileclaw-product-requirements/1-positioning-and-target-user:
+  en: 1d10c8560579fb4d
+  zh: 0e9cb41afd5e2d10
+/agileclaw-product-requirements/1-positioning-and-target-user/1-1-one-sentence-positioning:
+  en: f90d173e549c5812
+  zh: 5965594e3ea554b0
+/agileclaw-product-requirements/1-positioning-and-target-user/1-2-target-user:
+  en: cb825b4e89d0c7fe
+  zh: d11c7bbb6dedc5f0
+/agileclaw-product-requirements/1-positioning-and-target-user/1-3-how-it-differs-from-a-chat-box:
+  en: 48e6ef100de768ef
+  zh: bd45f19bae5f11e0
+/agileclaw-product-requirements/1-positioning-and-target-user/1-4-product-boundary:
+  en: 4998bf8deaf5f539
+  zh: 963066243af1a9e8
+/agileclaw-product-requirements/2-background-and-motivation:
+  en: 8590898c89d53c9f
+  zh: 59784dcf14b7f5b8
+/agileclaw-product-requirements/2-background-and-motivation/2-1-what-v2-looks-like-today:
+  en: 86bd12bb90fea820
+  zh: d9b81b9512d91e82
+/agileclaw-product-requirements/2-background-and-motivation/2-2-why-move-to-dsh:
+  en: 185ae524fef7946c
+  zh: c8a9765e30ab6a72
+/agileclaw-product-requirements/2-background-and-motivation/2-3-constraints-on-this-rebuild:
+  en: 3226da1b1d6901ff
+  zh: 5f57c1b709eca1ea
+/agileclaw-product-requirements/3-user-scenarios:
+  en: aa93324fa2d99541
+  zh: 53d42be470c78df2
+/agileclaw-product-requirements/3-user-scenarios/s1-all-day-collection-and-a-morning-brief:
+  en: c8477ef75e3ae32f
+  zh: fc7fdad8541c5583
+/agileclaw-product-requirements/3-user-scenarios/s2-talking-directly-in-dingtalk:
+  en: 703a2ca056c99770
+  zh: 6315ef3493062069
+/agileclaw-product-requirements/3-user-scenarios/s3-proactive-reminders:
+  en: 279011904d876a43
+  zh: d168bafedd012485
+/agileclaw-product-requirements/3-user-scenarios/s4-long-tasks-in-the-console:
+  en: 64e7e7e6090bcf13
+  zh: 1ef95b23acb12180
+/agileclaw-product-requirements/3-user-scenarios/s5-letting-it-sign-in-and-act-on-a-website:
+  en: 30cfa7c9017a14f8
+  zh: 6df44641d06f9baf
+/agileclaw-product-requirements/3-user-scenarios/s6-skill-accumulation:
+  en: 282dcac08f22c41b
+  zh: c46e8e1eb49f70fc
+/agileclaw-product-requirements/3-user-scenarios/s7-memory:
+  en: 7ac295c433c07b30
+  zh: 8c887be5ba8c79b7
+/agileclaw-product-requirements/3-user-scenarios/s8-unattended-operation:
+  en: 53d0273f4f3e5b4f
+  zh: b862a4d7886aa347
+/agileclaw-product-requirements/4-feature-scope:
+  en: a82551989b4a4711
+  zh: 00e92137945544f8
+/agileclaw-product-requirements/5-acceptance-criteria:
+  en: d02d8acd103a745e
+  zh: a4a80e7ecf416640
+/agileclaw-product-requirements/5-acceptance-criteria/ag-01-always-on-service-with-boot-autostart:
+  en: dd95fb177bd9bebb
+  zh: a12dfc00241ab9a9
+/agileclaw-product-requirements/5-acceptance-criteria/ag-02-self-check-health-check-and-run-logs:
+  en: 3c1876d032745864
+  zh: 3eb0ed69e37e0539
+/agileclaw-product-requirements/5-acceptance-criteria/ag-03-brand-and-chinese-interface:
+  en: a9325b0f95585a2a
+  zh: 636fe454611bf667
+/agileclaw-product-requirements/5-acceptance-criteria/ag-04-model-access:
+  en: 0be93df279d9f929
+  zh: ef07b4b357499e9d
+/agileclaw-product-requirements/5-acceptance-criteria/ag-05-dingtalk-two-way-channel:
+  en: 46930d4cc3183e58
+  zh: 7a3ac19685617e53
+/agileclaw-product-requirements/5-acceptance-criteria/ag-06-outbound-notifications:
+  en: 12982c627c3115cc
+  zh: 34bb4aa3c8b6c8c5
+/agileclaw-product-requirements/5-acceptance-criteria/ag-08-scheduled-tasks-and-the-collector-loop:
+  en: c4209a586f2a5822
+  zh: 7430ab4e06327a6d
+/agileclaw-product-requirements/5-acceptance-criteria/ag-09-external-event-triggers:
+  en: d96a2497425485b0
+  zh: 158e08c7d510fe5d
+/agileclaw-product-requirements/5-acceptance-criteria/ag-11-web-console:
+  en: e89dc955a6963a81
+  zh: 03985cf07bf53276
+/agileclaw-product-requirements/5-acceptance-criteria/ag-12-desktop-shell:
+  en: 229921729123645d
+  zh: 8ca8eed41ac1d7f7
+/agileclaw-product-requirements/5-acceptance-criteria/ag-13-session-history-search-and-export:
+  en: 6314678a8a4f3b8d
+  zh: e5ee1714b98376e5
+/agileclaw-product-requirements/5-acceptance-criteria/ag-14-session-branches-side-conversations-subagents:
+  en: 47dd4b53ae4488fa
+  zh: 1fd5b238fb94c648
+/agileclaw-product-requirements/5-acceptance-criteria/ag-15-approval-sandbox-and-permission-presets:
+  en: 349311e1910c5e0b
+  zh: e4c95a478b396887
+/agileclaw-product-requirements/5-acceptance-criteria/ag-16-tool-set:
+  en: 17081426aca62ae8
+  zh: 305d7e01f5fd18a2
+/agileclaw-product-requirements/5-acceptance-criteria/ag-17-skills:
+  en: 0b8e832ee694c2a6
+  zh: 2be363c9e434e06e
+/agileclaw-product-requirements/5-acceptance-criteria/ag-18-skill-experience-and-workshop:
+  en: 88b541a80fd958cb
+  zh: 8ffbbf0c30eb6863
+/agileclaw-product-requirements/5-acceptance-criteria/ag-19-memory:
+  en: bbc8a7ced3f73b45
+  zh: ae074ba123221cf6
+/agileclaw-product-requirements/5-acceptance-criteria/ag-20-mcp-external-tools:
+  en: 16939f55d217ca8a
+  zh: e6571ff2290fe402
+/agileclaw-product-requirements/5-acceptance-criteria/ag-21-office-documents:
+  en: 2c5350401a4468b3
+  zh: 5d72ad1a7d5c7cee
+/agileclaw-product-requirements/5-acceptance-criteria/ag-22-attachments-and-file-delivery:
+  en: a32a6f8395d80f4b
+  zh: ed886e4a9ef5c6c0
+/agileclaw-product-requirements/5-acceptance-criteria/ag-23-password-vault-autofill-and-human-takeover:
+  en: c29976e3673982fc
+  zh: 507639c8ce75bff3
+/agileclaw-product-requirements/5-acceptance-criteria/ag-24-browser-automation:
+  en: 19d90948c04b71f4
+  zh: 84f25b20492d670b
+/agileclaw-product-requirements/5-acceptance-criteria/ag-25-usage-and-cost-visibility:
+  en: 8ce0c36d3ebe4c0b
+  zh: 2e64aa059cc93ce7
+/agileclaw-product-requirements/6-non-functional-requirements:
+  en: 7f91e28705a70ef9
+  zh: a96e46bc7b738b56
+/agileclaw-product-requirements/6-non-functional-requirements/6-1-dependency-and-upgrade-details:
+  en: 7e1a320a4df74f4d
+  zh: b88725100b331278
+/agileclaw-product-requirements/7-mvp-roadmap:
+  en: 4265875eed694aae
+  zh: 0a87a720a12567ab
+/agileclaw-product-requirements/8-assumptions-and-open-questions:
+  en: 49941736b368680d
+  zh: 20b67330539d7a9e
+/agileclaw-product-requirements/8-assumptions-and-open-questions/8-1-assumptions:
+  en: c31f0a651ae46660
+  zh: 787c6c7b3a70994c
+/agileclaw-product-requirements/8-assumptions-and-open-questions/8-2-open-questions-each-with-a-recommended-default:
+  en: 1c98efe10f5b1779
+  zh: 77aa7e189562b3a3
+/agileclaw-product-requirements/appendix-a-v2-capability-inventory-38-items-to-product-ownership:
+  en: b403f23e4b748998
+  zh: 924fa24e0341806b
+/agileclaw-product-requirements/appendix-b-dsh-capability-coverage:
+  en: e23e3213670f6514
+  zh: 34186d63b75f23b3
