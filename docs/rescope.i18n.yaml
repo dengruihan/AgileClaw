@@ -6,14 +6,14 @@
   en: c8aa4d3384ea1306
   zh: 5aa030587d5b634d
 /vendored-package-rescope/name-mapping:
-  en: 74d641618b79fe69
-  zh: 5366bd5edc666f0c
+  en: cc7d1d12c1268eb5
+  zh: 996abb75c0d20f37
 /vendored-package-rescope/what-the-rename-does-not-touch:
-  en: 700597703a401d01
-  zh: 0f150b1b02a2d997
+  en: 09fd689c05d6584c
+  zh: 097e11902a71902b
 /vendored-package-rescope/what-your-code-has-to-change:
-  en: 50a48dfda6cea731
-  zh: 55028c5c04270eff
+  en: eca662a8a5eb6dc0
+  zh: df38378204272e81
 /vendored-package-rescope/applying-verifying-and-reverting:
   en: 2a7f21e03e6cb4f7
   zh: dcf4172adf916fda

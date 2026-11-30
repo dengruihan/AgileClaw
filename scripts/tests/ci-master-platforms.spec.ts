@@ -29,7 +29,6 @@ function workflow(name: string): Workflow {
   return load(readFileSync(resolve(root, '.github/workflows', name), 'utf8')) as Workflow
 }
 
-
 // These boolean/string cases share Actions and JavaScript semantics. GitHub
 // supplies status functions; this probe is not a general Actions interpreter.
 function evaluateCondition(expression: string, cancelled: boolean, results: string[], event = 'pull_request'): boolean {
@@ -72,7 +71,7 @@ describe('master-only platform scheduling', () => {
   it('keeps master CI Linux-only while manual benchmark suites stay dispatchable', () => {
     const master = workflow('ci-master.yml')
     expect(Object.keys(master.jobs).sort()).toEqual([
-      'consolidated-runner-benchmark', 'larger-runner-benchmark', 'serial-linux-selfhosted',
+      'consolidated-runner-benchmark', 'larger-runner-benchmark', 'serial-linux-selfhosted', 'serial-macos',
     ])
     expect(master.jobs['serial-linux-selfhosted']).toMatchObject({
       if: "github.event_name == 'push' && github.ref == 'refs/heads/master'",

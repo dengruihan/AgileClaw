@@ -330,7 +330,7 @@ describe('gate graph validation', () => {
 
   it.each([undefined, ''])('allocates one CLI help child inside each aggregate when its allowance is %j', (raw) => {
     vi.stubEnv('DSH_CLI_HELP_CONCURRENCY', raw)
-    for (const mode of ['doc-sync', 'ci-static', 'ci-lint-contracts-ready'] as const) {
+    for (const mode of ['doc-sync', 'ci-static', 'ci-primary'] as const) {
       const gates = withPnpmEntrypoint(() => gatesForMode(mode))
       expect(gates.find(gate => gate.id === 'cli-help')).toMatchObject({ env: { DSH_CLI_HELP_CONCURRENCY: '1' } })
       expect(gates.filter(gate => gate.id !== 'cli-help').every(gate => gate.env?.DSH_CLI_HELP_CONCURRENCY === undefined)).toBe(true)
@@ -441,7 +441,7 @@ describe('gate graph validation', () => {
 
   it('launches a native pnpm entrypoint directly', () => {
     const entrypoint = String.raw`C:\Program Files\pnpm\pnpm.exe`
-    const subject = withPnpmEntrypoint(() => gatesForMode('ci-build')[0], entrypoint)
+    const subject = withPnpmEntrypoint(() => gatesForMode('ci-artifacts')[0], entrypoint)
 
     expect(subject).toMatchObject({
       command: entrypoint,

@@ -638,8 +638,6 @@ Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；
 
 交付归调用方 Session 所有；Web ui-deliverables 提供源文件打开与卡片。
 
-<a id="deepseek-aidsh-tool-pwsh"></a>
-
 ## `@deepseek-ai/dsh-tool-str-replace-editor`
 
 ### `str_replace_editor`

@@ -56,7 +56,7 @@ Chat 通过 `shell.overlay` 中的宿主把已绑定 Session 的实时欠费交�
 
 退出登录先查询正在使用账号 token 的任务，再打开确认弹窗。有此类任务时提示执行将被打断，否则提示数据保留且可重新登录。取消、关闭和 Escape 均不退登。影响查询失败仍打开确认弹窗，并明确提示无法确认任务状态；退登失败保留弹窗以便重试。
 
-账号通知的轮询与展示由 ui-account-notifications 负责。插件在设置外壳位于入口行上方的 `settings.notice` 行中渲染通知插槽，并发布账号生命周期和刷新事件。
+插件声明设置外壳中位于入口行上方的 `settings.notice` 行，以及供账号通知扩展绘制的 `settings.launcher.notifications` 子插槽，并发布账号生命周期和刷新事件。
 
 <a id="desktop-onboarding"></a>
 ### Desktop 引导
@@ -105,6 +105,8 @@ Desktop preload 标记在账号凭证已存储后启用引导。进度属于本�
 - 引导跟随界面语言和主题，使用中文、英文分别搭配浅色、深色外观的四套 Figma 插图。导出画布包含完整插图范围，Finder 插图在两种主题下使用一致的纵向渐变。
 
 - Web 登录要求页面 origin 为回环 HTTP（`localhost`、`127.0.0.1` 或 `[::1]`），因为 Host 只接受这些回调 origin。经 `--trusted-host` 或 HTTPS 反向代理访问的 Web UI 仍显示登录入口，但发起登录会进入通用的失败重试状态；这类部署应改为添加 API Key。
+
+- 仓库内没有插件向 `settings.launcher.notifications` 投稿，因此入口行上方的账号通知行保持为空。
 
 - Platform 视图的弹窗会把文档内其它子节点设为 inert，其中包括 Desktop 拥有的顶栏菜单 host，因此 Application 和 Edit 菜单保持可见，但在视图关闭前无法操作。放行该 host 需要 Desktop 侧提供 inert 契约。
 

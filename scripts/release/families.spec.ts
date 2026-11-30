@@ -6,8 +6,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { officialClientBuildEnvironment, writeClientBuildRecord } from '../client-build-environment.ts'
-import { ON_DEMAND_BUNDLES } from '../../packages/util/official-bundles/src/bundles.ts'
-import { releaseFamily, type ReleaseMember } from './families.ts'
+import { ReleaseFamily, releaseFamily, type ReleaseMember } from './families.ts'
 import { compareVersions, nextVendorVersion, planPerPackage, planShared, reachesPayload } from './bump.ts'
 
 /**
@@ -22,6 +21,29 @@ function member(directory: string, name: string, manifest: Record<string, unknow
 }
 
 const roots: string[] = []
+
+/** The prerequisite the synthetic family below advertises; no shipped member advertises one. */
+const PREREQUISITE = '@deepseek-ai/dsh-prerequisite'
+
+/** A family whose installation member advertises one prerequisite, so publish ordering stays observable. */
+class PrerequisiteFamily extends ReleaseFamily {
+  readonly id = 'prerequisite'
+  readonly patterns = []
+  readonly tagPrefix = 'prerequisite-v'
+  readonly installedEntry = undefined
+
+  protected override publicationPrerequisites(member: ReleaseMember): readonly string[] {
+    return member.name === '@deepseek-ai/dsh' ? [PREREQUISITE] : []
+  }
+
+  override verifyVersions(): void {}
+
+  override tagPrefixFor(): string {
+    return this.tagPrefix
+  }
+
+  override validatePayload(): void {}
+}
 
 function write(path: string, content: string): void {
   mkdirSync(dirname(path), { recursive: true })
@@ -203,28 +225,26 @@ describe('release families', () => {
     ])
   })
 
-  it('publishes on-demand catalog members before dsh without adding installed dependencies', () => {
+  it('publishes a prerequisite before the installation that advertises it', () => {
     const dsh = member('apps/cli', '@deepseek-ai/dsh')
-    const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
-    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
+    const prerequisite = member('packages/a/prerequisite', PREREQUISITE)
+    const plan = new PrerequisiteFamily().publishOrder([dsh, prerequisite])
+    expect(plan.order.map(entry => entry.name)).toEqual([PREREQUISITE, dsh.name])
     expect(dsh.manifest).toEqual({})
     expect(plan.droppedPeerEdges).toEqual([])
   })
 
-  it('rejects an advertised provider missing from the public release family', () => {
-    expect(() => releaseFamily('dsh').publishOrder([member('apps/cli', '@deepseek-ai/dsh')]))
+  it('rejects an advertised prerequisite missing from the public release family', () => {
+    expect(() => new PrerequisiteFamily().publishOrder([member('apps/cli', '@deepseek-ai/dsh')]))
       .toThrow('Official catalog prerequisite')
   })
 
-  it('keeps catalog prerequisites ahead of a dsh peer declaration', () => {
+  it('keeps a prerequisite ahead of an installation peer declaration', () => {
     const dsh = member('apps/cli', '@deepseek-ai/dsh')
-    const providers = ON_DEMAND_BUNDLES.map(name => member(`packages/subagent/${name}`, name, {
-      peerDependencies: { '@deepseek-ai/dsh': 'workspace:*' },
-    }))
-    const plan = releaseFamily('dsh').publishOrder([dsh, ...providers])
-    expect(plan.order.map(entry => entry.name)).toEqual([...ON_DEMAND_BUNDLES.toSorted(), dsh.name])
-    expect(plan.droppedPeerEdges).toEqual(ON_DEMAND_BUNDLES.toSorted().map(name => ({ consumer: name, peer: dsh.name })))
+    const prerequisite = member('packages/a/prerequisite', PREREQUISITE, { peerDependencies: { '@deepseek-ai/dsh': 'workspace:*' } })
+    const plan = new PrerequisiteFamily().publishOrder([dsh, prerequisite])
+    expect(plan.order.map(entry => entry.name)).toEqual([PREREQUISITE, dsh.name])
+    expect(plan.droppedPeerEdges).toEqual([{ consumer: PREREQUISITE, peer: dsh.name }])
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(

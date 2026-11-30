@@ -912,6 +912,7 @@
 - 生成器与文档：工具目录、doc-graph、Cordis 目录、客户端目录、插件包参考、配置目录与依赖目录重新生成；`extensions`、`client`、`llm`、`web-app` 组页与 `deepseek-llm-api-wire-extensions` 改写；`llm-deepseek` 的请求字段与单测、以及插件管理器的官方目录单测改用合成 fixture。
 - Agent Note：归档 `plugin-entry-customization` 与 `connector-recommendations` 两套三件套；更新宿主平面、when-access、客户端配置同步与 DeepSeek 请求扩展四份现行记录。
 - 侧栏默认页：终端页是第二个引导入口，删除后文件页成为唯一入口，`defaultSeed` 的“唯一入口直接打开”规则会让每个会话自动打开工作区文件。步骤 ⑥ 关闭该捷径，默认页恒为引导页（Start），并在 `ui-sidebar-right` 的单元测试与 README 中同步。
+- 账号通知行：`ui-account-notifications` 是 `ui-settings-account` 所声明的 `settings.launcher.notifications` 子插槽的唯一投稿方，删除后账号入口上方的通知行渲染为空；包 README 记录了这一缺口，原先观察通知轮询的四个 `ui-settings-account` 组合测试改为观察资料与钱包读取。Host 的 `account/getNotifications` Remote 仍然发布，但树内已无客户端使用方。
 - Web 验收：`sidebar-right`、`seeded-history`、`details-session-lifecycle`、`shortcuts-panels` 与 `permission-policy-context` 的 goldens 重新录制并回放通过；`seeded-history` 现在会先展开压缩摘要之前的“Load earlier”历史再检查冷日志工具行，并删去已随第 ① 步退出的 open-in-app “Show file location” 断言。
 
 ### 步骤 ⑤ 与 ⑥ 之后的总量

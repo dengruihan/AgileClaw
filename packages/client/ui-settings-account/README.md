@@ -56,7 +56,7 @@ The account card’s More account information link has no underline and opens th
 
 Sign out first queries running account-token tasks and opens a confirmation dialog. The warning describes interruption when such tasks exist; otherwise it explains that data is retained and the account can be signed in again. Cancel, close, and Escape dismiss without signing out. Failed impact queries still open confirmation with an explicit unknown-task warning; failed sign-out keeps the dialog available for retry.
 
-Account notification polling and presentation belong to ui-account-notifications. The plugin fills the settings shell's `settings.notice` row above the launcher row with the notification slot, and publishes account lifecycle and refresh events.
+The plugin declares the settings shell's `settings.notice` row above the launcher and the `settings.launcher.notifications` child slot that an account-notice extension renders into, and publishes account lifecycle and refresh events.
 
 <a id="desktop-onboarding"></a>
 ### Desktop onboarding
@@ -105,6 +105,8 @@ No model request prefix changes.
 - Onboarding follows the interface locale and theme, with four Figma illustration sets covering Chinese and English in light and dark appearance. Export canvases include the full illustration geometry; Finder artwork uses the same vertical fade in both themes.
 
 - Web sign-in needs a loopback HTTP page origin (`localhost`, `127.0.0.1`, or `[::1]`), because the Host accepts only those callback origins. A Web UI reached through `--trusted-host` or an HTTPS reverse proxy still shows the entry, but starting sign-in fails with the generic retry state; such deployments add an API key instead.
+
+- No shipped plugin contributes to `settings.launcher.notifications`, so the account notice row above the launcher stays empty.
 
 - The Platform view’s dialog marks every other document child inert, including the Desktop-owned caption menu host, so the Application and Edit menu stays visible but cannot be operated until the view closes. Exempting that host needs an inertness contract owned by the Desktop.
 

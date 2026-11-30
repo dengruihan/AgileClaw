@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execa } from 'execa'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { ON_DEMAND_BUNDLES } from '../packages/util/official-bundles/src/bundles.ts'
+import { OPTIONAL_BUNDLES } from '../packages/util/official-bundles/src/bundles.ts'
 import { generateOfficialBundleCatalog } from './gen-official-bundle-catalog.ts'
 import {
   createRegistryManifest,
@@ -117,11 +117,12 @@ async function servingRun(options: {
 }
 
 describe('catalog and local closure', () => {
-  it('selects the real catalog closure from this checkout', () => {
-    const entries = generateOfficialBundleCatalog(root).map(entry => entry.packageName)
-    expect(entries).toEqual([...ON_DEMAND_BUNDLES])
+  it('selects a real catalog closure from this checkout', () => {
+    // No shipped release member is installed on demand, so the checkout's own catalog carries no entry.
+    expect(generateOfficialBundleCatalog(root).map(entry => entry.packageName)).toEqual([])
     const packages = readWorkspacePackages(root)
     const release = readReleaseMembers(root)
+    const entries = [...OPTIONAL_BUNDLES]
     const selection = selectBundleDependencies({ entries, packages, platform: hostPlatform() })
 
     expect(selection.members.map(member => member.name)).toEqual(expect.arrayContaining([...entries]))
