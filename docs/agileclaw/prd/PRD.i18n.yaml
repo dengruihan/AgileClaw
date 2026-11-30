@@ -60,8 +60,11 @@
   en: 53d0273f4f3e5b4f
   zh: b862a4d7886aa347
 /agileclaw-product-requirements/4-feature-scope:
-  en: 291e7bbbb7cb0634
-  zh: 6fd2e4f5ea81b09d
+  en: f6ff395f71958816
+  zh: 33cbd56b2a809a9f
+/agileclaw-product-requirements/4-feature-scope/compatibility-layer-ag-37-dsh-compat:
+  en: 792446c7a4cefb06
+  zh: 8aefb9f47fd433b3
 /agileclaw-product-requirements/5-acceptance-criteria:
   en: d02d8acd103a745e
   zh: a4a80e7ecf416640
@@ -128,33 +131,36 @@
 /agileclaw-product-requirements/5-acceptance-criteria/ag-25-usage-and-cost-visibility:
   en: 8ce0c36d3ebe4c0b
   zh: 2e64aa059cc93ce7
+/agileclaw-product-requirements/5-acceptance-criteria/ag-37-dsh-plugin-compatibility-layer:
+  en: 4e0174987e01a7fa
+  zh: 34477b96d81f4992
 /agileclaw-product-requirements/6-non-functional-requirements:
-  en: 5f6c0fbf607c5627
-  zh: 802c2c41cecdbbe1
+  en: 4b3a4bec2dd5338e
+  zh: 14fe27e3b44cb44f
 /agileclaw-product-requirements/6-non-functional-requirements/6-1-consequences-of-independent-maintenance:
   en: b22a2cf6a4c5fefb
   zh: 082a85972d2c8132
 /agileclaw-product-requirements/7-mvp-roadmap:
-  en: 84f55eb3e1b2040c
-  zh: d0510e944943f8d6
+  en: b75353a4c653d9b6
+  zh: a0c57276a8ffaf67
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions:
   en: de4af2585f0728df
   zh: 6130c3667b844cce
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-1-settled-decisions-owner-2026-11-30:
-  en: a3f681c719c55084
-  zh: b17f7ae011d8bbd1
+  en: 69ceb31d56a46a96
+  zh: 339cfb9b7f6da886
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-2-assumptions:
   en: 87f14aa409628175
   zh: 09c955274d847ac7
 /agileclaw-product-requirements/8-settled-decisions-assumptions-and-open-questions/8-3-open-questions-each-with-a-recommended-default:
-  en: d44bad0401f05584
-  zh: 978da5ae2c2833ed
+  en: df0acf83b153e06d
+  zh: 316681d096b116be
 /agileclaw-product-requirements/appendix-a-v2-capability-inventory-38-items-to-product-ownership:
-  en: ce6d273c41803b0b
-  zh: 2ffda189f58d4a4d
+  en: 9afb2951a5c3db38
+  zh: 87e56c4b4ad712ce
 /agileclaw-product-requirements/appendix-b-dsh-capability-coverage:
-  en: 90022a27cf7b9c1b
-  zh: 62fe391907d26a7d
+  en: fb220a83d1aee578
+  zh: d80773f2a45f14cc
 /agileclaw-product-requirements/appendix-b-dsh-capability-coverage/backbone-keep-and-discard-scan-5-recommendation:
-  en: 01a7f3397c0bbad5
-  zh: 3b586f2bc6282d1a
+  en: 973e6c4410836b6b
+  zh: b511bae07d71ef74

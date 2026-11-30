@@ -189,18 +189,34 @@ Evidence markers: inventory #n is row n of the V2 capability inventory; secret s
 | AG-34 | TUI, ACP, claws, fleet, cloud workers | Won't | Side interaction and operations forms the product does not use | Inventory #35 |
 | AG-35 | iOS and Android clients | Won't | Unused in V2; dsh has no mobile client | Inventory #36 |
 | AG-36 | Multi-user, accounts, and quotas | Won't | A single-owner product does not introduce identity yet | Inventory #8; dsh has no account system |
+| AG-37 | dsh plugin compatibility layer (`dsh-compat`) | Must | Every community-plugin route depends on it: plugins integrate without code changes | Owner direction 2026-11-30; scan §5 keep list; composition in this section |
 
-Tier counts: 14 Must, 7 Should, 9 Later, 6 Won't.
+Tier counts: 15 Must, 7 Should, 9 Later, 6 Won't.
 
 There are only three routes: reuse the extracted backbone code, integrate a community plugin made for dsh, or build it ourselves. Channels and memory always take a community plugin or an existing in-repo path; we do not build them.
 
 Term check: 桌面壳 (desktop shell) means the Electron desktop application that ships with dsh — it puts the console into a native window with a tray icon, system notifications, and an installer; without it you open the console in a browser. The owner has decided against it, so AG-12 drops to Later: extraction removes `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher`, which can be recovered from git history if ever needed. The zero-cost alternative is that the Web console installs as a PWA — `apps/web/public/manifest.webmanifest` already ships icon-192, icon-512, and a maskable icon — and the installed window looks close to a desktop app.
 
-The DingTalk candidate and its risks: `@dingtalk-real-ai/dsh-dingtalk` 0.10.2 (MIT, bidirectional Stream channel, officially supported on Linux, judged ok by the compatibility radar, 31 stars) with the smallest injection surface (four core services). Three risks must be stated plainly: it declares no `engines.dsh`, so dsh's compatibility gate does not verify it; its last release on 2026-10-14 predates dsh 0.2.3-alpha.3 in November; and the publishing organization `DingTalk-Real-AI` is not GitHub-verified, so "official" means a DingTalk-side team, not DeepSeek. MVP-2 therefore passes only on a real-device connectivity test, which needs the owner's DingTalk enterprise application credentials.
+The DingTalk candidate and its risks: `@dingtalk-real-ai/dsh-dingtalk` 0.10.2 (MIT, bidirectional Stream channel, officially supported on Linux, judged ok by the compatibility radar, 31 stars) with the smallest injection surface (four core services). Three risks must be stated plainly: it declares no `engines.dsh`, so dsh's compatibility gate does not verify it; its last release on 2026-10-14 predates dsh 0.2.3-alpha.3 in November; and the publishing organization `DingTalk-Real-AI` is not GitHub-verified, so "official" means a DingTalk-side team, not DeepSeek. The DingTalk phase (MVP-3) therefore passes only on a real-device connectivity test, which needs the owner's DingTalk enterprise application credentials.
 
 The Feishu candidate: `dsh-connect` (radar ok, but the author reports end-to-end verification only on Windows against dsh 0.2.0-rc.2), usable with work; the fuller-featured `dsh-plugin-feishu` and `@aiwayds/dsh-feishu` are judged incompatible by the compatibility radar and are not recommended.
 
 Memory route: use the documented in-repo MCP memory path (`docs/user/guide/mcp-memory.md`, three pinned servers), which depends only on `packages/mcp/mcp-client` and has zero coupling to dsh internal APIs; DSH-native memory plugins (more than fifty) are the alternative. Still not built now, chosen when memory is actually wanted.
+
+### Compatibility layer (AG-37, `dsh-compat`)
+
+The layer is not adapter code; it makes community plugins written for dsh work under their original names inside AgileClaw. It decomposes into six small pieces: five already have a mechanism, the sixth still needs a real-machine check.
+
+| Piece | Mechanism |
+|---|---|
+| (a) Cordis service names | Identical to dsh: `agents`, `sessions`, `agentDefaultModel`, `agentPresets`, `credentials`, `workspaceRegistry`, `sessionQuery`, `llm`, `tools`, `systemPrompt`. These are generic concepts, not brand, so keeping them is the compatibility |
+| (b) Manifest keys | Boot and plugin management read `dsh.*` alongside `agileclaw.*`, with the former as a compatibility alias |
+| (c) Compatibility gate | The version check reads `engines.dsh` alongside `engines.agileclaw` |
+| (d) Command | `dsh` stays as an alias of the primary `agileclaw` command |
+| (e) Home directory | `DSH_HOME` stays as an alias of the new home environment variable |
+| (f) Runtime module resolution | The installation keeps resolution entries for `@deepseek-ai/dsh-*` and `@deepseek-ai/cordis` pointing at the renamed packages; the profile template also carries pnpm overrides as the fallback for plugins that declare a hard dependency |
+
+Only (f) is unverified: whether the alias entries or the pnpm overrides work for a given plugin is known only by installing it; if neither works, the fallback is a one-line patch on the adopted plugin. The top candidates do not import dsh packages at runtime, so the blast radius is bounded. The other five pieces only change which names are read, never semantics; AG-37 owns the verification.
 
 ## 5 Acceptance criteria
 
@@ -332,6 +348,13 @@ Every criterion is written as an executable check: given something, do something
 - Each session shows tokens and cost, aggregated by day.
 - A monthly budget threshold can be set and raises one alert when crossed.
 
+### AG-37 dsh plugin compatibility layer
+
+- A fresh profile installs `@dingtalk-real-ai/dsh-dingtalk` through our CLI with the plugin files unmodified; it loads and every injected service resolves.
+- One DingTalk message completes a round trip: received, turned into a session, answered.
+- A plugin that declares no dsh version is still admitted, and the log records "version not declared".
+- Starting the same profile through the `dsh` command alias and the `DSH_HOME` alias gives the same result as the primary command and the new home variable.
+
 ## 6 Non-functional requirements
 
 | Dimension | Requirement | Verification |
@@ -342,7 +365,7 @@ Every criterion is written as an executable check: given something, do something
 | Brand | 玲珑 in Chinese, AgileClaw in English; no DeepSeek product name | Walkthrough of interfaces, CLI, installers, and notification copy |
 | Language | Chinese first, English kept in step; all interface copy from dictionaries, none hardcoded | Missing-key scan plus a switch walkthrough |
 | Maintenance model | Self-maintained after extraction: no upstream sync; security fixes and dependency upgrades are ours | Independent-maintenance rehearsal: upgrade one dependency and release inside this repository without touching upstream |
-| Plugin-contract compatibility | Community dsh plugins integrate without code changes: Cordis service names, `dsh.*` manifest keys, and `engines.dsh` stay unchanged (pending 8.3 Q5) | Install one DingTalk plugin into a profile and make it work with no code change |
+| Plugin-contract compatibility | Community dsh plugins integrate without code changes: Cordis service names, `dsh.*` manifest keys, and `engines.dsh` stay unchanged (settled, see 8.1 D7 and AG-37) | Install one DingTalk plugin into a profile and make it work with no code change |
 | Privacy | Telemetry off by default; outbound requests limited to configured providers and channels | Packet inspection plus configuration review |
 | Data and backup | Data lives under `~/.agileclaw`; sessions, attachments, memory, and the vault in separate directories; backup is one directory | Backup and restore rehearsal: history and memory usable on another machine |
 
@@ -357,30 +380,30 @@ Each MVP is a small delivery that can be verified and reverted on its own; the o
 | Phase | Goal | Features | Depends on | Done when |
 |---|---|---|---|---|
 | MVP-0 skeleton | Rebrand, and prove the trimmed backbone still runs | AG-03 | None | The backbone in the new repository starts; the console shows 玲珑; headless completes one real model call |
-| MVP-1 resident and usable | The console is usable every day | AG-01 AG-02 AG-04 AG-11 AG-13 AG-15 AG-16 AG-25 | MVP-0 | The service installs and self-recovers; one multi-turn session with tools completes; one dangerous command is blocked; cost is visible |
-| MVP-2 DingTalk two-way (community plugin) | The owner's daily use happens there | AG-05 AG-06 | MVP-1 | A real-device connectivity test passes (needs the owner's DingTalk enterprise application credentials); direct-chat to reply closes the loop; files go both ways; a direct-chat notification arrives |
-| MVP-3 proactive loop | It starts working unprompted | AG-08 | MVP-2 | A 10-minute task runs 24 hours with zero missed occurrences and pushes only on real change |
-| MVP-4 skills and extension | The owner can teach it | AG-17 AG-18 AG-20 | MVP-1 | Three real skills migrate and run; experience documents reviewable; one MCP server connected |
-| MVP-5 office work | Homework and reports complete inside it | AG-21 AG-22 | MVP-1 | Office and PDF previews keep layout; a recalculated workbook returns; attachments round-trip |
-| MVP-6 vault and autofill | It can sign in and act for you | AG-23 AG-24 | MVP-1 | Autofill succeeds after saving a login; human takeover returns; the audit is complete |
-| MVP-7 event triggers | Collection moves from polling to events | AG-09 | MVP-3 | A mail or calendar event triggers within 30 seconds; repeated delivery does not rerun |
-| MVP-8 branches and side conversations | Parallel exploration without derailing the main line | AG-14 | MVP-1 | A branch keeps the parent prefix; a side conversation can be merged or abandoned |
+| MVP-1 compatibility layer | Community plugins install without code changes | AG-37 | MVP-0 | A fresh profile installs `@dingtalk-real-ai/dsh-dingtalk` with no plugin code change, and one message round trip succeeds |
+| MVP-2 resident and usable | The console is usable every day | AG-01 AG-02 AG-04 AG-11 AG-13 AG-15 AG-16 AG-25 | MVP-1 | The service installs and self-recovers; one multi-turn session with tools completes; one dangerous command is blocked; cost is visible |
+| MVP-3 DingTalk two-way (community plugin) | The owner's daily use happens there | AG-05 AG-06 | MVP-2 | A real-device connectivity test passes (needs the owner's DingTalk enterprise application credentials); direct-chat to reply closes the loop; files go both ways; a direct-chat notification arrives |
+| MVP-4 proactive loop | It starts working unprompted | AG-08 | MVP-3 | A 10-minute task runs 24 hours with zero missed occurrences and pushes only on real change |
+| MVP-5 skills and extension | The owner can teach it | AG-17 AG-18 AG-20 | MVP-2 | Three real skills migrate and run; experience documents reviewable; one MCP server connected |
+| MVP-6 office work | Homework and reports complete inside it | AG-21 AG-22 | MVP-2 | Office and PDF previews keep layout; a recalculated workbook returns; attachments round-trip |
+| MVP-7 vault and autofill | It can sign in and act for you | AG-23 AG-24 | MVP-2 | Autofill succeeds after saving a login; human takeover returns; the audit is complete |
+| MVP-8 event triggers | Collection moves from polling to events | AG-09 | MVP-4 | A mail or calendar event triggers within 30 seconds; repeated delivery does not rerun |
+| MVP-9 branches and side conversations | Parallel exploration without derailing the main line | AG-14 | MVP-2 | A branch keeps the parent prefix; a side conversation can be merged or abandoned |
 
-Memory (the former MVP-5) has left the current route: its tier dropped to Later, its route is the in-repo MCP memory path whenever memory is wanted (see 8.1 D4), and it is rescheduled then.
-
-Why this order: first bring the backbone into the new repository and make it run, then make the console and the resident service solid because they are used every day, and only then attach DingTalk — the channel carries the most value, but it depends on a usable community plugin, so it follows a stable core. The proactive loop needs DingTalk to deliver value to the owner, so it follows the channel directly. Skills, documents, and the vault are independent and ordered by use frequency. Branches are experience work that can be pulled earlier; the desktop shell is not built and a PWA install replaces it; memory is not on the current route.
+Why this order: first bring the backbone into the new repository and make it run, then build the compatibility layer right away — it is the precondition of every community-plugin route and is itself one small verifiable delivery; after that make the console and the resident service solid because they are used every day, and then attach DingTalk. The proactive loop needs DingTalk to deliver value to the owner, so it follows the channel directly. Skills, documents, and the vault are independent and ordered by use frequency. Branches are experience work that can be pulled earlier; the desktop shell is not built and a PWA install replaces it; memory is not on the current route.
 
 Boundaries for each MVP (what it does, and what it deliberately does not):
 
 - MVP-0: rebrand and make the backbone run only; no channels, no skill migration.
-- MVP-1: single-host resident service and console only; no DingTalk, no notifications.
-- MVP-2: receiving and replying only, and only through the community plugin; we build no adapter, no interactive cards, no group administration.
-- MVP-3: one collection task only; no event triggers, no multi-task orchestration.
-- MVP-4: skill loading and experience records only; no automatic skill generation.
-- MVP-5: preview, conversion, and recalculation only; no online collaborative editing.
-- MVP-6: website login autofill and takeover only; no password-generation marketplace.
-- MVP-7: one event source only; no generic event bus.
-- MVP-8: branches and side conversations only; no cross-session merge conflict resolution.
+- MVP-1: the compatibility layer's six pieces and one real-machine round trip only; no channel features, no plugin store.
+- MVP-2: single-host resident service and console only; no DingTalk, no notifications.
+- MVP-3: receiving and replying only, and only through the community plugin; we build no adapter, no interactive cards, no group administration.
+- MVP-4: one collection task only; no event triggers, no multi-task orchestration.
+- MVP-5: skill loading and experience records only; no automatic skill generation.
+- MVP-6: preview, conversion, and recalculation only; no online collaborative editing.
+- MVP-7: website login autofill and takeover only; no password-generation marketplace.
+- MVP-8: one event source only; no generic event bus.
+- MVP-9: branches and side conversations only; no cross-session merge conflict resolution.
 
 ## 8 Settled decisions, assumptions, and open questions
 
@@ -392,6 +415,7 @@ Boundaries for each MVP (what it does, and what it deliberately does not):
 - D4 Memory: not built for now; when it is wanted, use the documented in-repo MCP memory path (which needs only `packages/mcp/mcp-client`), with DSH-native memory plugins as the alternative (the former assumption A12 is void).
 - D5 Community-plugin scan: a read-only scan is running in parallel and its report is authoritative; this document predicts neither whether such plugins exist nor their names.
 - D6 Desktop shell: no desktop build (AG-12 drops to Later); extraction removes `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher`, recoverable from git history if needed; installing the Web console as a PWA replaces it.
+- D7 Compatibility layer: add AG-37, the dsh plugin compatibility layer, as a component this project owns (working name `dsh-compat`), with the six pieces in section 4. It cannot be a single Cordis plugin: manifest keys, the command, the home environment variable, and module resolution all live outside the plugin runtime, so it spans boot, plugin management, the CLI, and the profile template. The cost is stated honestly: an incomplete rebrand (the plugin ecosystem still shows `dsh`) in exchange for community plugins that need no code changes; piece (f), runtime module resolution, is the only unverified one, with a one-line patch on the adopted plugin as the fallback.
 
 One consequence in a sentence: D1 means upstream fixes and improvements no longer arrive, so patches, security fixes, and dependency upgrades are ours (see 6.1). D2 to D4 mean the schedule for channels and memory depends on the community, not on our own plan.
 
@@ -416,10 +440,10 @@ Each assumption states its basis; when the evidence contradicts it, overturn it 
 ### 8.3 Open questions (each with a recommended default)
 
 - Q1 Host and deployment form: Linux server first or personal Mac first? Recommended default: Linux first with equal Mac support, both install scripts in the same phase.
-- Q2 Vault priority: move it from MVP-6 to MVP-4? Recommended default: keep MVP-6, because it depends on mature browser automation.
+- Q2 Vault priority: move it from MVP-7 to MVP-5? Recommended default: keep MVP-7, because it depends on mature browser automation.
 - Q3 Old data migration scope: migrate session history? Recommended default: migrate skills and the vault only; if memory takes the MCP route, assess its import format with the chosen MCP server; session history stays behind as read-only reference.
 - Q4 Public exposure: should the console be reachable from the internet? Recommended default: no; use a tunnel plus a token when needed.
-- Q5 Interface freeze (plugin-contract compatibility): does the rebrand also rename the contract plugins face? Community channel plugins do not use `ctx.im`; they inject core services by name (`agents`, `sessions`, `agentDefaultModel`, `agentPresets`, `credentials`, `workspaceRegistry`, `sessionQuery`, `llm`) and rely on `dsh.*` manifest keys plus `engines.dsh`, so renaming those turns "direct integration" into "our own adapter". Recommended default: rename everything user-visible and the npm package scope to `@agileclaw/*` (the top candidates do not import dsh packages at runtime), but keep the plugin-facing contract unchanged — Cordis service names, `dsh.*` manifest keys, `engines.dsh`, the `dsh` command, and `DSH_HOME` honoured as compatibility aliases. The cost is an incomplete rebrand: the repository and interfaces say AgileClaw while the plugin ecosystem still shows `dsh`; what it buys is community plugins that integrate without code changes.
+- Q5 How does a profile resolve our runtime packages after the scope rename? Today: before mounting any plugin row, the launcher computes one immutable runtime resolution from the running installation and the bundle dependency graphs and installs it into Node's ESM and CommonJS resolvers (`createRuntimeResolution` in `packages/boot/app-boot`); installation entries come from the installation's own dependency scope, profile entries come from packages pnpm installed into `$DSH_HOME/profiles/<name>/node_modules` (`nodeLinker: hoisted`, `autoInstallPeers: false`), and bundle rows bind through the bundle's own dependencies. Names are the keys of that table, so a scope rename is more than copy. Two routes: keep alias entries for the old names in the runtime resolution (or publish thin same-name alias packages), or put pnpm overrides in the profile template mapping old names to the new packages. Recommended default: the first route — keep today's installation-supplies-the-entry mechanism, swap the keys to `@agileclaw/*`, and retain alias entries for `@deepseek-ai/dsh-*` and `@deepseek-ai/cordis`, so compatibility is a property of the installation and users never edit a profile.
 
 ## Appendix A: V2 capability inventory (38 items) to product ownership
 
@@ -432,14 +456,14 @@ Ownership has five values: reuse the backbone (extract the dsh module into the n
 | 3 | Outbound notifications | Build | AG-06 | IM send is available; desktop notifications must be added |
 | 4 | Console chat surface | Reuse the backbone | AG-11 | Use the web application and change only the brand |
 | 5 | Console skin and design system | Drop | AG-03 | 64k styles do not fit the new interface structure |
-| 6 | Session list, branches, fork, rewind, groups, children | Reuse the backbone | AG-13 AG-14 | Branches and side conversations land in MVP-8 |
+| 6 | Session list, branches, fork, rewind, groups, children | Reuse the backbone | AG-13 AG-14 | Branches and side conversations land in MVP-9 |
 | 7 | Side conversations | Migrate from V2 | AG-14 | dsh has an experimental sidechat; behavior follows V2 |
 | 8 | Agent runtime | Reuse the backbone | Core | The agent loop is not modified |
 | 9 | Tool catalog of about 80 tools | Reuse the backbone | AG-16 | Trim to the used set; quantity is not a goal |
 | 10 | Receive-to-reply pipeline | Integrate a community plugin | AG-05 | The pipeline arrives with the community plugin, which does not use `ctx.im` and injects core services directly |
 | 11 | Gateway RPC with 519 methods | Drop | Core | dsh uses Typert RPC and direct connections |
 | 12 | Gateway protocol package | Drop | Core | The interface contract ships with dsh |
-| 13 | Plugin SDK and loader | Drop | Core | Cordis bundles and patches replace them |
+| 13 | Plugin SDK and loader | Reuse the backbone | AG-37 | Keep the dsh bundle and loader, and let the compatibility layer make community plugins integrate without code changes |
 | 14 | Channel contract and 27 channels | Drop the breadth | AG-05 AG-07 | Keep DingTalk; Feishu prefers `dsh-connect`, pending a real test |
 | 15 | Skill discovery and loading | Reuse the backbone | AG-17 | SKILL.md is compatible; allowed-tools and deeper scanning are absent |
 | 16 | Skill workshop and curation | Build | AG-18 | Thin implementation, review flow retained |
@@ -495,7 +519,7 @@ Three categories: native (product support), experimental (can be enabled, not co
 | Desktop | Electron for macOS and Windows with an update channel | Native | Removed during extraction; recoverable from git history (AG-12) |
 | Service management | No service install, no health endpoint, no CLI self-update | Gap | Build (AG-01 AG-02) |
 | Model providers | DeepSeek natively, the pi-ai catalog for major vendors, any OpenAI-compatible endpoint | Native | Use (AG-04) |
-| Plugin distribution | Bundle manifests, install command, plugin market index | Native | Use |
+| Plugin distribution | Bundle manifests, install command, plugin market index | Native | Reuse, with AG-37 carrying plugins written against the old scope |
 | Credentials and settings | Credential references and records, settings write-back, accounts | Native | Use |
 | Password vault | Absent; only API-key credentials | Gap | Migrate from V2 (AG-23) |
 | Multi-user and accounts | No account system; a single owner token | Gap | Do not build (AG-36) |
@@ -504,7 +528,7 @@ Three categories: native (product support), experimental (can be enabled, not co
 | Session sharing | Experimental LiveShare | Experimental | Later (AG-29) |
 ### Backbone keep and discard (scan §5 recommendation)
 
-Reading the candidates' actual `inject` and `ctx.get` calls, the service names below must stay unchanged for community plugins to integrate without code changes; this is the 接口冻结 list from 8.3 Q5 and the keep baseline for backbone trimming.
+Reading the candidates' actual `inject` and `ctx.get` calls, the service names below must stay unchanged for community plugins to integrate without code changes; this is the list AG-37 must preserve (8.1 D7) and the keep baseline for backbone trimming.
 
 - `packages/core/agent` (`ctx.agents`)
 - `packages/core/session` (`ctx.sessions`)
