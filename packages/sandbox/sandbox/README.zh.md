@@ -179,6 +179,6 @@ sandbox mode "<mode>" is requested but no sandbox backend is usable on this host
 
 #### 未来：消费方与环境
 
-可选的 `subagent-acp` 消费方（隔离子 agent，默认不隔离）与环境一致的能力组示例仍未决定。Windows 隔离由 `sandbox-local` 的 ACL 受限令牌后端提供。
+与环境一致的能力组示例仍未决定。Windows 隔离由 `sandbox-local` 的 ACL 受限令牌后端提供。
 
 </details>

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
 /keeping-and-discarding-the-dsh-backbone:
-  en: 496d75905c884a54
-  zh: a595fc22e1f00c3e
+  en: b357de038d18f40f
+  zh: 11f93934ed160740
 /keeping-and-discarding-the-dsh-backbone/summary:
   en: 3bf6be19a05965a1
   zh: 2503c00c12b33403
@@ -59,3 +59,21 @@
 /keeping-and-discarding-the-dsh-backbone/note-on-method:
   en: ce6bb5eba1e2016a
   zh: bdd5a3004d82ccc4
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14:
+  en: 4d7b4432112f4edb
+  zh: 5c23edb2acd78042
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14/step-desktop-shell-chore-trim-remove-desktop-shell:
+  en: eaf4a3fbba76a2cf
+  zh: bac61590b9d4cc25
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14/step-automation-interfaces-chore-trim-remove-automation-interfaces:
+  en: d4a32a1f1f72bcaf
+  zh: 8a72a9ce32ffcd90
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14/step-connectors-and-im-chore-trim-remove-connectors-and-im-stack:
+  en: 8ce3205251299664
+  zh: 161eaf1db1baac39
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14/deviations-from-the-plan:
+  en: 0ec7253e0d5af44b
+  zh: 8b4df136ccf5ef3e
+/keeping-and-discarding-the-dsh-backbone/execution-status-m14/new-totals:
+  en: 367bde548afa4aec
+  zh: bb11713d30d535aa

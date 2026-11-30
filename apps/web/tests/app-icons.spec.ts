@@ -16,7 +16,7 @@ describe('web install icons', () => {
     }
   })
 
-  it('crops the desktop shadow and scales only the maskable artwork', async () => {
+  it('crops the tile shadow and scales only the maskable artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const tile = tileDocument(source)
     const maskable = maskableDocument(source)
@@ -32,7 +32,7 @@ describe('web install icons', () => {
   it('rounds the full tile with the macOS corner geometry and unscaled artwork', async () => {
     const source = await readFile(TILE_SOURCE, 'utf8')
     const rounded = roundedDocument(source)
-    const macos = await readFile(new URL('../../desktop/resources/icon-macos.svg', import.meta.url), 'utf8')
+    const macos = await readFile(new URL('../assets/app-tile-macos.svg', import.meta.url), 'utf8')
     expect(rounded).toContain('viewBox="40 32 1024 1024"')
     expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
     expect(rounded).toContain('<clipPath id="install-tile-clip"><rect x="40" y="32" width="1024" height="1024" rx="230"/></clipPath>')

@@ -68,9 +68,6 @@
   "packages/preset/agent-preset-registry/src/mount.ts": {
     "3755d2978651498c26c74bf7d3552cae5dd33d7f28e3c405cd282098e40a7c58": 1
   },
-  "packages/sdk/server/src/index.ts": {
-    "3755d2978651498c26c74bf7d3552cae5dd33d7f28e3c405cd282098e40a7c58": 1
-  },
   "packages/settings/settings/src/index.ts": {
     "3755d2978651498c26c74bf7d3552cae5dd33d7f28e3c405cd282098e40a7c58": 1
   },

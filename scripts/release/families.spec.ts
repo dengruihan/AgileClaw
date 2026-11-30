@@ -59,7 +59,6 @@ describe('release families', () => {
       '@deepseek-ai/dsh-experimental-browser-use-stagehand-native',
       '@deepseek-ai/dsh-experimental-claude-code-mods',
       '@deepseek-ai/dsh-experimental-client-ui-claude-code-mods',
-      '@deepseek-ai/dsh-client-ui-connectors',
       '@deepseek-ai/dsh-experimental-client-ui-cot-translation',
       '@deepseek-ai/dsh-experimental-client-ui-forge',
       '@deepseek-ai/dsh-client-ui-office-frame-forwarding',
@@ -89,9 +88,6 @@ describe('release families', () => {
       '@deepseek-ai/dsh-hook-protocol',
       '@deepseek-ai/dsh-hooks-claude-code',
       '@deepseek-ai/dsh-hooks-codex',
-      '@deepseek-ai/dsh-im-bundle',
-      '@deepseek-ai/dsh-im-session-commands',
-      '@deepseek-ai/dsh-im',
       '@deepseek-ai/dsh-experimental-inspector-profile',
       '@deepseek-ai/dsh-experimental-inspector',
       '@deepseek-ai/dsh-experimental-liveshare-protocol',
@@ -164,7 +160,7 @@ describe('release families', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-release-version-'))
     roots.push(root)
     write(join(root, 'package.json'), '{"version":"0.0.1"}\n')
-    write(join(root, 'apps/desktop/package.json'), '{"version":"0.0.1","private":true}\n')
+    write(join(root, 'apps/example/package.json'), '{"version":"0.0.1","private":true}\n')
     write(join(root, 'packages/experimental/prototype/package.json'), '{"version":"0.0.1","private":true}\n')
     write(join(root, 'packages/core/unselected/package.json'), '{"version":"0.0.1"}\n')
 
@@ -175,7 +171,7 @@ describe('release families', () => {
     expect(planned.map(entry => ({ path: entry.manifestPath, tag: entry.tag }))).toEqual([
       { path: 'package.json', tag: undefined },
       { path: 'packages/core/published/package.json', tag: 'dsh-v0.0.2' },
-      { path: 'apps/desktop/package.json', tag: undefined },
+      { path: 'apps/example/package.json', tag: undefined },
       { path: 'packages/experimental/prototype/package.json', tag: undefined },
     ])
   })
@@ -491,9 +487,9 @@ describe('vendored version baseline', () => {
     // Only the Cordis tag marks the release; cosmokit's own newest tag is older.
     git('tag', 'vendor-cordis-v4.2.0-alpha.1')
     git('tag', 'vendor-cosmokit-v1.8.6-alpha.2')
-    manifest('vendor/im/core', '@deepseek-ai/cordis-plugin-im-core', '5.0.0-alpha.0')
+    manifest('vendor/http', '@deepseek-ai/cordis-plugin-http', '5.0.0-alpha.0')
     git('add', '-A')
-    git('commit', '-q', '-m', 'add im')
+    git('commit', '-q', '-m', 'add http')
 
     const members = releaseFamily('vendor').members(root)
     const planned = planPerPackage(releaseFamily('vendor'), root, members, 'alpha.2')
@@ -501,7 +497,7 @@ describe('vendored version baseline', () => {
     expect(planned.map(entry => [entry.label, entry.to])).toEqual([
       ['vendor/cordis', '4.2.0-alpha.2'],
       ['vendor/cosmokit', '1.10.0-alpha.2'],
-      ['vendor/im/core', '5.0.1-alpha.2'],
+      ['vendor/http', '5.0.1-alpha.2'],
     ])
   })
 })

@@ -147,14 +147,3 @@ it.each(['normal', 'consumer-unload'] as const)('enables through the real Loader
   expect(model.requests).toHaveLength(1)
   expect(JSON.stringify(model.requests[0]?.messages)).toContain('enabled means the plugin is on now')
 })
-
-it('composes the skill\'s catalog entry from the real profile, and again after a Plugin Manager change', async () => {
-  const linear = '@deepseek-ai/dsh-linear'
-  const { ctx } = await bootProfile(linear)
-  const entry = async () => (await ctx.skills.list()).find(skill => skill.name === 'official-plugins')?.description
-  // Linear is installed and switched off, so a card could still offer it beside the six connectors the profile lacks.
-  expect(await entry()).toContain('; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion, Tencent Docs or Linear. ')
-  expect((await ctx.pluginManager.setBundleEnabled(linear, true)).application).toBe('applied')
-  expect([...ctx.loader.entries()].find(item => item.options.id === 'connector-probe')?.fiber).toBeDefined()
-  expect(await entry()).toContain('; or a task needs Feishu, WeCom, DingTalk, Tencent Meeting, Notion or Tencent Docs. ')
-})

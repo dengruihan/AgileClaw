@@ -1,6 +1,6 @@
 # Vendored Packages
 
-This directory contains source-vendored copies of the Cordis framework and its foundation libraries. The IM packages derived from Satori live in [`im/`](im/README.md), which keeps its own manifest and modification log. They are copied into this monorepo instead of being depended on via npm, so that the harness fully owns its framework layer (auditable, patchable, pinned).
+This directory contains source-vendored copies of the Cordis framework and its foundation libraries. They are copied into this monorepo instead of being depended on via npm, so that the harness fully owns its framework layer (auditable, patchable, pinned).
 
 All vendored packages use the **`@deepseek-ai` scope** (`cordis` → `@deepseek-ai/cordis`, `@cordisjs/plugin-<x>` → `@deepseek-ai/cordis-plugin-<x>`). The manifest table records upstream versions and source commits; each package manifest carries its Harness release version and publication metadata. References to vendored packages use `workspace:~`, so local builds resolve the workspace packages and published ranges permit patch updates within the same minor version. Upstream MIT `LICENSE` files are preserved in each package directory.
 
@@ -19,7 +19,6 @@ This file covers the manifest, the local-modification log, and the procedure for
 | `timer/` | `@deepseek-ai/cordis-plugin-timer` | `@cordisjs/plugin-timer` | 1.1.4 | https://github.com/cordiverse/cordis (`packages/timer`) | `01b396240ce47cf2779c40af9bc445bb748fe112` |
 | `hmr/` | `@deepseek-ai/cordis-plugin-hmr` | `@cordisjs/plugin-hmr` | 1.0.15 | https://github.com/cordiverse/cordis (`packages/hmr`) | `ed8a7755c26a27a72064a21dea036ad1d1d6833c` |
 | `logger-console/` | `@deepseek-ai/cordis-plugin-logger-console` | `@cordisjs/plugin-logger-console` | 1.0.0 | https://github.com/cordiverse/cordis (`packages/logger-console`) | `01b396240ce47cf2779c40af9bc445bb748fe112` |
-| `element/` | `@deepseek-ai/cordis-element` | `@cordisjs/element` | 0.3.0 | https://github.com/cordiverse/element | `14acf617dc60b644ff27d3ae518df86b0fe1377b` |
 | `fetch-file/` | `@deepseek-ai/cordis-fetch-file` | `@cordisjs/fetch-file` | 1.0.3 | https://github.com/cordiverse/fetch-file | `d8c5985df2b3b32a842bc7e04d7f6da5a5d8c0ed` |
 | `http/` | `@deepseek-ai/cordis-plugin-http` | `@cordisjs/http` | 1.6.0 | https://github.com/cordiverse/cordis (`packages/http`, tag `v4.0.0-rc.13`; see P17) | `bc9fae7a92de7f74417e54eaf3decdecf71f937a` |
 
@@ -35,7 +34,7 @@ Keep this log exhaustive: every divergence from upstream must be listed. Entries
 - **Upstream (U)**: an upstream change merged after the pinned commit and applied here ahead of the next sync; each names the upstream PR or commit.
 - **Patch (P)**: a source or behavior change this repository owns.
 
-IDs are stable: remove an entry when its divergence no longer exists, never renumber or reuse an ID, and give a new entry the next number of its kind. Each entry states when it retires. IM packages are logged in [`im/README.md`](im/README.md) with `I` IDs.
+IDs are stable: remove an entry when its divergence no longer exists, never renumber or reuse an ID, and give a new entry the next number of its kind. Each entry states when it retires.
 
 ### Build
 
@@ -83,5 +82,3 @@ To update a vendored package from upstream:
 3. Re-apply the Build entries, drop each Upstream entry the new pin includes, and re-apply or retire each Patch entry; update the log either way.
 4. Update the version and commit hash in the manifest table.
 5. Run `pnpm install && pnpm run test && pnpm run build` at the repo root.
-
-The IM packages under `im/` have no copy-over sync; follow [their procedure](im/README.md#sync-procedure).

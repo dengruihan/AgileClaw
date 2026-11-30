@@ -124,29 +124,6 @@ Types: [Agent](core.zh.md) · [Session](session.zh.md) · [SkillCandidate](skill
 
 Source: [`packages/interaction/action-cards/src/index.ts`](../../packages/interaction/action-cards/src/index.ts)
 
-<a id="ctxcliaccounts--cliaccounts"></a>
-
-### `ctx.cliAccounts` — `CliAccounts`
-
-Holds what CLI app plugins register: for each plugin, the CLI path the model reads in runtime context, the account operations that run one at a time, and the account the Plugins page shows.
-
-```ts cordis-catalog
-/**
- * Register the calling plugin's CLI and account: add the CLI's absolute path to required runtime context, run the
- * plugin's account operations one at a time, and show the account on the Plugins page while `connectorAccounts` is
- * loaded. With a `prepare` step, the path stays out of runtime context while the step reports that something is
- * missing, and each check first runs the step; a check that starts with nothing missing replaces an account the
- * step left `unprepared` with the registration's first account. The registration belongs to the calling plugin:
- * unloading that plugin withdraws it, after the active operation and the CLI processes it started have stopped.
- * @param registration - the plugin's CLI, account operations, and Plugins page text.
- * @returns the handle for the plugin's own reads and updates of the account.
- * @throws when the runtime-context name `<name>:cli` is already registered.
- */
-register<Account, Kind extends string, Phase extends string, Command extends string, Key extends string>( registration: CliAccountRegistration<Account, Kind, Phase, Command, Key>, ): CliAccountHandle<Account, Kind, Phase, Command>
-```
-
-Source: [`packages/connector/cli-account/src/index.ts`](../../packages/connector/cli-account/src/index.ts)
-
 <a id="ctxconfigeditor--configeditor"></a>
 
 ### `ctx.configEditor` — `ConfigEditor`
@@ -250,69 +227,6 @@ register<View extends AnyConnectorAccountView>(registration: ConnectorAccountReg
 ```
 
 Source: [`packages/client/ui-connector-account/src/index.ts`](../../packages/client/ui-connector-account/src/index.ts)
-
-<a id="ctxconnectors--connectors"></a>
-
-### `ctx.connectors` — `Connectors`
-
-Streams and changes the MCP server rows of the profile's composition for the Connectors tab, and shows the account of each OAuth server row that is on.
-
-```ts cordis-catalog
-/**
- * Stream the MCP server rows: the rows of the profile's composition that load the MCP manager's server row plugin,
- * including rows that are switched off and rows that did not start. A list follows every successful reload of the
- * composition, every change the plugin manager reports, and every change made through this service.
- * @param signal - ends the stream.
- * @returns each list with the revision a change names, or that the profile has no configuration editor, plugin
- *   manager, credentials, or MCP manager to keep custom servers with.
- */
-@Remote({ mode: 'stream' }) async* watchServers(signal: AbortSignal): AsyncIterable<CustomServersList>
-
-/**
- * Save one server from the form. A new server becomes the row `mcp-server-<name>` of the profile patch, switched on;
- * an edit replaces the config of the row `id` names. The save writes the row, stores the secret values entered in
- * the form, then deletes the secrets the row stopped using; an edit that drops OAuth removes the grant first. The
- * first refused step stops the save, so a refused write stores nothing. A row that is switched on must run after the
- * write: when it does not start, the configuration editor restores the profile patch and the save is refused with
- * the row's failure, while a row that is switched off is only written. The manager starts a written row at once and
- * connects it again when a secret it references is stored after that. A save is refused when a reference under the
- * server's own prefix is used by another row, and it never deletes a reference another row still uses, whether that
- * row is on or off.
- * @param draft - the form's values, including newly entered secret values.
- * @param revision - the revision of the list the save was made on.
- * @param id - the row to edit; omitted for a new server.
- * @throws RemoteError `connectors/conflict` when the server rows changed after that revision, or
- *   `connectors/refused` for a draft the form would not save, a config the row plugin's schema rejects, or the first
- *   refused step.
- */
-@Remote saveServer(draft: ServerDraft, revision: string, id?: string): Promise<void>
-
-/**
- * Remove one server row the profile patch adds: remove an OAuth server's grant, delete the row with its overrides,
- * then delete the secrets it owned that no other row uses. The first refused step stops the removal. A row the form
- * cannot read is removed without its grant and secrets.
- * @param id - the row.
- * @param revision - the revision of the list the removal was made on.
- * @throws RemoteError `connectors/conflict` when the server rows changed after that revision, or
- *   `connectors/refused` for a row the profile patch does not add, or the first refused step.
- */
-@Remote removeServer(id: string, revision: string): Promise<void>
-
-/**
- * Switch one server row on or off through the plugin manager, which writes the switch to the profile patch and
- * reloads the composition. A row that does not start after it is switched on stays switched on and is listed as
- * failed.
- * @param id - the row.
- * @param enabled - whether the row runs.
- * @param revision - the revision of the list the switch was made on.
- * @throws RemoteError `connectors/conflict` when the server rows changed after that revision, or
- *   `connectors/refused` when the switch did not take effect: the row did not start, another patch decides the
- *   switch, or the composition applies it only after a restart.
- */
-@Remote setServerEnabled(id: string, enabled: boolean, revision: string): Promise<void>
-```
-
-Source: [`packages/experimental/client-ui-connectors/src/index.ts`](../../packages/experimental/client-ui-connectors/src/index.ts)
 
 <a id="ctxheadlessstartup--headlessstartupvalues"></a>
 

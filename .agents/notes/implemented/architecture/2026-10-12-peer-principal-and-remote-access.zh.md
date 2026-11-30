@@ -651,7 +651,7 @@ GlobalStandardProps.useWorkspaceAccess: (workspaceId: WorkspaceId, action: Remot
 | owner 消息 | source 与本变更之前逐字节相同；现有 keyless recorded-session snapshot 不变 | `pnpm run test:snapshot` 不需要重录 |
 | 持久化记录 | `verify-persistence-changes` 通过 | doc-sync |
 
-SDK 投影不受影响：TypeScript SDK server 自行构造 `{ kind: 'user' }` 消息（[`sdk/server/src/server.ts`](../../../../packages/sdk/server/src/server.ts)），不经 Gateway，也不投影 source；Python SDK 不读取 user source。
+SDK 投影不受影响：TypeScript SDK server 自行构造 `{ kind: 'user' }` 消息（`sdk/server/src/server.ts`），不经 Gateway，也不投影 source；Python SDK 不读取 user source。
 
 ### 代价与限制
 

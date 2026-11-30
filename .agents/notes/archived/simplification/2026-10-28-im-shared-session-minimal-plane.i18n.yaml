@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/simplification/2026-10-28-im-shared-session-minimal-plane.md
+2026-10-28-im-shared-session-minimal-plane.md: 354339ff25d639745745fd2a11f942d5e568af98
+2026-10-28-im-shared-session-minimal-plane.zh.md: 566ca2f044833f5b7d185b58b0aca8ce5f68f084

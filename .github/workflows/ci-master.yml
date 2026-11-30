@@ -39,17 +39,6 @@ jobs:
     with:
       targets: node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64
 
-  # These native runtime carriers are post-merge checks; release keeps all targets.
-  python-runtime:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    name: python runtime / macOS and Linux ARM64
-    uses: ./.github/workflows/build-exe-for-python-sdk.yml
-    with:
-      targets: node24-linux-arm64,node24-macos-arm64,node24-macos-x64
-      ci: true
-    secrets:
-      DEEPSEEK_API_KEY_EXTERNAL: ${{ secrets.DEEPSEEK_API_KEY_EXTERNAL }}
-
   # Wine runs on master pushes or an explicit suite=wine dispatch, independently of native standbys.
   windows:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.suite == 'wine')
@@ -391,9 +380,6 @@ jobs:
         if: matrix.platform == 'linux'
         run: pnpm run typecheck
 
-      - name: Run critical Windows production-site lane
-        if: matrix.platform == 'windows'
-        run: pnpm run docs:build
 
   # Manual comparison of the intended low-fanout topology. Linux runs the
   # complete unsharded primary aggregate with bounded in-runner parallelism;

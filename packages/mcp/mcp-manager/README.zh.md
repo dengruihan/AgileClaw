@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-每个宿主挂载一次管理器。它自己创建 MCP 客户端宿主，只通过它校验、挂载、探测和授权服务器。Web 与 Desktop profile 将它作为 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 的 `mcp-manager` 行挂载，SDK profile 通过 [`dsh-sdk-app`](../../bundle/sdk-app/README.zh.md) 挂载同一行。其 volatile `config.servers` 存放配置条目；Settings 以所属条目 id 作为命名空间（下例为 `mcp`）。服务器也可以改为管理器行旁边[独立的一行](#declaring-a-server-as-its-own-row)。凭据模板与 OAuth 授权经凭据提供方解析，因此只要条目可能用到它们，就为该行加上 `inject: [credentials]`。
+每个宿主挂载一次管理器。它自己创建 MCP 客户端宿主，只通过它校验、挂载、探测和授权服务器。Web 与 Desktop profile 将它作为 [`dsh-web-app`](../../bundle/web-app/README.zh.md) 的 `mcp-manager` 行挂载。其 volatile `config.servers` 存放配置条目；Settings 以所属条目 id 作为命名空间（下例为 `mcp`）。服务器也可以改为管理器行旁边[独立的一行](#declaring-a-server-as-its-own-row)。凭据模板与 OAuth 授权经凭据提供方解析，因此只要条目可能用到它们，就为该行加上 `inject: [credentials]`。
 
 ### 何时选择它
 
@@ -149,7 +149,7 @@ export function apply(ctx: Context): void {
 
 `ctx.mcpManager.list()` 返回各服务器的 `name`、`configured` 标记与实时 `status`，配置条目排在注册条目之前。已移除、但仍在清理或清理失败的条目继续列出，`configured: false`；清理失败时该行保留到宿主重启。清理状态保留首个诊断；任一实例或探测未确认关闭时，`closeConfirmed` 保持 `false`。管理器存活期间，已发布状态的变化会发出 `mcp-manager/status`，包括条目移除后的清理失败。生命周期操作不等待监听器完成；监听器同步抛错或返回的 Promise 拒绝都会被记录，其他监听器仍会收到通知。
 
-`list()` 中没有服务器处于 `connecting` 且 `attempt: 0`（一次连接的首次尝试）时，`whenSettled(signal)` 完成。之后的任何状态都算数，包括尝试失败、重连尝试，以及等待凭据或授权；等待期间加入的服务器也计入。信号中止或管理器销毁时，它返回仍处于首次尝试的服务器名称；完成时返回空列表。[SDK server](../../sdk/server/README.zh.md) 用它推迟 `initialize`，最长不超过其 `startupWaitMs`。这是宿主方法；Remote 客户端通过 `watch` 观察相同状态。
+`list()` 中没有服务器处于 `connecting` 且 `attempt: 0`（一次连接的首次尝试）时，`whenSettled(signal)` 完成。之后的任何状态都算数，包括尝试失败、重连尝试，以及等待凭据或授权；等待期间加入的服务器也计入。信号中止或管理器销毁时，它返回仍处于首次尝试的服务器名称；完成时返回空列表。SDK server 用它推迟 `initialize`，最长不超过其 `startupWaitMs`。这是宿主方法；Remote 客户端通过 `watch` 观察相同状态。
 
 重连留在 mcp-client 内。`restart(name)` 替换实例并重置重连预算，预算耗尽后同样适用。传输关闭未确认或本地清理出错时，会阻止该服务器的替换与后续探测；需要重启宿主恢复。`probe(name, options)` 解析模板、连接、读取服务器身份与工具名，再关闭，不注册工具或预留 namespace。已停用条目也可探测；被关闭的服务器行没有加载，所以 `probe` 不认识它的服务器。对 OAuth 条目，探测可能刷新过期授权并保存新令牌。探测有独立的截止时间与取消信号，并分别报告连接/列表查询成功与关闭、清理结果。
 
@@ -164,7 +164,7 @@ export function apply(ctx: Context): void {
 
 ### Remote 操作
 
-浏览器客户端经 [`dsh-api-remotes`](../../api/remotes/README.zh.md) 以 `ctx.remote.mcpManager` 访问管理器。`watch(signal)` 在订阅时推送完整服务器列表，之后每次状态或条目变化再推送一次，订阅方尚未读取的变化会合并；中止信号结束该流，管理器销毁结束所有流。`restart(name)` 与 `probe(name, signal)` 执行上述操作。授权、取消与退出只在宿主上执行：插件页经由 [`dsh-mcp-account`](../mcp-account/README.zh.md) 调用它们，因此浏览器从不指定要授权的服务器。配置写入仍走 Settings Remote，管理器不提供写入方法；浏览器只能通过实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)定义服务器行的命令，该标签仅限所有者的 Remote 会写入服务器行。
+浏览器客户端经 [`dsh-api-remotes`](../../api/remotes/README.zh.md) 以 `ctx.remote.mcpManager` 访问管理器。`watch(signal)` 在订阅时推送完整服务器列表，之后每次状态或条目变化再推送一次，订阅方尚未读取的变化会合并；中止信号结束该流，管理器销毁结束所有流。`restart(name)` 与 `probe(name, signal)` 执行上述操作。授权、取消与退出只在宿主上执行：插件页经由 [`dsh-mcp-account`](../mcp-account/README.zh.md) 调用它们，因此浏览器从不指定要授权的服务器。配置写入仍走 Settings Remote，管理器不提供写入方法；浏览器只能通过实验性的“连接器”标签定义服务器行的命令，该标签仅限所有者的 Remote 会写入服务器行。
 
 -----
 
@@ -234,11 +234,11 @@ export function apply(ctx: Context): void {
 
 这些限制描述今天用本管理器做不到的事。它们是当前包约束，不是任务清单。
 
-- **OAuth 登录界面只随插件账号提供**——[`dsh-mcp-account`](../mcp-account/README.zh.md) 为向它注册的插件服务器在**插件**页面显示账号，实验性的[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)会注册每个已开启的 OAuth 服务器行；其他服务器没有浏览器界面可以授权，因为授权只经由宿主上的调用方执行。
+- **OAuth 登录界面只随插件账号提供**——[`dsh-mcp-account`](../mcp-account/README.zh.md) 为向它注册的插件服务器在**插件**页面显示账号，实验性的“连接器”标签会注册每个已开启的 OAuth 服务器行；其他服务器没有浏览器界面可以授权，因为授权只经由宿主上的调用方执行。
 - **只治理全局面**——agent preset 或静态 `cordis.yml` 行挂载的实例既不被列出也不受治理；静态实例只在受管条目试图复用其名字时以 `serverName` 冲突现身。
 - **重建存在工具空窗**——变更的条目先销毁再重挂，其工具会从模型工具集消失直到新实例完成初次同步；没有旧代继续服务到换代完成的交接。
 - **注册条目由其插件固定**——Settings 无法覆盖注册条目的预算；注册插件需要的可调参数放在它自己的配置中。
-- **只有实验性的“连接器”标签可以编辑服务器行**——[“连接器”标签](../../experimental/client-ui-connectors/README.zh.md)（随附的 profile 默认不启用）可以新增、编辑、开关和移除 profile 的服务器行；没有它时，行在组合文件中编辑。Settings 只编辑 `servers` 字典，管理器的 Remote 也没有写入行的方法。
+- **只有实验性的“连接器”标签可以编辑服务器行**——“连接器”标签（随附的 profile 默认不启用）可以新增、编辑、开关和移除 profile 的服务器行；没有它时，行在组合文件中编辑。Settings 只编辑 `servers` 字典，管理器的 Remote 也没有写入行的方法。
 - **被关闭的行不被列出**——带 `disabled: true` 的行不会加载，因此在它重新加载之前，管理器无法列出、探测或授权它的服务器；`enabled: false` 的 `servers` 条目则仍以 `disabled` 状态列出。
 - **一个无效的 `servers` 条目会让所有服务器都不启动**——字典在管理器启动时作为一个值整体校验，因此管理器行失败，它的服务器行也都在等待它；无效的服务器行只让自身失败。
 - **探测输出有上限**——探测默认最多跟进 16 页列表、返回 512 个工具名，超出即报告截断；调用方可设置 `maxPages` 与 `maxToolNames`。

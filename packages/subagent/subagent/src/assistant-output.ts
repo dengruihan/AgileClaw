@@ -16,7 +16,7 @@ import type { SessionEvent } from '@deepseek-ai/dsh-session'
 /**
  * Incremental fold of the selection rule, for backends that observe a child's
  * output as it streams: session-event backends {@link push} each event, and
- * transports without session events (ACP content chunks) {@link pushText} raw
+ * transports without session events (protocol content chunks) {@link pushText} raw
  * text into the same streamed fallback.
  */
 export class AssistantOutputFold {

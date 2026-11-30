@@ -14,7 +14,7 @@ Write a guide only for breaks that someone outside the repository can observe af
 - `dsh` commands, flags, and profile names;
 - `cordis.yml`, patch, overlay, and settings keys or their accepted values;
 - persisted user data: Session logs, SQLite stores, and user data directories;
-- TypeScript and Python SDK exports, JSON-RPC, HTTP, and ACP messages;
+- TypeScript exports, JSON-RPC, and HTTP messages;
 - published package names and entry points.
 
 Pre-stable internal APIs whose consumers are all updated in the same change need no guide. A Session-format change still follows [type acknowledgements](../../../docs/cookbook/reviewing-persistence-type-changes.md); its guide states only the reader's actions and links that record.

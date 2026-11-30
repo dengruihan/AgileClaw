@@ -506,7 +506,7 @@ export function startConnection(
             const options = { signal: AbortSignal.any([signal, exec.signal]), timeout: config.toolCallTimeoutMs }
             const generation = record.wire.client
             // The SDK answers an unadvertised capability with the same empty page, but
-            // writes a console.debug line to stdout, which the ACP profile reserves for JSON-RPC.
+            // writes a console.debug line to stdout, which a stdio protocol profile reserves for JSON-RPC.
             const listable = generation.getServerCapabilities()?.resources !== undefined
             switch (request.method) {
               case 'resources/list':

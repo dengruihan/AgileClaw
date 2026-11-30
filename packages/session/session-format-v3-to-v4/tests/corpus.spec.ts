@@ -49,7 +49,7 @@ it('refuses recorded parent/child clock conflicts and migrates consistent copies
   const conflicts: string[] = []
   let pairs = 0
   let withoutDescriptor = 0
-  for (const profile of ['sdk', 'session']) {
+  for (const profile of ['session']) {
     const base = `snapshots/${profile}`
     for (const dir of readdirSync(join(root, base), { withFileTypes: true })) {
       if (!dir.isDirectory()) continue
@@ -85,20 +85,12 @@ it('refuses recorded parent/child clock conflicts and migrates consistent copies
       }
     }
   }
-  expect(pairs).toBe(25)
+  expect(pairs).toBe(16)
   expect(withoutDescriptor).toBe(1)
   expect(conflicts.sort()).toEqual(EXPECTED_CONFLICTS)
 })
 
 const EXPECTED_CONFLICTS = [
-  'snapshots/sdk/subagent-continuable-inheritance/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-continuable/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-fork-in-process/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-list-agents/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-mixed/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-mixed/session.2.v3.jsonl',
-  'snapshots/sdk/subagent-send-message/session.1.v3.jsonl',
-  'snapshots/sdk/subagent-spawn-in-process/session.1.v3.jsonl',
   'snapshots/session/advanced-toolchain-runtime/session.1.v3.jsonl',
   'snapshots/session/advanced-toolchain-runtime/session.2.v3.jsonl',
   'snapshots/session/advanced-toolchain/session.1.v3.jsonl',

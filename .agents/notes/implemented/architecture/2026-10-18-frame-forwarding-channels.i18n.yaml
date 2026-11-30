@@ -21,11 +21,11 @@
   en: 1c00e9088f93e12f
   zh: 060e06ef9ebc164b
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/compatibility:
-  en: 0f0266faf90bd2b2
-  zh: 565841a9155bbfed
+  en: b2ccc055f7709c38
+  zh: d6110393dfefb986
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/host-and-renderer:
-  en: 135ab5329118eadb
-  zh: dd5f84ac1358764b
+  en: b60dcc65325907ee
+  zh: d28e83e448e56761
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/hidden-and-covered-views-return-their-surfaces:
   en: 216abcac1e6cd25d
   zh: d19600a531086ccb
@@ -33,14 +33,14 @@
   en: 070fdad928fd862d
   zh: 85f39b3adccc19c5
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/decision/fullscreen-belongs-to-frame-forwarding:
-  en: 01ca9d01aacc84d6
-  zh: 82b7c5cdeedb33e1
+  en: 643b70789f7ed82a
+  zh: a4cac96ea8b623bc
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/alternatives-considered:
   en: 43089e5b5935fe17
   zh: 9534aa449fbdd343
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/verification:
-  en: f9130f0bda61a5d7
-  zh: c1bf0f49f6c51908
+  en: 3a5866de28fa429e
+  zh: 3ded83ca22fd200f
 /agent-note-frame-forwarding-channels-with-transferable-credentials-producer-local-handles-covered-views-and-a-memory-sized-budget/consequences:
   en: d73bd477975a1249
   zh: db4e9d5732c05513

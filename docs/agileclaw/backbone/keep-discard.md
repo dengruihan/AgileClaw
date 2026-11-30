@@ -2,7 +2,7 @@
 
 English | [中文](keep-discard.zh.md)
 
-Status: draft v0.1 (2026-11-30), awaiting the product owner's decision. This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Deleting anything is out of scope here; section 5 fixes the order and each step is executed as its own piece of work.
+Status: v0.2 (2026-11-30). This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Section 5 fixes the deletion order and each step is executed as its own piece of work; steps ①②③ ran in M14, and their execution status is at the end of this document.
 
 Basis: [the product requirements document](../prd/PRD.md) (the PRD below) section 4 tiers, section 7 MVP roadmap, 8.1 decisions D1 to D7, and appendices A and B; the four reports under `docs/agileclaw/survey/`, of which section 5 of `community-plugin-scan-2026-11-30.txt` names the services and packages the compatibility layer must keep. The reference version is tag `dsh-v0.2.3-alpha.3`.
 
@@ -641,3 +641,87 @@ The five groups below are Later in the PRD, but they are mounted in the default 
 - Importers: the units, other than the package itself, whose `.ts/.tsx/.js/.json/.yml` files contain the package name.
 - Bundle membership: package names registered in `packages/bundle/*/cordis.patch.yml`, `web-app/presets/*.patch.yml`, and `official-bundles/src/bundles.ts`.
 - Read-only round: nothing was deleted, and `git status --porcelain` was empty.
+## Execution status (M14)
+
+Steps ①②③ of Deletion order and closure ran on 2026-11-30 on branch `feat/trim-a-remove-desktop-shell-automation-i`, one commit per step. Every step ended with `pnpm install`, `build:artifacts`, `build:check`, `lint`, `hygiene`, and `doc-sync` run; the repository built at every commit.
+
+| Step | Commit | Units | Production lines | Gates |
+|---|---|---|---|---|
+| ① Desktop shell | `chore(trim): remove desktop shell` | 8 | 32,050 | all passed except the pre-existing vendor-rescope residue below |
+| ② Automation interfaces | `chore(trim): remove automation interfaces` | 9 package/app units, plus `python/` and `website/` | 7,403 package lines; both trees deleted whole | all passed; `test:snapshot` passed except the sandboxed PTC replays below |
+| ③ Connectors and IM | `chore(trim): remove connectors and IM stack` | 19 | 40,550 | all passed except the same pre-existing vendor-rescope residue |
+
+### Step ①: desktop shell (`chore(trim): remove desktop shell`)
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-desktop` | `apps/desktop` | 24,475 |
+| `dsh-desktop-host` | `apps/desktop-host` | 959 |
+| `dsh-desktop-publisher` | `apps/desktop-publisher` | 2,278 |
+| `dsh-host-authentication-desktop` | `packages/host/authentication-desktop` | 42 |
+| `dsh-host-directory-picker-native` | `packages/host/directory-picker-native` | 812 |
+| `dsh-host-open-in-app` | `packages/host/open-in-app` | 1,682 |
+| `dsh-client-ui-directory-picker-native` | `packages/client/ui-directory-picker-native` | 124 |
+| `dsh-client-ui-open-in-app` | `packages/client/ui-open-in-app` | 1,678 |
+
+### Step ②: automation interfaces (`chore(trim): remove automation interfaces`)
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-acp` | `packages/acp/acp` | 1,786 |
+| `dsh-acp-app` | `packages/bundle/acp-app` | 48 |
+| `dsh-subagent-acp` | `packages/subagent/subagent-acp` | 747 |
+| `dsh-subagent-dsh-sdk` | `packages/subagent/subagent-dsh-sdk` | 561 |
+| `dsh-sdk-client` | `packages/sdk/client` | 1,438 |
+| `dsh-sdk-jsonrpc-server` | `packages/sdk/server` | 1,299 |
+| `dsh-sdk-app` | `packages/bundle/sdk-app` | 62 |
+| `dsh-sdk-minimal` | `packages/bundle/sdk-minimal` | 9 |
+| `dsh-plugin-market-generator` | `apps/plugin-market-generator` | 1,453 |
+| Python SDK | `python/` | deleted whole (70 files) |
+| Documentation website | `website/` | deleted whole (37 files) |
+
+### Step ③: connectors and IM (`chore(trim): remove connectors and IM stack`)
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-cli-account` | `packages/connector/cli-account` | 886 |
+| `dsh-dingtalk` | `packages/connector/dingtalk` | 1,006 |
+| `dsh-feishu` | `packages/connector/feishu` | 981 |
+| `dsh-linear` | `packages/connector/linear` | 234 |
+| `dsh-notion` | `packages/connector/notion` | 232 |
+| `dsh-tencent-docs` | `packages/connector/tencent-docs` | 235 |
+| `dsh-tencent-meeting` | `packages/connector/tencent-meeting` | 663 |
+| `dsh-upstream-skills` | `packages/connector/upstream-skills` | 514 |
+| `dsh-wecom` | `packages/connector/wecom` | 609 |
+| `dsh-im` | `packages/experimental/im` | 6,876 |
+| `dsh-im-bundle` | `packages/experimental/im-bundle` | 2 |
+| `dsh-im-session-commands` | `packages/experimental/im-session-commands` | 600 |
+| `dsh-client-ui-connectors` | `packages/experimental/client-ui-connectors` | 3,045 |
+| `cordis-plugin-im-core` | `vendor/im/core` | 6,774 |
+| `cordis-plugin-im-adapter-lark` | `vendor/im/adapter-lark` | 11,149 |
+| `cordis-plugin-im-adapter-qq` | `vendor/im/adapter-qq` | 4,531 |
+| `satori-element` | `vendor/im/element` | 1,279 |
+| `cordis-plugin-im-markdown` | `vendor/im/markdown` | 500 |
+| `cordis-element` | `vendor/element` | 434 |
+
+### Deviations from the plan
+
+- **`sdk/protocol` stays.** `packages/subagent/subagent-codex` (a discard unit this mission does not remove) imports its line transport, so deleting the protocol package would break a package that still ships. The package remains a workspace member and is no longer published as part of any SDK application.
+- **`scripts/build-exe-for-python-sdk-staging.ts` and `scripts/verify-runtime-closure.ts` stay.** Step ② lists `scripts/build-exe-for-python-sdk*` for deletion, but `build-exe-for-ssh-helper.ts` imports the staging helpers from the first (`materializeStagedLinks`, `deduplicateStagedWorkspacePackages`) and the closure checker from the second, so both go with the step-⑤ SSH-helper build instead.
+- **The review-ownership Python tests moved to their own pull-request workflow.** `ci-python.yml` was the only job that ran `.github/review-ownership`'s `unittest` suite on every pull request, so step ② left the kept approval and blame-scoring tests unrun. `.github/workflows/review-ownership.yml` restores that step on `pull_request`; `weighted-approval.yml` cannot host it because it runs on `pull_request_target` and checks out the default branch by design.
+- **`host/directory-picker-auto` mounts only the browse pair.** Its native backend is gone, so the chooser's resolution, probe, and their tests were removed with it.
+- **`scripts/cua-helper` and its two workflows are gone.** They imported the deleted desktop packaging toolkit. Their removal leaves `packages/experimental/cua-macos` without its packaged helper until step ④ removes that package: the staging script no longer copies the signed helper into the package, `release:publish` no longer verifies the helper inside the `dsh-cua-macos` tarball, and the still-shipped package's `src/native-build.ts` throws when no helper is present.
+- **Tests and fixtures of deleted behavior went with their subjects:** the desktop bridge e2e files of `frame-forwarding`, the desktop and connector web e2e tests, the ACP and SDK snapshot adapters, the seven connector session scenarios, and the SDK/ACP/Python specs that asserted the deleted workflows and packages.
+- **Two persistence-change records were added:** `2026-11-30-sdk-source-removal` and `2026-11-30-im-source-removal`, both `same-version`, because the deleted packages contributed message-source variants to `MessageSourceMap`.
+- **Twenty-six Agent Notes were archived, not deleted.** Seven in this rework — the electron desktop packaging decision that step ① had deleted outright, plus the SDK runtime distribution, ACP automation-only protocol, installed-wheel CI, Windows Python runtime CI, locked Python runtime deploy, and SDK native user-questions notes, which still described deleted surfaces as current — join the nine desktop-shell and ten IM/connector notes archived by the three steps. Inbound links were retargeted to the archived paths.
+- **`packages/extensions/plugin-recommendations` still names deleted connector bundles.** A step-⑥ discard unit, it is compile-clean but its connector catalog is now empty; its connector-specific tests were removed and its remaining catalog snapshots updated in this rework.
+- **The vendor-rescope gate is red on master as well.** `rescope-vendor:check` reports five residue files (`keep-discard.md`, its Chinese pair, one upgrade guide and an apps/web test); the same check fails with the M14 working tree stashed, so this mission neither caused nor fixed it.
+- **Fifteen `test:snapshot` replays cannot run in this container.** They request `workspace-write`, and bubblewrap cannot create a user namespace here; every other replay passes.
+
+### New totals
+
+| Count | Before | After |
+|---|---|---|
+| `packages/*/*` packages | 419 | 393 |
+| `vendor/*` packages | 17 | 11 |
+| `apps/*` applications | 6 | 2 |

@@ -13,10 +13,7 @@
 
 - [`dsh`](#dsh)
 - [`dsh plugin`](#dsh-plugin)
-- [`dsh acp`](#dsh-acp)
 - [`dsh headless`](#dsh-headless)
-- [`dsh sdk`](#dsh-sdk)
-- [`dsh sdk-minimal`](#dsh-sdk-minimal)
 - [`dsh web`](#dsh-web)
 
 <a id="dsh"></a>
@@ -81,24 +78,6 @@ Options:
   -h, --help        show this help
 ```
 
-<a id="dsh-acp"></a>
-## `dsh acp`
-
-调用方式: `dsh acp --help`, `dsh --profile acp --help`
-
-```text
-Usage: dsh --profile acp [options]
-
-Serve automation clients over Agent Client Protocol stdio.
-
-Options:
-  -h, --help  show this help
-
-Example:
-  dsh --profile acp     serve ACP until the client disconnects
-
-```
-
 <a id="dsh-headless"></a>
 ## `dsh headless`
 
@@ -133,42 +112,6 @@ Examples:
   dsh --profile headless --session-id session-… "continue"   resume an existing Session
   dsh --profile headless --permission-mode workspace-write --add-dir /repo/.git "commit the fix"
                                                         grant shared Git metadata for this task
-
-```
-
-<a id="dsh-sdk"></a>
-## `dsh sdk`
-
-调用方式: `dsh sdk --help`, `dsh --profile sdk --help`
-
-```text
-Usage: dsh --profile sdk [options]
-
-Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
-
-Options:
-  -h, --help  show this help
-
-Example:
-  dsh --profile sdk     serve one SDK runtime until its client disconnects
-
-```
-
-<a id="dsh-sdk-minimal"></a>
-## `dsh sdk-minimal`
-
-调用方式: `dsh sdk-minimal --help`, `dsh --profile sdk-minimal --help`
-
-```text
-Usage: dsh --profile sdk-minimal [options]
-
-Serve DeepSeek Harness SDK clients over stdio JSON-RPC.
-
-Options:
-  -h, --help  show this help
-
-Example:
-  dsh --profile sdk-minimal     serve one SDK runtime until its client disconnects
 
 ```
 

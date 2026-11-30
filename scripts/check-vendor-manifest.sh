@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Vendoring discipline, mechanized: any staged change under a vendored package's
-# src/ or bin.js must come with a change to the README that logs that package's
-# local modifications, in the same commit. vendor/im/* packages are logged in
-# vendor/im/README.md; every other vendor/* package in vendor/README.md.
+# src/ or bin.js must come with a change to vendor/README.md, which logs that
+# package's local modifications, in the same commit.
 set -euo pipefail
 
 staged=$(git diff --cached --name-only)
@@ -21,6 +20,5 @@ guard() {
 }
 
 status=0
-guard '^vendor/im/[^/]+/(src/|bin\.js)' 'vendor/im/README.md' || status=1
 guard '^vendor/[^/]+/(src/|bin\.js)' 'vendor/README.md' || status=1
 exit "$status"

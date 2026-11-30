@@ -20,7 +20,7 @@ The change stays inside the two recommendation packages and `dsh-official-bundle
 
 **Opening the Plugins page install dialog from the card.** The dialog already shows progress, handles blocked install scripts, and offers Enable now. Reaching it needs a new cross-plugin entry into the Plugins page, because `pluginNavigation` opens only a bundle's page or the list, and it moves the user away from the conversation that needed the app before anything is installed.
 
-**Registering the connectors in the on-demand official catalog.** The plugin manager already lists, installs, and enables the entries of `ON_DEMAND_BUNDLES`. Uninstalled connectors would then appear in the Plugins page's own lists, which the [Connectors tab note](2026-11-01-connectors-tab.md) avoids by keeping them out of `ON_DEMAND_BUNDLES`; the separate `CONNECTOR_BUNDLES` gets the same generated metadata without entering those lists.
+**Registering the connectors in the on-demand official catalog.** The plugin manager already lists, installs, and enables the entries of `ON_DEMAND_BUNDLES`. Uninstalled connectors would then appear in the Plugins page's own lists, which the Connectors tab note avoids by keeping them out of `ON_DEMAND_BUNDLES`; the separate `CONNECTOR_BUNDLES` gets the same generated metadata without entering those lists.
 
 **Recommending only the Connectors tab bundle.** The bundle is already a shipped optional plugin in the catalog, but its description names no app, so the model cannot match a task to a connector, and the user still installs the connector by hand from the tab.
 

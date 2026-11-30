@@ -52,7 +52,7 @@ The kind stays 'user' and the field is optional, so every existing Session log i
 <a id="verification"></a>
 ## Verification
 
-pnpm exec vitest run packages/sdk/server/tests/time-zone.spec.ts packages/context/time-context/tests: SDK prompts persist the canonical explicit or sampled zone, omit it when the sampled zone is unusable, native commands record none, and an rpcId-free user source contributes its zone to the time context; all tests passed.
+pnpm exec vitest run sdk/server/tests/time-zone.spec.ts packages/context/time-context/tests: SDK prompts persist the canonical explicit or sampled zone, omit it when the sampled zone is unusable, native commands record none, and an rpcId-free user source contributes its zone to the time context; all tests passed.
 
 <a id="dev-note"></a>
 ## Dev Note

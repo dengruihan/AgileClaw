@@ -102,7 +102,7 @@ describe('modern MCP connections', () => {
       })
       expect(result).toMatchObject({ isError: false, value: expected })
     }
-    // console.debug writes stdout, which the ACP profile reserves for JSON-RPC.
+    // console.debug writes stdout, which a stdio protocol profile reserves for JSON-RPC.
     expect(debug).not.toHaveBeenCalled()
     const read = await executeToolFixture(ctx, {
       name: 'read_mcp_resource', arguments: { server: 'fixture', uri: 'memo://readme' },

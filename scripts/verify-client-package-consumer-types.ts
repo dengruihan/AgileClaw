@@ -68,7 +68,7 @@ interface WorkspacePackage {
 }
 
 function workspacePackages(): WorkspacePackage[] {
-  return ['vendor/*/package.json', 'vendor/im/*/package.json', 'packages/*/*/package.json']
+  return ['vendor/*/package.json', 'packages/*/*/package.json']
     .flatMap(pattern => globSync(pattern, { cwd: root }))
     .flatMap((path) => {
       const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as { name?: unknown }

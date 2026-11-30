@@ -3,7 +3,7 @@
  * application tile.
  *
  * This script rasterizes the official application tile
- * (`apps/desktop/resources/icon.svg`) into the committed PNGs under `public/`.
+ * (`apps/web/assets/app-tile.svg`) into the committed PNGs under `public/`.
  * The bare favicon has no background, and its edge-to-edge fins can be cropped
  * by a launcher mask. The tile's drop shadow belongs to a desktop window, so
  * every install variant crops it. The generic 192px and 512px icons have
@@ -23,8 +23,8 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 
-/** Vector source owned by the desktop application; 1104 units square with the tile inset. */
-export const TILE_SOURCE = fileURLToPath(new URL('../../desktop/resources/icon.svg', import.meta.url))
+/** Vector source of the install icons; 1104 units square with the tile inset. */
+export const TILE_SOURCE = fileURLToPath(new URL('../assets/app-tile.svg', import.meta.url))
 
 /** Directory the generated PNGs are committed to. */
 export const ICON_OUTPUT_DIRECTORY = fileURLToPath(new URL('../public/', import.meta.url))
@@ -32,7 +32,7 @@ export const ICON_OUTPUT_DIRECTORY = fileURLToPath(new URL('../public/', import.
 /** Tile edge in source units; every render density is expressed against it. */
 const TILE_EDGE = 1024
 
-/** Corner radius in source units, matching `apps/desktop/resources/icon-macos.svg`. */
+/** Corner radius in source units, matching `apps/web/assets/app-tile-macos.svg`. */
 const TILE_CORNER_RADIUS = 230
 
 /** Tile inset in the source canvas: the drop shadow occupies the surrounding band. */

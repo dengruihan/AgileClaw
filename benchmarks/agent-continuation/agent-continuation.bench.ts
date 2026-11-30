@@ -1,6 +1,6 @@
 /** Baseline budgets for long-history requests, tool continuation, and fork-child discovery. */
 
-import { cp, mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { availableParallelism, cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -9,17 +9,10 @@ import { ciTimeBudget, PERFORMANCE_BUDGET_HEADROOM } from '../support/calibratio
 import { recordTimings, type BenchmarkCase } from '../support/scaling-report.ts'
 import type { ContinuationReport } from './agent-continuation.worker.ts'
 import type { CatalogReport } from './child-catalog.worker.ts'
-import type { ProfileReport } from './profile-continuation.worker.ts'
 import { WORKLOAD } from './workload.ts'
 
 const ATTEMPTS = 5
 const WORKER_TIMEOUT_MS = 60_000
-/** Checkpoint-enabled two-CPU hosted runs have an upper observed median of 5,432.567 ms. */
-const EXPECTED_PROFILE_CONTINUATION_CI_MS = 5_500
-/** Apply variance headroom and round up to a whole second; the baseline is already a CI measurement. */
-const PROFILE_CONTINUATION_BUDGET_MS = Math.ceil(
-  EXPECTED_PROFILE_CONTINUATION_CI_MS * PERFORMANCE_BUDGET_HEADROOM / 1_000,
-) * 1_000
 /** Standard two-CPU hosted CI baseline request-history median is 582.304 ms. */
 const EXPECTED_BASELINE_REQUEST_CI_MS = 600
 const BASELINE_REQUEST_BUDGET_MS = Math.ceil(EXPECTED_BASELINE_REQUEST_CI_MS * PERFORMANCE_BUDGET_HEADROOM)
@@ -33,8 +26,6 @@ const CATALOG_BUDGET_MS = Math.ceil(EXPECTED_CATALOG_CI_MS * PERFORMANCE_BUDGET_
 const REQUEST_HISTORY_BUDGET_MS = 297
 const EXPECTED_RETAINED_HEAP_MB = 23
 const WORKERS = join(import.meta.dirname, '..', '.dsh-build', 'agent-continuation')
-/** Estimated storage wait of the SDK profile case, whose worker does not report CPU time: it reads files and appends synchronized log records. */
-const PROFILE_IO_SHARE = 0.15
 const CASES: Readonly<Record<Scenario, BenchmarkCase>> = {
   'request-history': {
     id: 'agent-continuation/request-history',
@@ -51,18 +42,12 @@ const CASES: Readonly<Record<Scenario, BenchmarkCase>> = {
     measures: 'First and repeated discovery of 16 inactive fork children with 80-turn histories.',
     affects: 'Listing forks and subagents of a Session that has many children.',
   },
-  'profile-continuation': {
-    id: 'agent-continuation/profile-continuation',
-    measures: 'Boot plus 100 turns with 800 real file reads through the shipped sdk-minimal profile.',
-    affects: 'Headless SDK automation running a long agent task.',
-  },
 }
 
-type Scenario = 'request-history' | 'catalog' | 'tool-continuation' | 'profile-continuation'
-type Report = ContinuationReport | CatalogReport | ProfileReport
+type Scenario = 'request-history' | 'catalog' | 'tool-continuation'
+type Report = ContinuationReport | CatalogReport
 
 function workerName(scenario: Scenario): string {
-  if (scenario === 'profile-continuation') return 'profile-continuation.worker.js'
   return scenario === 'catalog' ? 'child-catalog.worker.js' : 'agent-continuation.worker.js'
 }
 
@@ -84,24 +69,6 @@ function median(values: readonly number[]): number {
 function expectTotalWithinBudget(value: number, budget: number): void {
   expect(value).toBeLessThanOrEqual(budget)
 }
-
-describe('checkpoint-enabled SDK-minimal hosted calibration', () => {
-  it('accepts the recorded checkpoint-enabled workload above the buffered-write budget', () => {
-    const recordedMedian = median([4_182.691, 5_946.326875, 5_581.127338, 5_432.567004, 4_362.941759])
-
-    expect(recordedMedian).toBe(5_432.567004)
-    expect(() => expectTotalWithinBudget(recordedMedian, 4_250)).toThrow()
-    expectTotalWithinBudget(recordedMedian, PROFILE_CONTINUATION_BUDGET_MS)
-    expect(PROFILE_CONTINUATION_BUDGET_MS).toBe(7_000)
-  })
-
-  it('rejects a material SDK-minimal profile slowdown', () => {
-    const regressionMedian = median([7_600, 7_900, 8_000, 7_700, 7_800])
-
-    expect(regressionMedian).toBe(7_800)
-    expect(() => expectTotalWithinBudget(regressionMedian, PROFILE_CONTINUATION_BUDGET_MS)).toThrow()
-  })
-})
 
 describe('standard hosted catalog calibration', () => {
   it('accepts the recorded two-CPU samples that exceed the historical budget', () => {
@@ -196,20 +163,19 @@ describe('continuing tool-heavy Sessions with large histories', () => {
     if (scratch !== undefined) await rm(scratch, { recursive: true, force: true })
   })
 
-  for (const scenario of ['request-history', 'tool-continuation', 'catalog', 'profile-continuation'] as const) {
+  for (const scenario of ['request-history', 'tool-continuation', 'catalog'] as const) {
     it(scenario, async () => {
       const samples: Report[] = []
       for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
         const root = join(scratch as string, scenario + '-' + String(attempt))
-        if (scenario === 'profile-continuation') await mkdir(root)
-        else await cp(sources.get(scenario) as string, root, { recursive: true })
+        await cp(sources.get(scenario) as string, root, { recursive: true })
         try { samples.push(await run<Report>(root, scenario, scenario)) }
         finally { await rm(root, { recursive: true, force: true }) }
       }
       const totalMs = samples.map(sample => sample.totalMs)
       const budgetMs = scenario === 'request-history' ? REQUEST_HISTORY_BUDGET_MS
         : scenario === 'catalog' ? CATALOG_BUDGET_MS
-          : scenario === 'tool-continuation' ? TOOL_CONTINUATION_BUDGET_MS : PROFILE_CONTINUATION_BUDGET_MS
+          : TOOL_CONTINUATION_BUDGET_MS
       const retainedHeapBudgetMb = EXPECTED_RETAINED_HEAP_MB * PERFORMANCE_BUDGET_HEADROOM
       console.log(JSON.stringify({
         benchmark: 'agent-continuation/' + scenario, workload: WORKLOAD,
@@ -223,9 +189,7 @@ describe('continuing tool-heavy Sessions with large histories', () => {
         budgetMs, ...(scenario === 'tool-continuation' ? { retainedHeapBudgetMb } : {}),
       }))
       recordTimings(CASES[scenario], {
-        totalMs: scenario === 'profile-continuation'
-          ? { ms: median(totalMs), ioShare: PROFILE_IO_SHARE }
-          : { ms: median(totalMs), cpuMs: median((samples as (ContinuationReport | CatalogReport)[]).map(sample => sample.cpuUserMs + sample.cpuSystemMs)) },
+        totalMs: { ms: median(totalMs), cpuMs: median((samples as (ContinuationReport | CatalogReport)[]).map(sample => sample.cpuUserMs + sample.cpuSystemMs)) },
       }, { totalMs: budgetMs })
       if (scenario === 'request-history') assertRequestHistoryBudget(median(totalMs))
       else expectTotalWithinBudget(median(totalMs), budgetMs)

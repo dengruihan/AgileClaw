@@ -35,7 +35,7 @@ pnpm run build
 pnpm dsh web
 ```
 
-源码 Desktop 的启动方式和独立开发配置档见[桌面开发说明](../../../apps/desktop/README.zh.md)。需要使用 Computer Use 的配置档分别开启该功能。
+需要使用 Computer Use 的配置档分别开启该功能。
 
 开关将组合包选择保存到 profile 的 `package.json`。PTC 会话获得原始 `cua` 绑定；其他 Agent 无论是否组合 preset 都获得 `cua_run_code`，其中自动初始化 `cua` 对象，并保留独立的持久状态。通过卡片或详情页启用时，系统权限未就绪会显示设置引导。提供方加载时准备本机组件，已有与源码摘要匹配的可执行文件时直接复用。
 

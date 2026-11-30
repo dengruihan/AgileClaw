@@ -114,7 +114,6 @@ None; the model-visible request prefix remains unchanged.
 - **No live Session means no field** — direct or stale-session calls have no canonical log to snapshot; explicit absence semantics remain deferred.
 - **An oversized event stalls upload** — an event whose field alone exceeds `maxBytes` is not sent, and later events wait behind it until the limit increases; an event too large to serialize at all stays blocked.
 - **Provider rejection fails the request** — a provider that rejects the request because of this field fails the model request and leaves the cursor unchanged instead of truncating the log.
-- **Out-of-process subagents carry no subagent headers** — a `dsh-subagent-dsh-sdk` child runs a fresh Session in its own process without `origin: subagent`, so its requests omit both headers.
 
 <a id="dev-note"></a>
 ### Dev Note

@@ -4,8 +4,7 @@ name: CI Windows
 # job does not keep the CI run in progress: GitHub re-runs failed jobs only
 # after every job of a run finishes, so each workflow can be re-run without
 # waiting for the others. Branch protection requires this workflow's
-# "windows checks passed" verdict beside CI's "all checks passed" and CI
-# Python's "python checks passed".
+# "windows checks passed" verdict beside CI's "all checks passed".
 on:
   pull_request:
 permissions:
@@ -23,39 +22,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  windows-publisher:
-    runs-on: >-
-      ${{ vars.DSH_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-2vcpu-windows-2025'
-          || vars.DSH_CI_FAILOVER_WINDOWS == 'selfhosted'
-          && github.event.pull_request.user.login != 'dependabot[bot]'
-          && fromJSON('["self-hosted", "dsh-win-ci", "windows"]')
-          || 'dsh-windows-2025-16core' }}
-    defaults:
-      run:
-        shell: pwsh
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-          path: publisher-isolated
-      - uses: actions/setup-node@v7.0.0
-        with:
-          node-version: '^24.22.3'
-      - name: Check preflights before dependency installation
-        working-directory: publisher-isolated
-        run: node apps/desktop-publisher/tests/preinstall.mjs
-      - uses: pnpm/action-setup@v5.0.0
-        with:
-          package_json_file: publisher-isolated/package.json
-          dest: ${{ runner.temp }}/setup-pnpm-js-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-      - name: Install only publisher production dependencies
-        working-directory: publisher-isolated
-        run: pnpm --filter @deepseek-ai/dsh-desktop-publisher --fail-if-no-match install --prod --frozen-lockfile --ignore-scripts
-      - name: Load publisher without Desktop or root development dependencies
-        working-directory: publisher-isolated/apps/desktop-publisher
-        run: node --import tsx tests/isolated-install.mjs
-
   # Native builds and process tests block pull requests independently of coverage.
   # Observational checks reuse the successful build and remain non-blocking.
   # Dependabot PRs are excluded from the self-hosted pool and stay queued for
@@ -63,7 +29,6 @@ jobs:
   # Blacksmith uses 2 vCPU for file-serial native tests and 16 for coverage
   # and the shared build/observational workspace.
   windows-build:
-    needs: windows-publisher
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_WINDOWS == 'blacksmith' && 'blacksmith-16vcpu-windows-2025'
@@ -74,7 +39,7 @@ jobs:
     name: windows node 24 / build & observational
     timeout-minutes: 60
     env:
-      # A failing build or site aborts the sibling gate on the same runner.
+      # A failing build aborts the remaining gates on the same runner.
       DSH_GATE_FAIL_FAST: '1'
     steps:
       - uses: actions/checkout@v7.0.1
@@ -107,42 +72,6 @@ jobs:
       - name: Run blocking Windows builds
         shell: pwsh
         run: pnpm run check:ci:windows-blocking
-      - name: Verify Desktop updater dependency versions
-        shell: pwsh
-        run: |
-          node --test apps/desktop/tests/updates/electron-updater/versions.test.mjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node apps/desktop/tests/updates/electron-updater/check-versions.mjs
-      - name: Parse Windows runner supervision scripts
-        shell: pwsh
-        run: |
-          foreach ($path in @('apps/desktop/scripts/windows-runner-task.ps1', 'apps/desktop/scripts/windows-runner-scheduler.ps1', 'apps/desktop/tests/windows-runner-boot.ps1', 'apps/desktop/tests/windows-runner-processes.ps1', 'apps/desktop/tests/windows-runner-recovery.ps1', 'apps/desktop/scripts/run-windows-runner-task.ps1', 'apps/desktop/scripts/start-windows-packaging-runner.ps1', 'apps/desktop/scripts/windows-runner-network.ps1', 'apps/desktop/scripts/run-windows-runner-network-process.ps1', 'apps/desktop/tests/windows-runner-task.ps1', 'apps/desktop/tests/windows-runner-launcher.ps1', 'apps/desktop/tests/windows-runner-network.ps1', 'apps/desktop/tests/windows-runner-network-process.ps1')) {
-            $tokens = $null
-            $parseErrors = $null
-            $null = [Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE $path), [ref]$tokens, [ref]$parseErrors)
-            if ($parseErrors.Count) { throw ($parseErrors -join "`n") }
-          }
-      - name: Verify Windows unattended runner definitions and recovery
-        shell: pwsh
-        run: |
-          ./apps/desktop/tests/windows-runner-boot.ps1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./apps/desktop/tests/windows-runner-recovery.ps1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./apps/desktop/tests/windows-runner-processes.ps1
-          exit $LASTEXITCODE
-      - name: Verify windowless Windows runner launcher
-        shell: pwsh
-        run: ./apps/desktop/tests/windows-runner-launcher.ps1
-      - name: Verify Windows packaging priority inheritance
-        shell: pwsh
-        run: ./apps/desktop/tests/windows-packaging-priority.ps1
-      - name: Verify Windows runner network supervision
-        shell: pwsh
-        run: |
-          ./apps/desktop/tests/windows-runner-network.ps1
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./apps/desktop/tests/windows-runner-network-process.ps1
       - name: Run Windows observational gates on built artifacts
         id: observational
         continue-on-error: true
@@ -310,7 +239,7 @@ jobs:
           && github.event.pull_request.user.login != 'dependabot[bot]'
           && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
           || 'ubuntu-latest' }}
-    needs: [windows-publisher, windows-build, windows-native-tests]
+    needs: [windows-build, windows-native-tests]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     steps:
       - name: Fail if any needed job did not succeed

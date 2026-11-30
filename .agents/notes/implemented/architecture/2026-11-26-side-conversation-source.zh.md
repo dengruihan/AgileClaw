@@ -12,7 +12,7 @@ Status: implemented
 
 `origin: 'side'` 的 fork 在 Host header 上把来源记录为 `parentSession`，在 Client 占位行上记录为 `parentSessionId`；普通 fork 仍然不记录。`parentSession` 表示创建本会话的那个 Session；它是哪一种子会话只由 `origin` 决定。
 
-- `origin: 'subagent'` 是委派的唯一分类依据。[auto-review](../../../../packages/experimental/auto-review/src/index.ts) 只对 subagent 的委派父级授予直接父级指令权威，[IM](../../../../packages/experimental/im/src/sessions.ts) 解析宿主 chat 时只经过 subagent 的创建者，[会话日志导出](../../../../packages/session-query/session-log-export/src/archive.ts)只把 subagent 打包为后代日志；侧栏对话以及在独立 fork 决策之前保留了来源 id 的普通 fork 都不享有这两者。其余读取 `parentSession` 的地方要么本来就按 `origin` 分类，要么只把它当关系使用：lineage 追溯、session query 工具的 parent 列和 telemetry 的 `session.parent_id` 都包含侧栏对话。
+- `origin: 'subagent'` 是委派的唯一分类依据。[auto-review](../../../../packages/experimental/auto-review/src/index.ts) 只对 subagent 的委派父级授予直接父级指令权威，IM 解析宿主 chat 时只经过 subagent 的创建者，[会话日志导出](../../../../packages/session-query/session-log-export/src/archive.ts)只把 subagent 打包为后代日志；侧栏对话以及在独立 fork 决策之前保留了来源 id 的普通 fork 都不享有这两者。其余读取 `parentSession` 的地方要么本来就按 `origin` 分类，要么只把它当关系使用：lineage 追溯、session query 工具的 parent 列和 telemetry 的 `session.parent_id` 都包含侧栏对话。
 - 左侧栏像沿 subagent 创建者那样沿侧栏来源解析当前查看会话所在的行，因此在主视图打开的侧栏对话会高亮其来源；侧栏对话本身的行保持平铺且不列出。
 
 ## 曾考虑的替代方案

@@ -68,4 +68,4 @@ Provider tests exercise real loopback callbacks, invalid state, delayed exchange
 
 ## Related
 
-[Credential records and flows](2026-08-13-credential-records-and-authorization-flows.md) remains the generic credential authority. [Desktop wrapper](2026-09-10-desktop-web-wrapper.md) owns the transport composition.
+[Credential records and flows](2026-08-13-credential-records-and-authorization-flows.md) remains the generic credential authority. Desktop wrapper owns the transport composition.

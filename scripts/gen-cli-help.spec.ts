@@ -98,9 +98,9 @@ describe('CLI help discovery', () => {
     await collectCliHelp(async (args) => {
       visited.push(args.join(' '))
       return `Usage: ${args.join(' ')}\n`
-    }, ['web', 'acp'])
-    expect(topLevelHelpArgs(['web', 'acp']).map(args => args.join(' '))).toEqual(visited)
-    expect(visited).toEqual(['', 'plugin', 'acp', '--profile acp', 'web', '--profile web'])
+    }, ['web'])
+    expect(topLevelHelpArgs(['web']).map(args => args.join(' '))).toEqual(visited)
+    expect(visited).toEqual(['', 'plugin', 'web', '--profile web'])
   })
 })
 

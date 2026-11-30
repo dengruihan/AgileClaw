@@ -34,7 +34,7 @@ const MODE = webSnapshotMode()
 
 // The overlay swaps the shipped bash executor for @deepseek-ai/dsh-pwsh-local;
 // a host without a usable `pwsh` cannot boot it, so the lane self-skips,
-// mirroring the pwshOnly ACP scenarios. The probe follows the executor's own
+// mirroring the pwshOnly stdio scenarios. The probe follows the executor's own
 // resolution (Program Files installs on Windows are found even when bare
 // `pwsh` is not on PATH), the same judgment the tool-pwsh tests reuse; record
 // mode skips the lane anyway, so the probe stays inert there.

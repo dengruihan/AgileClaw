@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-11-04-connectors-custom-mcp-servers.md
+2026-11-04-connectors-custom-mcp-servers.md: 6b1bdef467c76ea09fd49c33ef9643987742845b
+2026-11-04-connectors-custom-mcp-servers.zh.md: b4993c26349d41f4505846e837d1504901682d94

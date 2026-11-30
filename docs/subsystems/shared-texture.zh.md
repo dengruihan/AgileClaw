@@ -12,7 +12,7 @@
 | `@deepseek-ai/dsh-shared-texture/types` | `SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 无 Cordis 依赖的渲染端类型，供在看不到 Host 服务声明的程序中编译的 preload 与 IPC 模块使用。 |
 | `@deepseek-ai/dsh-shared-texture/client` | `apply`、`SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 由 web-app 挂载的 Client 插件；它把 Desktop 的 `dshDesktop.textures` 提供为 `ctx.sharedTexture`，在其他文档中不提供任何服务。 |
 
-[Desktop 应用](../../apps/desktop/README.zh.md)拥有 Electron 传输、原生 addon 及 preload 桥接。Desktop Main 编译时使用 Desktop Host 导出的控制消息类型（[`apps/desktop-host/src/types.ts`](../../apps/desktop-host/src/types.ts)），因此公开发布的包只承载 seam；两侧各自在运行时校验收到的每条消息。在未提供共享纹理的宿主中，Host 与 Client 两侧的 `ctx.get('sharedTexture')` 均返回 `undefined`。
+展示宿主各自拥有其一侧的传输、原生 addon 与 preload 桥接。公开发布的包只承载 seam，两侧各自在运行时校验收到的每条消息。在未提供共享纹理的宿主中，Host 与 Client 两侧的 `ctx.get('sharedTexture')` 均返回 `undefined`。
 
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 

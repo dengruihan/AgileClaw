@@ -30,13 +30,13 @@ Status: implemented
 
 ### 兼容性
 
-通道不改变通信协议的版本、常量、数据包布局或端点前缀，只增加双方都检查的 hello 能力位。当前的通信协议为版本 2，每个数据包由固定的包头加上仅含其文本字节的部分组成，并要求同样的能力。hello 声明 `transferable-tx` 和 `producer-local-handles`。ready 在 token 字段中携带连接 ID，并在此前未使用的 `ready.stride` 中回显接收端接受的能力。接收端以 `transferable-tx-required` 拒绝不带 `transferable-tx` 的生产者，以 `producer-local-handles-required` 拒绝不带 `producer-local-handles` 的生产者，并以写明双方版本的 `protocol-mismatch` 拒绝其他版本的生产者。生产者拒绝不含连接 ID 或未回显 `producer-local-handles` 的 ready，因此混合构建的任一方都不会按另一套规则发送或读取句柄值。构建记录（Kit 的 `sdk.json`、`receipt.json` 和预构建清单，以及 DSH 的 `frame-forwarding.json`）列出 `capabilities: ["transferable-tx", "producer-local-handles"]`，其加载器和校验器拒绝缺少其中任一能力的产物，因此仅版本号相同永远无法通过兼容性检查。Desktop [预装接收器](2026-10-15-desktop-shared-texture-api.zh.md)。Kit 0.2.3 引擎是协议 1 的生产者，协议 2 的接收器以 `protocol-mismatch` 拒绝它。
+通道不改变通信协议的版本、常量、数据包布局或端点前缀，只增加双方都检查的 hello 能力位。当前的通信协议为版本 2，每个数据包由固定的包头加上仅含其文本字节的部分组成，并要求同样的能力。hello 声明 `transferable-tx` 和 `producer-local-handles`。ready 在 token 字段中携带连接 ID，并在此前未使用的 `ready.stride` 中回显接收端接受的能力。接收端以 `transferable-tx-required` 拒绝不带 `transferable-tx` 的生产者，以 `producer-local-handles-required` 拒绝不带 `producer-local-handles` 的生产者，并以写明双方版本的 `protocol-mismatch` 拒绝其他版本的生产者。生产者拒绝不含连接 ID 或未回显 `producer-local-handles` 的 ready，因此混合构建的任一方都不会按另一套规则发送或读取句柄值。构建记录（Kit 的 `sdk.json`、`receipt.json` 和预构建清单，以及 DSH 的 `frame-forwarding.json`）列出 `capabilities: ["transferable-tx", "producer-local-handles"]`，其加载器和校验器拒绝缺少其中任一能力的产物，因此仅版本号相同永远无法通过兼容性检查。Desktop 预装接收器。Kit 0.2.3 引擎是协议 1 的生产者，协议 2 的接收器以 `protocol-mismatch` 拒绝它。
 
 ### Host 与渲染端
 
 Host 按通道保存渲染端最新的视口，发送给每个新连接，并且只呈现当前连接 generation 不超过最新视口版本的帧。门控在视口发出之前就已打开，因为接收器在原生代码里判定帧，可能早于 Host 的 JavaScript 处理排在该帧之前的确认。视口请求属于接收它的连接，该连接结束时报告 `producer-changed`；超时只让该请求失败，通道保留。每个事件流订阅先收到所有通道状态的快照，随后收到带递增序号的状态和生产者错误。帧元数据在 `generation`（仍为视口版本）旁携带 `connectionId`。`FrameRx` 在生产者切换后继续交付最新帧。连接状态尚未到达的帧在通道帧上限内等待，渲染端释放更早连接的帧。原生生产者仍可通过 `dsh_frame_forwarding_submit` 按序提交帧，或通过 `dsh_frame_forwarding_submit_latest` 提交可替换的帧。`ready()` 在生产者确认最新视口后完成。
 
-[Desktop 的结算](2026-10-15-desktop-shared-texture-api.zh.md)在文档、渲染进程或 GPU 进程先行消失时报告 `invalidated`；收到它时，桥先把通知排入队列，再停止接收器和该帧所属的连接，然后释放交付，因此其生产者不会再写入该纹理；forwarder 处理该通知后以 `lost` 关闭通道。相比之下，生产者断开则排空后交接。
+Desktop 的结算在文档、渲染进程或 GPU 进程先行消失时报告 `invalidated`；收到它时，桥先把通知排入队列，再停止接收器和该帧所属的连接，然后释放交付，因此其生产者不会再写入该纹理；forwarder 处理该通知后以 `lost` 关闭通道。相比之下，生产者断开则排空后交接。
 
 ### 隐藏和被遮挡的视图归还 surface
 
@@ -48,7 +48,7 @@ Host 按通道保存渲染端最新的视口，发送给每个新连接，并且
 
 ### 全屏归帧转发所有
 
-接收通道通过文档的 Fullscreen API，以 `FrameRx.requestFullscreen(element)` 全屏显示其消费者的元素；消费者须在点击处理函数 await 任何东西之前调用它。同一时间只有一个通道持有全屏。其他每个通道收到 `{ active: true, holder: false }`，并将其视图视为被遮挡；全屏结束时（包括按 Escape），持有者收到 `active: false`；关闭持有全屏的通道或销毁 Client 都会退出其全屏。Desktop 自身不暴露任何窗口控制（[共享纹理 API](2026-10-15-desktop-shared-texture-api.zh.md)）。
+接收通道通过文档的 Fullscreen API，以 `FrameRx.requestFullscreen(element)` 全屏显示其消费者的元素；消费者须在点击处理函数 await 任何东西之前调用它。同一时间只有一个通道持有全屏。其他每个通道收到 `{ active: true, holder: false }`，并将其视图视为被遮挡；全屏结束时（包括按 Escape），持有者收到 `active: false`；关闭持有全屏的通道或销毁 Client 都会退出其全屏。Desktop 自身不暴露任何窗口控制（共享纹理 API）。
 
 每个文档视图的 Host 操作按到达顺序执行，不同视图并发执行，因此等待帧 surface 的视图只会推迟它自己后续的操作。错过 `frameTimeoutMs` 的帧，或 Kit 引擎自身报告没有空闲的帧 surface，都不会让视图失败：图块和分页预览在迟到的请求结束后重新请求其帧，放映保留其流；视图保留已保存的图块、分页预览或放映的最后一帧，在尚无内容处绘制棋盘格，并提示正在等待图形内存，直到有帧绘制出来。
 
@@ -94,7 +94,7 @@ Host 按通道保存渲染端最新的视口，发送给每个新连接，并且
 
 ## Verification
 
-Kit 的传输测试和 DSH 的[接收器原生 e2e](../../../../packages/experimental/frame-forwarding/tests/receiver-native.e2e.ts) 用复制的凭据连接独立的生产者进程，覆盖忙碌拒绝、等待中的后继、截止时间到期、崩溃接管、跨连接复用 ID 及迟到释放、双向的混合构建拒绝（包括不具备 `producer-local-handles` 的生产者和未回显能力的 ready）、多次交接后的预算归还，以及被收缩的生产者的分配交给共享其预算的另一个通道。在 Windows 上，Kit 的测试会在生产者发送接收端句柄的值时关闭其连接，而该哨兵句柄保持有效，并显示经共享纹理和中继两条路径收缩的纹理释放其显存；串行的原生测试套件在 macOS arm64、两台 Windows x64 硬件主机和 Windows ARM64 上通过。[Kit 帧 e2e](../../../../packages/experimental/frame-forwarding/tests/kit-frames-native.e2e.ts) 把真实 Office 引擎的通道交给替代引擎，并在崩溃后交给后继；它还在两个通道上同时渲染两个引擎，并收缩不可见引擎的 surface。单元测试覆盖 Host 的视口重放和绑定连接的请求、渲染端的快照与序号处理及提前到达帧的排序，以及 [wire 适配](../../../../packages/experimental/frame-forwarding/tests/wire.client.spec.ts)与[接收通道](../../../../packages/experimental/frame-forwarding/tests/rx.client.spec.ts)的唯一全屏持有者、遮挡事件、在进入全屏尚未完成或已按 Escape 后的退出，以及关闭和销毁时的退出。[服务规格测试](../../../../packages/experimental/frame-forwarding/tests/service.host.spec.ts)覆盖 `auto` 取物理内存的一半、其 256 MiB 下限，以及超过物理内存的预算被拒绝加载。
+Kit 的传输测试和 DSH 的接收器原生 e2e 用复制的凭据连接独立的生产者进程，覆盖忙碌拒绝、等待中的后继、截止时间到期、崩溃接管、跨连接复用 ID 及迟到释放、双向的混合构建拒绝（包括不具备 `producer-local-handles` 的生产者和未回显能力的 ready）、多次交接后的预算归还，以及被收缩的生产者的分配交给共享其预算的另一个通道。在 Windows 上，Kit 的测试会在生产者发送接收端句柄的值时关闭其连接，而该哨兵句柄保持有效，并显示经共享纹理和中继两条路径收缩的纹理释放其显存；串行的原生测试套件在 macOS arm64、两台 Windows x64 硬件主机和 Windows ARM64 上通过。Kit 帧 e2e 把真实 Office 引擎的通道交给替代引擎，并在崩溃后交给后继；它还在两个通道上同时渲染两个引擎，并收缩不可见引擎的 surface。单元测试覆盖 Host 的视口重放和绑定连接的请求、渲染端的快照与序号处理及提前到达帧的排序，以及 [wire 适配](../../../../packages/experimental/frame-forwarding/tests/wire.client.spec.ts)与[接收通道](../../../../packages/experimental/frame-forwarding/tests/rx.client.spec.ts)的唯一全屏持有者、遮挡事件、在进入全屏尚未完成或已按 Escape 后的退出，以及关闭和销毁时的退出。[服务规格测试](../../../../packages/experimental/frame-forwarding/tests/service.host.spec.ts)覆盖 `auto` 取物理内存的一半、其 256 MiB 下限，以及超过物理内存的预算被拒绝加载。
 
 ## Consequences
 

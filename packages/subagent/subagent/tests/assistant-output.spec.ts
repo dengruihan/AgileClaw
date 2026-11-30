@@ -82,7 +82,7 @@ describe('finalAssistantOutput', () => {
 })
 
 describe('AssistantOutputFold', () => {
-  it('folds raw text pieces into the same streamed fallback (ACP chunk transport)', () => {
+  it('folds raw text pieces into the same streamed fallback (protocol chunk transport)', () => {
     const fold = new AssistantOutputFold()
     fold.pushText('partial ')
     fold.pushText('')
