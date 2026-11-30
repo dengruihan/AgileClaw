@@ -825,6 +825,7 @@
 - **`packages/extensions/plugin-recommendations` 的真实路径。** 总表把插件推荐写在 packages/experimental 之下，实际是 `packages/extensions/plugin-recommendations`（客户端半侧 `packages/client/ui-plugin-recommendations`）；两者都在，留待步骤 ⑥。
 - **PR 预览工作流整体退出。** `build-preview-cloudflare.yml` 的唯一产出是 webworker 预览镜像，随 `webworker-*` 一起删除；它重复执行的 `pnpm run build` 聚合检查仍由 `ci.yml` 的 `check:ci:build` 覆盖。
 - **`HOST_BUNDLED_DEPENDENCIES` 现为空表。** 该表的最后一个条目属于 `subagent-oar`；机制保留，等下一个需要披露内嵌依赖的包使用。
+- **浏览器 lane 的 goldens 已描述保留的 bundle。** 第 1 轮把 `additional-locales`（5）、`japanese-plugin-metadata`（1）、`plugin-config`（1）与 `plugin-manager`（4：`manager`、`refresh`、`icons`、`live-enabled`）改指 `plugin-market-bundle`／`session-search` 后，本步刷新其提交的 goldens：每处 diff 都是已删卡片文案的替换或已删卡片的移除（`cards: 13` → `8`），内联的 More 列表期望现在包含 `plugin-market-bundle`。四个文件回放 38/38 通过；其余 7 个修改过的 Web 用例回放后只剩本容器的 3 个环境失败（两个 WebKit 用例与一个沙箱后端用例）。对 golden 目录的扫描已无任何已删包名或目录。
 - **期望输出 lane 除容器限制外全绿。** `pnpm run test:expected` 运行 21 个文件／134 个用例：131 通过，剩余 3 个是环境失败（两个 headless 沙箱后端用例与 keyless 的 Agent Team workflow），不是已删表面的测试。评审所在提交上的 8 个 `web-failure-matrix` 超时属 M14 遗留——`app-boot` 已不把 `acp` 列为必需启动项——改为指向必需的 `headless-runner` 条目后修复。
 - **`access-confirmation` 失去 aria goldens 与保留表面断言。** 删除 `apps/web/tests/access-confirmation.e2e.ts` 的 Auto 部分时一并删除了 `expected/access-confirmation/`——标准访问模式选择器的菜单宽度、触发器相对位置与斜杠选择器宽度断言。保留用例只检查三个标签，因此这部分布局覆盖记为覆盖缺口，而不是某个已删单元的测试。
 - **Auto 的关停／恢复覆盖消失。** 删除 `headless.expected.e2e.ts` 的 6 个 Auto 用例后，唯一覆盖「跨关停持久 `auto` 权限预设、缺少集成时拒绝恢复、按调用方归属恢复被拒绝的 Auto 调用」的测试随之消失；该预设本身已不存在，行为随包删除。
