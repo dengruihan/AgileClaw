@@ -30,7 +30,6 @@ kind: "package-group"
 ## 相关文档
 
 - [共享纹理](../../docs/subsystems/shared-texture.zh.md) — Host 独占认领生命周期、渲染器桥接类型与 Cordis API。
-- [Desktop 应用](../../apps/desktop/README.zh.md) — Electron 传输、原生 addon 与 preload 桥接实现。
 
 <a id="dev-note"></a>
 ## 开发备注

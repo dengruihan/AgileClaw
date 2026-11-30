@@ -44,17 +44,13 @@ const metadataFields = ['id', 'name', 'group', 'inject', 'intercept', 'isolate']
 const CHOOSER_PACKAGE = '@deepseek-ai/dsh-host-directory-picker-auto'
 
 /**
- * The packages the chooser mounts by runtime string (mirror of its exported
- * `BACKEND_PACKAGES` and `SURFACE_PACKAGES`), invisible to yml-row scanning: a
- * composition mounting the chooser must resolve every one, or keyless Linux CI
- * (which only ever resolves `browse`) hides a dropped `-native` dependency
- * until a macOS boot.
+ * The packages the chooser mounts by runtime string (mirror of its private
+ * backend and surface specifiers), invisible to yml-row scanning: a composition
+ * mounting the chooser must resolve both, or the row loads and fails at boot.
  */
 const CHOOSER_BACKEND_PACKAGES = [
-  '@deepseek-ai/dsh-host-directory-picker-native',
   '@deepseek-ai/dsh-host-directory-picker-browse',
   '@deepseek-ai/dsh-client-ui-directory-picker-browse',
-  '@deepseek-ai/dsh-client-ui-directory-picker-native',
 ]
 const errors: string[] = []
 const pluginReferences: PluginReference[] = []

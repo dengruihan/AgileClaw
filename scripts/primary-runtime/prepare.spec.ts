@@ -141,7 +141,7 @@ it('keeps carrier pnpm versions aligned with the shared payload build', () => {
     packageManager: string
     devDependencies: { pnpm: string }
   }
-  const desktop = JSON.parse(readFileSync(new URL('../../apps/desktop/package.json', import.meta.url), 'utf8')) as {
+  const desktop = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
     devDependencies: { pnpm: string }
   }
   expect(desktop.devDependencies.pnpm).toBe(root.devDependencies.pnpm)

@@ -62,7 +62,6 @@ export interface CssSelectorFinding {
  * stylesheets. Each entry must match at least one scanned stylesheet.
  */
 export const FRAMEWORK_STYLESHEETS: readonly string[] = [
-  'apps/desktop/renderer/',
   'packages/client/ui-theme/src/styles/',
   'packages/client/web/src/base.css',
 ]

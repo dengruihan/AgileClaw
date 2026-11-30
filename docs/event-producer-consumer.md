@@ -5,7 +5,6 @@
 
 This matrix shows which packages dispatch each harness-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.
 
-Application listeners are outside this package matrix. Desktop Host subscribes to `plugin-manager/operation` through [`installOperationDiagnostics`](../apps/desktop-host/src/operation-diagnostics.ts) and forwards bounded records to the shell.
 
 <!-- BEGIN GENERATED event-producer-consumer:events -->
 | Event | Mode | Declared in | Dispatchers | Listeners |
@@ -130,7 +129,6 @@ Application listeners are outside this package matrix. Desktop Host subscribes t
 | Event string | Dispatchers | Listeners |
 | --- | --- | --- |
 | `agent/request` | [`agent-loop`](../packages/core/agent-loop) (`waterfall`) | [`timeline`](../packages/experimental/timeline) |
-| `connection/reset` | `gateway` (`emit`) | `terminal-controller`, `ui-settings` |
 | `interaction/button` | - | [`im`](../packages/experimental/im) |
 | `interaction/check` | - | [`im`](../packages/experimental/im) |
 | `interaction/select` | - | [`im`](../packages/experimental/im) |
@@ -140,13 +138,11 @@ Application listeners are outside this package matrix. Desktop Host subscribes t
 | `internal/service` | - | `client-ui-forge`, `gateway`, [`speech-to-text-deepseek`](../packages/experimental/speech-to-text-deepseek), [`text-to-speech-deepseek`](../packages/experimental/text-to-speech-deepseek) |
 | `internal/status` | - | [`agent`](../packages/core/agent), `claude-code-mods`, `inspector`, `modules`, `server`, `translator`, [`web`](../packages/web/web) |
 | `loader/volatile-update` | - | [`action-cards`](../packages/interaction/action-cards), `forge-github`, [`forge-gitlab`](../packages/experimental/forge-gitlab), [`llm-deepseek`](../packages/llm/llm-deepseek), [`llm-deepseek-api-key`](../packages/llm/llm-deepseek-api-key), [`llm-pi-ai`](../packages/llm/llm-pi-ai), [`mcp-manager`](../packages/mcp/mcp-manager), `modules`, [`plugin-market`](../packages/boot/plugin-market), `product-analytics`, `speech-to-text`, [`text-to-speech`](../packages/experimental/text-to-speech), [`timeline`](../packages/experimental/timeline) |
-| `locale/change` | `locale` (`emit`) | `locale` |
 | `reaction-added` | - | [`im`](../packages/experimental/im) |
 | `reaction-removed` | - | [`im`](../packages/experimental/im) |
 | `satori/receive` | - | [`im`](../packages/experimental/im) |
 | `send` | - | [`im`](../packages/experimental/im) |
 | `slots/changed` | `ui-renderer` (`emit`) | - |
-| `theme/change` | `ui-theme` (`emit`) | `ui-layout`, `ui-theme` |
 <!-- END GENERATED event-producer-consumer:undeclared -->
 
 Maintenance mode: generated: Cordis event declarations and producer/listener edges are resolved from the repository TypeScript Program.

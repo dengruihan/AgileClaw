@@ -65,7 +65,6 @@ web-app 在每个 Web 文档中挂载这个 Client 插件。Desktop 的产品 pr
 ## 深入阅读
 
 - [共享纹理子系统](../../../docs/subsystems/shared-texture.zh.md) — 生成的 Host Cordis API 参考与生命周期规则。
-- [Desktop 应用](../../../apps/desktop/README.zh.md) — Electron 主进程／preload 传输与原生 hop／ingress addon。
 
 -----
 

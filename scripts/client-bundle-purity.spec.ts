@@ -471,10 +471,8 @@ describe('client bundle purity gate', () => {
     expect(resolveId('@deepseek-ai/dsh-token-meter/client')).toBeNull()
     expect(() => resolveId('@deepseek-ai/dsh-token-meter')).toThrow(/purity/)
     expect(() => resolveId('@deepseek-ai/dsh-token-meter/client/internal')).toThrow(/purity/)
-    expect(resolveId('@deepseek-ai/dsh-host-open-in-app/shared')).toBeNull()
     expect(resolveId('@deepseek-ai/dsh-native-command/types')).toBeNull()
     expect(() => resolveId('@deepseek-ai/dsh-native-command')).toThrow('client bundle purity')
-    expect(() => resolveId('@deepseek-ai/dsh-host-open-in-app')).toThrow(/purity/)
     expect(resolveId('@deepseek-ai/dsh-plugin-manager/registry')).toBeNull()
     expect(resolveId('@deepseek-ai/dsh-plugin-manager/grammar')).toBeNull()
     expect(() => resolveId('@deepseek-ai/dsh-plugin-manager/grammar/internal')).toThrow(/purity/)
@@ -879,14 +877,14 @@ describe('client bundle debug artifacts', () => {
   })
 
   it('maps dual-face host sources to the host package group', () => {
-    const configs = clientConfigs(packageDir('host/directory-picker-native'))
+    const configs = clientConfigs(packageDir('api/gateway'))
     const outputOptions = configs[0]?.outputOptions
     if (typeof outputOptions !== 'object' || outputOptions === null) throw new Error('client output options missing')
     const transform = outputOptions.sourcemapPathTransform
     if (transform === undefined) throw new Error('client sourcemap path transform missing')
 
-    const source = transform('../src/client/index.ts', clientSourceMapPath('host/directory-picker-native'))
-    expect(source).toBe('../../../packages/host/directory-picker-native/src/client/index.ts')
+    const source = transform('../src/client/index.ts', clientSourceMapPath('api/gateway'))
+    expect(source).toBe('../../../packages/api/gateway/src/client/index.ts')
   })
 
   it('maps inlined workspace sources to packages and leaves dependencies outside it unchanged', () => {

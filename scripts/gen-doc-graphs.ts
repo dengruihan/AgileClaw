@@ -242,7 +242,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'client-connection',
     title: 'Connection authentication provider registry',
     mode: 'seam',
-    implementations: ['host-authentication-token', 'host-authentication-desktop'],
+    implementations: ['host-authentication-token'],
     consumers: ['client-connection'],
     note: 'Tries scope-owned credential verifiers in registration order and returns the first live Peer; transport source policy and business authorization stay with their consumers.',
   },
@@ -1039,9 +1039,9 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'host-directory-picker',
     title: 'Workspace-directory picking seam',
     mode: 'seam',
-    implementations: ['host-directory-picker-native', 'host-directory-picker-browse'],
+    implementations: ['host-directory-picker-browse'],
     consumers: ['api-workspace-controller'],
-    note: 'Discriminated interaction capability: the native backend opens one OS chooser on the host display, the browse backend serves listing/creation primitives for the in-app browser; dual-face backends fill ui-workspace directory-flow slots from their browser halves (no wire advertisement).',
+    note: 'Interaction capability: the browse backend serves listing and creation primitives for the in-app browser; dual-face backends fill ui-workspace directory-flow slots from their browser halves (no wire advertisement).',
   },
   {
     key: 'webServer',
@@ -1712,7 +1712,6 @@ function renderEventRelations(pkgs: Pkg[], events: readonly EventEntry[]): strin
   lines.push(
     'This matrix shows which packages dispatch each harness-owned event and which packages listen to it. Events are many-to-many, so the dense relation data is presented as a table rather than one large graph. Receiver and event-name types also cover contained dispatch sites that deliberately bypass `ctx.emit`, such as subagent lifecycle containment.',
     '',
-    'Application listeners are outside this package matrix. Desktop Host subscribes to `plugin-manager/operation` through [`installOperationDiagnostics`](../apps/desktop-host/src/operation-diagnostics.ts) and forwards bounded records to the shell.',
     '',
   )
   const rows = ['| Event | Mode | Declared in | Dispatchers | Listeners |', '| --- | --- | --- | --- | --- |']

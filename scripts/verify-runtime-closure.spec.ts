@@ -41,7 +41,7 @@ afterEach(() => {
 describe('verifyRuntimeClosure', () => {
   it('supplies required workspace peers of the Electron production dependency tree', async () => {
     const root = resolve(import.meta.dirname, '..')
-    expect((await verifyRuntimeClosure(root, 'apps/desktop/package.json', false)).failures).toEqual([])
+    expect((await verifyRuntimeClosure(root, 'apps/cli/package.json', false)).failures).toEqual([])
   })
 
   it('checks a private worker closure without requiring application presets', async () => {

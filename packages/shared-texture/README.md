@@ -30,7 +30,6 @@ Shared textures transfer GPU-backed frames from a Host process to its presentati
 ## Related documentation
 
 - [Shared textures](../../docs/subsystems/shared-texture.md) — Host claim lifecycle, renderer bridge types, and Cordis API.
-- [Desktop application](../../apps/desktop/README.md) — Electron transport, native addons, and preload bridge.
 
 <a id="dev-note"></a>
 ## Dev Note

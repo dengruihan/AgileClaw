@@ -65,7 +65,6 @@ The plugin accepts no configuration.
 ## Further Exploration
 
 - [Shared textures subsystem](../../../docs/subsystems/shared-texture.md) — generated Host Cordis API reference and lifecycle rules.
-- [Desktop application](../../../apps/desktop/README.md) — Electron main/preload transport and native hop/ingress addons.
 
 -----
 

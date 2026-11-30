@@ -68,4 +68,4 @@ Host 将私有 Platform 会话绑定到账号提供者的生命周期。提供�
 
 ## 相关记录
 
-[凭证记录与流程](2026-08-13-credential-records-and-authorization-flows.zh.md)仍是通用凭证依据。[桌面外壳](2026-09-10-desktop-web-wrapper.zh.md)负责传输组合。
+[凭证记录与流程](2026-08-13-credential-records-and-authorization-flows.zh.md)仍是通用凭证依据。桌面外壳负责传输组合。

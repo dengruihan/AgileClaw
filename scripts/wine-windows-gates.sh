@@ -247,8 +247,7 @@ grep -q '^smoke: win32 x64' "$scratch/logs/smoke.log" || { echo 'wine-windows-ga
 # ---- the two blocking surfaces, concurrently ------------------------------
 # The build mirrors the root build:lib:host and build:lib:client scripts:
 # generate metadata, compile the Host package projects, type-check the Host
-# aggregate program, bundle the Host face, bundle apps/desktop from the Host
-# lib/ outputs, then compile and bundle the Client face. Each face compiles
+# aggregate program, bundle the Host face, then compile and bundle the Client face. Each face compiles
 # package references separately from its aggregate program, matching the
 # supported build and releasing the reference graph before aggregate checking.
 # Both statuses are captured so one failure cannot hide the other's result.
@@ -257,7 +256,6 @@ build_gate() {
   wine_node "$scratch/logs/host-references.log" --import tsx/esm scripts/compile-referenced-projects.ts host || return $?
   wine_node "$scratch/logs/host-tsc.log" --max-old-space-size=8192 "$tsc_js" -p tsconfig.host.json --pretty false || return $?
   wine_node "$scratch/logs/host-tsdown.log" "$tsdown_js" --env.DSH_BUILD_FACE host || return $?
-  (cd apps/desktop && wine_node "$scratch/logs/desktop-tsdown.log" "../../$tsdown_js") || return $?
   wine_node "$scratch/logs/client-references.log" --import tsx/esm scripts/compile-referenced-projects.ts client || return $?
   wine_node "$scratch/logs/client-tsc.log" --max-old-space-size=8192 "$tsc_js" -p tsconfig.client.json --pretty false || return $?
   wine_node "$scratch/logs/client-tsdown.log" "$tsdown_js" --env.DSH_BUILD_FACE client
@@ -286,11 +284,10 @@ report() {
     for log in "$@"; do tail -n 200 "$log" >&2 || true; done
   fi
 }
-report 'build (Typert, Host tsc/tsdown, desktop tsdown, Client tsc/tsdown)' "$build_status" \
+report 'build (Typert, Host tsc/tsdown, Client tsc/tsdown)' "$build_status" \
   "$scratch/logs/host-typert.log" \
   "$scratch/logs/host-tsc.log" \
   "$scratch/logs/host-tsdown.log" \
-  "$scratch/logs/desktop-tsdown.log" \
   "$scratch/logs/client-references.log" \
   "$scratch/logs/client-tsc.log" \
   "$scratch/logs/client-tsdown.log"

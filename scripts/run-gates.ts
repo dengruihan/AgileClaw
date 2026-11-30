@@ -435,7 +435,6 @@ function ciSharedStaticGates(): Gate[] {
 
 function i18nGates(includeDictionaries: boolean): Gate[] {
   return [
-    pnpmScript('installer-locales', 'verify-installer-locales', { label: 'Windows installer locales' }),
     pnpmScript('locale-metadata', 'verify-locale-metadata', { label: 'plugin locale metadata' }),
     ...includeDictionaries ? [pnpmExec('locale-dictionaries', ['vitest', 'run', 'scripts/locale-dictionary-parity.spec.ts', 'scripts/shipped-locales.spec.ts', 'packages/client/locale/tests/apply.client.spec.ts'], { label: 'locale dictionaries' })] : [],
   ]
@@ -724,15 +723,15 @@ function ciWindowsBlockingGates(): Gate[] {
 }
 
 function ciWindowsCompleteGates(): Gate[] {
-  const coverage = coverageGates('win32').map(gate => gate.id === 'electron-install' ? gate : {
+  const coverage = coverageGates().map(gate => ({
     ...gate,
     needs: [...new Set(['build', ...(gate.needs ?? [])])],
-  })
+  }))
   const coverageAfter = coverage.map(gate => gate.id)
   const observational = ciWindowsObservationalGates()
-    // Coverage owns Electron preparation. The required production site replaces
-    // the MPA build, which writes to the same output directory.
-    .filter(gate => gate.id !== 'build' && gate.id !== 'docs-site-build' && gate.id !== 'electron-install')
+    // The required production site replaces the MPA build, which writes to the
+    // same output directory.
+    .filter(gate => gate.id !== 'build' && gate.id !== 'docs-site-build')
     .map(gate => ({
       ...gate,
       allowFailure: true,
@@ -749,31 +748,9 @@ function ciWindowsCompleteGates(): Gate[] {
   ]
 }
 
-// Native Electron fixtures need the locked binary before Vitest removes ambient proxies.
-//
-// The installer fetches the 100 MB Electron release archive through the runner
-// proxy, and one gateway timeout there fails the required Windows coverage lane
-// before any test runs. On 2026-11-09 four jobs on three branches stopped at
-// `504 (Gateway Time-out)` for that URL after ~12 s, while other jobs fetched
-// the same archive minutes later (2.5 s from a warm cache, 14.7 s cold), so the
-// fetch gets three attempts instead of one. The wait outlasts the observed
-// gateway timeout, after which a fresh connection can reach the archive.
-function electronInstallGate(): Gate {
-  return {
-    id: 'electron-install',
-    label: 'Electron binary',
-    displayCommand: 'pnpm --filter @deepseek-ai/dsh-desktop exec install-electron',
-    ...pnpmInvocation(['--filter', '@deepseek-ai/dsh-desktop', 'exec', 'install-electron']),
-    env: { ELECTRON_GET_USE_PROXY: '1' },
-    retries: 2,
-    retryDelayMs: 15000,
-  }
-}
-
 function ciWindowsObservationalGates(): Gate[] {
   const predecessors = [
     ...ciStaticGates({ ownsBuild: true }),
-    electronInstallGate(),
     // Linux owns required lint and snapshots; Windows omits those duplicates.
     pnpmScript('duplication', 'duplication'),
     pnpmScript('publint', 'publint', { needs: ['build'] }),
@@ -785,7 +762,7 @@ function ciWindowsObservationalGates(): Gate[] {
   return [
     ...predecessors,
     {
-      ...builtBinSmokeGate(['build', 'electron-install']),
+      ...builtBinSmokeGate(['build']),
       // This smoke starts real application children with bounded startup
       // deadlines. Let other Windows processes settle before measuring startup.
       after: predecessors.map(gate => gate.id),
@@ -840,8 +817,7 @@ function coverageWorkerArgs(): { instrumented: string[]; exempt: string[] } {
   }
 }
 
-function coverageGates(platform: NodeJS.Platform = process.platform): Gate[] {
-  const electron = platform === 'win32' ? [electronInstallGate()] : []
+function coverageGates(): Gate[] {
   const workers = coverageWorkerArgs()
   const partitions = parseCoveragePartitionCount(process.env[COVERAGE_PARTITIONS_ENV])
   const instrumented = partitions === undefined
@@ -857,8 +833,7 @@ function coverageGates(platform: NodeJS.Platform = process.platform): Gate[] {
     : partitionedCoverageGate(partitions)
   return [
     pnpmScript('native-system', 'build:native-system'),
-    ...electron,
-    { ...instrumented, needs: ['native-system', ...electron.map(gate => gate.id)] },
+    { ...instrumented, needs: ['native-system'] },
     coverageExemptHeavyGate(workers.exempt),
   ]
 }
@@ -1079,9 +1054,6 @@ function builtBinSmokeGate(needs: string[] = ['build']): Gate {
     'apps/cli/tests/profiles/headless/tests/keyless-smoke.e2e.ts',
     'apps/cli/tests/profiles/headless/tests/source-tool.built.e2e.ts',
     'apps/cli/tests/built-bin.e2e.ts',
-    'apps/desktop/tests/acl-skill.built.e2e.ts',
-    'apps/desktop/tests/installed-docs-asar.built.e2e.ts',
-    'packages/host/directory-picker-native/tests/built-worker.e2e.ts',
     'packages/sdk/server/tests/built-scope-carrier.e2e.ts',
     'packages/deliverables/tool-present/tests/built-errors.e2e.ts',
     'packages/subprocess/subprocess-local/tests/spawn-runner-built.e2e.ts',

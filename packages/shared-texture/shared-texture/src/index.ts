@@ -14,7 +14,7 @@ export interface SharedTextureCapabilities {
 /**
  * Opaque native object through which a native addon in the Host process submits frames to the presentation host;
  * JavaScript only passes it to that addon. It points to the `dsh_shared_texture_sink_v2` function table, whose
- * contract `apps/desktop/native/shared-texture/shared-texture-sink.h` states. A frame carries a Host-local
+ * contract the presentation host's native sink states. A frame carries a Host-local
  * `IOSurfaceRef` or NT handle that its owner keeps valid until the frame settles. Each frame that left the Host gets
  * one delivery result and then one settlement: released, after which the texture may be written again, or invalidated,
  * after which it must not, because the presentation host lost the document, renderer, GPU process, channel, or GPU

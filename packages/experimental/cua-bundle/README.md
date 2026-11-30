@@ -35,7 +35,7 @@ pnpm run build
 pnpm dsh web
 ```
 
-For the source Desktop launcher and its separate development profile, follow [Desktop development](../../../apps/desktop/README.md). Enable Computer Use in each profile that needs it.
+Enable Computer Use in each profile that needs it.
 
 The switch saves bundle selection in the profile’s `package.json`. PTC sessions receive the raw `cua` binding; other Agents, with or without a preset, receive `cua_run_code` with an automatically initialized `cua` object and separate persistent state. Enabling through its card or detail page offers setup guidance when system permissions need attention. Native preparation runs when the provider loads and reuses the source-hashed executable when available.
 
