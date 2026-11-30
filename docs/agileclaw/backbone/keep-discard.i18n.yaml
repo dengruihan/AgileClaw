@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for keep-discard.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
+/keeping-and-discarding-the-dsh-backbone:
+  en: 496d75905c884a54
+  zh: a595fc22e1f00c3e
+/keeping-and-discarding-the-dsh-backbone/summary:
+  en: 3bf6be19a05965a1
+  zh: 2503c00c12b33403
+/keeping-and-discarding-the-dsh-backbone/the-yardstick:
+  en: a7ce38fc27d110ec
+  zh: e642ae2d9565e7a0
+/keeping-and-discarding-the-dsh-backbone/the-full-table:
+  en: c2545e2b9eca24d5
+  zh: c1ccd93a859d54a0
+/keeping-and-discarding-the-dsh-backbone/the-full-table/apps-and-compositions-12-units-5-keep-4-discard-3-unsure:
+  en: 6be28ba745cf359c
+  zh: ad7a025eb1bd07eb
+/keeping-and-discarding-the-dsh-backbone/the-full-table/kernel-and-runtime-113-units-100-keep-10-discard-3-unsure:
+  en: 2282611802c0f7f2
+  zh: 4deec509d8056914
+/keeping-and-discarding-the-dsh-backbone/the-full-table/models-credentials-settings-25-units-24-keep-1-discard-0-unsure:
+  en: 56f250c9a08cc44c
+  zh: bd4e1af12de7d133
+/keeping-and-discarding-the-dsh-backbone/the-full-table/execution-sandbox-jobs-45-units-28-keep-17-discard-0-unsure:
+  en: ba15e0d1fcabc176
+  zh: 04f13d17850054e8
+/keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-43-keep-11-discard-3-unsure:
+  en: 87ff5bfbd68cdddc
+  zh: e275cd04e032be20
+/keeping-and-discarding-the-dsh-backbone/the-full-table/web-console-100-units-86-keep-11-discard-3-unsure:
+  en: fa66b2574c43fd41
+  zh: abe1db0a4ff778bd
+/keeping-and-discarding-the-dsh-backbone/the-full-table/experimental-capabilities-and-connectors-88-units-7-keep-81-discard-0-unsure:
+  en: 31033e11ef957e41
+  zh: 1668073a99432596
+/keeping-and-discarding-the-dsh-backbone/the-full-table/automation-interfaces-4-units-0-keep-1-discard-3-unsure:
+  en: a841a34dbab8524e
+  zh: 23774dc24ac12e10
+/keeping-and-discarding-the-dsh-backbone/the-unsure-list:
+  en: 9745d1397a1def44
+  zh: db06fd6a58d59cd1
+/keeping-and-discarding-the-dsh-backbone/dependency-closure-and-deletion-order:
+  en: f04d412de4e5783b
+  zh: c6c2eb07071c711f
+/keeping-and-discarding-the-dsh-backbone/non-package-surfaces:
+  en: 06946f78a20be709
+  zh: 9c39523d1c76e064
+/keeping-and-discarding-the-dsh-backbone/branding-inventory:
+  en: d767a3096451a334
+  zh: 26e3c05e0202acd3
+/keeping-and-discarding-the-dsh-backbone/top-risks:
+  en: d96df7834593ebb9
+  zh: c3ef17bf3f18e3f1
+/keeping-and-discarding-the-dsh-backbone/appendix-a-later-capabilities-that-stay:
+  en: 93ba7a241374b706
+  zh: b42dff02b5f4b939
+/keeping-and-discarding-the-dsh-backbone/note-on-method:
+  en: ce6bb5eba1e2016a
+  zh: bdd5a3004d82ccc4
