@@ -8,7 +8,7 @@ English | [中文](session-control.zh.md)
 
 ## Summary
 
-Enable `session_send_message` in a Web profile when an Agent needs to send instructions or findings to another ordinary Session. The recipient can belong to a different Workspace or directory. You need a profile that includes the `@deepseek-ai/dsh-web-app` bundle, such as `web`, and the target Session's id. The tool is unavailable in the `headless`, `sdk`, `sdk-minimal`, and `acp` profiles.
+Enable `session_send_message` in a Web profile when an Agent needs to send instructions or findings to another ordinary Session. The recipient can belong to a different Workspace or directory. You need a profile that includes the `@deepseek-ai/dsh-web-app` bundle, such as `web`, and the target Session's id. The tool is unavailable in the `headless` profile.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ Append this patch to `$DSH_HOME/profiles/<profile>/cordis.patch.yml` of a Web pr
   disabled: false
 ```
 
-Restart the profile after changing its patch. The patch targets the `tool-session-control` row of the Web bundle. The `headless`, `sdk`, `sdk-minimal`, and `acp` profiles have no such row, so the Loader warns that the entry is not found and skips the patch there.
+Restart the profile after changing its patch. The patch targets the `tool-session-control` row of the Web bundle. The `headless` profile has no such row, so the Loader warns that the entry is not found and skips the patch there.
 
 From a source checkout, the same patch is available in [session-control.overlay.yml](../../apps/cli/config/examples/session-control.overlay.yml). Inspect its effect without starting the Web server:
 

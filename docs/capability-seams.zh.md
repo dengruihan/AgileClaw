@@ -67,7 +67,6 @@ flowchart LR
   pkg_tool_bash["tool-bash"]
   pkg_tool_pwsh["tool-pwsh"]
   pkg_subagent["subagent"]
-  pkg_sdk_jsonrpc_server["sdk-jsonrpc-server"]
   pkg_sandbox_policy["sandbox-policy"]
   pkg_api_workspace_files["api-workspace-files"]
   pkg_api_terminal_controller["api-terminal-controller"]
@@ -240,7 +239,6 @@ flowchart LR
   svc_agentDefaultModel["ctx.agentDefaultModel<br/>Default Agent model selection"]
   svc_agentLoop["ctx.agentLoop<br/>Concrete loop driver"]
   pkg_base["base"]
-  pkg_sdk_minimal["sdk-minimal"]
   pkg_mcp_manager["mcp-manager"]
   svc_mcpManager["ctx.mcpManager<br/>Settings-driven MCP server fleet"]
   svc_mcpClientHost["ctx.mcpClientHost<br/>MCP client host for a server manager"]
@@ -540,7 +538,6 @@ flowchart LR
   svc_agentDefaultModel --> pkg_api_session_controller
   svc_agentDefaultModel --> pkg_headless
   svc_agentLoop --> pkg_base
-  svc_agentLoop --> pkg_sdk_minimal
   svc_agentTeams --> pkg_tool_agent_team
   svc_agents --> pkg_agent_loop
   svc_agents --> pkg_subagent
@@ -704,7 +701,6 @@ flowchart LR
   svc_workingDirectory --> pkg_api_workspace_files
   svc_workingDirectory --> pkg_file_reference_local
   svc_workingDirectory --> pkg_sandbox_policy
-  svc_workingDirectory --> pkg_sdk_jsonrpc_server
   svc_workingDirectory --> pkg_subagent
   svc_workingDirectory --> pkg_tool_bash
   svc_workingDirectory --> pkg_tool_fs

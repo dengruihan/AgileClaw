@@ -8,7 +8,7 @@ description: "在 Web profile 中启用跨 Session 消息，并理解独立对�
 
 ## 概述
 
-当 Agent 需要向另一个普通 Session 发送指令或发现时，在 Web profile 中启用 `session_send_message`。接收方可以属于其他 Workspace 或目录。你需要一个包含 `@deepseek-ai/dsh-web-app` bundle 的 profile（例如 `web`），以及目标 Session 的 id。`headless`、`sdk`、`sdk-minimal` 和 `acp` profile 中没有该工具。
+当 Agent 需要向另一个普通 Session 发送指令或发现时，在 Web profile 中启用 `session_send_message`。接收方可以属于其他 Workspace 或目录。你需要一个包含 `@deepseek-ai/dsh-web-app` bundle 的 profile（例如 `web`），以及目标 Session 的 id。`headless` profile 中没有该工具。
 
 ## 目录
 
@@ -32,7 +32,7 @@ description: "在 Web profile 中启用跨 Session 消息，并理解独立对�
   disabled: false
 ```
 
-修改 patch 后重启 profile。该 patch 指向 Web bundle 中的 `tool-session-control` 行。`headless`、`sdk`、`sdk-minimal` 和 `acp` profile 没有这一行，因此 Loader 在这些 profile 中会警告找不到该条目并跳过此 patch。
+修改 patch 后重启 profile。该 patch 指向 Web bundle 中的 `tool-session-control` 行。`headless` profile 没有这一行，因此 Loader 在这些 profile 中会警告找不到该条目并跳过此 patch。
 
 在源码 checkout 中，同一 patch 位于 [session-control.overlay.yml](../../apps/cli/config/examples/session-control.overlay.yml)。无需启动 Web 服务器即可检查其效果：
 

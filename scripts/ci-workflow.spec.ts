@@ -845,6 +845,14 @@ describe('CI workflow', () => {
     expect(wineGates).toContain('  "$scratch/logs/client-references.log" \\')
   })
 
+  it('runs the Wine workspace build alone after the site removal', () => {
+    const wineGates = readFileSync(resolve(root, 'scripts/wine-windows-gates.sh'), 'utf8')
+    expect(wineGates).not.toMatch(/vitepress|website/i)
+    expect(wineGates).not.toContain('site_gate')
+    expect(wineGates).toContain('wait "$build_pid"')
+    expect(wineGates).toContain('exit "$build_status"')
+  })
+
   it('runs only Wine for its manual suite and retains master-push scheduling', () => {
     const master = loadWorkflow('.github/workflows/ci-master.yml')
     if (!isRecord(master.on) || !isRecord(master.on.workflow_dispatch)

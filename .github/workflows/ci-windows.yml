@@ -39,7 +39,7 @@ jobs:
     name: windows node 24 / build & observational
     timeout-minutes: 60
     env:
-      # A failing build or site aborts the sibling gate on the same runner.
+      # A failing build aborts the remaining gates on the same runner.
       DSH_GATE_FAIL_FAST: '1'
     steps:
       - uses: actions/checkout@v7.0.1

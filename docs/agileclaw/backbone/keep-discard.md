@@ -707,6 +707,7 @@ Steps ①②③ of Deletion order and closure ran on 2026-11-30 on branch `feat/
 ### Deviations from the plan
 
 - **`sdk/protocol` stays.** `packages/subagent/subagent-codex` (a discard unit this mission does not remove) imports its line transport, so deleting the protocol package would break a package that still ships. The package remains a workspace member and is no longer published as part of any SDK application.
+- **`scripts/build-exe-for-python-sdk-staging.ts` and `scripts/verify-runtime-closure.ts` stay.** Step ② lists `scripts/build-exe-for-python-sdk*` for deletion, but `build-exe-for-ssh-helper.ts` imports the staging helpers from the first (`materializeStagedLinks`, `deduplicateStagedWorkspacePackages`) and the closure checker from the second, so both go with the step-⑤ SSH-helper build instead.
 - **`host/directory-picker-auto` mounts only the browse pair.** Its native backend is gone, so the chooser's resolution, probe, and their tests were removed with it.
 - **`scripts/cua-helper` and its two workflows are gone.** They imported the deleted desktop packaging toolkit. Their removal leaves `packages/experimental/cua-macos` without its packaged helper until step ④ removes that package: the staging script no longer copies the signed helper into the package, `release:publish` no longer verifies the helper inside the `dsh-cua-macos` tarball, and the still-shipped package's `src/native-build.ts` throws when no helper is present.
 - **Tests and fixtures of deleted behavior went with their subjects:** the desktop bridge e2e files of `frame-forwarding`, the desktop and connector web e2e tests, the ACP and SDK snapshot adapters, the seven connector session scenarios, and the SDK/ACP/Python specs that asserted the deleted workflows and packages.
@@ -720,6 +721,6 @@ Steps ①②③ of Deletion order and closure ran on 2026-11-30 on branch `feat/
 
 | Count | Before | After |
 |---|---|---|
-| `packages/*/*` packages | 421 | 393 |
+| `packages/*/*` packages | 419 | 393 |
 | `vendor/*` packages | 17 | 11 |
 | `apps/*` applications | 6 | 2 |

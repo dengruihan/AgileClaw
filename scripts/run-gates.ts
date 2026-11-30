@@ -1014,7 +1014,7 @@ function docSyncLeafGates(options: {
 /**
  * The quick comprehensive documentation-standard aggregate for `test:docs`.
  * It covers the prose, pairing, README, budget, and Agent Note gates
- * without builds, generator regeneration, or the VitePress site build.
+ * without builds or generator regeneration.
  */
 function docQuickLeafGates(): Gate[] {
   return docSyncLeafGates({ includeDocTypecheck: false }).filter(gate => gate.quick === true)
