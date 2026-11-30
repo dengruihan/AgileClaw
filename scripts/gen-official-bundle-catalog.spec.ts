@@ -106,9 +106,9 @@ describe('Official bundle catalog generation', () => {
     expect(() => generateOfficialBundleCatalog(root)).toThrow('must not be installed by the DSH distribution')
   })
 
-  it('requires distinct nonempty catalog admission', () => {
+  it('requires distinct catalog admission and admits an empty catalog', () => {
     const root = fixture()
-    expect(() => generateOfficialBundleCatalog(root, [])).toThrow('distinct package names')
+    expect(generateOfficialBundleCatalog(root, [])).toEqual([])
     expect(() => generateOfficialBundleCatalog(root, [ON_DEMAND_BUNDLES[0]!, ON_DEMAND_BUNDLES[0]!])).toThrow('distinct package names')
   })
 
@@ -125,7 +125,7 @@ describe('Official bundle catalog generation', () => {
     expect(() => generateOfficialBundleCatalog(root)).toThrow(`explicit ${language} title and description`)
   })
 
-  it.each([ON_DEMAND_BUNDLES[0]!, CONNECTOR_BUNDLES[0]!])('rejects stale output when the display text of %s changes', (name) => {
+  it.each([ON_DEMAND_BUNDLES[0]!])('rejects stale output when the display text of %s changes', (name) => {
     const root = fixture()
     rmSync(join(root, output))
     syncOfficialBundleCatalog(root, false)

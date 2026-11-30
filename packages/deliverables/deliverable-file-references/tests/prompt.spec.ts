@@ -32,11 +32,6 @@ describe('desktop file-reference prompt', () => {
       expect(sidecar, scenario).toContain(section!.text)
     }
 
-    for (const scenario of ['desktop-context', 'desktop-ptc-context']) {
-      const sidecar = await readFile(new URL(`../../../../snapshots/sdk/${scenario}/system-prompt.expected.md`, import.meta.url), 'utf8')
-      expect(sidecar, scenario).toContain(section!.text)
-    }
-
     await mounted.dispose()
     expect((await ctx.systemPrompt.assemble()).sections
       .find(entry => entry.name === 'ui:deliverable-file-references')).toBeUndefined()

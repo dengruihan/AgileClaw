@@ -487,9 +487,9 @@ describe('vendored version baseline', () => {
     // Only the Cordis tag marks the release; cosmokit's own newest tag is older.
     git('tag', 'vendor-cordis-v4.2.0-alpha.1')
     git('tag', 'vendor-cosmokit-v1.8.6-alpha.2')
-    manifest('vendor/im/core', '@deepseek-ai/cordis-plugin-im-core', '5.0.0-alpha.0')
+    manifest('vendor/http', '@deepseek-ai/cordis-plugin-http', '5.0.0-alpha.0')
     git('add', '-A')
-    git('commit', '-q', '-m', 'add im')
+    git('commit', '-q', '-m', 'add http')
 
     const members = releaseFamily('vendor').members(root)
     const planned = planPerPackage(releaseFamily('vendor'), root, members, 'alpha.2')
@@ -497,7 +497,7 @@ describe('vendored version baseline', () => {
     expect(planned.map(entry => [entry.label, entry.to])).toEqual([
       ['vendor/cordis', '4.2.0-alpha.2'],
       ['vendor/cosmokit', '1.10.0-alpha.2'],
-      ['vendor/im/core', '5.0.1-alpha.2'],
+      ['vendor/http', '5.0.1-alpha.2'],
     ])
   })
 })

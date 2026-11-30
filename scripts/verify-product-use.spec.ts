@@ -293,7 +293,7 @@ describe('product package use', () => {
   it('fails when the shipped profile corpus is narrowed', () => {
     const root = fixture()
     const source = readFileSync(join(root, profile), 'utf8')
-    write(root, profile, source.replace(/"acp":\{"bundles":\[[^\]]+\]\},/, ''))
-    expect(failures(root)).toContain('missing shipped acp profile')
+    write(root, profile, source.replace(/"web":\{"bundles":\[[^\]]+\]\},/, ''))
+    expect(failures(root)).toContain('missing shipped web profile')
   })
 })
