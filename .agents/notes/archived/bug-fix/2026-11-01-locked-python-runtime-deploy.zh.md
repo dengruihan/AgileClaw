@@ -1,6 +1,7 @@
 # Agent Note: Python 运行时按锁文件部署
 
 Status: implemented
+Archived: 2026-11-30
 
 [English](2026-11-01-locked-python-runtime-deploy.md) | 中文
 

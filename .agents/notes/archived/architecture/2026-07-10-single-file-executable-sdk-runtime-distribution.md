@@ -1,6 +1,7 @@
 # Agent Note: Single-file executable SDK runtime distribution (single-exe)
 
 Status: implemented
+Archived: 2026-11-30
 
 English | [中文](2026-07-10-single-file-executable-sdk-runtime-distribution.zh.md)
 

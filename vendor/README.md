@@ -1,6 +1,6 @@
 # Vendored Packages
 
-This directory contains source-vendored copies of the Cordis framework and its foundation libraries. The IM packages derived from Satori live in [`im/`](im/README.md), which keeps its own manifest and modification log. They are copied into this monorepo instead of being depended on via npm, so that the harness fully owns its framework layer (auditable, patchable, pinned).
+This directory contains source-vendored copies of the Cordis framework and its foundation libraries. They are copied into this monorepo instead of being depended on via npm, so that the harness fully owns its framework layer (auditable, patchable, pinned).
 
 All vendored packages use the **`@deepseek-ai` scope** (`cordis` → `@deepseek-ai/cordis`, `@cordisjs/plugin-<x>` → `@deepseek-ai/cordis-plugin-<x>`). The manifest table records upstream versions and source commits; each package manifest carries its Harness release version and publication metadata. References to vendored packages use `workspace:~`, so local builds resolve the workspace packages and published ranges permit patch updates within the same minor version. Upstream MIT `LICENSE` files are preserved in each package directory.
 
@@ -34,7 +34,7 @@ Keep this log exhaustive: every divergence from upstream must be listed. Entries
 - **Upstream (U)**: an upstream change merged after the pinned commit and applied here ahead of the next sync; each names the upstream PR or commit.
 - **Patch (P)**: a source or behavior change this repository owns.
 
-IDs are stable: remove an entry when its divergence no longer exists, never renumber or reuse an ID, and give a new entry the next number of its kind. Each entry states when it retires. IM packages are logged in [`im/README.md`](im/README.md) with `I` IDs.
+IDs are stable: remove an entry when its divergence no longer exists, never renumber or reuse an ID, and give a new entry the next number of its kind. Each entry states when it retires.
 
 ### Build
 
@@ -82,5 +82,3 @@ To update a vendored package from upstream:
 3. Re-apply the Build entries, drop each Upstream entry the new pin includes, and re-apply or retire each Patch entry; update the log either way.
 4. Update the version and commit hash in the manifest table.
 5. Run `pnpm install && pnpm run test && pnpm run build` at the repo root.
-
-The IM packages under `im/` have no copy-over sync; follow [their procedure](im/README.md#sync-procedure).

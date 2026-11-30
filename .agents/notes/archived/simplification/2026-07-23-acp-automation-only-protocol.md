@@ -1,6 +1,7 @@
 # Agent Note: ACP as an automation-only protocol
 
 Status: implemented
+Archived: 2026-11-30
 
 English | [中文](2026-07-23-acp-automation-only-protocol.zh.md)
 

@@ -1,6 +1,7 @@
 # Agent Note: SDK 原生用户问答
 
 Status: implemented
+Archived: 2026-11-30
 
 [English](2026-10-19-sdk-native-user-questions.md) | 中文
 

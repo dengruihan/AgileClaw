@@ -1,6 +1,7 @@
 # Agent Note: Locked Python runtime deployment
 
 Status: implemented
+Archived: 2026-11-30
 
 English | [中文](2026-11-01-locked-python-runtime-deploy.zh.md)
 

@@ -708,9 +708,11 @@
 
 - **`sdk/protocol` 保留。** `packages/subagent/subagent-codex`（本次任务不删除的丢弃单元）引用它的按行传输，删掉协议包会让仍在交付的包无法构建。该包仍留在 workspace 中，只是不再作为任何 SDK 应用的一部分发布。
 - **`host/directory-picker-auto` 只挂载浏览后端对。** 原生后端已删除，因此选择器的判定、探测及其测试一并移除。
-- **`scripts/cua-helper` 及其两个工作流已删除。** 它们引用已删除的桌面打包工具箱，只为它构建 CUA helper 应用。
-- **被删行为的测试与 fixture 随主体一起删除：** `frame-forwarding` 的桌面桥 e2e、桌面与连接器 Web e2e、ACP/SDK 快照适配器，以及七个连接器会话场景。
+- **`scripts/cua-helper` 及其两个工作流已删除。** 它们引用已删除的桌面打包工具箱。这让 `packages/experimental/cua-macos` 在步骤 ④ 删除该包之前失去随附 helper：暂存脚本不再把已签名 helper 复制进包内，`release:publish` 不再校验 `dsh-cua-macos` tarball 中的 helper，仍在交付的包在缺少 helper 时由 `src/native-build.ts` 抛出错误。
+- **被删行为的测试与 fixture 随主体一起删除：** `frame-forwarding` 的桌面桥 e2e、桌面与连接器 Web e2e、ACP 与 SDK 快照适配器、七个连接器会话场景，以及断言已删工作流与包的 SDK/ACP/Python 规格。
 - **新增两份持久化类型变更记录：** `2026-11-30-sdk-source-removal` 与 `2026-11-30-im-source-removal`，均为 `same-version`，因为被删单元向 `MessageSourceMap` 贡献了消息来源变体。
+- **共归档 26 份 Agent Note，而不是删除。** 本轮返工新归档 7 份——步骤 ① 当初直接删除的 electron 桌面打包决策，以及仍把已删表面描述为现状的 SDK 运行时分发、ACP 仅自动化协议、安装 wheel CI、Windows Python 运行时 CI、锁定 Python 运行时部署与 SDK 原生提问记录——与三步中已归档的 9 份桌面壳与 10 份 IM/连接器记录合计。指向它们的外链已改指归档路径。
+- **`packages/extensions/plugin-recommendations` 仍出现已删连接器 bundle 名。** 它是步骤 ⑥ 的丢弃单元，编译可通过，但连接器目录现已为空；本轮删除了其连接器专用测试并更新了其余目录快照。
 - **vendor-rescope 门禁在 master 上同样是红的。** `rescope-vendor:check` 报告五处残留（本文、其英文对侧、一份升级指南与一个 apps/web 测试）；把 M14 的工作树 stash 之后该检查同样失败，因此本任务既未造成也未修复它。
 - **本容器内无法运行 15 个 `test:snapshot` 回放。** 它们请求 `workspace-write` 沙箱，而 bubblewrap 在此环境无法创建 user namespace；其余回放全部通过。
 

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-sdk-protocol` lets a DeepSeek Harness runtime and its SDK clients exchange JSON-RPC 2.0 messages over newline-delimited byte streams: one transport class plus the named request, result, and notification types both wire ends speak. The serving side is the `dsh-sdk-jsonrpc-server` plugin; the clients are the TypeScript `dsh-sdk-client` and the Python SDK, which mirrors these shapes without importing them. Use this package when you implement or debug a wire end: framing rules, method names, payload types, and error semantics all live here. It is a pure library — no plugin, no configuration, no registrations.
+`dsh-sdk-protocol` lets two processes exchange JSON-RPC 2.0 messages over newline-delimited byte streams: one transport class plus the named request, result, and notification types both wire ends speak. Its current consumer is the Codex subagent transport (`dsh-subagent-codex`), which drives a Codex process across the same boundaries. Use this package when you implement or debug a wire end: framing rules, method names, payload types, and error semantics all live here. It is a pure library — no plugin, no configuration, no registrations.
 
 ## Table of Contents
 
@@ -116,12 +116,10 @@ Incoming lines are parsed one at a time: a frame with `id` and `method` is answe
 <a id="further-exploration"></a>
 ## Further Exploration
 
-Read these pages when the wire contract is not enough. They move from the serving plugin to the clients and the runnable application.
+Read these pages when the wire contract is not enough.
 
-- JSON-RPC serving plugin — the runtime plugin that serves this protocol over stdio.
-- TypeScript SDK client — the client that drives this protocol.
-- Python SDK — the Python counterpart that mirrors these shapes.
-- SDK application bundle — the `dsh --profile sdk` application that boots the server.
+- [Codex subagent](../../subagent/subagent-codex/README.md) — the harness transport that speaks this protocol across a process boundary.
+- [SDK family](../README.md) — the group page for these protocol types.
 
 -----
 
@@ -151,6 +149,6 @@ These limits define what the protocol does not cover or promise. They are curren
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-This Dev Note is working context for maintainers and is explicitly non-authoritative — shipped behavior and limits live in the sections above and in the code. This protocol's shapes are mirrored (not imported) by the Python SDK, so changing a method, payload, or the wire-stable `serverInfo.name` here requires updating the Python counterpart and the TypeScript client in the same change. No other unresolved design questions are recorded.
+This Dev Note is working context for maintainers and is explicitly non-authoritative — shipped behavior and limits live in the sections above and in the code. This protocol's shapes are spoken by the Codex subagent transport, so changing a method, payload, or any other wire-stable value here requires updating that consumer in the same change. No other unresolved design questions are recorded.
 
 </details>

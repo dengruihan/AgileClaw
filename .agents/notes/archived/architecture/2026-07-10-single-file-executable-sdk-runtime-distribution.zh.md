@@ -1,6 +1,7 @@
 # Agent Note: 单文件可执行的 SDK 运行时分发（single-exe）
 
 Status: implemented
+Archived: 2026-11-30
 
 [English](2026-07-10-single-file-executable-sdk-runtime-distribution.md) | 中文
 

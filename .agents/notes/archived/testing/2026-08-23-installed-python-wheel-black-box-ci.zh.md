@@ -1,6 +1,7 @@
 # Agent Note: 安装后 Python wheel 黑盒拉取请求验证
 
 Status: implemented
+Archived: 2026-11-30
 
 [English](2026-08-23-installed-python-wheel-black-box-ci.md) | 中文
 

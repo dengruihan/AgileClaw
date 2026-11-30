@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`dsh-sdk-protocol` 让 DeepSeek Harness 运行时与其 SDK 客户端通过按换行分帧的字节流交换 JSON-RPC 2.0 消息：一个传输类，加上协议两端共同使用的具名请求、结果与通知类型。服务端是 `dsh-sdk-jsonrpc-server` 插件；客户端是 TypeScript 的 `dsh-sdk-client` 与 Python SDK（后者复现这些结构但不导入它们）。当你实现或调试协议某一端时使用本包：分帧规则、方法名、载荷类型与错误语义都在这里。它是纯库——无插件、无配置、无注册。
+`dsh-sdk-protocol` 让两个进程通过按换行分帧的字节流交换 JSON-RPC 2.0 消息：一个传输类，加上协议两端共同使用的具名请求、结果与通知类型。当前的消费者是 Codex subagent 传输（`dsh-subagent-codex`），它跨同样的边界驱动 Codex 进程。当你实现或调试协议某一端时使用本包：分帧规则、方法名、载荷类型与错误语义都在这里。它是纯库——无插件、无配置、无注册。
 
 ## 目录
 
@@ -116,12 +116,10 @@ kind: "package-library"
 <a id="further-exploration"></a>
 ## 进一步探索
 
-当协议约定不够用时阅读以下页面。它们从服务插件进入客户端与可运行应用。
+当协议约定不够用时阅读以下页面。
 
-- JSON-RPC 服务插件 — 通过 stdio 服务该协议的运行时插件。
-- TypeScript SDK 客户端 — 驱动该协议的客户端。
-- Python SDK — 复现这些结构的 Python 对应实现。
-- SDK 应用组合包 — 启动服务器的 `dsh --profile sdk` 应用。
+- [Codex subagent](../../subagent/subagent-codex/README.zh.md)——跨进程使用该协议的 harness 传输。
+- [SDK 家族](../README.zh.md)——这些协议类型所属的分组页。
 
 -----
 
@@ -151,6 +149,6 @@ kind: "package-library"
 <details>
 <summary>维护者的工作上下文——点击展开</summary>
 
-本开发备注是维护者的工作上下文，明确不具权威性——已交付的行为与限制见上文各节与代码。本协议的各个结构由 Python SDK 复现（而非导入），因此在这里更改方法、载荷或协议稳定值 `serverInfo.name` 时，必须在同一次变更中更新 Python 对侧与 TypeScript 客户端。没有记录其他未解决的开放设计问题。
+本开发备注是维护者的工作上下文，明确不具权威性——已交付的行为与限制见上文各节与代码。本协议的各个结构由 Codex subagent 传输使用，因此在这里更改方法、载荷或任何其他协议稳定值时，必须在同一次变更中更新该消费者。没有记录其他未解决的开放设计问题。
 
 </details>
