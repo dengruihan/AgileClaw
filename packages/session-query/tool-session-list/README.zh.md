@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 访问范围与组合
 
-授予这些工具即授予读取已挂载运行时中全部 Workspace 和 Session 的权限。工具可用性就是访问控制；没有逐 agent 的 Workspace ACL，也不会隐式限制到调用者的工作目录。LiveShare 的工具允许列表不包含这些工具。
+授予这些工具即授予读取已挂载运行时中全部 Workspace 和 Session 的权限。工具可用性就是访问控制；没有逐 agent 的 Workspace ACL，也不会隐式限制到调用者的工作目录。更窄的消费方允许列表不包含这些工具。
 
 插件需要 `tools`、`sessions`、`sessionQuery`、`workspaceRegistry` 和 `sessionProjections`。投影缓存为冷会话提供元数据；没有缓存时，冷条目使用下文规定的元数据缺失值。在 headless 配置方案中，基础 bundle 已提供其他依赖；在配置方案补丁中添加 Workspace 注册表和此插件：
 

@@ -583,7 +583,7 @@ Any group of units drags the places below with it. They are not packages, but mi
 
 | Location | Content | Handling |
 |---|---|---|
-| `pnpm-workspace.yaml` | Directory globs (`packages/*/*`, `apps/*`, `vendor/*`, and the rest) | No edit needed; deletions take effect automatically |
+| `pnpm-workspace.yaml` | Directory globs (`packages/*/*`, `apps/*`, `vendor/*`, and the rest) | Glob deletions take effect automatically; drop `minimumReleaseAgeExclude` entries whose only consumer was deleted. Step 4 dropped the seven `@trycua/cua-driver*@0.28.0` pins and `@browserbasehq/stagehand@4.4.0` |
 | `pnpm-lock.yaml` | The dependency closure | Regenerate with `pnpm install` after each step |
 | `tsconfig.base.json` | About 500 generated package aliases | Regenerate with `gen-tsconfig-paths`; `verify-tsconfig-paths` guards it |
 | `packages/bundle/*` and presets | 101 rows in `base`, 115 in `web-app`, 4 presets | Delete the affected rows |

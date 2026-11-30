@@ -583,7 +583,7 @@
 
 | 位置 | 内容 | 处置 |
 |---|---|---|
-| `pnpm-workspace.yaml` | 目录 glob（`packages/*/*`、`apps/*`、`vendor/*` 等） | 无需改，删除后自动生效 |
+| `pnpm-workspace.yaml` | 目录 glob（`packages/*/*`、`apps/*`、`vendor/*` 等） | glob 删除后自动生效；只服务于已删单元的 `minimumReleaseAgeExclude` 条目需一并删除。步骤 ④ 删除了七条 `@trycua/cua-driver*@0.28.0` 与 `@browserbasehq/stagehand@4.4.0` |
 | `pnpm-lock.yaml` | 依赖闭包 | 每次删除后 `pnpm install` 重生成 |
 | `tsconfig.base.json` | 约 500 行生成的包别名 | `gen-tsconfig-paths` 重生成，`verify-tsconfig-paths` 守卫 |
 | `packages/bundle/*` 与 preset | base 101 行、web-app 115 行、4 个 preset | 删除对应行 |

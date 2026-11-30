@@ -22,7 +22,7 @@ interface AskUserQuestionOption {
 
 ## 呈现意图
 
-`AskUserQuestionIntent` 改变呈现方式，保留选项标签和调用方的决策规则。`plan-review` 指定批准选项，并要求提供计划正文。`approval` 要求只有一个阻塞式问题，带有说明以及互不相同的拒绝、允许和可选的始终允许标签，完整对应已提供的选项，不支持多选或计时等待。CUA 前端通过现有 composer 呈现自己的固定审批；普通问答和计划审阅继续使用原有呈现。
+`AskUserQuestionIntent` 改变呈现方式，保留选项标签和调用方的决策规则。`plan-review` 指定批准选项，并要求提供计划正文。`approval` 要求只有一个阻塞式问题，带有说明以及互不相同的拒绝、允许和可选的始终允许标签，完整对应已提供的选项，不支持多选或计时等待。调用方提供的前端通过现有 composer 链呈现这些审批；普通问答和计划审阅继续使用原有呈现。
 
 ```ts type-equiv
 /**
@@ -243,14 +243,14 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
  *
  * The only call this method can answer is one the projection lists as
  * `continued` on this Session, and it steers a user message into the running
- * turn, so it speaks for the person the Session runs for. A LiveShare reader
+ * turn, so it speaks for the person the Session runs for. A non-owner reader
  * reaches it through the Session read role, which is safe only while an
  * approval question cannot become `continued`: the projection tracks only
  * calls made under the timed `ask_user_question` schema, and a call becomes
  * `continued` only by returning the pending result a timed wait produces (or,
  * for PTC, a pending dispatch) or by resume repair recording
  * `TOOL_OUTCOME_UNKNOWN` for a call the process never finished. Plan review
- * (`plan-review`) and the CUA approvals (`approval`) reach `ctx.userQuestions.ask`
+ * (`plan-review`) and approval-card surfaces (`approval`) reach `ctx.userQuestions.ask`
  * without a `wait` and without a `timeout`, so their result is a settled
  * answer, an abort, or a failure, never a pending result, and they stay out
  * of the projection. A future approval surface must keep asking without

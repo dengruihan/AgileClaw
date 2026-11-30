@@ -78,7 +78,7 @@ None.
 <a id="known-limitations-and-deferred-work"></a>
 
 - **CommonJS-compatible dependencies only** — ESM-only packages require an asynchronous factory owned by their caller.
-- **WebWorker packaging needs an explicit request** — the static packer does not discover dependencies named only in `createLazyRequire()` calls. A package used in a Preview image must keep the dependency reachable through a supported literal request until the packer recognizes this helper.
+- **Static packaging needs an explicit request** — a static packer does not discover dependencies named only in `createLazyRequire()` calls. A packaged deployment must keep the dependency reachable through a supported literal request until its packer recognizes this helper.
 
 <a id="dev-note"></a>
 ### Dev Note
