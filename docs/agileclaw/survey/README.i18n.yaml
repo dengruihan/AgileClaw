@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/agileclaw/survey/README.md
+/agileclaw-survey-reports:
+  en: a82b4c65e0c687bd
+  zh: 65e3e564d184e46e
+/agileclaw-survey-reports/summary:
+  en: fdfbf5316fe97f08
+  zh: e258d8fb51042c0a
+/agileclaw-survey-reports/the-four-reports:
+  en: d2481d35c4589adb
+  zh: cf00f199d84ba4ae
+/agileclaw-survey-reports/why-txt:
+  en: 50d5d202aa0c21b1
+  zh: 9928c5ace42b4c68
+/agileclaw-survey-reports/the-only-edit:
+  en: 1ede4cd806b14fe6
+  zh: 7b8c773ac184c316
+/agileclaw-survey-reports/how-m12-uses-this-material:
+  en: 6f7e0b961e3ee2b9
+  zh: 5487191183da43e0
+/agileclaw-survey-reports/related-documentation:
+  en: 5f0ed3964dad4e2a
+  zh: b7325239e48684f9
