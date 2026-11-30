@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
 /keeping-and-discarding-the-dsh-backbone:
-  en: f5917c12f5a67384
-  zh: ed60542cc9cb6f27
+  en: f880241926b2bb79
+  zh: 110b7fc19f865051
 /keeping-and-discarding-the-dsh-backbone/summary:
   en: 3bf6be19a05965a1
   zh: 2503c00c12b33403
@@ -27,8 +27,8 @@
   en: ba15e0d1fcabc176
   zh: 04f13d17850054e8
 /keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-43-keep-11-discard-3-unsure:
-  en: 87ff5bfbd68cdddc
-  zh: e275cd04e032be20
+  en: 8ee3e374e4decce8
+  zh: 8519f352d032170f
 /keeping-and-discarding-the-dsh-backbone/the-full-table/web-console-100-units-86-keep-11-discard-3-unsure:
   en: fa66b2574c43fd41
   zh: abe1db0a4ff778bd
@@ -92,3 +92,18 @@
 /keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/totals-after-step:
   en: 6d8aff741b033f98
   zh: c9abf7cc338e95f5
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and:
+  en: d04cdf0cb619e1b5
+  zh: 7c7c5e9c46ce12f0
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-platform-side-branches:
+  en: 6a71c7f74b14784f
+  zh: d669f360e6cad6d2
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-recommendations-and-introspection:
+  en: 89bd782c84f00c91
+  zh: acdfb34d2d040d96
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/totals-after-steps-and:
+  en: 31868ee91d2feaba
+  zh: aaa3d6b1be6c18b0
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/closing-the-discard-list:
+  en: 1006bb272426ab1e
+  zh: 0958a93cf3707a98
