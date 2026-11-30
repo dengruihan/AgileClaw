@@ -914,8 +914,8 @@ describe('PluginManagerPage', () => {
   })
 
   it('keeps a shipped bundle out of both lists until one of its declared rows runs', () => {
-    const hidden = '@deepseek-ai/dsh-experimental-session-search'
-    const shown = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+    const hidden = 'dsh-shipped-lazy'
+    const shown = 'dsh-shipped-visible'
     const offer = (rows: readonly PackageRow[]): PackageView => pkg({
       name: hidden, official: true, installed: false, optional: true, removable: false, enabled: false, listedByDefault: false, rows,
     })
@@ -939,7 +939,7 @@ describe('PluginManagerPage', () => {
     })
     const extensions = document.querySelector('[data-plugin-group="extensions"]') as HTMLElement
     expect(within(extensions).getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package')))
-      .toEqual([shown, hidden])
+      .toEqual([hidden, shown])
 
     // Disabling that row takes the card away again, as removing it would.
     b.set({
@@ -1441,13 +1441,11 @@ describe('PluginManagerPage', () => {
       const team = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
       renderTab(
         { packages: [
-          pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', official: true, enabled: false }),
           pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false, enabled: false }),
           pkg({ name: '@deepseek-ai/dsh-subagent-claude-code', official: true, availability: 'missing', installed: false, enabled: false }),
           pkg({ name: '@deepseek-ai/dsh-subagent-codex', official: true, enabled: false }),
-          pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', official: true, enabled: false }),
           pkg({ name: '@deepseek-ai/dsh-experimental-session-search', installed: false, optional: true, enabled: false, listedByDefault: false }),
-          pkg({ name: '@deepseek-ai/dsh-experimental-session-search', installed: false, optional: true, enabled: false, listedByDefault: false }),
+          pkg({ name: 'dsh-shipped-titles', installed: false, optional: true, enabled: false, listedByDefault: false }),
           pkg({ name: '@acme/new-official', official: true }),
           pkg(),
         ] },
@@ -1477,7 +1475,7 @@ describe('PluginManagerPage', () => {
         .toEqual(['more'])
       const more = document.querySelector('[data-plugin-group="more"]') as HTMLElement
       expect(within(more).getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package')))
-        .toEqual([team, '@acme/new-official', '@deepseek-ai/dsh-experimental-plugin-market-bundle', '@deepseek-ai/dsh-subagent-codex', '@deepseek-ai/dsh-subagent-claude-code'])
+        .toEqual([team, '@acme/new-official', '@deepseek-ai/dsh-subagent-codex', '@deepseek-ai/dsh-subagent-claude-code'])
       expect(document.querySelector('[data-plugin-package="dsh-better-sidebar"]')).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', team) }))
       fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', en.moreTitle) }))
@@ -1495,27 +1493,12 @@ describe('PluginManagerPage', () => {
       expect(screen.getByRole('heading', { name: en.basicTitle })).toBeTruthy()
     })
 
-    it.each([false, true])('shows one forge card and hides the standalone worktree card when enabled is %s', (enabled) => {
-      const forge = '@deepseek-ai/dsh-experimental-forge-bundle'
-      const worktree = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
-      renderTab({ packages: [
-        pkg({ name: forge, official: true, enabled }),
-        pkg({ name: worktree, official: true, enabled }),
-      ] })
-      expect(document.querySelectorAll(`[data-plugin-package="${forge}"]`)).toHaveLength(1)
-      expect(document.querySelector(`[data-plugin-package="${worktree}"]`)).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
-      expect(document.querySelectorAll(`[data-plugin-package="${forge}"]`)).toHaveLength(1)
-      expect(document.querySelector(`[data-plugin-package="${worktree}"]`)).toBeNull()
-    })
-
     it.each([
-      '@deepseek-ai/dsh-experimental-session-search',
       '@deepseek-ai/dsh-experimental-session-search',
       '@acme/shipped-exploration',
     ])('omits %s from default lists while retaining explicit profile selections and installations', (name) => {
       const entry = pkg({ name, installed: false, optional: true, removable: false, enabled: false, listedByDefault: false })
-      const other = pkg({ name: '@deepseek-ai/dsh-experimental-session-search', installed: false, optional: true, enabled: false })
+      const other = pkg({ name: 'dsh-shipped-visible', installed: false, optional: true, enabled: false })
       const { actions, navigation, set, setLanguage } = renderTab({ packages: [other, entry] })
       const card = () => document.querySelector(`[data-plugin-package="${name}"]`)
       for (const dict of [en, zh]) {
@@ -1544,7 +1527,7 @@ describe('PluginManagerPage', () => {
       const name = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
       const entry = pkg({ name, installed: false, enabled: false, optional: true, listedByDefault: false,
         error: { code: 'unsupported-platform' } })
-      const other = pkg({ name: '@deepseek-ai/dsh-experimental-session-search', installed: false, optional: true, enabled: false })
+      const other = pkg({ name: 'dsh-shipped-visible', installed: false, optional: true, enabled: false })
       const { actions, set, setLanguage } = renderTab({ packages: [other, entry] })
       setLanguage(dict)
       const card = () => document.querySelector(`[data-plugin-package="${name}"]`)
@@ -1567,34 +1550,6 @@ describe('PluginManagerPage', () => {
       expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, false)
     })
 
-    it.each([en, zh])('keeps disabled CUA on the secondary page with experimental labels', (dict) => {
-      const name = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
-      const entry = (enabled: boolean) => pkg({ name, official: true, enabled, meta: { title: 'Computer Use' } })
-      const b = renderTab({ packages: [entry(false)] })
-      b.setLanguage(dict)
-      expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: dict.moreAction }))
-      const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
-      expect(within(card).getByText(dict.statusBeta)).toBeTruthy()
-      fireEvent.click(within(card).getByRole('button', { name: dict.openDetail.replace('{name}', 'Computer Use') }))
-      const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
-      expect(within(detail).getByText(dict.statusBeta)).toBeTruthy()
-      fireEvent.click(within(detail).getByRole('switch', { name: dict.enableToggle.replace('{name}', 'Computer Use') }))
-      expect(b.actions.setEnabled).toHaveBeenCalledExactlyOnceWith(name, true)
-      b.set({ packages: [entry(true)] })
-      fireEvent.click(screen.getByRole('button', { name: dict.backToPackage.replace('{name}', dict.moreTitle) }))
-      expect(screen.getByRole('heading', { name: dict.moreTitle, level: 1 })).toBeTruthy()
-      fireEvent.click(screen.getByRole('button', { name: dict.backToList }))
-      const enabledCard = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
-      expect(within(enabledCard).getByText(dict.statusBeta)).toBeTruthy()
-      fireEvent.click(within(enabledCard).getByRole('switch', { name: dict.enableToggle.replace('{name}', 'Computer Use') }))
-      expect(b.actions.setEnabled).toHaveBeenLastCalledWith(name, false)
-      b.set({ packages: [entry(false)] })
-      expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeNull()
-      fireEvent.click(screen.getByRole('button', { name: dict.moreAction }))
-      expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeTruthy()
-    })
-
     it.each([
       '@deepseek-ai/dsh-experimental-session-search',
     ])('returns %s details to the secondary page and retains it across React remounts', (name) => {
@@ -1613,7 +1568,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each([
-      '@deepseek-ai/dsh-experimental-inspector-profile',
+      '@deepseek-ai/dsh-experimental-session-search',
     ])('pins enabled %s onto the main list and removes it when disabled', (first) => {
       const team = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
       const second = '@deepseek-ai/dsh-experimental-cot-translation-bundle'
@@ -1625,19 +1580,19 @@ describe('PluginManagerPage', () => {
       }
       expect(cards('extensions')).toEqual([team, second])
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
-      expect(cards('more')).toEqual([team, first, second])
+      expect(cards('more')).toEqual([team, second, first])
       fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', first) }))
       expect(b.actions.setEnabled).toHaveBeenCalledWith(first, true)
       b.set({ packages: [entry(second, true), entry(team, true), entry(first, true)] })
-      expect(cards('more')).toEqual([team, first, second])
+      expect(cards('more')).toEqual([team, second, first])
       fireEvent.click(screen.getByRole('button', { name: en.backToList }))
-      expect(cards('extensions')).toEqual([team, first, second])
+      expect(cards('extensions')).toEqual([team, second, first])
       fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', first) }))
       expect(b.actions.setEnabled).toHaveBeenCalledWith(first, false)
       b.set({ packages: [entry(second, true), entry(team, true), entry(first, false)] })
       expect(cards('extensions')).toEqual([team, second])
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
-      expect(cards('more')).toEqual([team, first, second])
+      expect(cards('more')).toEqual([team, second, first])
     })
 
     it('returns a held-back bundle opened outside the lists to the list that shows it', () => {
