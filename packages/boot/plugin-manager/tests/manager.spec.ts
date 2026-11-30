@@ -32,6 +32,12 @@ import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-ses
 import { formatPluginMention } from '../src/grammar.ts'
 import { isolateGitCommandLineConfig } from './git-environment.ts'
 
+vi.mock('@deepseek-ai/dsh-official-bundles', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-official-bundles')>()
+  const { OFFICIAL_CATALOG_FIXTURE } = await import('./official-catalog-fixture.ts')
+  return { ...actual, OFFICIAL_ON_DEMAND_CATALOG: [OFFICIAL_CATALOG_FIXTURE] }
+})
+
 // These cases install through real Git and pnpm, so the host's command-line configuration group must not reach their children.
 let restoreGitCommandLineConfig: () => void
 beforeAll(() => { restoreGitCommandLineConfig = isolateGitCommandLineConfig() })

@@ -1125,7 +1125,7 @@ describe('Linux PTY bootstrap reuse', () => {
     const requestPath = scope.env[SUBPROCESS_RUNNER_ENV]
     if (requestPath === undefined) throw new Error('missing PTY request')
     expect(scope.args).toEqual([
-      '--user', '--scope', '--quiet', '--collect', expect.stringMatching(/^--unit=dsh-terminal-/u),
+      '--user', '--scope', '--quiet', '--collect', expect.stringMatching(/^--unit=dsh-subprocess-terminal-/u),
       '--', '/usr/bin/node', '/runner.js', '--', 'bash', '--noprofile',
     ])
     expect(consumeLinuxLaunchRequest(requestPath)).toEqual({ cwd: '/target', env: { TARGET: 'yes' } })

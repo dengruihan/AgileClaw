@@ -15,13 +15,11 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { createMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, ContextFormed, Message, MessageSource } from '@deepseek-ai/dsh-llm'
 import { deriveEventMessage, type SessionId } from '@deepseek-ai/dsh-session'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import type { TokenMeter } from '@deepseek-ai/dsh-token-meter'
-import type {} from '@deepseek-ai/dsh-api-terminal-controller'
 import { join } from 'node:path'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria, captureStableAria,
@@ -239,16 +237,10 @@ describe('web e2e: seeded history renders through cold resume', () => {
   beforeAll(async () => {
     // Seeded and later command timestamps share the renderer's fixture day across midnight.
     if (MODE !== 'record') hostClock = pinHostClock()
-    // The POSIX terminal fixture stays off Windows; the pinned desktop applies
-    // everywhere. The Open In rows carry the document header's file controls,
-    // and the SSH marker keeps the application catalog empty so the
-    // Session-header split button stays out of every golden.
     scaffold = await launchWebScaffold({
       extraOverlayPath: [
-        ...process.platform === 'win32' ? [] : [fileURLToPath(new URL('./fixtures/sidebar-terminal.patch.yml', import.meta.url))],
         fileURLToPath(new URL('./fixtures/native-open-on.patch.yml', import.meta.url)),
       ],
-      openInAppEnvironment: createLaunchEnvironmentSnapshot([{ source: 'process', values: { SSH_CONNECTION: '10.0.0.2 55000 10.0.0.9 22' } }]),
     })
     // Application registrations belong to the host desktop, not to the recorded Session.
     const controller = scaffold.ctx.get('sessionController')
@@ -735,34 +727,6 @@ describe('web e2e: seeded history renders through cold resume', () => {
     } finally {
       await closeCheckpointTab(column)
     }
-  })
-
-  it.skipIf(MODE === 'record' || process.platform === 'win32')('offers explicit terminal replacement after restoring the recorded Session', async () => {
-    onTestFailed(() => saveFailureShot(page, 'web-e2e-seeded-terminal-unavailable'))
-    await page.locator('[data-dockkit-add-tab]').click()
-    await page.locator('[data-sidebar-right-guide-entry="terminal"]').getByRole('button', { name: /^New terminal/u }).click()
-    const sessionId = brandString<SessionId>(SEED_ID)
-    const terminals = () => scaffold.ctx.terminalController.list(sessionId)
-    await expect.poll(() => terminals().length).toBe(1)
-    const previous = terminals()[0]!.id
-    const agent = scaffold.ctx.agents.get(sessionId)
-    if (agent === undefined) throw new Error('Recorded Session did not attach an Agent for its terminal')
-    await scaffold.ctx.terminalController.close(agent, previous)
-    const warningStart = tripwire.warnings.length
-    await page.reload({ waitUntil: 'load' })
-    acknowledgeReloadConnectionLoss(tripwire, warningStart)
-    const terminal = page.locator('[data-sidebar-terminal]')
-    await expect.poll(() => terminal.getByRole('alert').innerText()).toContain('no longer exists')
-    expect(terminals()).toEqual([])
-    const expected = fileURLToPath(new URL('./expected/sidebar-terminal/unavailable.expected.md', import.meta.url))
-    await compareOrRefreshGolden(expected, await terminal.ariaSnapshot(), MODE)
-    await terminal.getByRole('button', { name: 'New terminal', exact: true }).click()
-    await expect.poll(() => terminals().length).toBe(1)
-    expect(terminals()[0]!.id).not.toBe(previous)
-    await terminal.getByRole('status').waitFor({ state: 'hidden' })
-    await terminal.locator('.xterm-screen').waitFor({ state: 'visible' })
-    // xterm's input proxy can remain zero-sized until its cursor moves.
-    await terminal.getByRole('textbox', { name: 'Terminal', exact: true }).waitFor({ state: 'attached' })
   })
 
   it.skipIf(MODE === 'record')('omits blank reasoning rows around recorded text in an appended fixture turn', async () => {

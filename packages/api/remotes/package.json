@@ -94,7 +94,6 @@
     "@deepseek-ai/cordis": "workspace:~",
     "zod": "4.6.6",
     "@deepseek-ai/dsh-command-feedback": "workspace:*",
-    "@deepseek-ai/dsh-api-terminal-controller": "workspace:*",
     "@deepseek-ai/dsh-plugin-manager": "workspace:*",
     "@deepseek-ai/dsh-mcp-manager": "workspace:*",
     "@deepseek-ai/dsh-plugin-market": "workspace:*",

@@ -528,7 +528,6 @@ describe('client bundle purity gate', () => {
     const timer = '@deepseek-ai/cordis-plugin-timer'
     expect(resolveId(timer)).toBeNull()
     expect(() => resolveId(`${timer}/src/index.ts`)).toThrow(/purity/)
-    expect(() => resolveId('@deepseek-ai/cordis-plugin-hmr')).toThrow(/purity/)
     const config = clientConfigs(packageDir('extensions/cordis-client-runner'))[0]
     const deps = config?.deps as { neverBundle: (specifier: string) => boolean }
     expect(deps.neverBundle(timer)).toBe(false)

@@ -67,9 +67,9 @@ Current directory information appears in user context; Host operations such as w
 
 The bundle mounts [MCP resources](../../mcp/mcp-resources/README.md) once. Configure only [MCP client entries](../../mcp/mcp-client/README.md) for the servers you need. Clients mounted by another provider also count as configured in their scope. Callers with no configured server in scope receive no MCP tools or prompt text.
 
-### Shell tools per platform
+### Shell tools
 
-On macOS and Linux you get the bash shell tools; on Windows you get the PowerShell twins instead, so exactly one shell stack is available per machine. The safety behavior is identical on every platform. A Windows host that prefers the unconfined PowerShell executor can switch the shell rows in its profile patch — the switch must disable both PowerShell rows and re-enable both bash rows, otherwise the profile fails to load.
+The bundle mounts the bash shell tools: the sandboxed executor and the model-facing `bash` tool. No other shell stack ships.
 
 ### Changing the defaults
 
@@ -89,9 +89,9 @@ The bundle is a static patch document: one `insert` list applied over the empty 
 
 A patch replaces the targeted row's whole `config` rather than merging into it. Later bundle layers and the user's profile `cordis.patch.yml` override rows by id, with the last write winning per row. Rows whose value differs by mode do not live here: each mode bundle restates its complete configuration, keeping any single row down to one bundle layer plus the user's. The full row set and its rationale are documented inline in [`cordis.patch.yml`](cordis.patch.yml); the [generated composition graph](../../../apps/cli/composition.md) renders it.
 
-### Platform gating
+### Platform scope
 
-The patch gates the two shell stacks by platform on its own rows: `bash-sandbox` and `tool-bash` carry `disabled: !!js process.platform === 'win32'`, and their twins `pwsh-sandbox` and `tool-pwsh` mount on win32 only with the inverted expression. The permission surface stays identical to POSIX: the sandbox policy executes the same file-effect policy through the Windows ACL restricted-token runner (`dsh-sandbox-local` → `@deepseek-ai/dsh-sandbox-windows-acl`), and `fs-sandbox` keeps fencing `ctx.fs` writes — mounting `dsh-fs-local` alongside it would double-register `ctx.fs` and fail the load.
+The patch mounts one POSIX shell stack unconditionally: `bash-sandbox` and `tool-bash` carry no platform condition, and no PowerShell twin ships. The sandbox policy executes the same file-effect policy through the local sandbox backends, and `fs-sandbox` keeps fencing `ctx.fs` writes — mounting `dsh-fs-local` alongside it would double-register `ctx.fs` and fail the load.
 
 ### Source map
 
@@ -99,7 +99,7 @@ The patch gates the two shell stacks by platform on its own rows: `bash-sandbox`
 |---|---|
 | [`cordis.patch.yml`](cordis.patch.yml) | The bundle substance: the base plugin rows, with per-row rationale as inline comments |
 | [`src/index.ts`](src/index.ts) | Package entry; carries no runtime API |
-| [`tests/base.spec.ts`](tests/base.spec.ts) | Manifest declaration and platform-gating checks |
+| [`tests/base.spec.ts`](tests/base.spec.ts) | Manifest declaration and POSIX shell-stack checks |
 
 </details>
 
@@ -114,7 +114,6 @@ Read these pages when you want to go deeper into profiles, the surfaces built on
 - [Bundle package map](../README.md) — the surfaces built on this core.
 - [Generated composition graph](../../../apps/cli/composition.md) — the exact plugin set each shipped profile uses.
 - [Profile plugin bundles note](../../../.agents/notes/implemented/architecture/2026-08-05-profile-plugin-bundles.md) — the profile and bundle composition design.
-- [Codex and Claude Code provider bundles](../../subagent/README.md) — optional provider bundles you can install on top.
 
 -----
 
@@ -136,7 +135,6 @@ These limits tell you when the core needs extra care or where an override must g
 
 - **Overrides replace whole settings blocks** — a patch entry replaces the target's entire configuration, so your override must restate every setting you want to keep; nothing merges automatically.
 - **Per-surface settings belong to the surface's bundle** — a default that differs between the web GUI and headless mode lives in that surface's bundle, not in the shared core.
-- **Windows temp grants are private per-session subdirectories** — `workspace-write` confines writes to the workspace plus the session's own temp subdirectory (`<temp>\dsh-<hash>`, TMP/TEMP rewritten for confined children); `read-only` grants nothing. See `@deepseek-ai/dsh-sandbox-windows-acl`.
 - **Adding the plain filesystem provider on top of the sandboxed one fails the profile** — the two register the same service, so the profile refuses to load; use one or the other.
 
 <a id="dev-note"></a>

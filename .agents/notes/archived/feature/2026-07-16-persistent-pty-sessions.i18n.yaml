@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-07-16-persistent-pty-sessions.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-07-16-persistent-pty-sessions.md
+2026-07-16-persistent-pty-sessions.md: a8ae6764386d2912b42c29aada0990d1c9dfa70e
+2026-07-16-persistent-pty-sessions.zh.md: 667a983bfbc3e5d16deaebb2e9f691e6b4b2d43e

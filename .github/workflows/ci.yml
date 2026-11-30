@@ -37,8 +37,7 @@ jobs:
   # Blacksmith's hosted runners sized per workload (see
   # .agents/notes/implemented/process/2026-09-09-blacksmith-failover-leg.md). The
   # in-house pool's readiness is re-proven on every master push by the
-  # serial-linux-selfhosted standby lane in ci-master.yml. Native Windows jobs
-  # and their separate DSH_CI_FAILOVER_WINDOWS switch live in ci-windows.yml.
+  # serial-linux-selfhosted standby lane in ci-master.yml.
   node-24:
     if: github.event_name == 'pull_request'
     runs-on: >-
@@ -141,8 +140,7 @@ jobs:
       # disposal cases in subprocess-local and bash-sandbox exceeded 5000ms on
       # the hosted image (run 34449848541) while the same commit stayed inside
       # the budget on the in-house pool; the lane is green with this value
-      # (run 34457655892). The Windows coverage lane grants the same budget for
-      # the same reason.
+      # (run 34457655892).
       DSH_COVERAGE_TEST_TIMEOUT_MS: '90000'
       # A gate failure aborts the sibling gate instead of waiting out its
       # multi-minute instrumented run.
@@ -1076,9 +1074,8 @@ jobs:
   # node versions evolve. Every blocking job in THIS workflow must be listed in
   # `needs` or be needed by a listed job: a failed node-24-coverage shard skips
   # node-24-coverage-report, and a skipped need fails this verdict. `needs`
-  # cannot cross workflow files: native Windows jobs report the separate
-  # "windows checks passed" verdict from ci-windows.yml, and Wine plus the
-  # master-only runtime targets live in ci-master.yml.
+  # cannot cross workflow files: the master-only runtime targets live in
+  # ci-master.yml.
   # An explicit status function runs the verdict after failed/skipped needs
   # without keeping a cancelled workflow alive for an obsolete verdict.
   all-checks-passed:
@@ -1087,7 +1084,7 @@ jobs:
     # provisioning — and under Linux failover it follows the same selector as
     # the worker jobs it aggregates, so a standard-hosted outage cannot strand
     # the branch-protection verdict either. It retargets with the Linux switch
-    # (DSH_CI_FAILOVER_LINUX), not the Windows one, because it aggregates the
+    # (DSH_CI_FAILOVER_LINUX) because it aggregates the
     # required Linux workers and runs on the vm-backup pool. Under the
     # 'blacksmith' value the verdict shares Blacksmith's pool with its workers
     # through the same selector, so a Blacksmith outage strands both together —

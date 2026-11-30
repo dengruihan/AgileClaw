@@ -122,8 +122,6 @@
       name: '@deepseek-ai/dsh-api-job-controller'
     # Workspace file service: bounded read, directory listing, and the
     # agent-write change feed inside the session workspace root.
-    - id: terminal-controller
-      name: '@deepseek-ai/dsh-api-terminal-controller'
     - id: workspace-files
       name: '@deepseek-ai/dsh-api-workspace-files'
 
@@ -205,14 +203,6 @@
         surfaceContext: true
         openBrowser: !!js ctx.webStartup.openBrowser
         printUrl: true
-
-    # Model context for an agent that inspects or extends the harness serving
-    # this GUI: value-free prompt sections plus the current checkout and GUI
-    # URL as optional runtime context. A complete agent-preset persona replaces
-    # the sections, and a persona that suppresses optional runtime context
-    # also drops the two value lines.
-    - id: harness-dev-context
-      name: '@deepseek-ai/dsh-harness-dev-context'
 
     # The plugin-events stream, always mounted: it delivers graph changes,
     # synced configuration, and rebuilt bundles (the last only while a rebuild
@@ -348,9 +338,6 @@
     - id: ui-sidebar-browser
       name: '@deepseek-ai/dsh-client-ui-sidebar-browser'
       disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
-
-    - id: ui-sidebar-terminal
-      name: '@deepseek-ai/dsh-client-ui-sidebar-terminal'
     # The right Sidebar's workspace file tree tab type.
     - id: ui-sidebar-files
       name: '@deepseek-ai/dsh-client-ui-sidebar-files'
@@ -564,12 +551,8 @@
 - id: tool-bash
   disabled: true
 
-- id: tool-pwsh
-  disabled: true
-
 # The background-job REGISTRY stays on the host plane; only the model-facing
-# `job_*` controls move. Its producers — `tool-bash` here and the terminal tools
-# elsewhere — are preset rows that resolve it
+# `job_*` controls move. Its producers — `tool-bash` here — are preset rows that resolve it
 # with `ctx.get`, and an entry-local realm around the registry is invisible to
 # every sibling row outside that realm, so `run_in_background` answered
 # "background jobs unavailable" while the controls sat in the catalog. That is

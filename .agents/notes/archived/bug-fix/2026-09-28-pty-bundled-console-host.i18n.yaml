@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-09-28-pty-bundled-console-host.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/bug-fix/2026-09-28-pty-bundled-console-host.md
+2026-09-28-pty-bundled-console-host.md: 77822c04d52f477e1ce2f18f5646ea48bf1daf5d
+2026-09-28-pty-bundled-console-host.zh.md: cd723108b1d4c1697808771cb9f646527e57f44a

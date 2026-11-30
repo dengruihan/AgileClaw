@@ -11,6 +11,12 @@ import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import PluginManager, { type Config } from '../src/index.ts'
 import * as operations from '../src/operations.ts'
 
+vi.mock('@deepseek-ai/dsh-official-bundles', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-official-bundles')>()
+  const { OFFICIAL_CATALOG_FIXTURE } = await import('./official-catalog-fixture.ts')
+  return { ...actual, OFFICIAL_ON_DEMAND_CATALOG: [OFFICIAL_CATALOG_FIXTURE] }
+})
+
 afterEach(() => { vi.unstubAllGlobals() })
 
 /** The `connection` Fetch route registry, recording the routes the manager registers. */

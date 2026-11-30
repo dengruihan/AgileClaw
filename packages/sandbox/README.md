@@ -22,14 +22,13 @@ The `sandbox/` group confines subprocess execution to a file-effect policy: comm
 <a id="packages"></a>
 ## Packages
 
-Four packages play the confinement roles; the subsystem reference owns the exhaustive contracts and the per-call policy semantics.
+Three packages play the confinement roles; the subsystem reference owns the exhaustive contracts and the per-call policy semantics.
 
 | Package | Role | ctx key |
 |---|---|---|
 | [`sandbox/`](sandbox/README.md) | Confinement service contract: modes, enforcement, per-call policy, and the escalation vocabulary | `ctx.sandbox` |
-| [`sandbox-local/`](sandbox-local/README.md) | Per-platform confinement backends: Linux bwrap then Landlock, macOS Seatbelt, Windows restricted token | registers on `ctx.sandbox` |
+| [`sandbox-local/`](sandbox-local/README.md) | Per-platform confinement backends: Linux bwrap then Landlock, macOS Seatbelt | registers on `ctx.sandbox` |
 | [`sandbox-policy/`](sandbox-policy/README.md) | Shared policy home: deployment defaults and per-session mode overrides for every enforcing family | `ctx.sandboxPolicy` |
-| [`sandbox-windows-acl/`](sandbox-windows-acl/README.md) | Windows write restriction: confined children may write only in the workspace and a private temp directory | — (mounted by `sandbox-local` as the win32 backend) |
 
 -----
 
@@ -41,7 +40,7 @@ Start with the subsystem reference for the shared vocabulary, then the confineme
 - [Process sandbox subsystem](../../docs/subsystems/sandbox.md) — modes, per-call policy, wrapped-argv dialects, and fail-closed errors.
 - [The historical subprocess sandbox decision](../../.agents/notes/archived/feature/2026-07-06-sandbox.md) — the capability boundary, escalation choreography, and deferred phases.
 - [Cross-family file sandbox reference](../fs/fs-sandbox/README.md) — the shared policy home and the sandboxed filesystem provider.
-- [Windows ACL restricted-token sandbox decision](../../.agents/notes/implemented/feature/2026-08-08-windows-acl-restricted-token-sandbox.md) — why raw ACL restricted tokens over mxc and AppContainer.
+- [Windows ACL restricted-token sandbox decision](../../.agents/notes/archived/feature/2026-08-08-windows-acl-restricted-token-sandbox.md) — why raw ACL restricted tokens over mxc and AppContainer.
 
 <a id="dev-note"></a>
 ## Dev Note

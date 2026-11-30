@@ -62,8 +62,6 @@ export const remoteDefaultResponses: RemoteTable = {
     'workspace/follow': openStream([{ type: 'baseline', value: { items: [], archivedSessionIds: [], pinnedSessionIds: [] } }]),
     // api-remote-access client `mountAccess`: the owner's access snapshot, then open.
     'remoteAccess/follow': openStream([{ type: 'baseline', owner: true }]),
-    // ui-sidebar-terminal header entry `agent-terminals`: the displayed Session's terminal roster, then open.
-    'terminal/watch': openStream([[]]),
     // ui-connector-account `apply`: the registered connector accounts, none in a default composition, then open.
     'connectorAccounts/watch': openStream([{ accounts: [] }]),
     // client-hmr browser `apply`: open without a baseline, so the page keeps the boot graph the harness composed.

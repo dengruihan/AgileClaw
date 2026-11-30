@@ -18,7 +18,6 @@ import type {} from '@deepseek-ai/dsh-permission-presets'
 import type {} from '@deepseek-ai/dsh-agent-preset-registry'
 import type {} from '@deepseek-ai/dsh-commands'
 import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-terminal'
 import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
 import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 

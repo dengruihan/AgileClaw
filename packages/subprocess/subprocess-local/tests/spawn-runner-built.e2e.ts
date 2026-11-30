@@ -4,7 +4,6 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import type { SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
 import {
   cleanupLinuxLaunchFiles,
   createLinuxLaunchFiles,
@@ -13,11 +12,8 @@ import {
   runnerEnvironment,
   runnerInvocationAvailable,
   SUBPROCESS_RUNNER_ENV,
-  targetEnvironment,
 } from '../src/runner-launch.ts'
 import type { RunnerInvocation } from '../src/runner-launch.ts'
-import { bindManagedProcess } from '../src/spawn.ts'
-import { launchWindowsJob } from '../src/windows-job.ts'
 
 const repoRoot = resolve(import.meta.dirname, '../../../..')
 const sourceRunner = resolve(repoRoot, 'packages/subprocess/subprocess-local/src/bin.ts')
@@ -58,39 +54,8 @@ async function executePosix(invocation: RunnerInvocation): Promise<{ status: num
   }
 }
 
-async function executeWindows(invocation: RunnerInvocation): Promise<{ status: number | null; stdout: string; stderr: string }> {
-  const request: SubprocessSpawnSpec = {
-    argv: [
-      process.execPath,
-      '--input-type=module',
-      '--eval',
-      `process.stdout.write(process.argv[0]+'|'+process.cwd()+'|'+process.env.${SUBPROCESS_RUNNER_ENV})`,
-    ],
-    cwd: repoRoot,
-    env: targetEnv(),
-    stdio: {
-      stdin: 'ignore',
-      stdout: { maxBytes: 64_000 },
-      stderr: { maxBytes: 64_000 },
-    },
-    graceMs: 3_000,
-  }
-  const handle = bindManagedProcess(request, launchWindowsJob(
-    request,
-    targetEnvironment(request),
-    { runnerInvocation: invocation },
-  ))
-  const outcome = await handle.done
-  await handle.waitForExit()
-  const stdout = handle.collected.stdout?.readFrom(0).text ?? ''
-  const stderr = handle.collected.stderr?.readFrom(0).text ?? ''
-  return { status: outcome.exitCode, stdout, stderr }
-}
-
 async function execute(invocation: RunnerInvocation): Promise<{ status: number | null; stdout: string; stderr: string }> {
-  return process.platform === 'win32'
-    ? executeWindows(invocation)
-    : executePosix(invocation)
+  return executePosix(invocation)
 }
 
 describe('subprocess-local runner artifacts', () => {

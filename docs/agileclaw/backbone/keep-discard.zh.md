@@ -520,7 +520,7 @@
 |---|---|---|---|---|---|
 | `dsh-acp` | `packages/acp/acp` | 1786 | 3 | 丢弃 | ACP 明确不做（AG-34） |
 | `dsh-sdk-client` | `packages/sdk/client` | 1438 | 4 | 未定 | JSON-RPC 客户端（AG-34） |
-| `dsh-sdk-protocol` | `packages/sdk/protocol` | 577 | 5 | 未定 | SDK 协议（AG-34） |
+| `dsh-sdk-protocol` | `sdk/protocol` | 577 | 5 | 未定 | SDK 协议（AG-34） |
 | `dsh-sdk-jsonrpc-server` | `packages/sdk/server` | 1299 | 5 | 未定 | JSON-RPC 服务端（AG-34） |
 
 ## 未定清单
@@ -533,7 +533,7 @@
 | `dsh-sdk-app` | `packages/bundle/sdk-app` | JSON-RPC SDK 是否作为产品能力保留；PRD 未列 SDK，AG-34 只点名 ACP | 丢弃。headless profile 已覆盖脚本化调用，MVP-0 的验收用的就是它 |
 | `dsh-sdk-minimal` | `packages/bundle/sdk-minimal` | 同上，无 base 的精简 SDK 组合 | 丢弃，理由同上 |
 | `dsh-sdk-client` | `packages/sdk/client` | SDK 客户端 | 丢弃，跟随 SDK 决策 |
-| `dsh-sdk-protocol` | `packages/sdk/protocol` | SDK 协议定义 | 丢弃，跟随 SDK 决策 |
+| `dsh-sdk-protocol` | `sdk/protocol` | SDK 协议定义 | 丢弃，跟随 SDK 决策 |
 | `dsh-sdk-server` | `packages/sdk/server` | SDK 服务端 | 丢弃，跟随 SDK 决策 |
 | `dsh-client-product-analytics` | `packages/client/product-analytics` | 产品分析是否随代码删除；A12 只要求默认关闭 | 保留代码、默认关闭。删除要改 13 个客户端包的调用点，收益低于成本 |
 | `dsh-product-telemetry-otel` | `packages/host/product-telemetry-otel` | 产品遥测出口 | 同上：保留、默认关闭，品牌化阶段切断端点 |

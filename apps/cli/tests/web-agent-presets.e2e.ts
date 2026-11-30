@@ -21,7 +21,7 @@ import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { beforeAll, describe, expect, it, onTestFinished } from 'vitest'
 import { bundlePatchPaths, composeEntries } from '@deepseek-ai/dsh-app-boot'
 const SUBAGENT_MODEL_SELECTION_SETTINGS_NAMESPACE = 'subagent-model-selection-settings'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -44,8 +44,6 @@ const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
 const WEB_BUNDLE = join(REPO_ROOT, 'packages/bundle/web-app')
 const WEB_PATCHES = bundlePatchPaths(WEB_BUNDLE, (JSON.parse(readFileSync(join(WEB_BUNDLE, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } } }).dsh.bundle)
 const webPatches = (label: string): PatchOptions[] => WEB_PATCHES.flatMap(file => loadOverlayPatches(label, file))
-const CODEX_PACKAGE_DIR = join(REPO_ROOT, 'packages/subagent/subagent-codex')
-const CLAUDE_CODE_PACKAGE_DIR = join(REPO_ROOT, 'packages/subagent/subagent-claude-code')
 /** The installation anchor whose dependency surface the runtime resolution mirrors. */
 const INSTALL_ANCHOR = join(REPO_ROOT, 'apps/cli/package.json')
 const MINIMAL_PROMPT = 'You are a helpful software engineer assistant.'
@@ -907,77 +905,4 @@ describe('preset-selected delegation through the Web Loader', () => {
       } finally { await configured.fiber.dispose() }
     } finally { await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) }
   })
-})
-
-describe('web native subagent bundles', () => {
-  const surface = 'web' as const
-  const products = ['codex', 'claude-code'] as const
-  type Product = typeof products[number]
-  const packageDir = (product: Product): string => (product === 'codex' ? CODEX_PACKAGE_DIR : CLAUDE_CODE_PACKAGE_DIR)
-  const toolName = (product: Product): string => `subagent_${product.replaceAll('-', '_')}`
-
-  async function bootSelected(installed: readonly Product[], extra: PatchOptions[] = []): Promise<Context> {
-    const root = await mkdtemp(join(tmpdir(), `dsh-${surface}-native-bundles-`))
-    onTestFinished(async () => { await rm(root, { recursive: true, force: true }) })
-    return await bootWeb(root, extra, installed.map(packageDir), [
-      '@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', ...installed.map(product => `@deepseek-ai/dsh-subagent-${product}`),
-    ], surface)
-  }
-
-  async function presetTools(productCtx: Context, preset: string): Promise<string[]> {
-    const handle = await productCtx.agents.create({
-      sessionId: brandString<SessionId>(`native-${surface}-${preset}-${randomUUID()}`),
-      setup: owner => productCtx.agentPresets.mount(owner, preset).then(() => undefined),
-    })
-    try {
-      return (await toolNames(productCtx, handle.agent)).filter(name => /(?:subagent|custom)_(?:codex|claude_code)$/.test(name))
-    } finally { await handle.dispose() }
-  }
-
-  it.each([[[]], [['codex']], [['claude-code']], [['codex', 'claude-code']]] as Array<[Product[]]>)(
-    'adds the selected %j delegation tools to every preset as global tools', async (installed) => {
-      const productCtx = await bootSelected(installed)
-      const spawn = vi.spyOn(productCtx.subprocess, 'spawn')
-      try {
-        expect(products.filter(name => productCtx.subagents.getProvider(name) !== undefined).sort())
-          .toEqual([...installed].sort())
-        const expected = installed.map(toolName).sort()
-        for (const preset of ['standard', 'cordis', 'ptc', 'minimal']) {
-          expect(await presetTools(productCtx, preset)).toEqual(expected)
-        }
-        const handle = await productCtx.agents.create({
-          sessionId: brandString<SessionId>(`native-${surface}-params-${randomUUID()}`),
-          setup: owner => productCtx.agentPresets.mount(owner, 'standard').then(() => undefined),
-        })
-        try {
-          for (const product of installed) {
-            expect(toolParameterNames(productCtx, handle.agent, toolName(product))).toEqual(['description', 'name', 'prompt'])
-          }
-        } finally { await handle.dispose() }
-        expect(spawn).not.toHaveBeenCalled()
-      } finally {
-        spawn.mockRestore()
-        await productCtx.fiber.dispose()
-      }
-    }, 120_000)
-
-  it('keeps provider identities and applies later Host row overrides', async () => {
-    const providerConfig = { model: 'adoption-model', env: { DSH_NATIVE_ADOPTION: 'preserved' } }
-    const productCtx = await bootSelected(products, [
-      ...products.map(product => ({ id: `subagent-${product}`, config: providerConfig })),
-      { id: 'tool-subagent-codex', disabled: true },
-      { id: 'tool-subagent-claude-code', config: {
-        provider: 'claude-code', toolName: 'custom_claude_code', maxDepth: 'provider-managed',
-      } },
-    ])
-    try {
-      for (const product of products) {
-        expect([...productCtx.loader.entries()].find(entry => entry.options.id === `subagent-${product}`)?.options.config)
-          .toMatchObject(providerConfig)
-      }
-      for (const preset of ['standard', 'ptc', 'minimal']) {
-        expect(await presetTools(productCtx, preset)).toEqual(['custom_claude_code'])
-      }
-    } finally { await productCtx.fiber.dispose() }
-  }, 120_000)
 })

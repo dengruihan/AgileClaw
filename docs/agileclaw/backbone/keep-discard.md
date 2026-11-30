@@ -520,7 +520,7 @@ Verdicts are per package; the importer count is the number of units whose files 
 |---|---|---|---|---|---|
 | `dsh-acp` | `packages/acp/acp` | 1786 | 3 | DISCARD | ACP explicitly out of scope (AG-34) |
 | `dsh-sdk-client` | `packages/sdk/client` | 1438 | 4 | UNSURE | JSON-RPC client (AG-34) |
-| `dsh-sdk-protocol` | `packages/sdk/protocol` | 577 | 5 | UNSURE | SDK protocol (AG-34) |
+| `dsh-sdk-protocol` | `sdk/protocol` | 577 | 5 | UNSURE | SDK protocol (AG-34) |
 | `dsh-sdk-jsonrpc-server` | `packages/sdk/server` | 1299 | 5 | UNSURE | JSON-RPC server (AG-34) |
 
 ## The UNSURE list
@@ -533,7 +533,7 @@ The 15 undecided units form three groups, each with one recommended default. Two
 | `dsh-sdk-app` | `packages/bundle/sdk-app` | Whether the JSON-RPC SDK is a product capability; the PRD never lists the SDK, and AG-34 names only ACP | Discard. The headless profile already covers scripted runs, and MVP-0 accepts on it |
 | `dsh-sdk-minimal` | `packages/bundle/sdk-minimal` | The same question for the base-free SDK composition | Discard, same reasoning |
 | `dsh-sdk-client` | `packages/sdk/client` | SDK client | Discard, following the SDK decision |
-| `dsh-sdk-protocol` | `packages/sdk/protocol` | SDK protocol definitions | Discard, following the SDK decision |
+| `dsh-sdk-protocol` | `sdk/protocol` | SDK protocol definitions | Discard, following the SDK decision |
 | `dsh-sdk-server` | `packages/sdk/server` | SDK server | Discard, following the SDK decision |
 | `dsh-client-product-analytics` | `packages/client/product-analytics` | Whether product analytics dies with the code; A12 only requires it off | Keep the code, ship it off. Deleting it edits call sites in 13 client packages, which costs more than it saves |
 | `dsh-product-telemetry-otel` | `packages/host/product-telemetry-otel` | The product telemetry export | Same: keep it, ship it off, cut the endpoint during branding |

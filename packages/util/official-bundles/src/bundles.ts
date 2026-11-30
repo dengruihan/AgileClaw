@@ -51,11 +51,11 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
   '@deepseek-ai/dsh-experimental-plugin-market-bundle',
 ]
 
-/** Public DSH release members available through the ordinary on-demand bundle installer. */
-export const ON_DEMAND_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-subagent-claude-code',
-  '@deepseek-ai/dsh-subagent-codex',
-]
+/**
+ * Public DSH release members available through the ordinary on-demand bundle
+ * installer. The mechanism stays; no shipped release member uses it now.
+ */
+export const ON_DEMAND_BUNDLES: readonly string[] = []
 
 /**
  * The official connector bundles: public DSH release members published at the DSH version and installed separately.

@@ -9,14 +9,14 @@
   en: 607578ed1d9dbabe
   zh: e6c674aad094f056
 /deepseek-ai-dsh-shell/summary:
-  en: bb40932744bc4b80
-  zh: 22e2af1327b2f835
+  en: 23ba545b642d5a5d
+  zh: 48155cb9be886353
 /deepseek-ai-dsh-shell/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-shell/use-this-package:
-  en: b81fffe9eb713a49
-  zh: ac37478e7f1f7499
+  en: b850ae076b04499f
+  zh: c0c5cb588c3e3fdf
 /deepseek-ai-dsh-shell/use-this-package/foreground-commands:
   en: cf38f6bc0e150602
   zh: 2ff6cfb0ce48a7b8
@@ -24,17 +24,17 @@
   en: 277c543917453017
   zh: d2c100e37944f151
 /deepseek-ai-dsh-shell/use-this-package/deadlines-and-bounded-waits:
-  en: 719b0708bf3cf1cf
-  zh: 044f53d543960f42
+  en: 5fde994aa8677cc2
+  zh: 7e5d6a23c727c294
 /deepseek-ai-dsh-shell/use-this-package/requests-and-resolved-specs:
   en: e104e13a7dae9491
   zh: 1b219491fabf780b
 /deepseek-ai-dsh-shell/use-this-package/choosing-and-composing-an-executor:
-  en: ddcf8a0c7a45e8d3
-  zh: e4ee99e2e27234fe
+  en: f0716a65599d8658
+  zh: 769846fbb2deb86d
 /deepseek-ai-dsh-shell/use-this-package/the-shared-exit-status-contract:
-  en: f4125282c1deab36
-  zh: 46b8ee789ae68a9a
+  en: b9a371fe14a0dc62
+  zh: 4ff2f342e03cc7d4
 /deepseek-ai-dsh-shell/understand-the-implementation:
   en: d2192b68c2faf92b
   zh: 7678a2fd356d8587

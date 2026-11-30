@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-09-09-web-sidebar-terminal.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-09-09-web-sidebar-terminal.md
+2026-09-09-web-sidebar-terminal.md: eae5d97dae7233a6d83caed1f14e7254ed0ca58c
+2026-09-09-web-sidebar-terminal.zh.md: 0d689a00d3f2a6303c0c0bd9c68335949809c37b
