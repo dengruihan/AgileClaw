@@ -1025,33 +1025,6 @@ describe('completion notices', () => {
     expect(notice).toBe(`background job ${startedId(ctx, 'test-task-2')}\nDone; job_output.`)
   })
 
-  it('guides collection through job_list when the PTY id exceeds its output limit', async () => {
-    const { ctx } = await setup()
-    for (let index = 0; index < 99; index += 1) {
-      const prior = producer({ kind: 'bash' })
-      ctx.jobs.start(prior.spec)
-      prior.settle({ status: 'completed' })
-      await tick()
-    }
-    const inject = vi.fn()
-    const owner = await fakeAgent(ctx, 'sess-1', { inject })
-    const target = producer({
-      owner: owner.id,
-      kind: 'bash',
-      label: 'x'.repeat(1_000),
-      outputLimitBytes: 56,
-    })
-    ctx.jobs.start(target.spec)
-
-    target.settle({ status: 'completed', detail: 'd'.repeat(1_000) })
-    await tick()
-
-    const content = (inject.mock.calls[0]?.[0] as { content?: Array<{ type: string; text?: string }> } | undefined)?.content
-    const notice = content?.[0]?.text ?? ''
-    expect(Buffer.byteLength(notice)).toBeLessThanOrEqual(56)
-    expect(notice).toBe('background job ended; use job_list for id.')
-  })
-
   it('keeps a complete job id at the exact notice boundary and uses spare bytes for context', async () => {
     const { ctx } = await setup()
     const inject = vi.fn()

@@ -816,7 +816,7 @@
 - `apps/web`：删除 `src/preview.ts`、`build:preview` 脚本、Vite 的 preview 页与 bootstrap 输入；删除 `.github/workflows/build-preview-cloudflare.yml` 与 `scripts/snapshot-diff-page.ts` 及其测试。
 - 生成器：`gen-tool-catalog`、`gen-doc-graphs`、`gen-cordis-catalog`、`gen-third-party-notices`、`gen-official-bundle-catalog` 的清单删条目后重新生成；`docs/config-catalog`、`tool-catalog`、`capability-seams`、`persistence-catalog`、`dependency-catalog`、`module-graph`、`experimental-persistence-catalog`、`THIRD_PARTY_NOTICES.md` 由生成器或手工同步。
 - 测试与 fixture：删除约 40 个 Web／CLI 端到端用例与其 fixture（CUA、Forge、Timeline、Inspector、语音、朗读、Auto-review、worktree、chat-import、badge），并把仍在使用的用例改用保留单元（例如 `client-isolation` 改用 `ui-goal`、`plugin-config` 改用 `plugin-market-bundle`、`optional-bundle-transitions` 只留 `session-search`）。
-- 快照：删除 20 个以已删单元为主题的 `snapshots/session/*` 目录与 `snapshots/web/plugin-recommendations`；`text-turn` 只删去两条 hook 行。
+- 快照：删除 21 个以已删单元为主题的 `snapshots/session/*` 目录（19 个单元场景、`packed-chunks` 与 15 个 hook 场景中的其余部分）与 `snapshots/web/plugin-recommendations`；`text-turn` 只删去两条 hook 行。
 - 文档：删除 9 个只描述已删单元的子系统页（`claude-code-mods`、`computer-use`、`environment`、`forge`、`liveshare`、`read-aloud`、`translation`、`voice-input`、`worktrees`）；升级指南保留为历史记录，只修复断链。
 - Agent Note：本步归档 35 份三件套（CUA、Forge、环境、Auto-review、worktree、Inspector、终端面板、Liveshare、chat-import、webworker、签名身份等），删除 1 份已被删除能力独占的提案；`dsh-cua-macos-signing` 技能随其主题删除。
 
@@ -827,3 +827,11 @@
 - **`HOST_BUNDLED_DEPENDENCIES` 现为空表。** 该表的最后一个条目属于 `subagent-oar`；机制保留，等下一个需要披露内嵌依赖的包使用。
 - **`snapshots/web/creation-recommendations` 的录制会话仍提到已删包名。** 它是步骤 ⑥ 单元的 fixture，录制文本不在本步重录（需要密钥）；README 与生成目录已无引用。
 - **`docs/upgrade-guide/**` 的历史正文保留。** 指向已删包的链接改为纯文本，指南本身作为历史记录留下。
+
+### 步骤 ④ 之后的总量
+
+| 计数 | 删除前 | 删除后 |
+|---|---|---|
+| `packages/*/*` 包 | 393 | 324 |
+| `vendor/*` 包 | 11 | 11 |
+| `apps/*` 应用 | 2 | 2 |

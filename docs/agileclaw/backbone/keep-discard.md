@@ -816,7 +816,7 @@ Step ④, experimental capabilities, ran on 2026-12-01 on branch `feat/trim-b-re
 - `apps/web`: `src/preview.ts`, the `build:preview` script, and Vite's preview page and bootstrap input are gone, and `.github/workflows/build-preview-cloudflare.yml` and `scripts/snapshot-diff-page.ts` with its test are deleted.
 - Generators: `gen-tool-catalog`, `gen-doc-graphs`, `gen-cordis-catalog`, `gen-third-party-notices`, and `gen-official-bundle-catalog` dropped their entries and were rerun; `docs/config-catalog`, `tool-catalog`, `capability-seams`, `persistence-catalog`, `dependency-catalog`, `module-graph`, `experimental-persistence-catalog`, and `THIRD_PARTY_NOTICES.md` follow from those runs or were edited by hand.
 - Tests and fixtures: about 40 Web and CLI end-to-end cases with their fixtures are deleted (CUA, Forge, Timeline, Inspector, voice, read-aloud, auto-review, worktree, chat-import, badge), and the surviving cases name retained units instead (`client-isolation` uses `ui-goal`, `plugin-config` uses `plugin-market-bundle`, `optional-bundle-transitions` keeps `session-search`).
-- Snapshots: 20 `snapshots/session/*` directories whose subject was a removed unit and `snapshots/web/plugin-recommendations` are deleted; `text-turn` loses only its two hook rows.
+- Snapshots: 21 `snapshots/session/*` directories whose subject was a removed unit (the unit scenarios, `packed-chunks`, and the hook scenarios) plus `snapshots/web/plugin-recommendations` are deleted; `text-turn` loses only its two hook rows.
 - Documentation: the 9 subsystem pages that described only removed units are deleted (`claude-code-mods`, `computer-use`, `environment`, `forge`, `liveshare`, `read-aloud`, `translation`, `voice-input`, `worktrees`); upgrade guides stay as history with dangling links repaired.
 - Agent Notes: 35 triplets are archived (CUA, Forge, environments, auto-review, worktree, Inspector, terminal panel, LiveShare, chat-import, webworker, the signing identity, and the rest) and one proposal owned entirely by a removed capability is deleted; the `dsh-cua-macos-signing` skill goes with its subject.
 
@@ -827,3 +827,11 @@ Step ④, experimental capabilities, ran on 2026-12-01 on branch `feat/trim-b-re
 - **`HOST_BUNDLED_DEPENDENCIES` is now empty.** Its last entry belonged to `subagent-oar`; the mechanism stays for the next package that embeds a dependency.
 - **`snapshots/web/creation-recommendations` still names removed packages in its recorded session.** That fixture belongs to step ⑥ and re-recording needs a key; READMEs and generated catalogs carry no reference.
 - **Historical `docs/upgrade-guide/**` prose stays.** Links into removed packages became plain text; the guides themselves remain as release history.
+
+### Totals after step ④
+
+| Count | Before | After |
+|---|---|---|
+| `packages/*/*` packages | 393 | 324 |
+| `vendor/*` packages | 11 | 11 |
+| `apps/*` applications | 2 | 2 |
