@@ -236,7 +236,10 @@ describe.skipIf(!built)('Web process failure matrix', () => {
   })
 
   for (const required of [false, true]) {
-    const id = required ? 'acp' : 'matrix-optional'
+    // app-boot's required-startup list no longer names `acp` (M14 removed the ACP package);
+    // `headless-runner` is required and absent from a Web profile, so inserting it proves the
+    // enabled-required-entry check without displacing a row the server needs.
+    const id = required ? 'headless-runner' : 'matrix-optional'
     it.each(failures)(`${required ? 'required' : 'optional'} startup %s`, async (failure, diagnostic) => {
       const f = fixture()
       writeFileSync(f.patch, f.render(id, failure))
