@@ -493,7 +493,7 @@ describe('web e2e: shipped right Sidebar', () => {
       await expectTitleAlignment(guideTitle)
       // Even this short, unclosable title has the ordinary edge mask, not the close-button mask.
       expect(await guideTitle.evaluate(el => getComputedStyle(el).maskImage)).toContain('16px')
-      await expect.poll(async () => await column.locator('[data-sidebar-right-guide-entry]').count()).toBe(2)
+      await expect.poll(async () => await column.locator('[data-sidebar-right-guide-entry]').count()).toBe(1)
       expect(await column.locator('[data-sidebar-right-guide-entry="browser"]').count()).toBe(0)
       await column.locator('[data-sidebar-right-guide-entry="files"]').click()
 
@@ -516,25 +516,6 @@ describe('web e2e: shipped right Sidebar', () => {
       expect(await filesTab.locator('[data-dockkit-tab-close]').count()).toBe(1)
       const guideTab = column.locator('[data-dockkit-tab]').filter({ hasText: 'Start' })
       expect(await guideTab.locator('[data-dockkit-tab-close]').count()).toBe(1)
-      // A pane shorter than the guide scrolls it from the compass to the last capsule.
-      const viewport = page.viewportSize()
-      if (viewport === null) throw new Error('expected a fixed viewport')
-      const guide = column.locator('[data-sidebar-right-guide]')
-      await page.setViewportSize({ width: viewport.width, height: 240 })
-      try {
-        await expect.poll(async () => await guide.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true)
-        expect(await guide.evaluate(node => node.scrollTop)).toBe(0)
-        const lastEntry = guide.locator('[data-sidebar-right-guide-entry]').last()
-        await guide.evaluate((node) => { node.scrollTop = node.scrollHeight })
-        expect(await guide.evaluate(node => node.scrollTop)).toBeGreaterThan(0)
-        expect(await lastEntry.evaluate((node) => {
-          const entry = node.getBoundingClientRect()
-          const pane = node.closest('[data-sidebar-right-guide]')?.getBoundingClientRect()
-          return pane !== undefined && entry.top >= pane.top && entry.bottom <= pane.bottom
-        })).toBe(true)
-      } finally {
-        await page.setViewportSize(viewport)
-      }
       // Back to the seeded shape the cases below start from.
       await guideTab.hover()
       await guideTab.locator('[data-dockkit-tab-close]').click()

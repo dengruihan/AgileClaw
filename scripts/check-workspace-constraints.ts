@@ -183,10 +183,6 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh-ptc-runtime-node': ['lib/configuration.js', 'lib/process.js', 'lib/persistent-process.js'],
   // Creator's composition guidance travels with the declaration package.
   '@deepseek-ai/dsh-agent-preset': ['skills'],
-  // Personalized pages ship the location guidance used by their Creator.
-  '@deepseek-ai/dsh-creation-recommendations': ['references/*.md', 'skills/*.md'],
-  // Official-plugin recommendations ship the skill text their provider loads.
-  '@deepseek-ai/dsh-plugin-recommendations': ['skills/*.md'],
   // The SQLite Session provider path-loads its compactor and reads packaged SQL at run time.
   '@deepseek-ai/dsh-session-persistence-sqlite': ['lib/worker.cjs', 'resources/sql/**/*.sql'],
   // The Web Host mounts the default-off settings owner independently of the

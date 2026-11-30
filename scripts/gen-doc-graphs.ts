@@ -116,16 +116,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'action-cards',
     title: 'Optional action cards',
     mode: 'service',
-    consumers: ['creation-recommendations', 'client-ui-action-cards'],
+    consumers: ['client-ui-action-cards'],
     note: 'Owns card state, user actions and status notices; card kinds register their actions and handlers.',
-  },
-  {
-    key: 'pluginRecommendations',
-    pkg: 'plugin-recommendations',
-    title: 'Explicit-need plugin recommendations',
-    mode: 'service',
-    consumers: ['client-ui-plugin-recommendations'],
-    note: 'Reads the current catalog text of an official plugin card and enables the plugin through the profile plugin manager after a click.',
   },
 
   {
@@ -287,7 +279,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'deepseek-llm-api-extensions',
     title: 'Official DeepSeek request extensions',
     mode: 'seam',
-    implementations: ['session-log-deepseek', 'plugin-package-inventory-deepseek'],
+    implementations: ['session-log-deepseek'],
     consumers: ['llm-deepseek'],
     note: 'Plugins prepare independent top-level fields; the official adapter merges them and commits their delivery state after HTTP acceptance.',
   },
@@ -611,7 +603,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'tools',
     title: 'Scoped tool registry and root selection',
     mode: 'core',
-    consumers: ['agent-loop', 'tool-ask-user', 'tool-bash', 'tool-cordis', 'tool-fs', 'tool-skill', 'tool-subagent', 'tool-todo', 'tool-web'],
+    consumers: ['agent-loop', 'tool-ask-user', 'tool-bash', 'tool-fs', 'tool-skill', 'tool-subagent', 'tool-todo', 'tool-web'],
     note: 'Registers capabilities and hands each scope\'s selected root registry the registrations it sees. Native and PTC roots supply the model entries; `ctx.tools.execute()` runs raw call batches through the shared pipeline that handles tool policy and dispatch.',
   },
   {
@@ -929,7 +921,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'cordis-host-runner',
     title: 'Dynamic Cordis package host runner',
     mode: 'core',
-    consumers: ['tool-cordis'],
+    consumers: [],
     note: 'Owns the in-memory definition registry, the vm sandbox for host halves, and the request-run round trip; browser pages reach the same service over the wire through its remote namespace.',
   },
   {
@@ -937,7 +929,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'cordis-host-runner',
     title: 'Dynamic Cordis inspect registry',
     mode: 'core',
-    consumers: ['tool-cordis'],
+    consumers: [],
     note: 'Registers host inspect providers, mirrors the client provider manifest, and routes client queries through the dynamic Cordis transport.',
   },
 

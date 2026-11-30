@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-Web 组合（[`dsh-web-app`](../../bundle/web-app/README.zh.md)）在每个 Web 和桌面端 profile 中挂载本服务及其[浏览器端](../../client/ui-action-cards/README.zh.md)，以及[个性化页面](../../extensions/creation-recommendations/README.zh.md)和[插件推荐](../../extensions/plugin-recommendations/README.zh.md)两个种类。本服务有一个配置字段：
+Web 组合（[`dsh-web-app`](../../bundle/web-app/README.zh.md)）在每个 Web 和桌面端 profile 中挂载本服务及其[浏览器端](../../client/ui-action-cards/README.zh.md)，以及个性化页面和插件推荐两个种类。本服务有一个配置字段：
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|
@@ -74,7 +74,7 @@ Remote `act(sessionId, cardId, verb, payload?)` 先检查服务所有者、在�
 ## 延伸阅读
 
 - [操作卡片显示](../../client/ui-action-cards/README.zh.md) — 浏览器端卡片框架、种类正文与隐藏的代码块。
-- [个性化页面](../../extensions/creation-recommendations/README.zh.md)和[插件推荐](../../extensions/plugin-recommendations/README.zh.md) — 随产品提供的卡片种类。
+- 个性化页面和插件推荐 — 随产品提供的卡片种类。
 - [Chat](../../client/ui-chat/README.zh.md) — 浏览器端借以隐藏代码块的 Markdown 围栏插槽。
 - [会话投影](../../session/session-projection/README.zh.md) — 浏览器读取的卡片状态。
 

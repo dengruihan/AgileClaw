@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-11-24-connector-recommendations.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-11-24-connector-recommendations.md
+2026-11-24-connector-recommendations.md: db14a2a7ba6bebba780831d75ec46bd7c2ea1923
+2026-11-24-connector-recommendations.zh.md: d2278cf3e55f12186ad18196db31325db03b5c22

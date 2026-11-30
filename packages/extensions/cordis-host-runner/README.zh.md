@@ -45,7 +45,7 @@ kind: "package-reference"
 <a id="host-inspect-providers"></a>
 ### Host 检查提供方
 
-挂载时，runner 按以下顺序向其注册表注册五个 Host 提供方，并在卸载时撤销。Agent 通过 [`cordis_inspect`](../tool-cordis/README.zh.md) 查询它们。
+挂载时，runner 按以下顺序向其注册表注册五个 Host 提供方，并在卸载时撤销。Agent 通过 `cordis_inspect` 查询它们。
 
 | 提供方 | 方法 | 返回内容 |
 |---|---|---|
@@ -124,9 +124,9 @@ runner 基于两项职责划分。**注册表与沙箱是同一个服务。** `D
 
 当包级约定不够用时阅读以下页面。它们从 runner 逐步进入调用它的工具、应答它的浏览器半与生成的表面。
 
-- [工具包](../tool-cordis/README.zh.md)——查询其检查注册表的只读工具。
+- 工具包——查询其检查注册表的只读工具。
 - [Client runner](../cordis-client-runner/README.zh.md)——应答运行请求并装载浏览器半代码的浏览器半。
-- [UI 包](../ui-cordis/README.zh.md)——用户批准并操作运行的面板。
+- UI 包——用户批准并操作运行的面板。
 - [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-cordis-host-runner)——每个受支持配置字段。
 - [extensions 子系统](../../../docs/subsystems/extensions.zh.md)——生成的 `ctx.cordisInspect` 与 `ctx.dynamicCordisRunner` API 及 `cordis/*` 事件。
 - [历史自引用 Cordis 工具集 Agent Note](../../../.agents/notes/archived/feature/2026-07-08-self-referential-cordis-toolset.md)——沙箱语义、生命周期与组合的理由。
@@ -140,7 +140,7 @@ runner 基于两项职责划分。**注册表与沙箱是同一个服务。** `D
 
 #### 模型看到的内容
 
-本包不注册工具或提示；其 Host 检查提供方回答工具包所描述的 [`cordis_inspect`](../tool-cordis/README.zh.md#model-experience) 查询。程序侧 `run` 调用和浏览器控件可向所属会话发送结果与诊断；停止和移除操作注入用户消息。内置模型工具无法创建或更新动态定义。
+本包不注册工具或提示；其 Host 检查提供方回答工具包所描述的 `cordis_inspect` 查询。程序侧 `run` 调用和浏览器控件可向所属会话发送结果与诊断；停止和移除操作注入用户消息。内置模型工具无法创建或更新动态定义。
 
 #### Token 影响
 

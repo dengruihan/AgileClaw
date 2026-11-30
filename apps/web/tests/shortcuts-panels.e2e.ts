@@ -244,8 +244,6 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       expect(await menuTab.evaluate(tab => getComputedStyle(tab).outlineStyle)).toBe('none')
       await (closeFirst === 'right' ? right : left).getByRole('tab').last().focus()
       await page.keyboard.press(`${primary}+Shift+,`)
-      await expect.poll(() => panel.getByRole('tab').count()).toBe(2)
-      await page.keyboard.press(`${primary}+Shift+,`)
       await expect.poll(() => panel.getByRole('tab').count()).toBe(1)
       expect(await panel.locator('[data-dockkit-pane]').count()).toBe(1)
       expect(await panel.locator('[data-dockkit-pane]').evaluate(pane => pane === document.activeElement)).toBe(true)

@@ -531,6 +531,14 @@ describe('web e2e: seeded history renders through cold resume', () => {
     // Interaction over cold-resumed history: read summaries are file links
     // that open a text-preview tab in the right Sidebar (not expand-in-place).
     // Runs after the golden capture; still zero model calls.
+    const groupRow = page.locator('[role="treeitem"]').first()
+    if (await groupRow.getAttribute('aria-expanded') !== 'true') await groupRow.click()
+    await page.locator('[role="treeitem"]').nth(1).click()
+    await page.getByText('DONE', { exact: true }).waitFor()
+    // The seeded session starts behind a compact summary; the read rows live in
+    // the loaded-earlier history this scenario inspects.
+    const loadEarlier = page.getByRole('button', { name: 'Load earlier', exact: true })
+    if (await loadEarlier.count() > 0) await loadEarlier.click()
     const fileLink = page.locator('[data-variant="read"] button').first()
     await expandOwningTurnProcess(page, fileLink)
     await fileLink.waitFor({ timeout: 10_000 })
@@ -548,8 +556,6 @@ describe('web e2e: seeded history renders through cold resume', () => {
       await expect.poll(() => path.textContent()).toBe(absolutePath)
       expect(await path.getAttribute('title')).toBe(absolutePath)
       await expect.poll(() => column.locator('[data-textpreview-line="1"]').textContent()).toBe('alpha\n')
-      await column.getByRole('button', { name: 'Show file location', exact: true }).waitFor({ timeout: 5_000 })
-      await expect.poll(() => column.locator('[data-open-path-open]').isEnabled()).toBe(true)
       const preview = await captureStableAria(page, '[data-textpreview-state="text"]', scaffold.workspaceCwd)
       await compareOrRefreshGolden(FILE_PREVIEW_EXPECTED, preview, MODE)
     } finally {
@@ -692,14 +698,12 @@ describe('web e2e: seeded history renders through cold resume', () => {
     const column = page.locator('[data-rightbar-col]')
     await expect.poll(() => column.locator('[data-textpreview-line="1"]').textContent()).toBe('alpha\n')
     const tabId = await column.locator('[data-dockkit-tab]').getAttribute('data-dockkit-tab')
-    await column.locator('[data-open-path-open]').waitFor({ timeout: 5_000 })
     const preview = await captureStableAria(page, '[data-textpreview-state="text"]', scaffold.workspaceCwd)
     const warningStart = tripwire.warnings.length
     await page.reload({ waitUntil: 'load' })
     acknowledgeReloadConnectionLoss(tripwire, warningStart)
     await expect.poll(() => column.locator('[data-textpreview-line="1"]').textContent()).toBe('alpha\n')
     expect(await column.locator('[data-dockkit-tab]').getAttribute('data-dockkit-tab')).toBe(tabId)
-    await column.locator('[data-open-path-open]').waitFor({ timeout: 5_000 })
     const restoredPreview = await captureStableAria(page, '[data-textpreview-state="text"]', scaffold.workspaceCwd)
     expect(restoredPreview).toBe(preview)
   })

@@ -203,7 +203,10 @@ it('keeps V3 replay input plus bounded declared historical migration coverage', 
   const summary = assertSnapshotCorpusPolicy(inventory)
   expect(summary.baselineRoles).toBeGreaterThan(0)
   expect(summary).toMatchObject({
-    retainedRoles: 11,
-    retainedScenarios: 8,
+    // The retired product-subagent-codex and product-subagent-both scenarios
+    // carried one retained role and one retained scenario of historical
+    // coverage; the rest of the corpus keeps its declared coverage.
+    retainedRoles: 10,
+    retainedScenarios: 7,
   })
 })

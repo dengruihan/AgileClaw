@@ -59,7 +59,7 @@ A `conversation.chat.markdown.fence` layer keyed `action-card` renders nothing, 
 ## Further Exploration
 
 - [Action cards](../../interaction/action-cards/README.md) — the card blocks, card state and user actions behind the frame.
-- [Personalized page cards](../ui-creation-recommendations/README.md) and [recommendation cards](../ui-plugin-recommendations/README.md) — the shipped card bodies.
+- Personalized page cards and recommendation cards — the shipped card bodies.
 - [Slots](../ui-slots/README.md) — Turn tail and Markdown fence layer registration.
 
 <a id="model-experience"></a>

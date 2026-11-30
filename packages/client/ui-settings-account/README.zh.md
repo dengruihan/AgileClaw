@@ -56,7 +56,7 @@ Chat 通过 `shell.overlay` 中的宿主把已绑定 Session 的实时欠费交�
 
 退出登录先查询正在使用账号 token 的任务，再打开确认弹窗。有此类任务时提示执行将被打断，否则提示数据保留且可重新登录。取消、关闭和 Escape 均不退登。影响查询失败仍打开确认弹窗，并明确提示无法确认任务状态；退登失败保留弹窗以便重试。
 
-账号通知的轮询与展示由 [ui-account-notifications](../ui-account-notifications/README.zh.md) 负责。插件在设置外壳位于入口行上方的 `settings.notice` 行中渲染通知插槽，并发布账号生命周期和刷新事件。
+账号通知的轮询与展示由 ui-account-notifications 负责。插件在设置外壳位于入口行上方的 `settings.notice` 行中渲染通知插槽，并发布账号生命周期和刷新事件。
 
 <a id="desktop-onboarding"></a>
 ### Desktop 引导

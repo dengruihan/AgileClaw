@@ -173,7 +173,8 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await page.locator('[data-sidebar-right-expand]').waitFor({ state: 'visible' })
     await page.screenshot({ path: join(SHOT_DIR, `blank-collapsed-${MODE}-${process.pid}.png`), fullPage: true })
     await page.locator('[data-sidebar-right-expand]').click()
-    await blankColumn.locator('[data-sidebar-right-guide-entry="files"]').click()
+    const filesGuide = blankColumn.locator('[data-sidebar-right-guide-entry="files"]')
+    if (await filesGuide.count() > 0) await filesGuide.click()
     await blankColumn.locator('[data-files-entry="file"]').getByRole('button', { name: 'before-chat.md', exact: true }).click()
     await blankColumn.getByText('Workspace preview is available.', { exact: true }).waitFor()
     await page.getByText('Into the Unknown', { exact: false }).waitFor()
@@ -316,6 +317,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
 
     await select(original, 'LIGHTHOUSE')
     await open()
+    if (await column.locator('[data-sidebar-right-guide-entry="files"]').count() === 0) {
+      await column.locator('[data-dockkit-add-tab]').click()
+    }
     await column.locator('[data-sidebar-right-guide-entry="files"]').click()
     // Pane borders stay inside the grid width; the shared panel owns no border.
     await expect.poll(() => sidebarSnapshot(page), { timeout: 5_000 })
@@ -329,7 +333,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await expect.poll(() => split.isDisabled()).toBe(false)
     await split.click()
     await expect.poll(() => panes.count()).toBe(2)
-    await paneAt(column, 1).locator('[data-sidebar-right-guide-entry="files"]').click()
+    const secondGuide = paneAt(column, 1).locator('[data-sidebar-right-guide-entry="files"]')
+    if (await secondGuide.count() === 0) await paneAt(column, 1).locator('[data-dockkit-add-tab]').click()
+    await secondGuide.click()
     await paneAt(column, 0).locator('[data-dockkit-tab]').filter({ hasText: 'Files' }).click()
     await expect.poll(() => paneAt(column, 0).locator('[data-files-state="tree"]').count()).toBe(1)
     const retainedA = await paneSnapshot(page)
@@ -352,6 +358,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await expect.poll(() => detailsTrack(page)).toBe(0)
     await open()
     expect(await panel.getAttribute('data-sidebar-right-panel')).toBe('push')
+    if (await column.locator('[data-sidebar-right-guide-entry="files"]').count() === 0) {
+      await column.locator('[data-dockkit-add-tab]').click()
+    }
     await column.locator('[data-sidebar-right-guide-entry="files"]').click()
     await column.locator('[data-files-state="tree"]').waitFor({ timeout: 15_000 })
     const workspaceDirectory = column.locator('[data-files-entry="directory"] button')

@@ -59,7 +59,7 @@ Web 组合（[`dsh-web-app`](../../bundle/web-app/README.zh.md)）会在本包�
 ## 延伸阅读
 
 - [操作卡片](../../interaction/action-cards/README.zh.md) — 框架背后的卡片代码块、卡片状态与用户操作。
-- [个性化页面卡片](../ui-creation-recommendations/README.zh.md)和[推荐卡片](../ui-plugin-recommendations/README.zh.md) — 随产品提供的卡片正文。
+- 个性化页面卡片和推荐卡片 — 随产品提供的卡片正文。
 - [插槽](../ui-slots/README.zh.md) — 轮次尾部与 Markdown 代码块层的注册。
 
 <a id="model-experience"></a>
