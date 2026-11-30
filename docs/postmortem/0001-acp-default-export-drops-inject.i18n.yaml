@@ -18,8 +18,8 @@
   en: 0a3527d26904f25b
   zh: 2c5f309eb2ee720d
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/root-cause-1-export-default-apply-drops-the-plugin-s-inject-broke-session-new:
-  en: 3245b91e4b91eb30
-  zh: a9ae857171988781
+  en: 339d34a8ee247625
+  zh: f40b49288e2368fe
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/root-cause-2-optional-service-read-trips-the-inject-guard-through-a-traceable-shadow-broke-session-load:
   en: dcb8a8c88825aa15
   zh: eabfa6213c6cd6cf
@@ -27,8 +27,8 @@
   en: ec8486bb598fea8c
   zh: 54119c30256686ea
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/guardrails-added:
-  en: 485f2ebdf38b0eac
-  zh: e96a6dd64aa83229
+  en: 93272f2b8a8d01b4
+  zh: 62a701f87d42c85d
 /post-mortem-0001-acp-server-crashed-on-connect-export-default-dropped-the-plugin-s-inject/lessons:
   en: 0a548f66ad8f6b7d
   zh: 4703c08852f4b063

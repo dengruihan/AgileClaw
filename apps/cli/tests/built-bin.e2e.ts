@@ -1,19 +1,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createInterface } from 'node:readline'
-import { Readable, Writable } from 'node:stream'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import {
-  client as createAcpClientApp,
-  methods,
-  ndJsonStream,
-  PROTOCOL_VERSION,
-  type SessionNotification,
-} from '@agentclientprotocol/sdk'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
-import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import { execa } from 'execa'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { testProfileResolution } from './profiles/headless/tests/profile-resolution.ts'
@@ -402,22 +392,6 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(headlessHelp.stderr).toBe('')
       expect(headlessHelp.stdout).toContain('Usage: dsh --profile headless')
 
-      const sdkHelp = await runBuiltBin(['sdk', '--help'], {
-        DSH_HOME: home,
-        DSH_TELEMETRY_DISABLED: '1',
-      })
-      expect(sdkHelp.code).toBe(0)
-      expect(sdkHelp.stderr).toBe('')
-      expect(sdkHelp.stdout).toContain('Usage: dsh --profile sdk')
-
-      const acpHelp = await runBuiltBin(['acp', '--help'], {
-        DSH_HOME: home,
-        DSH_TELEMETRY_DISABLED: '1',
-      })
-      expect(acpHelp.code).toBe(0)
-      expect(acpHelp.stderr).toBe('')
-      expect(acpHelp.stdout).toContain('Usage: dsh --profile acp')
-
       const missingTask = await runBuiltBin(['--profile', 'headless'], {
         DSH_HOME: home,
         DSH_TELEMETRY_DISABLED: '1',
@@ -428,190 +402,6 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       rmSync(home, { recursive: true, force: true })
     }
   }, SPAWN_TIMEOUT_MS * 3 + 30_000)
-
-  it('ignores an optional SDK plugin import failure before stdin reaches EOF', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'dsh-built-sdk-startup-failure-'))
-    const patch = join(home, 'broken-sdk.cordis.yml')
-    writeFileSync(patch, [
-      '- insert:',
-      '    - id: missing-sdk-startup-plugin',
-      '      name: "@deepseek-ai/dsh-missing-sdk-startup-plugin"',
-      '',
-    ].join('\n'))
-    try {
-      const result = await runBuiltBin(['--profile', 'sdk', '--patch', patch], {
-        DSH_HOME: home,
-        DSH_TELEMETRY_DISABLED: '1',
-        DEEPSEEK_API_KEY: 'built-sdk-startup-failure-no-call',
-      }, home)
-      expect(result.code).toBe(0)
-      expect(result.stdout).toBe('')
-      expect(result.stderr).toContain('warning: 1 entry did not activate')
-      expect(result.stderr).toContain('@deepseek-ai/dsh-missing-sdk-startup-plugin')
-    } finally {
-      rmSync(home, { recursive: true, force: true })
-    }
-  }, SPAWN_TIMEOUT_MS + 30_000)
-
-  it('serves the SDK protocol with an absolute-path overlay plugin and exits after shutdown', async () => {
-    // On the official endpoint the route requests its model listing with this key;
-    // the loopback mock keeps the run offline and records any model call.
-    const server = await startMockLlmServer({ sequence: ['success'] })
-    const home = mkdtempSync(join(tmpdir(), 'dsh-built-sdk-'))
-    const pluginPath = join(home, 'plugin #100%.mjs')
-    const marker = join(home, 'plugin-loaded')
-    writeFileSync(pluginPath, [
-      "import { writeFileSync } from 'node:fs'",
-      'export function apply(ctx, config) { writeFileSync(config.marker, "loaded") }',
-      '',
-    ].join('\n'))
-    const patch = join(home, 'absolute.patch.yml')
-    writeFileSync(patch, JSON.stringify([{ insert: [
-      { id: 'absolute-plugin', name: pluginPath, config: { marker } },
-    ] }]))
-    const child = execa(process.execPath, [dshBin, '--profile', 'sdk', '--patch', patch], {
-      cwd: home,
-      reject: false,
-      timeout: SPAWN_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-      env: {
-        ...process.env,
-        DSH_HOME: home,
-        DSH_TELEMETRY_DISABLED: '1',
-        DEEPSEEK_API_KEY: 'built-sdk-profile-no-call',
-        DEEPSEEK_BASE_URL: server.baseURL,
-      },
-      extendEnv: false,
-    })
-    const stdoutLines = createInterface({ input: child.stdout, crlfDelay: Infinity })[Symbol.asyncIterator]()
-    let stderr = ''
-    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8') })
-    const response = async (id: number): Promise<Record<string, unknown>> => {
-      for (;;) {
-        const line = await stdoutLines.next()
-        if (line.done) throw new Error(`SDK profile stdout closed before response ${String(id)}; stderr=${stderr}`)
-        let value: Record<string, unknown>
-        try {
-          value = JSON.parse(line.value) as Record<string, unknown>
-        } catch {
-          throw new Error(`SDK profile wrote non-JSON stdout: ${line.value}`)
-        }
-        if (value.id === id) return value
-      }
-    }
-    try {
-      child.stdin.write(`${JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'initialize',
-        params: { cwd: home, provider: 'deepseek-official', model: 'deepseek-v4-flash' },
-      })}\n`)
-      const initialized = await response(1)
-      expect(initialized, `${JSON.stringify(initialized)}\n${stderr}`).toMatchObject({
-        jsonrpc: '2.0',
-        id: 1,
-        result: { serverInfo: { name: 'deepseek-harness-sdk-runtime' } },
-      })
-      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'shutdown' })}\n`)
-      expect(await response(2)).toEqual({ jsonrpc: '2.0', id: 2, result: {} })
-      const result = await child
-      expect(result.timedOut, stderr).toBe(false)
-      expect(result.signal, stderr).toBeUndefined()
-      expect(result.exitCode, stderr).toBe(0)
-      expect(stderr).toBe('')
-      expect(server.requests).toEqual([])
-      expect(readFileSync(marker, 'utf8')).toBe('loaded')
-    } finally {
-      child.kill('SIGKILL')
-      await child
-      await server.close()
-      rmSync(home, { recursive: true, force: true })
-    }
-  }, SPAWN_TIMEOUT_MS + 30_000)
-
-  it('runs a mock-backed ACP turn through the acp profile and exits on disconnect', async () => {
-    const apiKey = 'built-acp-profile-key'
-    const server = await startMockLlmServer({
-      sequence: ['success'],
-      apiKey,
-      successText: 'ACP BUILT PROFILE OK',
-    })
-    const home = mkdtempSync(join(tmpdir(), 'dsh-built-acp-'))
-    const child = execa(process.execPath, [dshBin, '--profile', 'acp'], {
-      cwd: home,
-      reject: false,
-      timeout: SPAWN_TIMEOUT_MS,
-      killSignal: 'SIGKILL',
-      env: {
-        ...process.env,
-        DSH_HOME: home,
-        DSH_TELEMETRY_DISABLED: '1',
-        DEEPSEEK_API_KEY: apiKey,
-        DEEPSEEK_BASE_URL: server.baseURL,
-        DSH_PERMISSION_MODE: 'danger-full-access',
-      },
-      extendEnv: false,
-    })
-    const rawOut: string[] = []
-    const passthrough = new Readable({ read() {} })
-    child.stdout.on('data', (chunk: Buffer) => {
-      rawOut.push(chunk.toString('utf8'))
-      passthrough.push(chunk)
-    })
-    child.stdout.on('end', () => { passthrough.push(null) })
-    const stream = ndJsonStream(
-      Writable.toWeb(child.stdin) as WritableStream<Uint8Array>,
-      Readable.toWeb(passthrough) as ReadableStream<Uint8Array>,
-    )
-    const updates: SessionNotification['update'][] = []
-    const clientApp = createAcpClientApp({ name: 'dsh-built-acp-profile' })
-      .onNotification(methods.client.session.update, ({ params }) => {
-        updates.push(params.update)
-        return Promise.resolve()
-      })
-      .onRequest(methods.client.session.requestPermission, () => {
-        return Promise.resolve({ outcome: { outcome: 'cancelled' } })
-      })
-    const client = clientApp.connect(stream).agent
-    try {
-      const initialized = await client.request(methods.agent.initialize, {
-        protocolVersion: PROTOCOL_VERSION,
-        clientCapabilities: {},
-      })
-      expect(initialized.agentInfo).toMatchObject({ name: 'deepseek-harness-acp' })
-      expect(initialized.agentCapabilities).toEqual({
-        mcpCapabilities: { http: true },
-        promptCapabilities: { image: false, audio: false, embeddedContext: false },
-        sessionCapabilities: { close: {}, list: {}, resume: {} },
-      })
-      expect('_meta' in initialized).toBe(false)
-      const session = await client.request(methods.agent.session.new, { cwd: home, mcpServers: [] })
-      expect(session.sessionId).toBeTruthy()
-      expect(await client.request(methods.agent.session.prompt, {
-        sessionId: session.sessionId,
-        prompt: [{ type: 'text', text: 'reply from the built ACP profile' }],
-      })).toEqual({ stopReason: 'end_turn' })
-      expect(updates).toContainEqual(expect.objectContaining({
-        sessionUpdate: 'agent_message_chunk',
-        content: { type: 'text', text: 'ACP BUILT PROFILE OK' },
-      }))
-      const message = updates.find(update => update.sessionUpdate === 'agent_message_chunk')
-      expect(message !== undefined && 'messageId' in message && typeof message.messageId === 'string').toBe(true)
-      expect(server.requests).toHaveLength(1)
-      child.stdin.end()
-      const result = await child
-      expect(result.exitCode, `signal=${String(result.signal)}; stderr=${result.stderr}`).toBe(0)
-      expect(result.stderr).toBe('')
-      for (const line of rawOut.join('').split('\n').filter(value => value.trim() !== '')) {
-        expect(() => JSON.parse(line) as unknown).not.toThrow()
-      }
-    } finally {
-      child.kill('SIGKILL')
-      await child
-      await server.close()
-      rmSync(home, { recursive: true, force: true })
-    }
-  }, SPAWN_TIMEOUT_MS + 30_000)
 
   it('runs the headless profile through its app-owned task positional', async () => {
     const apiKey = 'built-dsh-headless-key'
@@ -1273,58 +1063,6 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(stdout).not.toContain("name: '@deepseek-ai/dsh-web-app'")
       expect(stdout).not.toMatch(/name: '@deepseek-ai\/dsh-client-/)
     }, SPAWN_TIMEOUT_MS + 30_000)
-
-    it('prints the exact standalone sdk-minimal tree without dsh-base', async () => {
-      const { stdout, code, stderr } = await runBuiltBin(
-        ['--profile', 'sdk-minimal', '--dump-default-config'],
-        { DSH_HOME: home },
-      )
-      expect(code).toBe(0)
-      expect(stderr).toBe('')
-      const rows = parseEntryYaml(stdout) as Array<{ id?: string; name?: string }>
-      expect(rows.map(row => [row.id, row.name])).toEqual([
-        ['sdk-app-startup', '@deepseek-ai/dsh-sdk-app'],
-        ['sdk-jsonrpc-server', '@deepseek-ai/dsh-sdk-jsonrpc-server'],
-        ['deepseek-llm-api-extensions', '@deepseek-ai/dsh-deepseek-llm-api-extensions'],
-        ['session-log-deepseek', '@deepseek-ai/dsh-session-log-deepseek'],
-        ['plugin-package-inventory-deepseek', '@deepseek-ai/dsh-plugin-package-inventory-deepseek'],
-        ['deepseek-auth', '@deepseek-ai/dsh-deepseek-auth'],
-        ['llm-deepseek', '@deepseek-ai/dsh-llm-deepseek-api-key'],
-        ['sandbox', '@deepseek-ai/dsh-sandbox-local'],
-        ['filesystem', '@deepseek-ai/dsh-fs-local'],
-        ['attachment-local', '@deepseek-ai/dsh-attachment-local'],
-        ['tool-fs', '@deepseek-ai/dsh-tool-fs'],
-        ['working-directory', '@deepseek-ai/dsh-working-directory'],
-        ['session-projection', '@deepseek-ai/dsh-session-projection'],
-        ['token-meter', '@deepseek-ai/dsh-token-meter'],
-        ['compaction-basic', '@deepseek-ai/dsh-compaction-basic'],
-        ['image-offload', '@deepseek-ai/dsh-compaction-image-offload'],
-        ['sandbox-policy', '@deepseek-ai/dsh-sandbox-policy'],
-        ['subprocess', '@deepseek-ai/dsh-subprocess-local'],
-        ['pty', '@deepseek-ai/dsh-terminal'],
-        ['terminal-bash', '@deepseek-ai/dsh-terminal-bash'],
-        ['terminal-pwsh', '@deepseek-ai/dsh-terminal-bash'],
-        ['timer', '@deepseek-ai/cordis-plugin-timer'],
-        ['llm', '@deepseek-ai/dsh-llm'],
-        ['session', '@deepseek-ai/dsh-session'],
-        ['session-title', '@deepseek-ai/dsh-session-title'],
-        ['system-prompt', '@deepseek-ai/dsh-system-prompt'],
-        ['tools', '@deepseek-ai/dsh-tools'],
-        ['tool-registry-native', '@deepseek-ai/dsh-tool-registry-native'],
-        ['mcp-resources', '@deepseek-ai/dsh-mcp-resources'],
-        ['agent', '@deepseek-ai/dsh-agent'],
-        ['llm-retry', '@deepseek-ai/dsh-llm-retry'],
-        ['jobs', '@deepseek-ai/dsh-jobs-local'],
-        ['agent-loop', '@deepseek-ai/dsh-agent-loop'],
-        ['persistent-bash', '@deepseek-ai/dsh-tool-bash-persistent'],
-        ['persistent-pwsh', '@deepseek-ai/dsh-tool-pwsh-persistent'],
-        ['sessions', '@deepseek-ai/dsh-session-persistence-jsonl'],
-        ['session-checkpoint-policy', '@deepseek-ai/dsh-session-checkpoint-policy'],
-      ])
-      expect(stdout).toContain('# == @deepseek-ai/dsh-sdk-minimal')
-      expect(stdout).not.toContain('@deepseek-ai/dsh-base')
-      expect(stdout).not.toContain('@deepseek-ai/dsh-web-app')
-    }, SPAWN_TIMEOUT_MS * 2 + 30_000)
 
     it('composes the profile user layer and a --patch overlay in order', async () => {
       // Auto-init the web profile first, then write its user layer.

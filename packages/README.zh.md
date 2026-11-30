@@ -75,8 +75,7 @@ harness 由 `packages/` 下的 npm 包组装而成，按能力系列分组：会
 | [`account/`](account/README.zh.md) | DeepSeek 账号登录与仅限 Host 的请求凭据 |
 | [`storage/`](storage/README.zh.md) | 非会话存储中枢 + 后端 + 领域形式 |
 | [`workspace/`](workspace/README.zh.md) | Workspace 实体 |
-| [`sdk/`](sdk/README.zh.md) | 进程外 SDK：JSON-RPC 协议与 TypeScript 客户端／服务器 |
-| [`acp/`](acp/README.zh.md) | 仅面向自动化的 ACP（Agent Client Protocol）服务器 |
+| [`sdk/`](sdk/README.zh.md) | 进程外传输协议，供 Codex subagent 传输共用 |
 | [`interaction/`](interaction/README.zh.md) | 人机协作平面：批准／交互 seam、权限预设、命令、询问用户的工具 |
 | [`boot/`](boot/README.zh.md) | 共享的 app bin 启动粘合层 |
 | [`shared-texture/`](shared-texture/README.zh.md) | 抽象的 Host 共享纹理服务、Client 桥接插件及渲染器桥接类型 |

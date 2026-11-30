@@ -10,7 +10,7 @@
 |---|---|
 | [office-kit](../../packages/document/office-kit/README.zh.md) | `ctx.officeKit`：共享 LibreOffice 渲染、转换与重算，Poppler PDF 渲染，有界准入、输出缓存和按 Session 划分的输出存储；解析提供方自身的 Kit 入口、从该安装定位的引擎清单，以及映射到 ASAR 解包目录的原生路径 |
 | [tool-document](../../packages/document/tool-document/README.zh.md) | 按需激活的 `document_render`、`document_convert` 和 `document_recalculate` 工具：工具结果中的渲染图片，以及供 shell 复制的转换或重算文件 |
-| [Web bundle](../../packages/bundle/web-app/README.zh.md)与 [SDK bundle](../../packages/bundle/sdk-app/README.zh.md) | 由宿主消费者共享的单个可配置提供方及 `tool-document` |
+| [Web bundle](../../packages/bundle/web-app/README.zh.md)与 SDK bundle | 由宿主消费者共享的单个可配置提供方及 `tool-document` |
 | [Office 预览 Client](../../packages/client/ui-sidebar-documentpreview/README.zh.md#office-preview) | Office 扩展名选择、PDF 复用和缺失字体提示 |
 
 ## 请求和结果

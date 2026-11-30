@@ -52,7 +52,7 @@ kind 仍为 'user'，字段可选，因此所有既有 Session 日志都不变�
 <a id="verification"></a>
 ## 验证
 
-pnpm exec vitest run packages/sdk/server/tests/time-zone.spec.ts packages/context/time-context/tests：SDK prompt 持久化规范化后的显式或采样时区，采样时区不可用时不写该字段，原生命令不记录时区，不带 rpcId 的 user 来源向时间上下文提供其时区；全部测试通过。
+pnpm exec vitest run sdk/server/tests/time-zone.spec.ts packages/context/time-context/tests：SDK prompt 持久化规范化后的显式或采样时区，采样时区不可用时不写该字段，原生命令不记录时区，不带 rpcId 的 user 来源向时间上下文提供其时区；全部测试通过。
 
 <a id="dev-note"></a>
 ## 开发备注

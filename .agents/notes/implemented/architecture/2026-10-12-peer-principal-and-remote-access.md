@@ -651,7 +651,7 @@ The review rule's home is the "`@Remote` marks capability methods" section of [R
 | Owner messages | The source is byte-identical to the source before this change; existing keyless recorded-session snapshots are unchanged | `pnpm run test:snapshot` needs no re-recording |
 | Persistence record | `verify-persistence-changes` passes | doc-sync |
 
-The SDK projections are unaffected: the TypeScript SDK server builds its own `{ kind: 'user' }` messages ([`sdk/server/src/server.ts`](../../../../packages/sdk/server/src/server.ts)) outside the Gateway and does not project the source; the Python SDK does not read the user source.
+The SDK projections are unaffected: the TypeScript SDK server builds its own `{ kind: 'user' }` messages (`sdk/server/src/server.ts`) outside the Gateway and does not project the source; the Python SDK does not read the user source.
 
 ### Costs and limits
 

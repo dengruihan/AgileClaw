@@ -2,7 +2,6 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { describe, expect, it } from 'vitest'
-import primaryRuntimeLock from './primary-runtime/lock.json' with { type: 'json' }
 import {
   CLAUDE_AGENT_SDK_PACKAGE,
   assertRuntimeLicenses,
@@ -36,7 +35,6 @@ describe('THIRD_PARTY_NOTICES.md', () => {
     expect(generated).toContain('It depends on the third-party software listed below.')
     expect(generated).toContain('| [`cross-spawn`](https://github.com/moxystudio/node-cross-spawn) | MIT |')
     expect(generated).not.toContain('https://github.com/git@')
-    expect(generated).toContain(`| [\`numpy\`](https://github.com/numpy/numpy) | ${primaryRuntimeLock.pythonPackages.numpy} | BSD-3-Clause |`)
     expect(generated).toContain('## LibreOffice conversion kit')
     expect(generated).toContain('Recipients must have access to those corresponding sources and notices.')
     expect(generated.split('## Development-only npm dependencies')[0]).toContain('| [`chrome-devtools-frontend`]')
@@ -282,10 +280,6 @@ describe('parseVendoredRows', () => {
 })
 
 describe('parsePyprojectRequirements', () => {
-  it('reads the committed manifests', () => {
-    expect(parsePyprojectRequirements(readFileSync(resolve(root, 'python/sdk/pyproject.toml'), 'utf8'))).toContain('pydantic')
-  })
-
   it('locates requirement arrays by TOML table, so author-named groups are not missed', () => {
     expect(parsePyprojectRequirements([
       '[build-system]',
@@ -369,19 +363,6 @@ describe('collectPythonDependencies', () => {
 })
 
 describe('collectBundledPythonDependencies', () => {
-  it('discloses the committed bundled Python closure with its exact locked versions', () => {
-    const dependencies = collectBundledPythonDependencies(primaryRuntimeLock.pythonPackages)
-    expect(dependencies).toHaveLength(Object.keys(primaryRuntimeLock.pythonPackages).length)
-    expect(dependencies).toContainEqual({
-      name: 'pillow', version: primaryRuntimeLock.pythonPackages.Pillow,
-      license: 'MIT-CMU', repo: 'https://github.com/python-pillow/Pillow',
-    })
-    expect(dependencies).toContainEqual({
-      name: 'typing-extensions', version: primaryRuntimeLock.pythonPackages.typing_extensions,
-      license: 'PSF-2.0', repo: 'https://github.com/python/typing_extensions',
-    })
-  })
-
   it('normalizes names while preserving pinned version strings', () => {
     expect(collectBundledPythonDependencies({ 'typing_extensions': '4.16.0', 'Pillow': '12.3.0' }))
       .toEqual([
@@ -401,7 +382,6 @@ describe('collectBundledPythonDependencies', () => {
   })
 
   it('applies the runtime license check to bundled Python distributions', () => {
-    expect(() => { assertRuntimeLicenses(collectBundledPythonDependencies(primaryRuntimeLock.pythonPackages)) }).not.toThrow()
     const dependencies = collectBundledPythonDependencies({ 'copyleft-wheel': '1.0' }, {
       'copyleft-wheel': { license: 'GPL-3.0-only', repo: 'https://example.com/project' },
     })

@@ -4,8 +4,7 @@ name: CI Windows
 # job does not keep the CI run in progress: GitHub re-runs failed jobs only
 # after every job of a run finishes, so each workflow can be re-run without
 # waiting for the others. Branch protection requires this workflow's
-# "windows checks passed" verdict beside CI's "all checks passed" and CI
-# Python's "python checks passed".
+# "windows checks passed" verdict beside CI's "all checks passed".
 on:
   pull_request:
 permissions:

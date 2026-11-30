@@ -1076,9 +1076,8 @@ jobs:
   # node versions evolve. Every blocking job in THIS workflow must be listed in
   # `needs` or be needed by a listed job: a failed node-24-coverage shard skips
   # node-24-coverage-report, and a skipped need fails this verdict. `needs`
-  # cannot cross workflow files: native Windows jobs report
-  # the separate "windows checks passed" verdict from ci-windows.yml, Python
-  # jobs report "python checks passed" from ci-python.yml, and Wine plus the
+  # cannot cross workflow files: native Windows jobs report the separate
+  # "windows checks passed" verdict from ci-windows.yml, and Wine plus the
   # master-only runtime targets live in ci-master.yml.
   # An explicit status function runs the verdict after failed/skipped needs
   # without keeping a cancelled workflow alive for an obsolete verdict.

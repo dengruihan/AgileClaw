@@ -15,14 +15,14 @@
   en: d555af53068bf523
   zh: ddc4265e5de5b3be
 /testing-policy/prefer-the-real-implementation-over-a-mock:
-  en: 96a5bdcea4960b25
-  zh: 98ad9d468e55a5ed
+  en: 805477e9aff0312a
+  zh: e441a09cdd060ff0
 /testing-policy/verify-the-world-not-the-self-report:
   en: e7cbafc4f96b72c2
   zh: 0c5a0aa2afd9a812
 /testing-policy/test-the-real-entry-path:
-  en: 002e4c4a1bcbef50
-  zh: c3dd3820c0b2164f
+  en: 32cfc2b67af76056
+  zh: 8c8ec3e40f24ba3b
 /testing-policy/test-resolution-source-plane-only:
   en: 8a142fe4cbd196d7
   zh: 0f8c682cd8c654de
