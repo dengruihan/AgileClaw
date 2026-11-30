@@ -286,8 +286,6 @@
     // (`@ts-expect-error` on wrong element attributes, capability keys, …) only
     // mean something inside a compiler program, so the Host aggregate holds them.
     "vendor/*/tests/**/*.ts",
-    "packages/experimental/claude-code-mods/examples/*/index.ts",
-    "packages/experimental/inspector/scripts/**/*.ts",
     "packages/llm/llm-pi-ai/scripts/**/*.ts",
     "scripts/**/*.ts"
   ],

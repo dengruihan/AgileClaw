@@ -24,8 +24,9 @@ describe('builtDeclarationPath', () => {
       .toBe('./packages/core/session/lib/types/index.d.ts')
     expect(builtDeclarationPath('./packages/core/session/src/types.ts'))
       .toBe('./packages/core/session/lib/types/types.d.ts')
-    expect(builtDeclarationPath('./packages/experimental/claude-code-mods/examples/*'))
-      .toBe('./packages/experimental/claude-code-mods/examples/*')
+    // Example plugin entries ship no declarations, so an /examples/ target stays as authored.
+    expect(builtDeclarationPath('./packages/core/agent/examples/mod/index.ts'))
+      .toBe('./packages/core/agent/examples/mod/index.ts')
   })
 
   it('rejects aliases without a supported source target', () => {
