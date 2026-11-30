@@ -8,7 +8,7 @@ Readers: the product owner; the implementation missions that will follow each MV
 
 Basis: the three survey reports under `docs/agileclaw/survey/`, plus dsh's own documentation in this repository (`docs/architecture.md`, `docs/subsystems/`, `docs/tool-catalog.md`). Evidence markers are defined at the start of section 4.
 
-Reference point: this repository is a clean copy of deepseek-harness at tag `dsh-v0.2.3-alpha.3`. Every line-level dsh conclusion here applies to that version and must be rechecked after an upgrade (see 6.1 and Q7).
+Reference point: this repository is currently a copy of deepseek-harness at tag `dsh-v0.2.3-alpha.3` and serves as the source of the backbone. Once extracted, that code belongs to AgileClaw and is maintained independently here; it no longer follows upstream (settled, see 8.1).
 
 ## 1 Positioning and target user
 
@@ -20,7 +20,7 @@ AgileClaw (Chinese name 玲珑, "Linglong") is an always-on AI assistant for a s
 
 - Exactly one owner: the product owner. Self-hosted, long-running, data on the owner's own machine ([assumption A1]).
 - Daily attention lives in DingTalk: asking questions, sending files, receiving reminders.
-- Long tasks, history, configuration, and approvals happen in the console (web console first, desktop shell later, [assumption A15]).
+- Long tasks, history, configuration, and approvals happen in the console (the web console, installable as a PWA into its own window; no separate desktop build).
 - Three things matter: visible spending, visible failures, and dangerous actions that are actually blocked.
 
 ### 1.3 How it differs from a chat box
@@ -39,7 +39,7 @@ AgileClaw (Chinese name 玲珑, "Linglong") is an always-on AI assistant for a s
 |---|---|
 | Single owner, self-hosted, always on | Multi-tenant SaaS, account system, billing (AG-36) |
 | DingTalk as the first-class channel | Breadth across 27 IM channels (AG-07) |
-| Reuse the dsh core, build only the product shell and differentiators | Own agent loop, session storage, plugin framework |
+| Use the extracted dsh backbone as the base, build only the product shell and differentiators | Rewrite the agent loop, session storage, and plugin framework from scratch |
 | Chinese-first interface and copy | Full multi-language alignment |
 | A proactive assistant: scheduled tasks plus notifications | Voice calls, media generation, canvas and boards (AG-31 to AG-33) |
 
@@ -68,29 +68,29 @@ More importantly, the real product is not entirely in the repository.
 
 Three conclusions follow: half the product sits outside the repository and is the easiest thing to delete by accident; the core and the product have no boundary, so every change touches 2.4M lines; and the history of 283 missions shows that roughly six tenths of the code was never used.
 
-### 2.2 Why move to dsh
+### 2.2 Why reopen the project on the dsh backbone
 
-dsh already ships the core, and it ships it as a consumable release: 425 packages, MIT license, one version line, and the npm `alpha` channel is the current release.
+dsh already ships the core: 425 packages, MIT license, one version line, covering everything from sessions and tools to approval and the web console. For us it is the source of the backbone, not a runtime dependency.
 
 | Dimension | V2 | dsh v0.2.3-alpha.3 | What it means for the new product |
 |---|---|---|---|
-| Core | 2.42M self-written lines | Sessions, agent loop, tools, approval, sandbox are separate packages | Reuse directly, stop maintaining it |
-| Plugin model | 653-file SDK, 300+ subpaths | Cordis effects plus bundle and patch layers | Ship the product shell as bundles with controlled upgrades |
-| Console | 491k self-written UI lines | Complete web application including Chinese locales | Reuse directly, change only the brand |
-| Channels | 27 channels | Experimental IM (Feishu/Lark, QQ); DingTalk only as a CLI connector | The largest self-built item of this product |
-| Memory | Self-written plus external plugin | None | Gap, must build |
-| Office documents | Gotenberg sidecar | office-kit (LibreOffice Kit plus Poppler) and a preview sidebar | Reuse directly, one container less |
+| Core | 2.42M self-written lines | Sessions, agent loop, tools, approval, sandbox are separate packages | Adopt as the backbone and maintain it here |
+| Plugin model | 653-file SDK, 300+ subpaths | Cordis effects plus bundle and patch layers | Organize the product shell as bundles with clear boundaries |
+| Console | 491k self-written UI lines | Complete web application including Chinese locales | Adopt as the backbone, change only the brand |
+| Channels | 27 channels | Experimental IM (Feishu/Lark, QQ); DingTalk only as a CLI connector | Channels come from community plugins, so the self-build burden disappears; plugin availability is 8.3 |
+| Memory | Self-written plus external plugin | None | Gap; not built for now, waiting for a community plugin |
+| Office documents | Gotenberg sidecar | office-kit (LibreOffice Kit plus Poppler) and a preview sidebar | Adopt as the backbone, one container less |
 | Password vault | 8.6k self-written lines | None | Gap, migrate from V2 |
-| Release cadence | Own releases | 40 tags in 90 days, 231 upgrade guides across 19 releases | Must pin a version and define an upgrade rhythm |
+| Release cadence | Own releases | 40 tags in 90 days, 231 upgrade guides across 19 releases | After extraction there is no upstream cadence, and no upstream fixes either (see 6.1) |
 
-The adoption approach follows the survey recommendation: the new product is a pnpm workspace with its own carrier (launcher), several own bundles, and one Cordis plugin per channel; it depends on exact published dsh versions and does not fork the core. Contract changes are absorbed at the bundle layer; when the core lacks a hook, a small `pnpm patch` is acceptable, and more than three patches means revisiting the strategy.
+The adoption approach follows the owner's decision this round rather than the survey's estimate: extract the dsh backbone — Cordis, boot, sessions, agent, tools, models, skills, schedule, and the web console — into the new repository as AgileClaw's own code baseline, then maintain it independently, without depending on published dsh packages and without syncing upstream. Section 6.1 states the cost: upstream fixes no longer arrive on their own.
 
 ### 2.3 Constraints on this rebuild
 
 - Small steps: one MVP at a time, each independently verifiable and revertible (the owner's own words).
 - Keep only what was used: the V2 mission history is the usage evidence; anything without evidence goes to Later or Won't.
-- Documents before code: only after this document is approved do M12 (the dsh package keep/discard mapping) and implementation start.
-- No fork: core behavior changes through configuration and plugins, never inside the agent loop.
+- Documents before code: only after this document is approved do M12 (the backbone's per-package keep or drop) and implementation start.
+- Independent maintenance: once the backbone is extracted it is our code, upstream changes no longer arrive automatically, and security fixes and dependency upgrades are ours.
 - The brand changes too: from DeepSeek to Linglong and AgileClaw, with DeepSeek surviving only as a model provider name.
 
 ## 3 User scenarios
@@ -101,13 +101,13 @@ Each scenario states when it happens, how V2 does it today, and what the new pro
 
 - Trigger: an isolated session every 10 minutes, plus one summary in the early morning.
 - Today: the collector cron reads mail, unread DingTalk messages, courses, and to-dos, and escalates only on real change; the deployment spec lives in `ops/collector-*`.
-- Target: the same loop runs on dsh scheduled tasks, results are reviewable in the console, and failures are visible.
+- Target: the same loop runs on the extracted backbone's scheduler, results are reviewable in the console, and failures are visible.
 
 ### S2 Talking directly in DingTalk
 
 - Trigger: the owner starts a conversation at any time, in a direct chat or by mentioning the bot in a group.
 - Today: the DingTalk connector receives messages, creates a session, and replies, including files and images.
-- Target: each DingTalk chat maps to its own session; multi-turn context is continuous; sent files can be read and returned.
+- Target: the channel arrives through a community plugin; each DingTalk chat maps to its own session; multi-turn context is continuous; sent files can be read and returned.
 
 ### S3 Proactive reminders
 
@@ -137,7 +137,7 @@ Each scenario states when it happens, how V2 does it today, and what the new pro
 
 - Trigger: every new session start, or the owner saying "remember this".
 - Today: external active-memory with bounded recall before the reply.
-- Target: across sessions it remembers tone and address, frequent objects, last conclusions, and to-dos; injected content is viewable and deletable.
+- Target: across sessions it remembers tone and address, frequent objects, last conclusions, and to-dos; injected content is viewable and deletable; it currently waits for a community memory plugin.
 
 ### S8 Unattended operation
 
@@ -157,21 +157,21 @@ Evidence markers: inventory #n is row n of the V2 capability inventory; secret s
 | AG-02 | Self-check, health check, and run logs | Must | Unattended means one glance must tell alive from stuck | Scenario S8; dsh has no health endpoint |
 | AG-03 | Brand and Chinese interface (Linglong, AgileClaw) | Must | The brand change is already decided, and earlier is cheaper | F8; dsh ships a Chinese locale |
 | AG-04 | Model access (DeepSeek and OpenAI-compatible) | Must | Both the default model and a fallback must be configurable | Inventory #27 #28; secret sauce #10 |
-| AG-05 | DingTalk two-way channel | Must | The owner's daily life is in DingTalk; losing it loses the product | Inventory #2; secret sauce #2; dsh: `docs/subsystems/im.md` |
+| AG-05 | DingTalk two-way channel | Must | The owner's daily life is in DingTalk; losing it loses the product | Inventory #2; secret sauce #2; route: community plugin |
 | AG-06 | Outbound notifications (DingTalk and desktop) | Must | Proactivity ultimately lands as one push | Inventory #3; F6 |
-| AG-07 | Other IM channels (Feishu, WeCom, Telegram) | Later | Breadth is not the current bottleneck | Inventory #14 |
+| AG-07 | Other IM channels (Feishu, WeCom, Telegram) | Later | Breadth is not the current bottleneck | Inventory #14; route: community plugin |
 | AG-08 | Scheduled tasks and the collector loop | Must | The product's heartbeat, the only part that creates unprompted value | Inventory #1; secret sauce #1; dsh: `docs/subsystems/schedule.md` |
 | AG-09 | External event triggers (mail, calendar, webhook) | Should | Event-driven beats polling on cost and latency | F10; dsh: `docs/subsystems/webhook.md` |
 | AG-10 | Heartbeat and idle inspection | Later | dsh has no such semantics; scheduled tasks approximate it | dsh gap |
 | AG-11 | Web console | Must | Long tasks, history, configuration, and approvals live here | Inventory #4 #5; secret sauce #3; dsh: `docs/subsystems/client-modules.md` |
-| AG-12 | Desktop shell (macOS and Windows) | Should | The daily surface should be a window, not a browser tab | Inventory #36; dsh: `apps/desktop/README.md` |
+| AG-12 | Desktop shell (macOS and Windows) | Later | The owner decided against a desktop build; installing the console as a PWA replaces it | Inventory #36; dsh: `apps/desktop/README.md` (removed during extraction) |
 | AG-13 | Session history, search, and export | Must | History is an asset; unfindable means absent | Inventory #6; dsh: `docs/subsystems/session-query.md` |
 | AG-14 | Session branches, side conversations, subagents | Should | Parallel exploration and "a second table" are existing habits | Inventory #7; secret sauce #8; dsh fork and experimental sidechat |
 | AG-15 | Approval, sandbox, and permission presets | Must | If it can run commands, it must be blockable | Inventory #24; dsh: `docs/subsystems/approval.md` |
 | AG-16 | Tool set (files, commands, web, documents) | Must | The assistant's floor is set by its tools | Inventory #9; dsh: `docs/tool-catalog.md` |
 | AG-17 | Skills (SKILL.md and migration) | Must | Skills are the product's extension unit | Inventory #15; secret sauce #4; dsh: `docs/subsystems/skills.md` |
 | AG-18 | Skill experience and workshop | Should | Lets a skill be reviewed, promoted, and retired | Inventory #16 #17; F4; dsh gap |
-| AG-19 | Memory | Must | Without memory it stays a stranger forever | Inventory #18 #19; secret sauce #5; dsh gap |
+| AG-19 | Memory | Later | Without memory it stays a stranger forever; not built for now, waiting for a community plugin | Inventory #18 #19; secret sauce #5; route: community plugin |
 | AG-20 | MCP external tools | Should | The standard entry for third-party capability | dsh: `docs/subsystems/mcp.md` |
 | AG-21 | Office documents (preview, convert, recalculate) | Must | Homework and reports live in Office files | Inventory #22; secret sauce #7; dsh: `docs/subsystems/office-kit.md` |
 | AG-22 | Attachments and file delivery | Must | Sending and receiving files is a daily action | Inventory #23; dsh: `docs/subsystems/attachment.md` |
@@ -190,7 +190,11 @@ Evidence markers: inventory #n is row n of the V2 capability inventory; secret s
 | AG-35 | iOS and Android clients | Won't | Unused in V2; dsh has no mobile client | Inventory #36 |
 | AG-36 | Multi-user, accounts, and quotas | Won't | A single-owner product does not introduce identity yet | Inventory #8; dsh has no account system |
 
-Tier counts: 15 Must, 8 Should, 7 Later, 6 Won't.
+Tier counts: 14 Must, 7 Should, 9 Later, 6 Won't.
+
+There are only three routes: reuse the extracted backbone code, integrate a community plugin made for dsh, or build it ourselves. Channels and memory always take the community-plugin route; we do not build them.
+
+Term check: 桌面壳 (desktop shell) means the Electron desktop application that ships with dsh — it puts the console into a native window with a tray icon, system notifications, and an installer; without it you open the console in a browser. The owner has decided against it, so AG-12 drops to Later: extraction removes `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher`, which can be recovered from git history if ever needed. The zero-cost alternative is that the Web console installs as a PWA — `apps/web/public/manifest.webmanifest` already ships icon-192, icon-512, and a maskable icon — and the installed window looks close to a desktop app.
 
 ## 5 Acceptance criteria
 
@@ -252,12 +256,6 @@ Every criterion is written as an executable check: given something, do something
 - A page refresh loses no in-flight session; a reconnect restores the remaining streamed output.
 - A mobile browser can read and use it without installing an app.
 
-### AG-12 Desktop shell
-
-- After installing the package, the window connects to the local service without typing an address.
-- Closing the window does not stop the service; the tray offers a quit action.
-- Task-completion notices reach the system notification centre and can be disabled in settings.
-
 ### AG-13 Session history, search, and export
 
 - A keyword search covers all sessions and jumps to the matching message; at ten thousand events it returns within 2 seconds.
@@ -294,12 +292,6 @@ Every criterion is written as an executable check: given something, do something
 - Each skill can carry experience documents recording applicable situations, steps, and evidence (session links).
 - An experience can be promoted into the skill body, retired, and restored.
 - Every promotion leaves a review record: who, when, and from which session.
-
-### AG-19 Memory
-
-- Across sessions it remembers address and tone preferences, frequent objects, last conclusions, and to-dos.
-- Memory relevant to a new session is injected before the first reply, and the injected content is expandable in the conversation.
-- Memory is searchable and a single entry is deletable; a deleted entry is no longer injected.
 
 ### AG-20 MCP external tools
 
@@ -343,13 +335,13 @@ Every criterion is written as an executable check: given something, do something
 | Security and approval | Workspace-write by default; out-of-scope actions fail closed; plaintext credentials never reach logs or model context | One case each for out-of-scope write, dangerous command, and vault read |
 | Brand | 玲珑 in Chinese, AgileClaw in English; no DeepSeek product name | Walkthrough of interfaces, CLI, installers, and notification copy |
 | Language | Chinese first, English kept in step; all interface copy from dictionaries, none hardcoded | Missing-key scan plus a switch walkthrough |
-| Dependencies and upgrades | Depend on published dsh packages at an exact pin; check each upgrade guide per release | Upgrade rehearsal from the current version to the next tag, with a recorded checklist |
+| Maintenance model | Self-maintained after extraction: no upstream sync; security fixes and dependency upgrades are ours | Independent-maintenance rehearsal: upgrade one dependency and release inside this repository without touching upstream |
 | Privacy | Telemetry off by default; outbound requests limited to configured providers and channels | Packet inspection plus configuration review |
 | Data and backup | Data lives under `~/.agileclaw`; sessions, attachments, memory, and the vault in separate directories; backup is one directory | Backup and restore rehearsal: history and memory usable on another machine |
 
-### 6.1 Dependency and upgrade details
+### 6.1 Consequences of independent maintenance
 
-The dsh packages share one version line, and a prerelease range would admit every later prerelease with that prefix, so the only workable pin is an exact version. Each upgrade reads the upgrade-guide directory for that release, greps the guide titles for rows our own bundles insert, runs the profile boot and a channel round trip, and then commits as one change. The cadence is Q7.
+Once the backbone is extracted, upstream fixes and improvements no longer arrive: security patches, dependency upgrades, and alignment with new dsh features are ours, which is the cost the owner explicitly accepted. Three countermeasures apply: record project changes in the repository's own change and security notes; upgrade dependency versions inside this repository only; and state in each module which backbone layer it depends on, so failures can be located quickly.
 
 ## 7 MVP roadmap
 
@@ -357,117 +349,120 @@ Each MVP is a small delivery that can be verified and reverted on its own; the o
 
 | Phase | Goal | Features | Depends on | Done when |
 |---|---|---|---|---|
-| MVP-0 skeleton | Prove that "a product on the dsh core" works | AG-03 | None | The own launcher prints the profile and its own bundle rows; headless completes one real model call; the console shows 玲珑 |
+| MVP-0 skeleton | Rebrand, and prove the trimmed backbone still runs | AG-03 | None | The backbone in the new repository starts; the console shows 玲珑; headless completes one real model call |
 | MVP-1 resident and usable | The console is usable every day | AG-01 AG-02 AG-04 AG-11 AG-13 AG-15 AG-16 AG-25 | MVP-0 | The service installs and self-recovers; one multi-turn session with tools completes; one dangerous command is blocked; cost is visible |
-| MVP-2 DingTalk two-way | The owner's daily use happens there | AG-05 AG-06 | MVP-1 | Direct-chat to reply closes the loop; files go both ways; a direct-chat notification arrives |
+| MVP-2 DingTalk two-way (community plugin) | The owner's daily use happens there | AG-05 AG-06 | MVP-1 | Precondition: a community DingTalk plugin for dsh exists and runs on Linux (otherwise the contingency question in 8.3 applies); direct-chat to reply closes the loop; files go both ways; a direct-chat notification arrives |
 | MVP-3 proactive loop | It starts working unprompted | AG-08 | MVP-2 | A 10-minute task runs 24 hours with zero missed occurrences and pushes only on real change |
 | MVP-4 skills and extension | The owner can teach it | AG-17 AG-18 AG-20 | MVP-1 | Three real skills migrate and run; experience documents reviewable; one MCP server connected |
-| MVP-5 memory | It starts remembering you | AG-19 | MVP-3 | Five kinds of facts carry across sessions; injection is visible; deletion works |
-| MVP-6 office work | Homework and reports complete inside it | AG-21 AG-22 | MVP-1 | Office and PDF previews keep layout; a recalculated workbook returns; attachments round-trip |
-| MVP-7 vault and autofill | It can sign in and act for you | AG-23 AG-24 | MVP-1 | Autofill succeeds after saving a login; human takeover returns; the audit is complete |
-| MVP-8 desktop shell | A window instead of a tab | AG-12 | MVP-1 | The macOS package opens and works; system notifications arrive |
-| MVP-9 event triggers | Collection moves from polling to events | AG-09 | MVP-3 | A mail or calendar event triggers within 30 seconds; repeated delivery does not rerun |
-| MVP-10 branches and side conversations | Parallel exploration without derailing the main line | AG-14 | MVP-1 | A branch keeps the parent prefix; a side conversation can be merged or abandoned |
+| MVP-5 office work | Homework and reports complete inside it | AG-21 AG-22 | MVP-1 | Office and PDF previews keep layout; a recalculated workbook returns; attachments round-trip |
+| MVP-6 vault and autofill | It can sign in and act for you | AG-23 AG-24 | MVP-1 | Autofill succeeds after saving a login; human takeover returns; the audit is complete |
+| MVP-7 event triggers | Collection moves from polling to events | AG-09 | MVP-3 | A mail or calendar event triggers within 30 seconds; repeated delivery does not rerun |
+| MVP-8 branches and side conversations | Parallel exploration without derailing the main line | AG-14 | MVP-1 | A branch keeps the parent prefix; a side conversation can be merged or abandoned |
 
-Why this order: first prove the skeleton runs, then make the console and the resident service solid because they are used every day, and only then attach DingTalk, since the channel is the largest self-built item and must stand on a stable core. The proactive loop needs DingTalk to deliver value to the owner, so it follows the channel. Skills, memory, documents, and the vault are independent and ordered by use frequency times build cost. The desktop shell and branches are experience work that can be pulled earlier without blocking the main line.
+Memory (the former MVP-5) has left the current route: its tier dropped to Later, and it is rescheduled only once a community memory plugin exists (see 8.1 D4 and the contingency questions in 8.3).
+
+Why this order: first bring the backbone into the new repository and make it run, then make the console and the resident service solid because they are used every day, and only then attach DingTalk — the channel carries the most value, but it depends on a usable community plugin, so it follows a stable core. The proactive loop needs DingTalk to deliver value to the owner, so it follows the channel directly. Skills, documents, and the vault are independent and ordered by use frequency. Branches are experience work that can be pulled earlier; the desktop shell is not built and a PWA install replaces it; memory is not on the current route.
 
 Boundaries for each MVP (what it does, and what it deliberately does not):
 
-- MVP-0: launcher, own bundle, brand, and Chinese only; no channels, no skill migration.
+- MVP-0: rebrand and make the backbone run only; no channels, no skill migration.
 - MVP-1: single-host resident service and console only; no DingTalk, no notifications.
-- MVP-2: receiving and replying only; no interactive cards, no group administration.
+- MVP-2: receiving and replying only, and only through the community plugin; we build no adapter, no interactive cards, no group administration.
 - MVP-3: one collection task only; no event triggers, no multi-task orchestration.
 - MVP-4: skill loading and experience records only; no automatic skill generation.
-- MVP-5: one memory path with retrieval; no multiple backends, no knowledge graph.
-- MVP-6: preview, conversion, and recalculation only; no online collaborative editing.
-- MVP-7: website login autofill and takeover only; no password-generation marketplace.
-- MVP-8: macOS only; Windows follows as a later patch of that phase.
-- MVP-9: one event source only; no generic event bus.
-- MVP-10: branches and side conversations only; no cross-session merge conflict resolution.
+- MVP-5: preview, conversion, and recalculation only; no online collaborative editing.
+- MVP-6: website login autofill and takeover only; no password-generation marketplace.
+- MVP-7: one event source only; no generic event bus.
+- MVP-8: branches and side conversations only; no cross-session merge conflict resolution.
 
-## 8 Assumptions and open questions
+## 8 Settled decisions, assumptions, and open questions
 
-### 8.1 Assumptions
+### 8.1 Settled decisions (owner, 2026-11-30)
+
+- D1 Independent project: AgileClaw is a new project whose backbone is extracted from dsh (Cordis, boot, sessions, agent, tools, models, skills, schedule, and the web console) and then maintained here; it does not depend on published dsh packages and does not sync upstream (the former assumption A5 is void).
+- D2 DingTalk: we neither build it ourselves nor move V2's 20.6k-line connector; we integrate a community DingTalk plugin made for dsh.
+- D3 Feishu: the same route as DingTalk, a community plugin.
+- D4 Memory: not built for now; wait for a community memory plugin and reschedule when one exists (the former assumption A12 is void).
+- D5 Community-plugin scan: a read-only scan is running in parallel and its report is authoritative; this document predicts neither whether such plugins exist nor their names.
+- D6 Desktop shell: no desktop build (AG-12 drops to Later); extraction removes `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher`, recoverable from git history if needed; installing the Web console as a PWA replaces it.
+
+One consequence in a sentence: D1 means upstream fixes and improvements no longer arrive, so patches, security fixes, and dependency upgrades are ours (see 6.1). D2 to D4 mean the schedule for channels and memory depends on the community, not on our own plan.
+
+### 8.2 Assumptions
 
 Each assumption states its basis; when the evidence contradicts it, overturn it rather than work around it.
 
 - [Assumption A1] Single owner, self-hosted, always on. Basis: V2's real form is one `~/.openclaw` on one machine.
-- [Assumption A2] The host is a Linux server or a personal Mac; Windows is not a service host. Basis: the dsh sandbox backends are bwrap, Landlock, and Seatbelt, and the desktop shell covers macOS and Windows only.
+- [Assumption A2] The host is a Linux server or a personal Mac; Windows is not a service host. Basis: the dsh sandbox backends are bwrap, Landlock, and Seatbelt, and no desktop client is in this product's scope (AG-12 is Later).
 - [Assumption A3] DingTalk is the only first-class channel; other channels go to Later. Basis: inventory #2 and secret sauce #2; the 283 missions show no other channel in use.
 - [Assumption A4] Chinese interface first, English kept in step. Basis: the i18n completeness of F8 and the Chinese locale shipped with dsh.
-- [Assumption A5] Depend on published dsh packages at an exact pin, do not fork. Basis: the survey's option A and the carrier pattern.
-- [Assumption A6] DeepSeek is the default model provider but not the brand. Basis: the owner asked only to change the brand name; the model is an integration.
-- [Assumption A7] Data directory `~/.agileclaw`; `~/.openclaw` stays read-only during migration. Basis: dsh home-layout conventions and migration safety.
-- [Assumption A8] The DingTalk capability baseline is the current V2 connector: direct chat, group mentions, files, cards, and direct-chat notifications.
-- [Assumption A9] The default permission preset is workspace-write and dangerous actions ask. Basis: dsh permission presets and fail-closed approval.
-- [Assumption A10] Migrate only the skills actually in use (the collector family and workspace skills); the repository's 49 bundled skills arrive on demand.
-- [Assumption A11] The vault and autofill take V2's F1 as the specification baseline; the security model is not redesigned.
-- [Assumption A12] Memory has exactly one path (local storage plus retrieval), not multiple backends.
-- [Assumption A13] No multi-user, accounts, or quotas.
-- [Assumption A14] Telemetry is off by default.
-- [Assumption A15] The console initially keeps dsh Web's visuals and information architecture with only the brand changed; V2's skeuomorphic skin is not migrated. Basis: F7's 64k styles do not fit the new interface structure.
+- [Assumption A5] DeepSeek is the default model provider but not the brand. Basis: the owner asked only to change the brand name; the model is an integration.
+- [Assumption A6] Data directory `~/.agileclaw`; `~/.openclaw` stays read-only during migration. Basis: dsh home-layout conventions and migration safety.
+- [Assumption A7] The DingTalk capability baseline is the current V2 connector: direct chat, group mentions, files, cards, and direct-chat notifications. This is the acceptance baseline, not code to move.
+- [Assumption A8] The default permission preset is workspace-write and dangerous actions ask. Basis: dsh permission presets and fail-closed approval.
+- [Assumption A9] Migrate only the skills actually in use (the collector family and workspace skills); the repository's 49 bundled skills arrive on demand.
+- [Assumption A10] The vault and autofill take V2's F1 as the specification baseline; the security model is not redesigned.
+- [Assumption A11] No multi-user, accounts, or quotas.
+- [Assumption A12] Telemetry is off by default.
+- [Assumption A13] The console initially keeps dsh Web's visuals and information architecture with only the brand changed; V2's skeuomorphic skin is not migrated. Basis: F7's 64k styles do not fit the new interface structure.
 
-### 8.2 Open questions (each with a recommended default)
+### 8.3 Open questions (each with a recommended default)
 
 - Q1 Host and deployment form: Linux server first or personal Mac first? Recommended default: Linux first with equal Mac support, both install scripts in the same phase.
-- Q2 DingTalk access route: own inbound adapter while outbound starts with the official CLI connector? Recommended default: inbound through the dsh IM seam and our own adapter; outbound through the IM send path, with the official CLI as a supplementary tool.
-- Q3 DingTalk connector source and license: can the 20.6k V2 lines be moved? Recommended default: no code is copied; rewrite the adapter against the behavior baseline, with cards and group administration in later patches.
-- Q4 Vault priority: move it from MVP-7 to MVP-4? Recommended default: keep MVP-7, because it depends on mature browser automation.
-- Q5 Desktop shell scope: macOS and Windows together, or macOS first? Recommended default: macOS first, Windows later.
-- Q6 Memory form: a thin own plugin or external MCP? Recommended default: a thin own plugin with local SQLite retrieval; MCP stays an alternative.
-- Q7 dsh upgrade rhythm: every tag or every other tag? Recommended default: every two tags, each with a checklist and a rehearsal; urgent security fixes excepted.
-- Q8 Which second channel: Feishu, WeCom, or Telegram? Recommended default: Feishu, because dsh already ships an adapter and it is the cheapest.
-- Q9 Old data migration scope: migrate session history? Recommended default: migrate skills, the vault, and memory only; session history stays behind as read-only reference.
-- Q10 Public exposure: should the console be reachable from the internet? Recommended default: no; use a tunnel plus a token when needed.
+- Q2 Vault priority: move it from MVP-6 to MVP-4? Recommended default: keep MVP-6, because it depends on mature browser automation.
+- Q3 Old data migration scope: migrate session history? Recommended default: migrate skills, the vault, and whatever format a community memory plugin can read; session history stays behind as read-only reference.
+- Q4 Public exposure: should the console be reachable from the internet? Recommended default: no; use a tunnel plus a token when needed.
+- Q5 Contingency: what if no community DingTalk plugin exists, or one exists but cannot run on Linux? Options: keep waiting for a community plugin, or use dsh's in-tree experimental IM path in the meantime (Feishu/Lark and QQ adapters only); building it ourselves is not an option. Recommended default: use the experimental IM path temporarily and keep waiting for a community DingTalk plugin.
+- Q6 Contingency: what if no community memory plugin appears for a long time? Options: keep waiting, or attach an MCP memory service. Recommended default: attach an MCP memory service; do not build it ourselves.
 
 ## Appendix A: V2 capability inventory (38 items) to product ownership
 
-Ownership has four values: reuse dsh, build on dsh, migrate from V2, drop. The feature column points at IDs from section 4.
+Ownership has five values: reuse the backbone (extract the dsh module into the new project and maintain it here), integrate a community plugin, build, migrate from V2, drop. The feature column points at IDs from section 4.
 
 | # | V2 capability | Ownership | Feature | Notes |
 |---|---|---|---|---|
-| 1 | Cron automation | Reuse dsh | AG-08 | dsh scheduled tasks offer seven timing kinds and deliver to sessions |
-| 2 | DingTalk channel | Migrate from V2 | AG-05 | Behavior baseline and configuration come from V2; the adapter is rewritten |
-| 3 | Outbound notifications | Build on dsh | AG-06 | IM send is available; desktop notifications must be added |
-| 4 | Console chat surface | Reuse dsh | AG-11 | Use the web application and change only the brand |
+| 1 | Cron automation | Reuse the backbone | AG-08 | dsh scheduled tasks offer seven timing kinds and deliver to sessions |
+| 2 | DingTalk channel | Integrate a community plugin | AG-05 | The behavior baseline comes from V2; we neither build nor move V2 code |
+| 3 | Outbound notifications | Build | AG-06 | IM send is available; desktop notifications must be added |
+| 4 | Console chat surface | Reuse the backbone | AG-11 | Use the web application and change only the brand |
 | 5 | Console skin and design system | Drop | AG-03 | 64k styles do not fit the new interface structure |
-| 6 | Session list, branches, fork, rewind, groups, children | Reuse dsh | AG-13 AG-14 | Branches and side conversations land in MVP-10 |
+| 6 | Session list, branches, fork, rewind, groups, children | Reuse the backbone | AG-13 AG-14 | Branches and side conversations land in MVP-8 |
 | 7 | Side conversations | Migrate from V2 | AG-14 | dsh has an experimental sidechat; behavior follows V2 |
-| 8 | Agent runtime | Reuse dsh | Core | The agent loop is not modified |
-| 9 | Tool catalog of about 80 tools | Reuse dsh | AG-16 | Trim to the used set; quantity is not a goal |
-| 10 | Receive-to-reply pipeline | Build on dsh | AG-05 | Reuse the IM seam, write our own routing and reply rendering |
+| 8 | Agent runtime | Reuse the backbone | Core | The agent loop is not modified |
+| 9 | Tool catalog of about 80 tools | Reuse the backbone | AG-16 | Trim to the used set; quantity is not a goal |
+| 10 | Receive-to-reply pipeline | Integrate a community plugin | AG-05 | The pipeline arrives with the community plugin; the backbone supplies only the IM abstraction |
 | 11 | Gateway RPC with 519 methods | Drop | Core | dsh uses Typert RPC and direct connections |
 | 12 | Gateway protocol package | Drop | Core | The interface contract ships with dsh |
 | 13 | Plugin SDK and loader | Drop | Core | Cordis bundles and patches replace them |
 | 14 | Channel contract and 27 channels | Drop the breadth | AG-05 AG-07 | Keep DingTalk; the second channel is undecided |
-| 15 | Skill discovery and loading | Reuse dsh | AG-17 | SKILL.md is compatible; allowed-tools and deeper scanning are absent |
-| 16 | Skill workshop and curation | Build on dsh | AG-18 | Thin implementation, review flow retained |
+| 15 | Skill discovery and loading | Reuse the backbone | AG-17 | SKILL.md is compatible; allowed-tools and deeper scanning are absent |
+| 16 | Skill workshop and curation | Build | AG-18 | Thin implementation, review flow retained |
 | 17 | Skill experience documents | Migrate from V2 | AG-18 | Promote, retire, and restore behavior carries over |
-| 18 | Memory host and plugins | Build on dsh | AG-19 | Drop the V2 implementation, keep the behavior specification |
-| 19 | active-memory plugin | Migrate from V2 | AG-19 | Used as the memory specification reference |
+| 18 | Memory host and plugins | Integrate a community plugin | AG-19 | Not built for now, waiting for a community plugin; only the behavior specification is kept |
+| 19 | active-memory plugin | Integrate a community plugin | AG-19 | A behavior reference only; no code moves |
 | 20 | Password vault | Migrate from V2 | AG-23 | 8.6k lines; the security model carries over |
-| 21 | Browser automation, autofill, takeover | Build on dsh | AG-24 AG-23 | Use the dsh experimental browser providers; migrate autofill and takeover from V2 |
-| 22 | Office PDF preview (Gotenberg) | Reuse dsh | AG-21 | office-kit replaces the sidecar container |
-| 23 | File and attachment pipeline | Reuse dsh | AG-22 | Content-addressed storage and uploads are ready |
-| 24 | State store, migrations, audit | Reuse dsh | Core | SQLite sessions and audit live in dsh |
-| 25 | Configuration and doctor commands | Reuse dsh | AG-02 | A thin wrapper over the dsh self-check |
-| 26 | Command line | Reuse dsh | AG-01 | A thin own launcher |
+| 21 | Browser automation, autofill, takeover | Build | AG-24 AG-23 | Use the experimental browser providers in the backbone; migrate autofill and takeover from V2 |
+| 22 | Office PDF preview (Gotenberg) | Reuse the backbone | AG-21 | office-kit replaces the sidecar container |
+| 23 | File and attachment pipeline | Reuse the backbone | AG-22 | Content-addressed storage and uploads are ready |
+| 24 | State store, migrations, audit | Reuse the backbone | Core | SQLite sessions and audit live in dsh |
+| 25 | Configuration and doctor commands | Reuse the backbone | AG-02 | A thin wrapper over the dsh self-check |
+| 26 | Command line | Reuse the backbone | AG-01 | A thin own launcher |
 | 27 | 82 model providers | Drop the breadth | AG-04 | Keep at most six plus OpenAI-compatible endpoints |
-| 28 | Model catalog and pricing | Reuse dsh | AG-04 AG-25 | Price data and statistics are ready |
-| 29 | Provider templates and model picker | Reuse dsh | AG-04 | Already in the settings page |
+| 28 | Model catalog and pricing | Reuse the backbone | AG-04 AG-25 | Price data and statistics are ready |
+| 29 | Provider templates and model picker | Reuse the backbone | AG-04 | Already in the settings page |
 | 30 | Device fleet and executor | Later | AG-30 | Keep the capability seam, do not invest in breadth |
 | 31 | Computer use | Later | AG-30 | dsh has an experimental implementation |
 | 32 | Voice calls, meeting bots, read-aloud | Drop | AG-31 AG-28 | Calls and meetings are out; read-aloud goes to Later |
 | 33 | Media generation and understanding | Drop | AG-32 | No usage evidence |
 | 34 | Canvas, boards, dashboards | Drop | AG-33 | No usage evidence |
 | 35 | TUI, wizard, ACP, claws, fleet, cloud workers | Drop | AG-34 | Side forms |
-| 36 | Native applications | Drop mobile | AG-12 AG-35 | Keep the desktop shell, drop mobile |
+| 36 | Native applications | Drop | AG-12 AG-35 | No desktop shell — extraction removes it; no mobile |
 | 37 | Brand and Chinese copy | Migrate from V2 | AG-03 | Copy, terminology, and persona carry over |
 | 38 | Collector, agenda, and DingTalk operations packages | Migrate from V2 | AG-08 AG-09 | Used as specification and deployment configuration |
 
 ## Appendix B: dsh capability coverage
 
-Three categories: native (product support), experimental (can be enabled, not committed), and gap (must be built or migrated). This table stops at the area level; the per-package keep or drop decision belongs to M12.
+Three categories: native (product support), experimental (can be enabled, not committed), and gap (needs our own implementation or a community plugin). The table describes dsh's current implementation; those modules are extracted into the new project and maintained here, so dsh is the source of the backbone, not a runtime dependency. This table stops at the area level; the per-package keep or drop decision belongs to M12.
 
 | Area | dsh today | Category | Product decision |
 |---|---|---|---|
@@ -480,9 +475,9 @@ Three categories: native (product support), experimental (can be enabled, not co
 | Sandbox and permission presets | bwrap, Landlock, and Seatbelt backends with three presets | Native | Use directly (AG-15) |
 | Skills | SKILL.md loading with layered priority; no allowed-tools, single directory level | Native | Use directly and rewrite skills during migration (AG-17) |
 | Skill experience and workshop | Absent | Gap | Build (AG-18) |
-| Memory | No native implementation; external MCP only | Gap | Build one path (AG-19) |
+| Memory | No native implementation; external MCP only | Gap | Integrate a community plugin, not built for now (AG-19) |
 | IM channels | Experimental: Feishu/Lark and QQ adapters; every chat shares one session by default; no automatic replies, no approval answerer | Experimental | Build our own adapter and routing (AG-05) |
-| DingTalk | CLI connector only: official dws plus skills, can send and call APIs, cannot receive messages; dws supports macOS and Windows x64 only | Native (tool side) | Build inbound; on a Linux host send outbound through IM as well (AG-05) |
+| DingTalk | CLI connector only: official dws plus skills, can send and call APIs, cannot receive messages; dws supports macOS and Windows x64 only | Native (tool side) | Integrate a community plugin, with the official CLI only as a supplement; contingency in 8.3 (AG-05) |
 | Office documents | office-kit renders, converts, and recalculates, with a preview sidebar | Native | Use directly (AG-21) |
 | Attachments | Content-addressed storage, upload, drag-and-drop, image injection | Native | Use directly (AG-22) |
 | Browser automation | Experimental: Playwright, Chrome DevTools, and Stagehand MCP providers | Experimental | Choose one (AG-24) |
@@ -490,7 +485,7 @@ Three categories: native (product support), experimental (can be enabled, not co
 | Web search and fetch | web_search and web_fetch with DeepSeek and anonymous HTTP backends | Native | Use directly (AG-16) |
 | MCP | Client, manager, resources, and account registration | Native | Use directly (AG-20) |
 | Web console | Full conversation interface, sidebars, plugins page, settings, approval, timing and cost stats | Native | Use directly (AG-11) |
-| Desktop | Electron for macOS and Windows with an update channel | Native | Use (AG-12) |
+| Desktop | Electron for macOS and Windows with an update channel | Native | Removed during extraction; recoverable from git history (AG-12) |
 | Service management | No service install, no health endpoint, no CLI self-update | Gap | Build (AG-01 AG-02) |
 | Model providers | DeepSeek natively, the pi-ai catalog for major vendors, any OpenAI-compatible endpoint | Native | Use (AG-04) |
 | Plugin distribution | Bundle manifests, install command, plugin market index | Native | Use |
@@ -498,5 +493,5 @@ Three categories: native (product support), experimental (can be enabled, not co
 | Password vault | Absent; only API-key credentials | Gap | Migrate from V2 (AG-23) |
 | Multi-user and accounts | No account system; a single owner token | Gap | Do not build (AG-36) |
 | Mobile | Absent | Gap | Do not build (AG-35) |
-| Telemetry | OpenTelemetry and product analytics | Native | Off by default (A14) |
+| Telemetry | OpenTelemetry and product analytics | Native | Off by default (A12) |
 | Session sharing | Experimental LiveShare | Experimental | Later (AG-29) |
