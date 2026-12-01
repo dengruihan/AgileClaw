@@ -12,8 +12,8 @@ import { connectFreshWorkspace, expandOwningTurnProcess, newEnglishPage, writeCo
 const SUMMARY = `Next paragraph: ${'inspect the loaded context and pending tools '.repeat(8).trim()}`
 const DELTAS = ['First paragraph', `\nDetails\n\n\n${SUMMARY}`, '\nMore detail', '\n\nExpanded update']
 const UI_EXPECTED = fileURLToPath(new URL('./expected/reasoning-preview/running.expected.md', import.meta.url))
-/** Computed mask of the animated whale: the ui-chat package asset URL, whose `@` is percent-encoded. */
-const WHALE_MASK = /^url\("([^"]*\/plugins\/@agileclaw\/dsh-client-ui-chat\/assets\/running-whale%402x-[0-9a-f]{12}\.png)"\)$/
+/** Computed mask of the animated Linglong tail: the ui-chat package asset URL, whose `@` is percent-encoded. */
+const RUNNING_MASK = /^url\("([^"]*\/plugins\/@agileclaw\/dsh-client-ui-chat\/assets\/running-linglong%402x-[0-9a-f]{12}\.png)"\)$/
 
 class PausedReasoningAdapter extends LlmAdapter {
   constructor(private readonly prefix: string) { super() }
@@ -71,55 +71,55 @@ it.each(['plain', 'signature'])('shows completed paragraph first lines with a ri
       const reasoning = page.locator('[data-variant="think"][data-state="running"]')
       await expandOwningTurnProcess(page, reasoning)
       await reasoning.waitFor()
-      const whale = page.locator('[data-chat-running] span[aria-hidden="true"]:has(> svg)')
-      const animatedWhale = whale.locator(':scope > span')
-      const restingWhale = whale.locator(':scope > svg')
-      await whale.waitFor()
-      expect(await whale.locator('animate').count()).toBe(0)
-      const expectStaticWhale = async () => {
-        await expect.poll(() => animatedWhale.isVisible()).toBe(false)
-        await expect.poll(() => restingWhale.isVisible()).toBe(true)
-        expect(await animatedWhale.evaluate(element => getComputedStyle(element).maskImage)).toBe('none')
-        const colors = await restingWhale.locator('path').evaluate((path) => {
+      const indicator = page.locator('[data-chat-running] span[aria-hidden="true"]:has(> svg)')
+      const animatedTail = indicator.locator(':scope > span')
+      const restingTail = indicator.locator(':scope > svg')
+      await indicator.waitFor()
+      expect(await indicator.locator('animate').count()).toBe(0)
+      const expectStaticTail = async () => {
+        await expect.poll(() => animatedTail.isVisible()).toBe(false)
+        await expect.poll(() => restingTail.isVisible()).toBe(true)
+        expect(await animatedTail.evaluate(element => getComputedStyle(element).maskImage)).toBe('none')
+        const colors = await restingTail.locator('path').evaluate((path) => {
           const probe = document.createElement('span')
           probe.style.cssText = 'color: Canvas; forced-color-adjust: none'
           document.body.append(probe)
           try {
             const style = getComputedStyle(path)
             return {
-              stroke: style.stroke.toLowerCase() === 'currentcolor' ? style.color : style.stroke,
+              fill: style.fill.toLowerCase() === 'currentcolor' ? style.color : style.fill,
               canvas: getComputedStyle(probe).color,
               length: (path as SVGPathElement).getTotalLength(),
             }
           } finally { probe.remove() }
         })
-        expect(colors.stroke).not.toBe('none')
-        expect(colors.stroke).not.toBe('transparent')
-        expect(colors.stroke).not.toBe(colors.canvas)
+        expect(colors.fill).not.toBe('none')
+        expect(colors.fill).not.toBe('transparent')
+        expect(colors.fill).not.toBe(colors.canvas)
         expect(colors.length).toBeGreaterThan(0)
       }
       try {
         await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' })
-        await expect.poll(() => animatedWhale.isVisible()).toBe(true)
-        expect(await animatedWhale.evaluate(element => getComputedStyle(element).maskMode)).toBe('alpha')
-        const imageSize = await animatedWhale.evaluate(async (element, mask) => {
+        await expect.poll(() => animatedTail.isVisible()).toBe(true)
+        expect(await animatedTail.evaluate(element => getComputedStyle(element).maskMode)).toBe('alpha')
+        const imageSize = await animatedTail.evaluate(async (element, mask) => {
           const source = getComputedStyle(element).maskImage.match(new RegExp(mask))?.[1]
-          if (source === undefined) throw new Error('Running whale mask must use the ui-chat package asset URL')
+          if (source === undefined) throw new Error('Running tail mask must use the ui-chat package asset URL')
           const image = new Image()
           image.src = source
           await image.decode()
           return [image.naturalWidth, image.naturalHeight]
-        }, WHALE_MASK.source)
+        }, RUNNING_MASK.source)
         expect(imageSize).toEqual([28, 28])
-        expect(await restingWhale.isVisible()).toBe(false)
-        const firstWhaleFrame = await whale.screenshot({ animations: 'allow' })
-        await expect.poll(async () => !(await whale.screenshot({ animations: 'allow' })).equals(firstWhaleFrame), {
+        expect(await restingTail.isVisible()).toBe(false)
+        const firstTailFrame = await indicator.screenshot({ animations: 'allow' })
+        await expect.poll(async () => !(await indicator.screenshot({ animations: 'allow' })).equals(firstTailFrame), {
           timeout: 5000,
         }).toBe(true)
         await page.emulateMedia({ reducedMotion: 'reduce' })
-        await expectStaticWhale()
+        await expectStaticTail()
         await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'active' })
-        await expectStaticWhale()
+        await expectStaticTail()
       } finally {
         await page.emulateMedia({ reducedMotion: null, forcedColors: null })
       }
@@ -153,7 +153,7 @@ it.each(['plain', 'signature'])('shows completed paragraph first lines with a ri
       fourth.proceed.resolve(undefined)
       await settled
       await page.getByText('Done', { exact: true }).waitFor()
-      await whale.waitFor({ state: 'detached' })
+      await indicator.waitFor({ state: 'detached' })
       expect(console.pageErrors).toEqual([])
       expect(console.warnings).toEqual([])
     } finally {

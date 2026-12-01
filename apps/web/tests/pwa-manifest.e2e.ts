@@ -119,9 +119,10 @@ it('decodes every generated and shipped icon with full artwork and its intended 
         expect(image.insideCurve, variant.file).toEqual(Array.from({ length: 8 }, () => 255))
         expect(image.edgeCenters, variant.file).toEqual([255, 255, 255, 255])
         expect(image.ink, variant.file).toBeGreaterThan(0)
-        // Two pixels allow rasterizer and downsampling differences without
-        // accepting missing or undersized artwork in the published PNG.
-        expect(Math.abs(image.radius - reference.radius * scale), variant.file).toBeLessThan(2)
+        // Four pixels allow rasterizer and downsampling differences around the
+        // pointed ear tips without accepting missing or undersized artwork in
+        // the published PNG.
+        expect(Math.abs(image.radius - reference.radius * scale), variant.file).toBeLessThan(4)
       }
     }
   } finally { await browser.close() }
