@@ -132,7 +132,7 @@ describe('built bundle verification', () => {
     const plain = member('@scope/plain', {})
 
     verifyBuiltBundles({ entries: [current.name, legacy.name], packages: inventory(current, legacy) })
-    expect(() => verifyBuiltBundles({ entries: [plain.name], packages: inventory(plain) }))
+    expect(() => { verifyBuiltBundles({ entries: [plain.name], packages: inventory(plain) }) })
       .toThrow(/@scope\/plain declares no bundle patch/u)
   })
 })
