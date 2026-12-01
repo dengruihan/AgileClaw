@@ -9,8 +9,8 @@
   en: 066f9812e4654a0e
   zh: 856d14e1884d4efe
 /tool-schema-catalog/tool-package-map:
-  en: 01e18b0ee3d21c68
-  zh: 1b8e25dd6325a2b0
+  en: f3ed2b5b7003b8fa
+  zh: 0a9bfed2ebe34af6
 /tool-schema-catalog/deepseek-ai-dsh-tool-session-control:
   en: 79ab575ea6da86e2
   zh: 79ab575ea6da86e2
@@ -81,32 +81,8 @@
   en: f656575e6df094f6
   zh: f656575e6df094f6
 /tool-schema-catalog/deepseek-ai-dsh-tool-present/present:
-  en: c3ab3e71f3c5fd20
-  zh: d6afeb62bac77a24
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh:
-  en: b222fc05f3f8ee4a
-  zh: b222fc05f3f8ee4a
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh/pwsh:
-  en: 00489572a7e8cb3e
-  zh: c0ecb3909392ee89
-/tool-schema-catalog/deepseek-ai-dsh-tool-cordis:
-  en: 76c7c62f9029b6f5
-  zh: 76c7c62f9029b6f5
-/tool-schema-catalog/deepseek-ai-dsh-tool-cordis/cordis-inspect:
-  en: b00bf7275e14730e
-  zh: 61eb02e91ec980cf
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash-persistent:
-  en: bdd9e88c49029e05
-  zh: bdd9e88c49029e05
-/tool-schema-catalog/deepseek-ai-dsh-tool-bash-persistent/bash:
-  en: 86421501a9d65ccc
-  zh: d1dc400507952331
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh-persistent:
-  en: 40a053607298a4c5
-  zh: 40a053607298a4c5
-/tool-schema-catalog/deepseek-ai-dsh-tool-pwsh-persistent/pwsh:
-  en: 214866b3419c8e12
-  zh: c23368fc61772d52
+  en: f2253a165fa660fa
+  zh: 5cd956cdbc52e81d
 /tool-schema-catalog/deepseek-ai-dsh-tool-str-replace-editor:
   en: 591f6e54dbbc38fe
   zh: 591f6e54dbbc38fe
@@ -165,14 +141,8 @@
   en: e2c657d431fd02a8
   zh: 7651bf05938eff69
 /tool-schema-catalog/deepseek-ai-dsh-tool-schedule/schedule-view:
-  en: 008cd46ab3c05305
+  en: ba8edd452ed97838
   zh: 8ef5a0f40640013e
-/tool-schema-catalog/deepseek-ai-dsh-tool-lsp:
-  en: 32982123b1f0e5bc
-  zh: 32982123b1f0e5bc
-/tool-schema-catalog/deepseek-ai-dsh-tool-lsp/lsp:
-  en: 468276286506e646
-  zh: fa0617c6ddc1c69b
 /tool-schema-catalog/deepseek-ai-dsh-tool-skill:
   en: 927a5ac0974b7642
   zh: 927a5ac0974b7642

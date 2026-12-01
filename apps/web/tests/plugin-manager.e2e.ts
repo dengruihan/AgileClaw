@@ -854,8 +854,6 @@ describe('web e2e: plugin manager', () => {
       await card.getByText('实验性', { exact: true }).count(),
     ]))).toEqual([
       ['@deepseek-ai/dsh-experimental-plugin-market-bundle', 1],
-      ['@deepseek-ai/dsh-subagent-codex', 0],
-      ['@deepseek-ai/dsh-subagent-claude-code', 0],
     ])
     expect(await panel.locator('[data-plugin-group="bundles"]').count()).toBe(0)
     await panel.getByRole('button', { name: '返回插件', exact: true }).click()

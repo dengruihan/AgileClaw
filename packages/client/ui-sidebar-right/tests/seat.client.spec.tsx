@@ -573,12 +573,13 @@ describe('RightbarSeat presentation', () => {
     conversation.release()
   })
 
-  it.each([0, 1, 2])('selects the default from %i guide entries and protects only a sole guide', async (entryCount) => {
+  it.each([0, 1, 2])('selects the guide as the default from %i guide entries and protects only a sole guide', async (entryCount) => {
     const h = await mountSeat(1440, true, entryCount)
     act(() => { h.controller.toggleExpanded() })
     const initial = Object.values(h.layout().tabs)[0]!
-    expect(initial.kind).toBe(entryCount === 1 ? 'text' : 'guide')
-    if (entryCount !== 1) {
+    expect(initial.kind).toBe('guide')
+    if (entryCount !== 0) {
+      // A guide over registered entries keeps its no-close starter role.
       expect(h.view.container.querySelectorAll('[data-dockkit-tab-close]')).toHaveLength(0)
       const before = h.layout()
       act(() => { h.controller.close(initial.id) })
@@ -588,22 +589,15 @@ describe('RightbarSeat presentation', () => {
       expect(h.view.container.querySelector('[data-dockkit-add-tab]')).toBeNull()
       return
     }
-    expect(h.view.container.querySelector(`[data-dockkit-tab-close="${initial.id}"]`)).not.toBeNull()
+    expect(h.view.container.querySelectorAll('[data-dockkit-tab-close]')).toHaveLength(0)
+    const before = h.layout()
     act(() => { h.controller.close(initial.id) })
-    expect(h.layout().expanded).toBe(false)
-    // The close leaves the layout empty; the next expansion reseeds.
-    expect(Object.keys(h.layout().tabs)).toHaveLength(0)
-    act(() => { h.controller.toggleExpanded() })
-    const reseeded = Object.values(h.layout().tabs)[0]!
-    expect(reseeded.kind).toBe('text')
-    expect(reseeded.id).not.toBe(initial.id)
-    fireEvent.click(element(h.view.container, '[data-dockkit-add-tab]'))
+    expect(h.layout()).toBe(before)
+    fireEvent.contextMenu(element(h.view.container, '[data-dockkit-tab]'))
+    expect(document.querySelector('[data-dockkit-tab-menu] [role^="menuitem"]')).toBeNull()
+    expect(h.view.container.querySelector('[data-dockkit-add-tab]')).toBeNull()
     const guide = Object.values(h.layout().tabs).find(tab => tab.kind === 'guide')!
     expect(h.view.container.querySelector('[data-dockkit-add-tab]')).toBeNull()
-    expect(h.view.container.querySelector(`[data-dockkit-tab-close="${reseeded.id}"]`)).not.toBeNull()
-    expect(h.view.container.querySelector(`[data-dockkit-tab-close="${guide.id}"]`)).not.toBeNull()
-    act(() => { h.controller.close(reseeded.id) })
-    expect(h.layout().tabs[reseeded.id]).toBeUndefined()
     expect(h.view.container.querySelector(`[data-dockkit-tab-close="${guide.id}"]`)).toBeNull()
     const preview = h.open('ordinary.txt')
     expect(h.view.container.querySelector(`[data-dockkit-tab-close="${preview.id}"]`)).not.toBeNull()
@@ -612,7 +606,7 @@ describe('RightbarSeat presentation', () => {
     expect(Object.keys(h.layout().tabs)).toEqual([guide.id])
     expect(h.view.container.querySelectorAll('[data-dockkit-tab-close]')).toHaveLength(0)
     act(() => { h.controller.split() })
-    expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['guide', 'text'])
+    expect(Object.values(h.layout().tabs).map(tab => tab.kind)).toEqual(['guide', 'guide'])
   })
 
   it('offers close for a floating tab while the docked pane keeps its sole tab', async () => {

@@ -134,7 +134,7 @@ else:
     const loaded = calls.filter(call => call.name === 'skill').map(call => (JSON.parse(call.arguments) as { name: string }).name)
     const answer = events.findLast(event => event.type === 'assistant/message')
     const diagnostic = JSON.stringify({ loadedSkills: loaded,
-      commands: calls.filter(call => call.name === 'bash' || call.name === 'pwsh')
+      commands: calls.filter(call => call.name === 'bash')
         .map(call => (JSON.parse(call.arguments) as { command: string }).command.slice(0, 600)),
       answer: answer?.type === 'assistant/message'
         ? answer.data.message.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('\n').slice(0, 800) : undefined })

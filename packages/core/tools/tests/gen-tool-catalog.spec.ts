@@ -27,11 +27,11 @@ describe('gen-tool-catalog collectToolCatalog', () => {
     const catalog = await collectToolCatalog()
     const names = catalog.flatMap(entry => entry.schemas.map(s => s.name)).sort()
     expect(names).toEqual([
-      'apply_patch', 'ask_user_question', 'bash', 'bash', 'cordis_inspect', 'create_goal', 'document_convert',
+      'apply_patch', 'ask_user_question', 'bash', 'create_goal', 'document_convert',
       'document_recalculate', 'document_render', 'edit', 'exit_plan_mode', 'get_goal', 'glob', 'grep',
       'interrupt_agent', 'job_kill', 'job_list', 'job_output', 'list_agents', 'list_mcp_resource_templates',
       'list_mcp_resources', 'list_session', 'list_subagent_models', 'list_workspace', 'load_workspace_dependencies',
-      'lsp', 'plugin_manager', 'plugin_market', 'present', 'pwsh', 'pwsh', 'read', 'read_image', 'read_mcp_resource',
+      'plugin_manager', 'plugin_market', 'present', 'read', 'read_image', 'read_mcp_resource',
       'run_code', 'schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view', 'send_message',
       'session_event_read', 'session_event_search', 'session_event_trace', 'session_search', 'session_send_message',
       'session_trace', 'skill', 'str_replace_editor', 'subagent', 'team_task_create', 'team_task_get',

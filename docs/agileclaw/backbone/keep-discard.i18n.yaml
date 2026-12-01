@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/backbone/keep-discard.md
 /keeping-and-discarding-the-dsh-backbone:
-  en: f5917c12f5a67384
-  zh: ed60542cc9cb6f27
+  en: f880241926b2bb79
+  zh: 110b7fc19f865051
 /keeping-and-discarding-the-dsh-backbone/summary:
-  en: 3bf6be19a05965a1
-  zh: 2503c00c12b33403
+  en: 819c2bea2546a5b1
+  zh: 9e785dbd5cef3eb4
 /keeping-and-discarding-the-dsh-backbone/the-yardstick:
   en: a7ce38fc27d110ec
   zh: e642ae2d9565e7a0
@@ -26,9 +26,9 @@
 /keeping-and-discarding-the-dsh-backbone/the-full-table/execution-sandbox-jobs-45-units-28-keep-17-discard-0-unsure:
   en: ba15e0d1fcabc176
   zh: 04f13d17850054e8
-/keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-43-keep-11-discard-3-unsure:
-  en: 87ff5bfbd68cdddc
-  zh: e275cd04e032be20
+/keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-45-keep-9-discard-3-unsure:
+  en: a9707158cbe47070
+  zh: acd2c116b70b49d0
 /keeping-and-discarding-the-dsh-backbone/the-full-table/web-console-100-units-86-keep-11-discard-3-unsure:
   en: fa66b2574c43fd41
   zh: abe1db0a4ff778bd
@@ -72,8 +72,8 @@
   en: 8ce3205251299664
   zh: 161eaf1db1baac39
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/deviations-from-the-plan:
-  en: 0ec7253e0d5af44b
-  zh: 8b4df136ccf5ef3e
+  en: 297f3d899183bc44
+  zh: 44b9e612ec26d356
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/new-totals:
   en: 367bde548afa4aec
   zh: bb11713d30d535aa
@@ -92,3 +92,21 @@
 /keeping-and-discarding-the-dsh-backbone/execution-status-m15-step/totals-after-step:
   en: 6d8aff741b033f98
   zh: c9abf7cc338e95f5
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and:
+  en: d04cdf0cb619e1b5
+  zh: 7c7c5e9c46ce12f0
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-platform-side-branches:
+  en: a4268ca5fbe84aeb
+  zh: 1ad2d04c35080992
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-recommendations-and-introspection:
+  en: 0b26c086f9e2d01f
+  zh: 5cd66f1047717b3c
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/residue-after-steps-and:
+  en: 20671ce1b180354b
+  zh: a80c6ede2a151beb
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/totals-after-steps-and:
+  en: 31868ee91d2feaba
+  zh: aaa3d6b1be6c18b0
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/closing-the-discard-list:
+  en: 1006bb272426ab1e
+  zh: 0958a93cf3707a98

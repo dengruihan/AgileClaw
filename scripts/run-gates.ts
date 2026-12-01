@@ -33,9 +33,6 @@ export type Mode =
   | 'ci-build'
   | 'ci-consumers-prebuilt'
   | 'ci-web-snapshot-prebuilt'
-  | 'ci-windows-blocking'
-  | 'ci-windows-complete'
-  | 'ci-windows-observational-ready'
   | 'node-compat'
   | 'check-all'
   | 'hygiene'
@@ -181,9 +178,6 @@ function parseMode(raw: string | undefined): Mode {
     case 'ci-build':
     case 'ci-consumers-prebuilt':
     case 'ci-web-snapshot-prebuilt':
-    case 'ci-windows-blocking':
-    case 'ci-windows-complete':
-    case 'ci-windows-observational-ready':
     case 'node-compat':
     case 'check-all':
     case 'hygiene':
@@ -193,7 +187,7 @@ function parseMode(raw: string | undefined): Mode {
       return raw
     default:
       throw new Error(
-        `run-gates: expected mode ci-primary | ci-linux-primary | ci-static | ci-lint-contracts-ready | ci-coverage | ci-coverage-shard | ci-unit | ci-bench | ci-bench-prebuilt | ci-snapshot | ci-artifacts | ci-consumers | ci-build | ci-consumers-prebuilt | ci-web-snapshot-prebuilt | ci-windows-blocking | ci-windows-complete | ci-windows-observational-ready | node-compat | check-all | hygiene | doc-sync | doc-quick | i18n, got ${JSON.stringify(raw)}.`,
+        `run-gates: expected mode ci-primary | ci-linux-primary | ci-static | ci-lint-contracts-ready | ci-coverage | ci-coverage-shard | ci-unit | ci-bench | ci-bench-prebuilt | ci-snapshot | ci-artifacts | ci-consumers | ci-build | ci-consumers-prebuilt | ci-web-snapshot-prebuilt | node-compat | check-all | hygiene | doc-sync | doc-quick | i18n, got ${JSON.stringify(raw)}.`,
       )
   }
 }
@@ -361,19 +355,6 @@ export function gatesForMode(selected: Mode): Gate[] {
       return ciPrebuiltConsumerGates()
     case 'ci-web-snapshot-prebuilt':
       return ciPrebuiltWebSnapshotGates()
-    case 'ci-windows-blocking':
-      return ciWindowsBlockingGates()
-    case 'ci-windows-complete':
-      return ciWindowsCompleteGates()
-    case 'ci-windows-observational-ready':
-      // The caller owns the successful workspace build; all diagnostics remain.
-      return ciWindowsObservationalGates()
-        .filter(gate => gate.id !== 'build')
-        .map(gate => ({
-          ...gate,
-          ...gate.needs === undefined ? {} : { needs: gate.needs.filter(id => id !== 'build') },
-          ...gate.after === undefined ? {} : { after: gate.after.filter(id => id !== 'build') },
-        }))
     case 'node-compat':
       return nodeCompatGates()
     case 'check-all':
@@ -711,52 +692,6 @@ function webSnapshotGate(needs: string[], after?: string[]): Gate {
   })
 }
 
-function ciWindowsBlockingGates(): Gate[] {
-  return [ciBuildGate('windows-build', { label: 'build' })]
-}
-
-function ciWindowsCompleteGates(): Gate[] {
-  const coverage = coverageGates().map(gate => ({
-    ...gate,
-    needs: [...new Set(['build', ...(gate.needs ?? [])])],
-  }))
-  const coverageAfter = coverage.map(gate => gate.id)
-  const observational = ciWindowsObservationalGates()
-    .filter(gate => gate.id !== 'build')
-    .map(gate => ({
-      ...gate,
-      allowFailure: true,
-      after: [...new Set([...coverageAfter, ...(gate.after ?? [])])],
-    }))
-  return [
-    ciBuildGate(),
-    ...coverage,
-    ...observational,
-  ]
-}
-
-function ciWindowsObservationalGates(): Gate[] {
-  const predecessors = [
-    ...ciStaticGates({ ownsBuild: true }),
-    // Linux owns required lint and snapshots; Windows omits those duplicates.
-    pnpmScript('duplication', 'duplication'),
-    pnpmScript('publint', 'publint', { needs: ['build'] }),
-    pnpmScript('node-next-types', 'verify-node-next-types', {
-      label: 'node-next types',
-      needs: ['build'],
-    }),
-  ]
-  return [
-    ...predecessors,
-    {
-      ...builtBinSmokeGate(['build']),
-      // This smoke starts real application children with bounded startup
-      // deadlines. Let other Windows processes settle before measuring startup.
-      after: predecessors.map(gate => gate.id),
-    },
-  ]
-}
-
 // Host package compilation and the bundle-free Typert pass produce the
 // declarations that prepared typecheck, lint, and doc-typecheck read; none of
 // them reads a bundle or the Host aggregate program's noEmit check, which
@@ -1031,8 +966,6 @@ function builtBinSmokeGate(needs: string[] = ['build']): Gate {
     'apps/cli/tests/built-bin.e2e.ts',
     'packages/deliverables/tool-present/tests/built-errors.e2e.ts',
     'packages/subprocess/subprocess-local/tests/spawn-runner-built.e2e.ts',
-    'packages/subagent/subagent-codex/tests/loader-composition.e2e.ts',
-    'packages/subagent/subagent-claude-code/tests/loader-composition.e2e.ts',
     'packages/api/remotes/tests/built-lib.e2e.ts',
     'packages/team/agent-team/tests/built-lib.e2e.ts',
     // Built execution consumers: the only automated proof that package-name
@@ -1041,7 +974,6 @@ function builtBinSmokeGate(needs: string[] = ['build']): Gate {
     'packages/workflow/workflow-ptc/tests/built-runtime.e2e.ts',
     'packages/ptc-runtime/ptc-runtime-node/tests/built-lib.e2e.ts',
     'packages/session/session-persistence-jsonl/tests/built-migration-worker.e2e.ts',
-    'packages/lsp/lsp-stdio/tests/built-lib.e2e.ts',
   ], {
     label: 'built-bin smoke',
     needs,

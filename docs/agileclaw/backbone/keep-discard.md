@@ -2,7 +2,7 @@
 
 English | [中文](keep-discard.zh.md)
 
-Status: v0.3 (2026-12-01). This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Section 5 fixes the deletion order and each step is executed as its own piece of work; steps ①②③ ran in M14, step ④ ran in M15, and their execution status is at the end of this document.
+Status: v0.4 (2026-12-01). This document answers one question: of the separable units in this dsh copy, which enter AgileClaw, which are discarded outright, and which need the owner to decide. Section 5 fixes the deletion order and each step is executed as its own piece of work; steps ①②③ ran in M14, step ④ ran in M15, steps ⑤ and ⑥ ran in M16, and their execution status is at the end of this document.
 
 Basis: [the product requirements document](../prd/PRD.md) (the PRD below) section 4 tiers, section 7 MVP roadmap, 8.1 decisions D1 to D7, and appendices A and B; the four reports under `docs/agileclaw/survey/`, of which section 5 of `community-plugin-scan-2026-11-30.txt` names the services and packages the compatibility layer must keep. The reference version is tag `dsh-v0.2.3-alpha.3`.
 
@@ -12,8 +12,8 @@ The inventory covers every separable unit: 421 packages under `packages/**`, 17 
 
 | Verdict | Units | Production LOC | Meaning |
 |---|---|---|---|
-| KEEP | 293 | 484,799 | Enters the AgileClaw backbone |
-| DISCARD | 136 | 267,805 | Deleted from the new repository; restored from git history if ever needed |
+| KEEP | 295 | 484,823 | Enters the AgileClaw backbone |
+| DISCARD | 134 | 267,781 | Deleted from the new repository; restored from git history if ever needed |
 | UNSURE | 15 | 9,589 | The owner decides; each row carries a recommended default |
 
 Three conclusions are worth stating up front:
@@ -254,7 +254,7 @@ Verdicts are per package; the importer count is the number of units whose files 
 | `dsh-terminal` | `packages/terminal/terminal` | 694 | 12 | DISCARD | PTY service serving only the minimal preset persistent shell (AG-16) |
 | `dsh-terminal-bash` | `packages/terminal/terminal-bash` | 1369 | 7 | DISCARD | Bash backend for the PTY (AG-16) |
 
-### Interaction and capabilities (57 units: 43 KEEP, 11 DISCARD, 3 UNSURE)
+### Interaction and capabilities (57 units: 45 KEEP, 9 DISCARD, 3 UNSURE)
 
 | Unit | Directory | Prod LOC | Importers | Verdict | Basis |
 |---|---|---|---|---|---|
@@ -288,8 +288,8 @@ Verdicts are per package; the importer count is the number of units whose files 
 | `dsh-plan-mode` | `packages/plan/plan-mode` | 617 | 11 | KEEP | Plan mode that commands import (AG-27) |
 | `dsh-agent-preset` | `packages/preset/agent-preset` | 54 | 8 | KEEP | Preset mount row (AG-37) |
 | `dsh-agent-preset-registry` | `packages/preset/agent-preset-registry` | 1096 | 27 | KEEP | The `ctx.agentPresets` service (AG-37) |
-| `my-decoration` | `packages/preset/agent-preset/skills/dsh-doc/templates/decoration` | 24 | 0 | DISCARD | Sample package inside the dsh-doc skill (AG-17) |
-| `demo-mcp` | `packages/preset/agent-preset/skills/dsh-doc/templates/mcp` | 0 | 0 | DISCARD | Sample package inside the dsh-doc skill (AG-17) |
+| `my-decoration` | `packages/preset/agent-preset/skills/dsh-doc/templates/decoration` | 24 | 0 | KEEP | Generic sample package template of a kept skill (AG-17); reclassified in M16 |
+| `demo-mcp` | `packages/preset/agent-preset/skills/dsh-doc/templates/mcp` | 0 | 0 | KEEP | Generic sample package template of a kept skill (AG-17); reclassified in M16 |
 | `dsh-persona` | `packages/preset/persona` | 67 | 5 | KEEP | Persona and tone injection (AG-03) |
 | `dsh-schedule` | `packages/schedule/schedule` | 3806 | 13 | KEEP | Scheduling with seven timing kinds (AG-08) |
 | `dsh-tool-schedule` | `packages/schedule/tool-schedule` | 492 | 6 | KEEP | Schedule tools (AG-08) |
@@ -706,7 +706,7 @@ Steps ①②③ of Deletion order and closure ran on 2026-11-30 on branch `feat/
 
 ### Deviations from the plan
 
-- **`sdk/protocol` stays.** `packages/subagent/subagent-codex` (a discard unit this mission does not remove) imports its line transport, so deleting the protocol package would break a package that still ships. The package remains a workspace member and is no longer published as part of any SDK application.
+- **`packages/sdk/protocol` stays for this step.** `packages/subagent/subagent-codex` (a discard unit this mission does not remove) imports its line transport, so deleting the protocol package would break a package that still ships. The package remains a workspace member and is no longer published as part of any SDK application; step ⑥ removes it together with that consumer.
 - **`scripts/build-exe-for-python-sdk-staging.ts` and `scripts/verify-runtime-closure.ts` stay.** Step ② lists `scripts/build-exe-for-python-sdk*` for deletion, but `build-exe-for-ssh-helper.ts` imports the staging helpers from the first (`materializeStagedLinks`, `deduplicateStagedWorkspacePackages`) and the closure checker from the second, so both go with the step-⑤ SSH-helper build instead.
 - **The review-ownership Python tests moved to their own pull-request workflow.** `ci-python.yml` was the only job that ran `.github/review-ownership`'s `unittest` suite on every pull request, so step ② left the kept approval and blame-scoring tests unrun. `.github/workflows/review-ownership.yml` restores that step on `pull_request`; `weighted-approval.yml` cannot host it because it runs on `pull_request_target` and checks out the default branch by design.
 - **`host/directory-picker-auto` mounts only the browse pair.** Its native backend is gone, so the chooser's resolution, probe, and their tests were removed with it.
@@ -841,3 +841,96 @@ Step ④, experimental capabilities, ran on 2026-12-01 on branch `feat/trim-b-re
 | `packages/*/*` packages | 393 | 324 |
 | `vendor/*` packages | 11 | 11 |
 | `apps/*` applications | 2 | 2 |
+
+## Execution status (M16, steps ⑤ and ⑥)
+
+Steps ⑤ "Platform side branches" and ⑥ "Recommendations and introspection" ran on 2026-12-01 on branch `feat/trim-c-remove-platform-side-branches-rec`, one commit per step. Each step closed with `pnpm install` (non-frozen, then re-proved with `--frozen-lockfile`), `build:artifacts`, `build:check`, `typecheck`, `lint`, `hygiene`, and `doc-sync`; `hygiene` leaves only the vendor-rescope residue that already fails on master (`apps/web/tests/input-plugin-extensions.e2e.ts`, this map and its Chinese counterpart, and `docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.{md,zh.md}`), which this task neither caused nor fixed.
+
+| Step | Commit | Units | Production lines | Gates |
+|---|---|---|---|---|
+| ⑤ Platform side branches | `chore(trim): remove platform side branches (step 5)` | 25 packages (plus `vendor/hmr`) | 23,098 | Everything except the existing vendor-rescope residue passed |
+| ⑥ Recommendations and introspection | `chore(trim): remove recommendation and introspection (step 6)` | 9 | 6,150 | Same as step ⑤ |
+
+### Step ⑤: platform side branches
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-ssh` | `packages/ssh/ssh` | 1,533 |
+| `dsh-fs-ssh` | `packages/ssh/fs-ssh` | 136 |
+| `dsh-subprocess-ssh` | `packages/ssh/subprocess-ssh` | 345 |
+| `dsh-sandbox-ssh` | `packages/ssh/sandbox-ssh` | 33 |
+| `dsh-ssh-helper-runtime` | `packages/ssh/ssh-helper-runtime` | 39 |
+| `dsh-win32-process` | `packages/subprocess/win32-process` | 1,195 |
+| `dsh-sandbox-windows-acl` | `packages/sandbox/sandbox-windows-acl` | 2,210 |
+| `dsh-pwsh-local` | `packages/shell/pwsh-local` | 528 |
+| `dsh-pwsh-sandbox` | `packages/shell/pwsh-sandbox` | 320 |
+| `dsh-tool-pwsh` | `packages/shell/tool-pwsh` | 946 |
+| `dsh-tool-pwsh-persistent` | `packages/shell/tool-pwsh-persistent` | 500 |
+| `dsh-tool-bash-persistent` | `packages/shell/tool-bash-persistent` | 488 |
+| `dsh-terminal` | `packages/terminal/terminal` | 694 |
+| `dsh-terminal-bash` | `packages/terminal/terminal-bash` | 1,369 |
+| `dsh-lsp` | `packages/lsp/lsp` | 320 |
+| `dsh-lsp-stdio` | `packages/lsp/lsp-stdio` | 1,757 |
+| `dsh-tool-lsp` | `packages/lsp/tool-lsp` | 439 |
+| `dsh-api-terminal-controller` | `packages/api/terminal-controller` | 2,864 |
+| `dsh-client-ui-sidebar-terminal` | `packages/client/ui-sidebar-terminal` | 1,040 |
+| `dsh-storage-sqlite` | `packages/storage/storage-sqlite` | 516 |
+| `dsh-tmux-context` | `packages/context/tmux-context` | 272 |
+| `dsh-harness-dev-context` | `packages/context/harness-dev-context` | 173 |
+| `dsh-subagent-codex` | `packages/subagent/subagent-codex` | 1,277 |
+| `dsh-subagent-claude-code` | `packages/subagent/subagent-claude-code` | 893 |
+| `dsh-sdk-protocol` | `packages/sdk/protocol` | 577 |
+| `cordis-plugin-hmr` | `vendor/hmr` | 464 |
+
+Non-package changes in step ⑤:
+
+- Composition and manifests: `base` drops the two PowerShell rows and their dependencies; `web-app` drops the terminal controller and sidebar UI, the `harness-dev-context` row and its dependencies; `presets/minimal` replaces its persistent-shell group with the sandboxed `tool-bash`, and the other presets drop `tool-pwsh` and its platform gates; `official-bundles` empties `ON_DEMAND_BUNDLES` and its generated catalog (the mechanism stays) and removes the two subagent entries from `MORE_BUNDLES`.
+- CI and scripts: delete `ci-windows.yml`, `build-exe-for-ssh-helper.yml`, `publish-ssh-helper.yml`, `wine-windows-gates.sh`, `scripts/ssh-helper/`, `build-exe-for-ssh-helper.ts`, and the two `verify-ssh-helper-*` scripts; `ci-master.yml` drops the wine, ssh-helper, and serial-windows jobs, the two suite options, and the Windows benchmark rows; the root `package.json` drops `check:windows-wine` and the three `check:ci:windows-*` scripts; `run-gates` and `.github/AGENTS.md` shrink with them; the `scripts/` inventories, product classification, entry exports, tool catalog, doc graph, Cordis catalog, and unknown-cast baseline lose their entries.
+- Subsystem source: `subprocess-local` removes the Windows Job runner (`windows-job.ts` and its protocol, launch, and tests) and `runnerStdio` returns to its single POSIX form; `sandbox-local` removes the Windows ACL rung, write grants, probe, and config hooks; `api/remotes` drops the terminal Remote; `official-bundles`, `plugin-manager`, and the affected unit tests use a synthetic official catalog entry.
+- Tests and snapshots: delete the terminal, pwsh, open-in-app-ssh, official-subagent-install, and Windows-shell Web suites with their fixtures and goldens; `permission-policy-context` loses its user-terminal coverage, `shortcuts-panels` opens Browser as the third page, and `seeded-history`, `details-session-lifecycle`, and `sidebar-right` lose their terminal steps; delete five session snapshots and three web snapshots; three further step-⑤ session snapshots (`windows-acl-skill`, `product-subagent-both`, `headless-credentials`) leave in the step-⑥ commit, so the step-⑤ commit alone is not snapshot-clean; `headless.snapshot.ts` loses its pwsh platform probe; delete `benchmarks/terminal-io`.
+- Web goldens after `harness-dev-context`: that package supplied the `harness:source` and `app:web-surface` prompt sections, so every web scenario that replays its recorded Session needed a refresh. Refreshed and replayed green: `creator-persona`, `plan-review`, `question-composer`, `question-composer-recommended`, `mention-path-presence`, `present-svg`, `standard-dsh-doc`, `deepseek-messages-chat`, `feedback-command`, `steering`, `file-upload-round`, `web-search-round`, `code-language`, and `session-send-message`. `apps/web/tests/{standard-dsh-doc,agent-preset-selection,shipped-composition}.e2e.ts` also drop their `cordis_inspect` assertions.
+- Documentation: delete the `docs/subsystems/{lsp,ssh,terminal}` page pairs; rewrite `shell`, `storage`, `sandbox`, `skills`, `context`, `api`, `client`, `subagent`, `subprocess`, `base`, `web-app`, the CLI reference, and `docs/testing`; regenerate the generated catalogs (tool, config, Cordis, module graph, persistence, third-party notices, dependency); turn upgrade-guide links to deleted packages into plain text; add the same-version persistence record `2026-12-01-platform-side-branch-source-removal`; archive seven Agent Note triplets.
+- Deviations: per the tower's decision, the step also deletes three discard units that no step assigned — `dsh-subagent-codex`, `dsh-subagent-claude-code`, and `packages/sdk/protocol` — plus `vendor/hmr`, which no composition mounts. The two `dsh-doc` skill sample templates are not standalone units; they stay as generic samples of a kept skill and their two map rows flip to KEEP.
+
+### Step ⑥: recommendations and introspection
+
+| Unit | Directory | Production lines |
+|---|---|---|
+| `dsh-creation-recommendations` | `packages/extensions/creation-recommendations` | 558 |
+| `dsh-plugin-recommendations` | `packages/extensions/plugin-recommendations` | 468 |
+| `dsh-client-ui-creation-recommendations` | `packages/client/ui-creation-recommendations` | 630 |
+| `dsh-client-ui-plugin-recommendations` | `packages/client/ui-plugin-recommendations` | 549 |
+| `dsh-client-ui-entry-customization` | `packages/client/ui-entry-customization` | 261 |
+| `dsh-client-ui-account-notifications` | `packages/client/ui-account-notifications` | 596 |
+| `dsh-tool-cordis` | `packages/extensions/tool-cordis` | 72 |
+| `dsh-client-ui-cordis` | `packages/extensions/ui-cordis` | 2,783 |
+| `dsh-plugin-package-inventory-deepseek` | `packages/llm/plugin-package-inventory-deepseek` | 233 |
+
+Non-package changes in step ⑥:
+
+- Composition and manifests: `web-app` drops account notifications, the Cordis panel, the four recommendation rows, the entry-customization row, and their dependencies; `base` drops the plugin-package inventory row; `presets/standard` and `presets/cordis` drop the `tool-cordis` rows; `api/remotes` drops the plugin-recommendation Remote; `apps/web` drops the affected suites from its scaffold and tsconfig.
+- Tests and snapshots: delete the `creation-recommendations`, `entry-customization`, `bonus-notice`, `cordis-inspect-subagent`, and `cordis-tool-round` Web suites with their fixtures and goldens, plus the matching web snapshots; delete the three `cordis-inspect-*` session snapshots, the three `advanced-toolchain*` snapshots that call `cordis_inspect`, and the three step-⑤ session snapshots that this commit also takes (`windows-acl-skill`, `product-subagent-both`, `headless-credentials`; re-recording needs a key, recorded as a coverage gap); the three `agent-instructions-budget*` scenarios keep their own prompt sidecar. `apps/cli/tests/web-agent-presets.e2e.ts` loses the recommendation-skills `it.each` (its two skills came from `creation-recommendations`), drops `cordis_inspect` from the exact `standard` catalog and the `cordis` toolset, narrows the global catalog to `['office']`, and the `cordis` preset's `tool-skill` row drops its now-empty `excludedSkills` config; the file also pins the minimal preset's sandboxed `bash` description instead of the departed persistent shell. That e2e lane runs only with a model key, which is why no keyless gate saw it.
+- Generators and documentation: regenerate the tool catalog, doc graph, Cordis catalog, client catalog, plugin-package reference, config catalog, and dependency catalog; rewrite the `extensions`, `client`, `llm`, and `web-app` group pages and `deepseek-llm-api-wire-extensions`; the `llm-deepseek` request-field tests and the plugin manager's official-catalog unit tests use synthetic fixtures.
+- Agent Notes: archive the `plugin-entry-customization` and `connector-recommendations` triplets; update the host-plane, when-access, client-config-sync, and DeepSeek request-extension records.
+- Sidebar default page: the terminal page was the second guide entry; with it gone the files page was the only entry, and `defaultSeed`'s "open a sole entry directly" rule made every Session auto-open workspace files. Step ⑥ closes that shortcut: the default page is always the guide (Start), synced through the `ui-sidebar-right` unit test and README.
+- Account notice row: `ui-account-notifications` was the only contributor to the `settings.launcher.notifications` child that `ui-settings-account` declares, so the row above the account launcher now renders empty; the package README records the gap, and the four `ui-settings-account` composition tests that observed notification polling now observe the profile and wallet reads. The Host `account/getNotifications` Remote stays published with no client consumer left in the tree.
+- Web acceptance: the `sidebar-right`, `seeded-history`, `details-session-lifecycle`, `shortcuts-panels`, and `permission-policy-context` goldens were refreshed and replayed successfully; `seeded-history` now loads the history behind the compact summary before inspecting cold-log tool rows and drops the open-in-app "Show file location" assertions that left with step ①.
+
+### Residue after steps ⑤ and ⑥
+- **Web scenarios that need a sandboxed host to re-record.** `approval-composer`, `turn-tail-actions`, `goal-multi-turn-actions`, `changed-files-turn`, `background-job-list`, `standalone-string-editor`, `shipped-composition`, `ptc-round`, `ptc-round-scoped`, `ptc-escalation`, and `skill-tool-row` still record pre-deletion Sessions (the removed runtime-context sections) and execute commands, so refreshing them here would record the absent bubblewrap instead; `subagent-fork-schedule.snapshot.ts` additionally needs the Playwright WebKit browser. One `DSH_SNAPSHOT=refresh pnpm run test:web:built` on a keyed host with a sandbox backend closes them.
+
+- **Introspection plumbing cleanup after step ⑥.** The `cordis_inspect` tool went with `tool-cordis`, but the pieces that served it stay in the tree with no model-facing consumer: `packages/extensions/cordis-host-runner/src/inspect-providers.ts`, `packages/extensions/cordis-client-runner/src/client/providers.ts`, the generated `slot-catalog.ts` and `api-catalog.ts` headers that still say `cordis_inspect what:"client"` serves them, `packages/api/remotes/src/remote-events.ts`'s `cordis/inspect-query*` subscriptions, the `gen-client-catalog` and `gen-cordis-inspect-catalog` generators with their `doc-sync` gates, and the prose in `scripts/gen-plugin-packages.ts`, `scripts/verify-package-readme-model-experience.ts`, and `scripts/gen-client-catalog.ts`. Removing it is a separate change because the client renderer still presents recorded `cordis_inspect` calls from existing Sessions.
+- **Client rendering of recorded removed-tool calls stays.** `ui-tool` keeps the `pwsh` variant, its title key, the `cordis_inspect*` rows and keyed `tool.call.toolview` registrations, and the `terminal_*`/`lsp` registrations and title keys; `ui-conversation` keeps the eight `tool.title.pwsh` entries those rows resolve. Committed Session logs recorded those calls, and the package suites pin that history rendering, so removing them is a separate change.
+
+### Totals after steps ⑤ and ⑥
+
+| Count | Before | After |
+|---|---|---|
+| `packages/*/*` packages | 324 | 290 |
+| `vendor/*` packages | 11 | 10 |
+| `apps/*` applications | 2 | 2 |
+| Units | 337 | 302 |
+
+### Closing the DISCARD list
+
+After steps ⑤ and ⑥ every one of the 136 DISCARD units in section 5 is executed: 134 deleted and the two `dsh-doc` skill sample templates kept. The UNSURE row `sdk/protocol` went with its only consumer, `subagent-codex`; the remaining UNSURE items were deleted by earlier steps or kept shipped off (the telemetry group). The tree now holds 302 units and 493,835 production lines (762,193 minus 267,781 lines of DISCARD units and 577 lines of `sdk/protocol`). Step ⑤ permanently gives up Windows and SSH execution; git history is the only way to recover them.

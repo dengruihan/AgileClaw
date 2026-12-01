@@ -29,10 +29,6 @@ function workflow(name: string): Workflow {
   return load(readFileSync(resolve(root, '.github/workflows', name), 'utf8')) as Workflow
 }
 
-function commands(job: Job): string[] {
-  return (job.steps ?? []).flatMap(step => step.run ? [step.run] : [])
-}
-
 // These boolean/string cases share Actions and JavaScript semantics. GitHub
 // supplies status functions; this probe is not a general Actions interpreter.
 function evaluateCondition(expression: string, cancelled: boolean, results: string[], event = 'pull_request'): boolean {
@@ -47,7 +43,7 @@ function evaluateCondition(expression: string, cancelled: boolean, results: stri
   }, { timeout: 1000 }) as boolean
 }
 
-const verdicts = [['ci.yml', 'all-checks-passed'], ['ci-windows.yml', 'windows-checks-passed']] as const
+const verdicts = [['ci.yml', 'all-checks-passed']] as const
 
 describe('master-only platform scheduling', () => {
   it.each(verdicts.flatMap(([file, job]) => ['success', 'failure', 'skipped', 'cancelled'].map(result => [file, job, result] as const)))(
@@ -72,30 +68,20 @@ describe('master-only platform scheduling', () => {
     expect(evaluateCondition(workflow('ci.yml').jobs['all-checks-passed']!.if as string, true, ['success'])).toBe(false)
   })
 
-  it('runs Wine once on hosted master CI and seeds its own apt cache', () => {
+  it('keeps master CI Linux-only while manual benchmark suites stay dispatchable', () => {
     const master = workflow('ci-master.yml')
-    const wine = master.jobs.windows!
-    expect(wine).toMatchObject({
-      if: "(github.event_name == 'push' && github.ref == 'refs/heads/master') || (github.event_name == 'workflow_dispatch' && inputs.suite == 'wine')",
-      'runs-on': 'ubuntu-latest',
+    expect(Object.keys(master.jobs).sort()).toEqual([
+      'consolidated-runner-benchmark', 'larger-runner-benchmark', 'serial-linux-selfhosted', 'serial-macos',
+    ])
+    expect(master.jobs['serial-linux-selfhosted']).toMatchObject({
+      if: "github.event_name == 'push' && github.ref == 'refs/heads/master'",
     })
-    expect(wine.needs).toBeUndefined()
-    expect(wine['continue-on-error']).toBeUndefined()
-    expect(master.jobs['wine-apt-cache']).toBeUndefined()
-    expect(Object.values(master.jobs).flatMap(commands).filter(command => command.includes('wine-windows-gates.sh')))
-      .toEqual(['bash scripts/wine-windows-gates.sh'])
-    expect(wine.steps).toContainEqual(expect.objectContaining({
-      uses: 'actions/cache@v6.1.0', with: { path: '~/wine-debs', key: '${{ steps.wine-cache-key.outputs.key }}' },
-    }))
-    expect(commands(wine).join('\n')).toContain('--download-only wine')
-    expect(wine.steps).toContainEqual(expect.objectContaining({ name: 'Shut down wineserver', if: 'always()' }))
     // Graph construction needs a pnpm entrypoint but never launches it.
     const previous = process.env.npm_execpath
     process.env.npm_execpath = '/test/pnpm.cjs'
     try {
-      for (const mode of ['ci-linux-primary', 'ci-windows-complete'] as const) {
-        expect(gatesForMode(mode).map(gate => gate.displayCommand).join('\n')).not.toMatch(/wine/i)
-      }
+      const commandsOf = gatesForMode('ci-linux-primary').map(gate => gate.displayCommand).join('\n')
+      expect(commandsOf).not.toMatch(/wine|windows/i)
     } finally {
       if (previous === undefined) Reflect.deleteProperty(process.env, 'npm_execpath')
       else process.env.npm_execpath = previous

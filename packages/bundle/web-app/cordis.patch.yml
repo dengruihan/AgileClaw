@@ -122,8 +122,6 @@
       name: '@deepseek-ai/dsh-api-job-controller'
     # Workspace file service: bounded read, directory listing, and the
     # agent-write change feed inside the session workspace root.
-    - id: terminal-controller
-      name: '@deepseek-ai/dsh-api-terminal-controller'
     - id: workspace-files
       name: '@deepseek-ai/dsh-api-workspace-files'
 
@@ -138,9 +136,6 @@
     # reports an actionable error when its settings-domain provider is absent.
     - id: ui-settings-account
       name: '@deepseek-ai/dsh-client-ui-settings-account'
-
-    - id: ui-account-notifications
-      name: '@deepseek-ai/dsh-client-ui-account-notifications'
 
     - id: settings-controller
       name: '@deepseek-ai/dsh-api-settings-controller'
@@ -162,8 +157,8 @@
     - id: workspace-controller
       name: '@deepseek-ai/dsh-api-workspace-controller'
 
-    # Inspection registry plus the process-global Host inspect providers that
-    # every preset's `tool-cordis` row reads.
+    # The dynamic package host runner and its inspect registry remain available
+    # to plugins that request runtime inspection.
     - id: cordis-host-runner
       name: '@deepseek-ai/dsh-cordis-host-runner'
 
@@ -205,14 +200,6 @@
         surfaceContext: true
         openBrowser: !!js ctx.webStartup.openBrowser
         printUrl: true
-
-    # Model context for an agent that inspects or extends the harness serving
-    # this GUI: value-free prompt sections plus the current checkout and GUI
-    # URL as optional runtime context. A complete agent-preset persona replaces
-    # the sections, and a persona that suppresses optional runtime context
-    # also drops the two value lines.
-    - id: harness-dev-context
-      name: '@deepseek-ai/dsh-harness-dev-context'
 
     # The plugin-events stream, always mounted: it delivers graph changes,
     # synced configuration, and rebuilt bundles (the last only while a rebuild
@@ -348,9 +335,6 @@
     - id: ui-sidebar-browser
       name: '@deepseek-ai/dsh-client-ui-sidebar-browser'
       disabled: !!js "ctx.get('profileContext')?.name !== 'desktop'"
-
-    - id: ui-sidebar-terminal
-      name: '@deepseek-ai/dsh-client-ui-sidebar-terminal'
     # The right Sidebar's workspace file tree tab type.
     - id: ui-sidebar-files
       name: '@deepseek-ai/dsh-client-ui-sidebar-files'
@@ -404,9 +388,6 @@
     - id: ui-tool
       name: '@deepseek-ai/dsh-client-ui-tool'
 
-    - id: ui-cordis
-      name: '@deepseek-ai/dsh-client-ui-cordis'
-
     - id: deliverable-file-references
       name: '@deepseek-ai/dsh-deliverable-file-references'
 
@@ -421,21 +402,12 @@
     - id: workspace-changes
       name: '@deepseek-ai/dsh-workspace-changes'
 
-    # Personalized recommendations: one optional card below an answer that
-    # offers a new personalized page or an official plugin. The two kinds
-    # register into action-cards; its `enabled` field is the Settings switch.
+    # One optional card below an answer. Its `enabled` field is the Settings
+    # switch.
     - id: action-cards
       name: '@deepseek-ai/dsh-action-cards'
     - id: client-ui-action-cards
       name: '@deepseek-ai/dsh-client-ui-action-cards'
-    - id: creation-recommendations
-      name: '@deepseek-ai/dsh-creation-recommendations'
-    - id: client-ui-creation-recommendations
-      name: '@deepseek-ai/dsh-client-ui-creation-recommendations'
-    - id: plugin-recommendations
-      name: '@deepseek-ai/dsh-plugin-recommendations'
-    - id: client-ui-plugin-recommendations
-      name: '@deepseek-ai/dsh-client-ui-plugin-recommendations'
 
 
     - id: ui-workspace
@@ -508,11 +480,6 @@
     - id: ui-agent-preset
       name: '@deepseek-ai/dsh-client-ui-agent-preset'
 
-    # Region-local More menus: pin or unpin plugin launchers and start a
-    # plugin draft.
-    - id: entry-customization
-      name: '@deepseek-ai/dsh-client-ui-entry-customization'
-
     - id: ui-settings-session-log
       name: '@deepseek-ai/dsh-client-ui-settings-session-log'
 
@@ -564,12 +531,8 @@
 - id: tool-bash
   disabled: true
 
-- id: tool-pwsh
-  disabled: true
-
 # The background-job REGISTRY stays on the host plane; only the model-facing
-# `job_*` controls move. Its producers — `tool-bash` here and the terminal tools
-# elsewhere — are preset rows that resolve it
+# `job_*` controls move. Its producers — `tool-bash` here — are preset rows that resolve it
 # with `ctx.get`, and an entry-local realm around the registry is invisible to
 # every sibling row outside that realm, so `run_in_background` answered
 # "background jobs unavailable" while the controls sat in the catalog. That is

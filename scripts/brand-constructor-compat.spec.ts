@@ -30,7 +30,6 @@ import {
   ReasoningEffortId,
   ToolCallId,
 } from '../packages/llm/llm/src/brand.ts'
-import { LspProviderId } from '../packages/lsp/lsp/src/brand.ts'
 import { ScheduleId } from '../packages/schedule/schedule/src/domain.ts'
 import { SessionSearchCursor } from '../packages/session-query/session-query/src/cursor.ts'
 import { SessionPersistenceRevision } from '../packages/session/session-persistence/src/revision.ts'
@@ -38,7 +37,6 @@ import { SessionTitleProviderId } from '../packages/session/session-title/src/in
 import { SpillLocator } from '../packages/spill/spill/src/types.ts'
 import { SubagentRunId } from '../packages/subagent/subagent/src/types.ts'
 import { TeamId, TeamMessageId, TeamTaskId } from '../packages/team/agent-team/src/types.ts'
-import { TerminalSessionId } from '../packages/terminal/terminal/src/index.ts'
 import { WorkflowRunId } from '../packages/workflow/workflow/src/types.ts'
 import { WorkspaceId } from '../packages/workspace/workspace/src/index.ts'
 
@@ -75,7 +73,6 @@ describe('External compatibility API: retained string constructors', () => {
     ['llm.ProviderRequestId', ProviderRequestId],
     ['llm.ReasoningEffortId', ReasoningEffortId],
     ['llm.ToolCallId', ToolCallId],
-    ['lsp.LspProviderId', LspProviderId],
     ['schedule.ScheduleId', ScheduleId],
     ['session-query.SessionSearchCursor', SessionSearchCursor],
     ['session-persistence.SessionPersistenceRevision', SessionPersistenceRevision],
@@ -85,7 +82,6 @@ describe('External compatibility API: retained string constructors', () => {
     ['agent-team.TeamId', TeamId],
     ['agent-team.TeamMessageId', TeamMessageId],
     ['agent-team.TeamTaskId', TeamTaskId],
-    ['terminal.TerminalSessionId', TerminalSessionId],
     ['workflow.WorkflowRunId', WorkflowRunId],
     ['workspace.WorkspaceId', WorkspaceId],
   ])('%s preserves the supplied string without validation or generation', (_name, constructor) => {

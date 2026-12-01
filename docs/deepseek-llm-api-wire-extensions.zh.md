@@ -44,7 +44,7 @@
 
 ## `dsh_plugin_packages`
 
-[`@deepseek-ai/dsh-plugin-package-inventory-deepseek`](../packages/llm/plugin-package-inventory-deepseek/README.zh.md) 贡献完整存活的 Loader-backed 插件包清单。该字段默认启用。
+不再有随发行版交付的提供方贡献该字段；profile 插件可以经由扩展注册表注册一个。贡献方会发送完整存活的 Loader-backed 插件包清单。
 
 ```json
 {

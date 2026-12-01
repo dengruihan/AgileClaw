@@ -1,6 +1,6 @@
 /**
  * Shared rendering helpers for the shell tools (`dsh-tool-bash`,
- * `dsh-tool-pwsh`): the exit-status marker contract the tools' renderers emit,
+ * ): the exit-status marker contract the tool's renderer emits,
  * Host `presentResult` implementations parse here, and the Web terminal card
  * model mirrors without importing Host code.
  * @module @deepseek-ai/dsh-shell/render

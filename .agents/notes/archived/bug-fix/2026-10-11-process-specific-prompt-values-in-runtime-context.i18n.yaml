@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record for 2026-10-11-process-specific-prompt-values-in-runtime-context.md (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/bug-fix/2026-10-11-process-specific-prompt-values-in-runtime-context.md
+2026-10-11-process-specific-prompt-values-in-runtime-context.md: 501e6eb5edad1698c4a09d19af33f601e5f98c93
+2026-10-11-process-specific-prompt-values-in-runtime-context.zh.md: 5fc38a759e4f32960ea11320ae79f201baa24a3d

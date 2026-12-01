@@ -81,7 +81,7 @@ describe.skipIf(!existsSync(join(repoRoot, 'apps/cli/lib/bin.js')))('dsh SOURCE 
       const calls = evidence.events.filter(event => event.type === 'tool/call')
       expect(calls).toHaveLength(1)
       expect(calls[0]!.data).toMatchObject({
-        callId: 'cli-smoke-call', name: process.platform === 'win32' ? 'pwsh' : 'bash',
+        callId: 'cli-smoke-call', name: 'bash',
       })
       const results = evidence.events.filter(event => event.type === 'tool/result')
       expect(results).toHaveLength(1)

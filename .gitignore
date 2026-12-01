@@ -26,7 +26,6 @@ tmp/
 .DS_Store
 .idea
 mise.toml
-dist-exe/
 /dist/
 __pycache__/
 apps/web/dist/

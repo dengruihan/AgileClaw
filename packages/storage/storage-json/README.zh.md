@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-storage-json` 在配置的根目录下把领域数据存为可读 JSON，并注册为后端 `json`。默认的 `single` 布局为每个单元保存一份完整的 `<unit>.json` 文件；`per-record` 布局为每条记录保存一份带版本戳的文档。两种布局都以原子方式发布每个变更文件，领域层负责安排调用顺序。当运维方需要可检查文件且所选布局适合写入量时选择它；对于更大且频繁更新的单元则选择 SQLite。本后端只面向宿主侧，不贡献提示词、工具或 schema。
+`dsh-storage-json` 在配置的根目录下把领域数据存为可读 JSON，并注册为后端 `json`。默认的 `single` 布局为每个单元保存一份完整的 `<unit>.json` 文件；`per-record` 布局为每条记录保存一份带版本戳的文档。两种布局都以原子方式发布每个变更文件，领域层负责安排调用顺序。当运维方需要可检查文件且所选布局适合写入量时选择它。本后端只面向宿主侧，不贡献提示词、工具或 schema。
 
 ## 目录
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 何时选择
 
-小型单元需要一份完整、美化打印的文件时，选择默认的 `single` 布局。可丢弃记录的定点写入只需替换一份文档时，选择 `per-record`；不支持或不可读的文档会读作不存在。大型单元需要频繁定点更新时，选择 SQLite。领域 API 在两种后端上都没有多记录事务操作。
+小型单元需要一份完整、美化打印的文件时，选择默认的 `single` 布局。可丢弃记录的定点写入只需替换一份文档时，选择 `per-record`；不支持或不可读的文档会读作不存在。领域 API 在两种布局上都没有多记录事务操作。
 
 ### 配置
 
@@ -110,7 +110,6 @@ kind: "package-reference"
 
 - [存储子系统](../../../docs/subsystems/storage.zh.md)——后端约定、领域语义与生成的 API。
 - [存储包映射](../README.zh.md)——家族的各包及其在仓库中的位置。
-- [SQLite 存储后端](../storage-sqlite/README.zh.md)——面向高频数据的定点更新介质。
 - [领域 KV 存储 Agent Note](../../../.agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.zh.md)——后端家族背后的设计及其延期工作。
 
 -----
@@ -139,7 +138,7 @@ kind: "package-reference"
 
 这些限制说明本后端何时不合适，或何时需要特别的运维注意。它们是当前包约束，不是任务积压。
 
-- **`single` 会重写整个单元**——每次写入都重新发布完整单元文件；当此成本过高时，使用 `per-record` 或把领域路由到 SQLite。
+- **`single` 会重写整个单元**——每次写入都重新发布完整单元文件；当此成本过高时，使用 `per-record`。
 - **没有跨进程写锁**——两个进程写入同一单元时可能交错执行替换；对同一文件的写入以最后完成者为准。
 - **Windows rename 没有显式 write-through**——持久性依赖 libuv 的 `rename()`（`MoveFileExW` 并启用替换）；`log` 分面落地时，计划把会话日志后端更严格的 Win32 write-through 发布辅助函数下移到此处。
 - **`per-record` 批次不保证崩溃原子性**——删除完成前崩溃可能留下部分批次与 `.deleting` 残留。已完成的删除会在 POSIX 上同步暂存后的目录变更；清理残留不可读。
@@ -150,6 +149,6 @@ kind: "package-reference"
 <details>
 <summary>维护者的工作上下文——点击展开</summary>
 
-Agent Note 把整单元重写的规模前提标记为风险：如果在被路由到 SQLite 之前，第二个消费方以千条记录规模落到本后端，重写成本会比预期更早显现。缓解办法是配置——把 `routes` 指向 SQLite 后端——而不是修改本包。
+Agent Note 把整单元重写的规模前提标记为风险：如果第二个消费方以千条记录规模落到本后端，重写成本会比预期更早显现。缓解办法是配置——把 `routes` 指向支持定点更新的后端——而不是修改本包。
 
 </details>

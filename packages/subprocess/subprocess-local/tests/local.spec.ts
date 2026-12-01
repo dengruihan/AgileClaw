@@ -2,26 +2,13 @@ import { PassThrough } from 'node:stream'
 import os from 'node:os'
 import { syncBuiltinESMExports } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Context } from '@deepseek-ai/cordis'
-import type { IPtyForkOptions, IWindowsPtyForkOptions } from 'node-pty'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import type { SubprocessSpawnSpec, SubprocessTerminalHandle, SubprocessTerminalSpawnSpec } from '@deepseek-ai/dsh-subprocess'
-import { childEnv } from '../src/spawn.ts'
 import { LinuxScopeNotStartedError, signalLinuxDirectProcess } from '../src/linux-scope.ts'
-
-function mockWin32ForIsolatedRuntime(): void {
-  vi.doMock('@deepseek-ai/dsh-win32-process', () => ({
-    loadWin32ProcessBindings: vi.fn(),
-    probeCurrentTokenJobSupport: vi.fn(),
-  }))
-}
-
-function unmockWin32ForIsolatedRuntime(): void {
-  vi.doUnmock('@deepseek-ai/dsh-win32-process')
-}
 
 function mockNodePtyForIsolatedRuntime(spawn: unknown): void {
   vi.doMock('@deepseek-ai/dsh-lazy-require', () => ({
@@ -87,15 +74,6 @@ describe('LocalSubprocessRuntime', () => {
       await expect(ctx.subprocess.terminalEnvironment()).resolves.toEqual({ platform: 'posix' })
       loginShell = null
       await expect(ctx.subprocess.terminalEnvironment()).resolves.toEqual({ platform: 'posix' })
-      platform.mockReturnValue('win32')
-      vi.stubEnv('ComSpec', 'C:\\Windows\\System32\\cmd.exe')
-      await expect(ctx.subprocess.terminalEnvironment()).resolves.toEqual({
-        platform: 'windows', defaultShell: 'C:\\Windows\\System32\\cmd.exe',
-      })
-      vi.stubEnv('ComSpec', undefined)
-      await expect(ctx.subprocess.terminalEnvironment()).resolves.toEqual({ platform: 'windows' })
-      vi.stubEnv('ComSpec', '')
-      await expect(ctx.subprocess.terminalEnvironment()).resolves.toEqual({ platform: 'windows' })
       platform.mockReturnValue('linux')
       userInfo.mockClear()
       const reason = new Error('terminal inspection cancelled')
@@ -261,32 +239,6 @@ describe('LocalSubprocessRuntime', () => {
     await expect(ctx.subprocess.resolveExecutable(process.execPath, {}, AbortSignal.abort('stop')))
       .rejects.toBe('stop')
     await fiber.dispose()
-  })
-
-  it('builds Windows executable candidates with case-insensitive overrides', async () => {
-    const ctx = new Context()
-    const fiber = await ctx.plugin(LocalSubprocessRuntime)
-    const service = ctx.subprocess as LocalSubprocessRuntime
-    const candidates = (service as unknown as {
-      executableCandidates(command: string, env: NodeJS.ProcessEnv): string[]
-    }).executableCandidates.bind(service)
-    const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    try {
-      expect(Object.keys(childEnv()).filter(key => key.toUpperCase() === 'PATH')).toHaveLength(1)
-      const explicit = childEnv({ Path: '/bin', PathExt: '.EXE;.CMD' })
-      expect(Object.keys(explicit).filter(key => key.toUpperCase() === 'PATH')).toEqual(['Path'])
-      expect(Object.keys(explicit).filter(key => key.toUpperCase() === 'PATHEXT')).toEqual(['PathExt'])
-      expect(candidates('tool', explicit)).toEqual([resolve('/bin', 'tool.EXE'), resolve('/bin', 'tool.CMD')])
-      expect(candidates('tool', { Path: '/ambient', PATH: '/explicit', PATHEXT: '.EXE' }))
-        .toEqual([resolve('/explicit', 'tool.EXE')])
-      expect(candidates('tool.exe', {})).toEqual([resolve(process.cwd(), 'tool.exe')])
-      expect(candidates('tool', { PATH: '/bin' })).toHaveLength(4)
-      await expect(ctx.subprocess.resolveExecutable(String.raw`bin\server.exe`))
-        .rejects.toThrow('is a relative path')
-    } finally {
-      platform.mockRestore()
-      await fiber.dispose()
-    }
   })
 
   it('validates terminal allocation inputs before allocating a PTY', async () => {
@@ -458,7 +410,6 @@ describe('LocalSubprocessRuntime', () => {
       kill: () => {},
     }
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     mockNodePtyForIsolatedRuntime(() => terminal)
     vi.doMock('../src/process-inspector.ts', async importOriginal => ({
       ...await importOriginal<typeof import('../src/process-inspector.ts')>(),
@@ -485,7 +436,6 @@ describe('LocalSubprocessRuntime', () => {
       unmockLazyRequireForIsolatedRuntime()
       vi.doUnmock('../src/process-inspector.ts')
       vi.doUnmock('../src/linux-scope.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -493,7 +443,6 @@ describe('LocalSubprocessRuntime', () => {
   it('reports an unloadable node-pty as SUBPROCESS_PTY_UNAVAILABLE', async () => {
     const loadFailure = new Error('Cannot find module node-pty')
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     vi.doMock('@deepseek-ai/dsh-lazy-require', () => ({
       createLazyRequire: () => () => { throw loadFailure },
     }))
@@ -515,67 +464,6 @@ describe('LocalSubprocessRuntime', () => {
     } finally {
       unmockLazyRequireForIsolatedRuntime()
       vi.doUnmock('../src/linux-scope.ts')
-      unmockWin32ForIsolatedRuntime()
-      vi.resetModules()
-    }
-  })
-
-  it('allocates Windows terminals through the console host node-pty ships', async () => {
-    const exitListeners: ((event: { exitCode: number; signal?: number }) => void)[] = []
-    const terminal = {
-      pid: 123,
-      onData: () => ({ dispose: () => {} }),
-      onExit: (listener: (event: { exitCode: number; signal?: number }) => void) => {
-        exitListeners.push(listener)
-        return { dispose: () => {} }
-      },
-      write: () => {},
-      kill: () => {},
-    }
-    const nodePtySpawn = vi.fn((
-      _file: string, _args: string[], _options: IPtyForkOptions | IWindowsPtyForkOptions,
-    ) => terminal)
-    const inspector = {
-      foregroundPgid: () => undefined,
-      isStdinWaiting: () => false,
-      snapshot: () => ({ tree: () => [], session: () => [], alive: () => false }),
-      isAlive: () => false,
-      signalGroup: () => {},
-      signalProcess: () => {},
-    }
-    vi.resetModules()
-    mockWin32ForIsolatedRuntime()
-    mockNodePtyForIsolatedRuntime(nodePtySpawn)
-    vi.doMock('../src/process-inspector.ts', async importOriginal => ({
-      ...await importOriginal<typeof import('../src/process-inspector.ts')>(),
-      createProcessInspector: () => inspector,
-    }))
-    let fiber: { dispose(): Promise<void> } | undefined
-    try {
-      const { default: IsolatedLocalSubprocessRuntime } = await import('../src/index.ts')
-      const ctx = new Context()
-      fiber = await ctx.plugin(IsolatedLocalSubprocessRuntime)
-      const runtime = ctx.subprocess as InstanceType<typeof IsolatedLocalSubprocessRuntime>
-      runtime.terminalInspector = inspector
-      const spawn = async (platform: NodeJS.Platform): Promise<SubprocessTerminalHandle> => {
-        runtime.internals = { platform }
-        return runtime.spawnTerminal({
-          argv: ['shell'], cwd: process.cwd(), rows: 24, cols: 80, terminalType: 'dumb', graceMs: 1,
-        })
-      }
-
-      const windows = await spawn('win32')
-      expect(nodePtySpawn).toHaveBeenLastCalledWith('shell', [], expect.objectContaining({ useConptyDll: true }))
-      const posix = await spawn('darwin')
-      expect(nodePtySpawn.mock.calls.at(-1)?.[2]).not.toHaveProperty('useConptyDll')
-
-      for (const listener of exitListeners) listener({ exitCode: 0 })
-      await Promise.all([windows.done, posix.done])
-    } finally {
-      await fiber?.dispose()
-      unmockLazyRequireForIsolatedRuntime()
-      vi.doUnmock('../src/process-inspector.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -638,7 +526,6 @@ describe('LocalSubprocessRuntime', () => {
     }
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     mockNodePtyForIsolatedRuntime(nodePtySpawn)
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager: vi.fn(() => true),
@@ -711,7 +598,6 @@ describe('LocalSubprocessRuntime', () => {
       directProbe.mockRestore()
       unmockLazyRequireForIsolatedRuntime()
       vi.doUnmock('../src/linux-scope.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -742,7 +628,6 @@ describe('LocalSubprocessRuntime', () => {
       .mockReturnValueOnce(undefined)
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     mockNodePtyForIsolatedRuntime(nodePtySpawn)
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager: vi.fn(() => true),
@@ -787,7 +672,6 @@ describe('LocalSubprocessRuntime', () => {
       await fiber?.dispose()
       unmockLazyRequireForIsolatedRuntime()
       vi.doUnmock('../src/linux-scope.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -819,7 +703,6 @@ describe('LocalSubprocessRuntime', () => {
     }
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     mockNodePtyForIsolatedRuntime(nodePtySpawn)
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager: vi.fn(() => true),
@@ -848,7 +731,6 @@ describe('LocalSubprocessRuntime', () => {
       await fiber?.dispose()
       unmockLazyRequireForIsolatedRuntime()
       vi.doUnmock('../src/linux-scope.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -866,7 +748,6 @@ describe('LocalSubprocessRuntime', () => {
       kill: () => {},
     }
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     mockNodePtyForIsolatedRuntime(() => terminal)
     try {
       const { default: IsolatedLocalSubprocessRuntime } = await import('../src/index.ts')
@@ -903,7 +784,6 @@ describe('LocalSubprocessRuntime', () => {
       expect(disposalErrors).toHaveLength(1)
     } finally {
       unmockLazyRequireForIsolatedRuntime()
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -969,21 +849,19 @@ describe('LocalSubprocessRuntime', () => {
   })
 
   it('reports the platform-specific reason for every fallback mode', async () => {
-    for (const [platform, kind, reason, selectedReason] of [
-      ['darwin', 'ordinary', 'macOS has no supported persistent process-range owner', undefined],
-      ['linux', 'ordinary', 'the private Linux subprocess runner is unavailable', 'the private Linux subprocess runner is unavailable'],
-      ['win32', 'ordinary', 'the Win32 Job runner is unavailable', undefined],
-      ['win32', 'terminal', 'Windows ConPTY remains outside Job containment', undefined],
-      ['freebsd', 'ordinary', 'platform freebsd has no native managed range', undefined],
+    for (const [platform, reason, selectedReason] of [
+      ['darwin', 'macOS has no supported persistent process-range owner', undefined],
+      ['linux', 'the private Linux subprocess runner is unavailable', 'the private Linux subprocess runner is unavailable'],
+      ['freebsd', 'platform freebsd has no native managed range', undefined],
     ] as const) {
       const ctx = new Context()
       const warning = vi.spyOn(ctx.logger, 'warn').mockImplementation(() => {})
       const fiber = await ctx.plugin(LocalSubprocessRuntime)
       const runtime = ctx.subprocess as unknown as {
-        warnFallback(platform: NodeJS.Platform, kind: 'ordinary' | 'terminal', selectedReason?: string): void
+        warnFallback(platform: NodeJS.Platform, selectedReason?: string): void
       }
       try {
-        runtime.warnFallback(platform, kind, selectedReason)
+        runtime.warnFallback(platform, selectedReason)
         expect(warning).toHaveBeenLastCalledWith(
           expect.stringContaining(reason),
         )
@@ -994,17 +872,14 @@ describe('LocalSubprocessRuntime', () => {
     }
   })
 
-  it('probes Linux native support once, confirms the user manager and rechecks the Windows Job per spawn, and prepares storage before launch', async () => {
+  it('probes Linux native support once, confirms the user manager, and prepares storage before launch', async () => {
     const linuxLaunch = { kind: 'linux' }
-    const windowsLaunch = { kind: 'windows' }
     const launchLinuxScope = vi.fn(() => linuxLaunch)
-    const launchWindowsJob = vi.fn(() => windowsLaunch)
     const probeLinuxNative = vi.fn((): string[] => [])
     const confirmLinuxManager = vi.fn()
       .mockReturnValueOnce(true)
       .mockReturnValueOnce(true)
       .mockReturnValueOnce(false)
-    const probeWindowsJob = vi.fn(() => true)
     const prepareManagedProcessBinding = vi.fn(() => ({ spillDir: '/tmp/dsh-test-spill' }))
     const handles = [true, false, false, false].map((failFirstWait) => {
       let waits = 0
@@ -1034,7 +909,6 @@ describe('LocalSubprocessRuntime', () => {
     }))
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager,
       LinuxScopeNotStartedError,
@@ -1045,7 +919,6 @@ describe('LocalSubprocessRuntime', () => {
       prepareLinuxTerminalScope: vi.fn(),
       probeLinuxNative,
     }))
-    vi.doMock('../src/windows-job.ts', () => ({ launchWindowsJob, probeWindowsJob }))
     vi.doMock('../src/spawn.ts', async importOriginal => ({
       ...await importOriginal<typeof import('../src/spawn.ts')>(),
       bindManagedProcess,
@@ -1080,32 +953,17 @@ describe('LocalSubprocessRuntime', () => {
       expect(spawnSubprocess).toHaveBeenCalledOnce()
       expect(warn).toHaveBeenCalledOnce()
 
-      const windowsContext = new Context()
-      const windowsFiber = await windowsContext.plugin(IsolatedLocalSubprocessRuntime)
-      fibers.push(windowsFiber)
-      const windowsRuntime = windowsContext.subprocess as InstanceType<typeof IsolatedLocalSubprocessRuntime>
-      windowsRuntime.internals = { platform: 'win32' }
-      await windowsRuntime.spawn(spec('true')).done
-      await new Promise(resolve => setImmediate(resolve))
-      await windowsRuntime.spawn(spec('true')).done
-      await new Promise(resolve => setImmediate(resolve))
-      expect(probeWindowsJob).toHaveBeenCalledTimes(2)
-      expect(launchWindowsJob).toHaveBeenCalledTimes(2)
       expect(bindManagedProcess.mock.calls.map(([, launch]) => launch)).toEqual([
         linuxLaunch,
         linuxLaunch,
-        windowsLaunch,
-        windowsLaunch,
       ])
-      expect(prepareManagedProcessBinding).toHaveBeenCalledTimes(5)
+      expect(prepareManagedProcessBinding).toHaveBeenCalledTimes(3)
       expect(spawnSubprocess).toHaveBeenCalledOnce()
     } finally {
       for (const fiber of fibers.reverse()) await fiber.dispose()
       vi.doUnmock('../src/linux-scope.ts')
-      vi.doUnmock('../src/windows-job.ts')
       vi.doUnmock('../src/spawn.ts')
       vi.doUnmock('../src/output.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
@@ -1131,7 +989,6 @@ describe('LocalSubprocessRuntime', () => {
     const spawnSubprocess = vi.fn(() => fakeHandle(Promise.resolve({ exitCode: 0, signal: null })))
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager: vi.fn(() => true),
       LinuxScopeNotStartedError,
@@ -1191,22 +1048,16 @@ describe('LocalSubprocessRuntime', () => {
       vi.doUnmock('../src/linux-scope.ts')
       vi.doUnmock('../src/spawn.ts')
       vi.doUnmock('../src/output.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })
 
-  it('keeps a failed Linux native probe while no new user-manager listener appears and rechecks the Windows Job', async () => {
+  it('keeps a failed Linux native probe while no new user-manager listener appears', async () => {
     const probeLinuxNative = vi.fn(() => undefined)
     const confirmLinuxManager = vi.fn(() => true)
     const linuxManagerListener = vi.fn(() => undefined)
-    const probeWindowsJob = vi.fn()
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce(true)
-      .mockReturnValueOnce(true)
 
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     vi.doMock('../src/linux-scope.ts', () => ({
       confirmLinuxManager,
       LinuxScopeNotStartedError,
@@ -1217,7 +1068,6 @@ describe('LocalSubprocessRuntime', () => {
       prepareLinuxTerminalScope: vi.fn(),
       probeLinuxNative,
     }))
-    vi.doMock('../src/windows-job.ts', () => ({ launchWindowsJob: vi.fn(), probeWindowsJob }))
     const fibers: Array<{ dispose(): Promise<void> }> = []
     try {
       const { default: IsolatedLocalSubprocessRuntime } = await import('../src/index.ts')
@@ -1228,35 +1078,21 @@ describe('LocalSubprocessRuntime', () => {
       const linuxRuntime = linuxContext.subprocess as InstanceType<typeof IsolatedLocalSubprocessRuntime>
       linuxRuntime.internals = { platform: 'linux' }
       const linuxSelect = (linuxRuntime as unknown as {
-        selectContainmentMode(kind: 'ordinary' | 'terminal'): 'linux-scope' | 'windows-job' | 'fallback'
+        selectContainmentMode(): 'linux-scope' | 'fallback'
       }).selectContainmentMode.bind(linuxRuntime)
 
-      expect(linuxSelect('ordinary')).toBe('fallback')
-      expect(linuxSelect('terminal')).toBe('fallback')
-      expect(linuxSelect('ordinary')).toBe('fallback')
+      expect(linuxSelect()).toBe('fallback')
+      expect(linuxSelect()).toBe('fallback')
+      expect(linuxSelect()).toBe('fallback')
       expect(probeLinuxNative).toHaveBeenCalledOnce()
       expect(confirmLinuxManager).not.toHaveBeenCalled()
       expect(linuxManagerListener).toHaveBeenCalledTimes(3)
 
-      const windowsContext = new Context()
-      vi.spyOn(windowsContext.logger, 'warn').mockImplementation(() => {})
-      const windowsFiber = await windowsContext.plugin(IsolatedLocalSubprocessRuntime)
-      fibers.push(windowsFiber)
-      const windowsRuntime = windowsContext.subprocess as InstanceType<typeof IsolatedLocalSubprocessRuntime>
-      windowsRuntime.internals = { platform: 'win32' }
-      const windowsSelect = (windowsRuntime as unknown as {
-        selectContainmentMode(kind: 'ordinary' | 'terminal'): 'linux-scope' | 'windows-job' | 'fallback'
-      }).selectContainmentMode.bind(windowsRuntime)
-
-      expect(windowsSelect('ordinary')).toBe('fallback')
-      expect(windowsSelect('ordinary')).toBe('windows-job')
-      expect(windowsSelect('ordinary')).toBe('windows-job')
-      expect(probeWindowsJob).toHaveBeenCalledTimes(3)
     } finally {
       for (const fiber of fibers.reverse()) await fiber.dispose()
       vi.doUnmock('../src/linux-scope.ts')
-      vi.doUnmock('../src/windows-job.ts')
-      unmockWin32ForIsolatedRuntime()
+      vi.doUnmock('../src/spawn.ts')
+      vi.doUnmock('../src/output.ts')
       vi.resetModules()
     }
   })
@@ -1300,7 +1136,6 @@ describe('LocalSubprocessRuntime', () => {
       waitForExit,
     }
     vi.resetModules()
-    mockWin32ForIsolatedRuntime()
     vi.doMock('../src/spawn.ts', async importOriginal => ({
       ...await importOriginal<typeof import('../src/spawn.ts')>(),
       spawnSubprocess: vi.fn(() => handle),
@@ -1335,7 +1170,6 @@ describe('LocalSubprocessRuntime', () => {
       control.destroy()
       await fiber?.dispose()
       vi.doUnmock('../src/spawn.ts')
-      unmockWin32ForIsolatedRuntime()
       vi.resetModules()
     }
   })

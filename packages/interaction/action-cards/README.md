@@ -25,7 +25,7 @@ A feature can offer one optional action below an answer, such as creating a page
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this service and its [browser half](../../client/ui-action-cards/README.md) in every Web and Desktop profile, with the [Personalized pages](../../extensions/creation-recommendations/README.md) and [Plugin recommendations](../../extensions/plugin-recommendations/README.md) kinds. The service has one configuration field:
+The Web composition ([`dsh-web-app`](../../bundle/web-app/README.md)) mounts this service and its [browser half](../../client/ui-action-cards/README.md) in every Web and Desktop profile, with the Personalized pages and Plugin recommendations kinds. The service has one configuration field:
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -74,7 +74,7 @@ The Remote `act(sessionId, cardId, verb, payload?)` checks the owner, the live r
 ## Further Exploration
 
 - [Action card display](../../client/ui-action-cards/README.md) — the browser frame, kind bodies and the hidden block.
-- [Personalized pages](../../extensions/creation-recommendations/README.md) and [Plugin recommendations](../../extensions/plugin-recommendations/README.md) — the shipped card kinds.
+- Personalized pages and Plugin recommendations — the shipped card kinds.
 - [Chat](../../client/ui-chat/README.md) — the Markdown fence slot through which the browser half hides the block.
 - [Session projection](../../session/session-projection/README.md) — the card state the browser reads.
 

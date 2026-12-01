@@ -45,7 +45,7 @@ The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-a
 <a id="host-inspect-providers"></a>
 ### Host inspect providers
 
-When it mounts, the runner registers five Host providers into its registry, in this order, and withdraws them on disposal. Agents query them through [`cordis_inspect`](../tool-cordis/README.md).
+When it mounts, the runner registers five Host providers into its registry, in this order, and withdraws them on disposal. Agents query them through `cordis_inspect`.
 
 | Provider | Method | Answer |
 |---|---|---|
@@ -124,9 +124,9 @@ The runner is built on two separations. **Registry and sandbox are one service.*
 
 Read these pages when the package-level contract is not enough. They move from the runner to the tools that call it, the browser half that answers it, and the generated surface.
 
-- [Tool package](../tool-cordis/README.md) — the read-only tool that queries its inspection registry.
+- Tool package — the read-only tool that queries its inspection registry.
 - [Client runner](../cordis-client-runner/README.md) — the browser half that answers run requests and loads browser-half code.
-- [UI package](../ui-cordis/README.md) — the panel users approve and operate runs with.
+- UI package — the panel users approve and operate runs with.
 - [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-cordis-host-runner) — every accepted config field.
 - [Extensions subsystem](../../../docs/subsystems/extensions.md) — the generated `ctx.cordisInspect` and `ctx.dynamicCordisRunner` API and `cordis/*` events.
 - [historical Self-referential Cordis toolset Agent Note](../../../.agents/notes/archived/feature/2026-07-08-self-referential-cordis-toolset.md) — sandbox semantics, lifecycle, and composition rationale.
@@ -140,7 +140,7 @@ Read these pages when the package-level contract is not enough. They move from t
 
 #### What the model sees
 
-This package registers no tool or prompt; its Host inspect providers answer the [`cordis_inspect`](../tool-cordis/README.md#model-experience) queries that the tool package describes. Programmatic `run` calls and browser controls can steer the owning session with outcomes and diagnostics; stop and remove gestures inject a user message. Shipped model tools cannot create or update dynamic definitions.
+This package registers no tool or prompt; its Host inspect providers answer the `cordis_inspect` queries that the tool package describes. Programmatic `run` calls and browser controls can steer the owning session with outcomes and diagnostics; stop and remove gestures inject a user message. Shipped model tools cannot create or update dynamic definitions.
 
 #### Token effect
 

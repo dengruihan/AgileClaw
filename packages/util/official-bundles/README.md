@@ -45,7 +45,7 @@ Edit this package when the installation's bundle selection or the plugin manager
 
 ### Connector bundles
 
-`CONNECTOR_BUNDLES` names the official connector packages; the installation does not ship them, and each installs separately at the DSH version. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog. The plugin manager reads neither, so an uninstalled connector stays out of the Plugins page's own lists; [plugin recommendations](../../extensions/plugin-recommendations/README.md) read the catalog to name, describe, and install connectors from conversation cards.
+`CONNECTOR_BUNDLES` names the official connector packages; the installation does not ship them, and each installs separately at the DSH version. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog. The plugin manager reads neither, so an uninstalled connector stays out of the Plugins page's own lists; plugin recommendations read the catalog to name, describe, and install connectors from conversation cards.
 
 -----
 

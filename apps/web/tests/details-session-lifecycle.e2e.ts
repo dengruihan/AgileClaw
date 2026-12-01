@@ -139,14 +139,12 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
   let browser: Browser
   let page: Page
   let tripwire: ReturnType<typeof watchConsole>
-  const sessionEvents: string[] = []
 
   beforeAll(async () => {
     const fixture = await readFile(FIXTURE, 'utf8')
     expect(fixtureUserPrompts(fixture)).toEqual([PROMPT])
     scaffold = await launchWebScaffold({ replayFixture: FIXTURE, paceMs: 5, compareReplaySession: false })
     await seedSession(scaffold, await readFile(SEED_FIXTURE, 'utf8'), 'details-session-lifecycle-seed')
-    scaffold.ctx.on('session/event', (_session, event) => { sessionEvents.push(event.type) })
     browser = await chromium.launch()
     page = await newEnglishPage(browser)
     tripwire = watchConsole(page)
@@ -175,7 +173,8 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await page.locator('[data-sidebar-right-expand]').waitFor({ state: 'visible' })
     await page.screenshot({ path: join(SHOT_DIR, `blank-collapsed-${MODE}-${process.pid}.png`), fullPage: true })
     await page.locator('[data-sidebar-right-expand]').click()
-    await blankColumn.locator('[data-sidebar-right-guide-entry="files"]').click()
+    const filesGuide = blankColumn.locator('[data-sidebar-right-guide-entry="files"]')
+    if (await filesGuide.count() > 0) await filesGuide.click()
     await blankColumn.locator('[data-files-entry="file"]').getByRole('button', { name: 'before-chat.md', exact: true }).click()
     await blankColumn.getByText('Workspace preview is available.', { exact: true }).waitFor()
     await page.getByText('Into the Unknown', { exact: false }).waitFor()
@@ -212,34 +211,13 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     }
     await expect.poll(() => columns(page)).toEqual([280, blankViewport.width - 280, 0])
     await page.locator('[data-sidebar-right-expand]').click()
-    await blankColumn.locator('[data-dockkit-add-tab]').click()
-    await blankColumn.locator('[data-sidebar-right-guide-entry="terminal"]')
-      .getByRole('button', { name: /^New terminal/u }).click()
-    const agent = scaffold.ctx.agents.list().find(agent => agent.session.header.cwd === workspace)
-    if (agent === undefined) throw new Error('Blank Session has no workspace Agent')
-    await expect.poll(() => scaffold.ctx.terminalController.list(agent.id).map(terminal => terminal.state)).toEqual(['running'])
-    await page.locator('.xterm-helper-textarea:visible').click()
-    await page.keyboard.insertText('node -e "require(\'fs\').writeFileSync(\'before-chat-terminal.txt\',\'READY\')"')
-    await page.keyboard.press('Enter')
-    await expect.poll(() => readFile(join(workspace, 'before-chat-terminal.txt'), 'utf8')).toBe('READY')
-    expect(sessionEvents).not.toContain('turn/start')
-    expect(sessionEvents).not.toContain('user/message')
-    await blankColumn.locator('[data-dockkit-tab][aria-selected="true"]').hover()
-    // The tab disappears before the Host finishes process cleanup; close responds after quiescence.
-    const [closed] = await Promise.all([
-      page.waitForResponse('**/api/terminal/close'),
-      blankColumn.locator('[data-dockkit-tab][aria-selected="true"] [data-dockkit-tab-close]').click(),
-    ])
-    expect(await closed.json()).toMatchObject({ result: { ok: true } })
-    expect(scaffold.ctx.terminalController.list(agent.id)).toEqual([])
     await blankColumn.locator('[data-dockkit-tab]').filter({ hasText: 'before-chat.md' }).click()
     await compareOrRefreshGolden(BLANK_EXPECTED, [
       '# Blank Session workspace sidebar', '',
       '- No selected Session: expand control absent',
       '- Selected workspace before first message: expand control visible',
       '- Files: before-chat.md opens as a Markdown preview',
-      '- Narrow viewport: reopened preview fills the viewport',
-      '- Terminal: writes a file in the selected workspace before any user message or turn', '',
+      '- Narrow viewport: reopened preview fills the viewport', '',
       `\`\`\`json\n${JSON.stringify(await paneSnapshot(page), null, 2)}\n\`\`\``,
     ].join('\n'), MODE)
 
@@ -339,6 +317,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
 
     await select(original, 'LIGHTHOUSE')
     await open()
+    if (await column.locator('[data-sidebar-right-guide-entry="files"]').count() === 0) {
+      await column.locator('[data-dockkit-add-tab]').click()
+    }
     await column.locator('[data-sidebar-right-guide-entry="files"]').click()
     // Pane borders stay inside the grid width; the shared panel owns no border.
     await expect.poll(() => sidebarSnapshot(page), { timeout: 5_000 })
@@ -352,7 +333,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await expect.poll(() => split.isDisabled()).toBe(false)
     await split.click()
     await expect.poll(() => panes.count()).toBe(2)
-    await paneAt(column, 1).locator('[data-sidebar-right-guide-entry="files"]').click()
+    const secondGuide = paneAt(column, 1).locator('[data-sidebar-right-guide-entry="files"]')
+    if (await secondGuide.count() === 0) await paneAt(column, 1).locator('[data-dockkit-add-tab]').click()
+    await secondGuide.click()
     await paneAt(column, 0).locator('[data-dockkit-tab]').filter({ hasText: 'Files' }).click()
     await expect.poll(() => paneAt(column, 0).locator('[data-files-state="tree"]').count()).toBe(1)
     const retainedA = await paneSnapshot(page)
@@ -375,6 +358,9 @@ describe.skipIf(MODE === 'record')('web e2e: details panel follows the current S
     await expect.poll(() => detailsTrack(page)).toBe(0)
     await open()
     expect(await panel.getAttribute('data-sidebar-right-panel')).toBe('push')
+    if (await column.locator('[data-sidebar-right-guide-entry="files"]').count() === 0) {
+      await column.locator('[data-dockkit-add-tab]').click()
+    }
     await column.locator('[data-sidebar-right-guide-entry="files"]').click()
     await column.locator('[data-files-state="tree"]').waitFor({ timeout: 15_000 })
     const workspaceDirectory = column.locator('[data-files-entry="directory"] button')

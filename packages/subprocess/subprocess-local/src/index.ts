@@ -4,18 +4,18 @@
  * Normal disposal terminates and joins live ranges; Node's synchronous exit
  * phase force-stops any ranges the service still owns. It has no config: every
  * disposition and limit arrives on the spec, so deployment-varying choices
- * stay with the caller's config (the bash executor's, the LSP host's, …).
+ * stay with the caller's config.
  * @module @deepseek-ai/dsh-subprocess-local
  */
 
 import { constants } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { userInfo } from 'node:os'
-import { delimiter, extname, isAbsolute, resolve } from 'node:path'
+import { delimiter, isAbsolute, resolve } from 'node:path'
 import type { Duplex } from 'node:stream'
 import { Context } from '@deepseek-ai/cordis'
 import type * as NodePty from 'node-pty'
-import type { IPtyForkOptions, IWindowsPtyForkOptions } from 'node-pty'
+import type { IPtyForkOptions } from 'node-pty'
 import { createLazyRequire } from '@deepseek-ai/dsh-lazy-require'
 import { SubprocessRuntime, SubprocessError, SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
 import type {
@@ -45,7 +45,6 @@ import {
 } from './linux-scope.ts'
 import { LinuxScopeSelector } from './linux-scope-selector.ts'
 import type { LinuxScopeDecision } from './linux-scope-selector.ts'
-import { launchWindowsJob, probeWindowsJob } from './windows-job.ts'
 import { targetEnvironment } from './runner-launch.ts'
 import { createProcessInspector } from './process-inspector.ts'
 import type { ProcessInspector } from './process-inspector.ts'
@@ -71,7 +70,7 @@ function loadNodePty(): typeof NodePty {
  * Local subprocess service: platform-selected managed ranges, Node-shaped stdio
  * dispositions (raw pipes, inherit, bounded tail-keep collection with spill
  * files), credential-scrubbed environment, and provider-owned range signalling.
- * POSIX paths stage TERM before KILL; Windows paths terminate immediately.
+ * Termination stages TERM before KILL within the managed range.
  * JavaScript-observable host exit also performs synchronous final termination.
  */
 export class LocalSubprocessRuntime extends SubprocessRuntime {
@@ -174,7 +173,7 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
     signal?.throwIfAborted()
     const environment = childEnv(env)
     const absolute = isAbsolute(command)
-    if (!absolute && (command.includes('/') || (process.platform === 'win32' && command.includes('\\')))) {
+    if (!absolute && command.includes('/')) {
       throw new Error(
         `subprocess-local: command ${JSON.stringify(command)} is a relative path; use an absolute path or a bare PATH name`,
       )
@@ -200,29 +199,24 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
 
   private executableCandidates(command: string, env: NodeJS.ProcessEnv): string[] {
     const path = environmentValue(env, 'PATH') ?? ''
-    const extensions = process.platform === 'win32' && extname(command) === ''
-      ? (environmentValue(env, 'PATHEXT') ?? '.COM;.EXE;.BAT;.CMD').split(';')
-      : ['']
-    return path.split(delimiter).flatMap(directory =>
-      extensions.map(extension => resolve(process.cwd(), directory, command + extension)))
+    return path.split(delimiter).map(directory => resolve(process.cwd(), directory, command))
   }
 
   spawn(spec: SubprocessSpawnSpec): SubprocessHandle {
     validateSubprocessSpec(spec)
     const env = targetEnvironment(spec)
-    const containmentMode = this.selectContainmentMode('ordinary')
+    const containmentMode = this.selectContainmentMode()
     let handle: LocalSubprocessHandle
     const internals: SpawnInternals = { ...this.internals, onSpillFailure: this.reportSpillFailure }
     if (containmentMode === 'fallback') {
       handle = spawnSubprocess(spec, internals)
     } else {
       const binding = prepareManagedProcessBinding(internals)
-      const linuxScope = containmentMode === 'linux-scope' ? this.linuxScopeDecision : undefined
-      const launch = linuxScope === undefined
-        ? launchWindowsJob(spec, env)
-        : launchLinuxScope(spec, env, linuxScope.literalArgv)
+      const linuxScope = this.linuxScopeDecision
+      if (linuxScope === undefined) throw new Error('subprocess-local: the Linux scope decision was not recorded')
+      const launch = launchLinuxScope(spec, env, linuxScope.literalArgv)
       handle = bindManagedProcess(spec, launch, binding)
-      if (linuxScope !== undefined) this.watchLinuxScopeStart(handle.done, linuxScope.generation)
+      this.watchLinuxScopeStart(handle.done, linuxScope.generation)
     }
     this.live.add(handle)
     const control = handle.control
@@ -247,9 +241,7 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
     })
   }
 
-  private selectContainmentMode(
-    kind: 'ordinary' | 'terminal',
-  ): 'linux-scope' | 'windows-job' | 'fallback' {
+  private selectContainmentMode(): 'linux-scope' | 'fallback' {
     const platform = this.internals.platform ?? process.platform
     let fallbackReason: string | undefined
     if (platform === 'linux') {
@@ -262,28 +254,19 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
       }
       fallbackReason = 'the current user-systemd scope or private bootstrap is unavailable'
     }
-    if (kind === 'ordinary' && platform === 'win32') {
-      const available = probeWindowsJob()
-      if (available) return 'windows-job'
-    }
-    this.warnFallback(platform, kind, fallbackReason)
+    this.warnFallback(platform, fallbackReason)
     return 'fallback'
   }
 
   private warnFallback(
     platform: NodeJS.Platform,
-    kind: 'ordinary' | 'terminal',
     selectedReason?: string,
   ): void {
     if (this.fallbackWarningIssued) return
     this.fallbackWarningIssued = true
     const reason = selectedReason ?? (platform === 'darwin'
       ? 'macOS has no supported persistent process-range owner'
-      : platform === 'win32'
-        ? kind === 'terminal'
-          ? 'Windows ConPTY remains outside Job containment'
-          : 'the Win32 Job runner is unavailable'
-        : `platform ${platform} has no native managed range`)
+      : `platform ${platform} has no native managed range`)
     this.ctx.logger.warn(
       `subprocess-local is using weaker process-tree containment because ${reason}; descendants that escape the process group or direct-parent tree are not guaranteed to terminate or delay waitForExit()`,
     )
@@ -293,9 +276,8 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
   // oxlint-disable-next-line typescript/require-await -- Keep the provider promise rejection semantics for cancelled inspection.
   async terminalEnvironment(signal?: AbortSignal): Promise<SubprocessTerminalEnvironment> {
     signal?.throwIfAborted()
-    const platform = process.platform === 'win32' ? 'windows' : 'posix'
-    const defaultShell = platform === 'windows' ? process.env.ComSpec || undefined : process.env.SHELL || userInfo().shell || undefined
-    return { platform, ...defaultShell === undefined ? {} : { defaultShell } }
+    const defaultShell = process.env.SHELL || userInfo().shell || undefined
+    return { platform: 'posix', ...defaultShell === undefined ? {} : { defaultShell } }
   }
 
   // Local PTY allocation is synchronous, but the provider contract permits remote asynchronous allocation.
@@ -307,22 +289,17 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
     }
     spec.signal?.throwIfAborted()
     const inspector = this.terminalInspector ?? createProcessInspector()
-    const containmentMode = this.selectContainmentMode('terminal')
+    const containmentMode = this.selectContainmentMode()
     const env = targetEnvironment(spec)
     const platform = this.internals.platform ?? process.platform
     const activity = prepareShellActivity(spec, env, platform)
     const launch = activity === undefined ? spec : { ...spec, argv: activity.argv, env: activity.env }
-    const options: IPtyForkOptions | IWindowsPtyForkOptions = {
+    const options: IPtyForkOptions = {
       name: spec.terminalType,
       rows: spec.rows,
       cols: spec.cols,
       cwd: spec.cwd,
       env: { ...activity?.env ?? env, TERM: spec.terminalType },
-      // Windows' own console host (the standby pool runs Server 2022 and
-      // Windows 10 22H2) renders the persistent-pwsh prompt tail in a form the
-      // readiness path cannot match; the console host node-pty ships emits it
-      // verbatim, see [Agent Note](../../../../.agents/notes/implemented/bug-fix/2026-09-28-pty-bundled-console-host.md).
-      ...(platform === 'win32' ? { useConptyDll: true } : {}),
     }
     const linuxScope = containmentMode === 'linux-scope' ? this.linuxScopeDecision : undefined
     let scope: ReturnType<typeof prepareLinuxTerminalScope> | undefined
@@ -383,12 +360,9 @@ async function isExecutableFile(path: string): Promise<boolean> {
   return true
 }
 
-/** Read a Windows environment key using the platform's case-insensitive semantics. */
-function environmentValue(env: NodeJS.ProcessEnv, name: 'PATH' | 'PATHEXT'): string | undefined {
-  const exact = env[name]
-  if (exact !== undefined || process.platform !== 'win32') return exact
-  const normalized = name.toUpperCase()
-  return Object.entries(env).find(([key]) => key.toUpperCase() === normalized)?.[1]
+/** Read an environment value from the spawn spec's overrides. */
+function environmentValue(env: NodeJS.ProcessEnv, name: 'PATH'): string | undefined {
+  return env[name]
 }
 
 export default LocalSubprocessRuntime

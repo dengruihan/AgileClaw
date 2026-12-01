@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/sandbox.md
 /process-sandbox:
-  en: e0d4876306b192c3
-  zh: 63baaa0c79e87deb
+  en: 1a77882f60333f00
+  zh: 6c6ec3f2d5694371
 /process-sandbox/modes-and-enforcement:
-  en: 3e518b62c9bbcd6e
-  zh: d59d4a3830ce7cf6
+  en: 2d7f31d0712f47c1
+  zh: 8f3c74c618da8f04
 /process-sandbox/per-call-policy:
   en: 53850780ce70e3d8
   zh: 60769c319d778e0e

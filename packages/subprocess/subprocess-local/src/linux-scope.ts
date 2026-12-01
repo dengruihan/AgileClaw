@@ -645,7 +645,7 @@ export function prepareLinuxTerminalScope(
   const invocation = internals.runnerInvocation ?? spawnRunnerInvocation()
   const files = createLinuxLaunchFiles({ cwd: spec.cwd, env: targetEnv })
   const startup = new LinuxScopeStartup(files, 'terminal')
-  const unitBase = unitStem('dsh-terminal')
+  const unitBase = unitStem('dsh-subprocess-terminal')
   return {
     command: internals.systemdRun ?? 'systemd-run',
     args: scopeArgs(unitBase, literalArgv, invocation, spec.argv),
@@ -680,7 +680,7 @@ export function launchLinuxScope(
   internals: LinuxScopeInternals = {},
 ): ManagedProcessLaunch {
   const invocation = internals.runnerInvocation ?? spawnRunnerInvocation()
-  const stdio = runnerStdio(spec, false)
+  const stdio = runnerStdio(spec)
   const files = createLinuxLaunchFiles({
     cwd: spec.cwd, env: targetEnv,
     pipeFds: stdio.slice(0, 3).flatMap((disposition, fd) => disposition === 'pipe' ? [fd] : []),

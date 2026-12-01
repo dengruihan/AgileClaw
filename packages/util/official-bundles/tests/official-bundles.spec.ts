@@ -7,8 +7,9 @@ import {
 } from '../src/index.ts'
 
 describe('Official catalogs', () => {
-  it('offers exactly the two native subagent integrations on demand', () => {
-    expect(ON_DEMAND_BUNDLES).toEqual(['@deepseek-ai/dsh-subagent-claude-code', '@deepseek-ai/dsh-subagent-codex'])
+  it('ships no on-demand native integration', () => {
+    expect(ON_DEMAND_BUNDLES).toEqual([])
+    expect(OFFICIAL_ON_DEMAND_CATALOG).toEqual([])
   })
 
   it.each([

@@ -1,4 +1,4 @@
-/** Sidebar commands through the shipped Loader, real sidebar/file/terminal owners, and Web keybinding editor. */
+/** Sidebar commands through the shipped Loader, real sidebar/file owners, and Web keybinding editor. */
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -49,10 +49,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
     { platform: 'Win32', primary: 'Control', aria: 'Control+Shift+,' },
   ].flatMap(platform => (['left', 'right'] as const).map(closeFirst => ({ ...platform, closeFirst }))))('targets panes and closes $closeFirst first with $platform bindings', async ({ platform, primary, aria, closeFirst }) => {
     const scaffold: WebScaffold = await launchWebScaffold({
-      extraOverlayPath: [
-        fileURLToPath(new URL('./fixtures/sidebar-terminal.patch.yml', import.meta.url)),
-        fileURLToPath(new URL('./sidebar-browser.overlay.yml', import.meta.url)),
-      ],
+      extraOverlayPath: fileURLToPath(new URL('./sidebar-browser.overlay.yml', import.meta.url)),
     })
     const context = await browser.newContext({ locale: 'en-US', timezoneId: 'Asia/Shanghai', viewport: { width: 1680, height: 1000 } })
     try {
@@ -90,14 +87,11 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
 
       for (const { label, previous } of [
         { label: 'Browser', previous: undefined },
-        { label: 'New terminal', previous: 'Browser' },
       ]) {
         await bind(page, primary, label, previous)
         await composer.click()
         await page.keyboard.press(`${primary}+Shift+,`)
-        const openedPage = label === 'Browser' ? panel.getByPlaceholder('Enter an HTTP(S) address')
-          : panel.locator('[data-sidebar-terminal]')
-        await openedPage.waitFor()
+        await panel.getByPlaceholder('Enter an HTTP(S) address').waitFor()
         const focusedAfterOpening = await panel.locator('[data-dockkit-pane]').evaluate(pane => pane.contains(document.activeElement))
         expect(await paneAppearance()).toEqual([plainPane])
         await page.keyboard.press(`${primary}+Alt+W`)
@@ -106,7 +100,7 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
         expect(await composer.innerText()).toBe('T5 draft remains unsent')
       }
 
-      await bind(page, primary, 'Toggle right sidebar', 'New terminal')
+      await bind(page, primary, 'Toggle right sidebar', 'Browser')
       await composer.click()
       await page.keyboard.press(`${primary}+Shift+,`)
       await panel.waitFor()
@@ -117,32 +111,6 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       await expect.poll(() => page.locator('[data-sidebar-right-open]').count()).toBe(0)
       await page.keyboard.press(`${primary}+Shift+,`)
       await panel.waitFor()
-
-      const terminalGuide = panel.locator('[data-sidebar-right-guide-entry="terminal"]').getByRole('button').first()
-      await terminalGuide.hover()
-      expect(await page.getByRole('tooltip').count()).toBe(0)
-      await page.mouse.move(10, 10)
-      await terminalGuide.focus()
-      expect(await page.getByRole('tooltip').count()).toBe(0)
-
-      const terminalEntry = panel.locator('[data-sidebar-right-guide-entry="terminal"]')
-      const shellMenu = terminalEntry.getByRole('button', { name: 'Choose shell', exact: true })
-      // Sample both rectangles in one layout instead of crossing the panel's transition frames.
-      await expect.poll(() => terminalEntry.evaluate((entry) => {
-        const title = [...entry.querySelectorAll('span[aria-hidden="true"]')].find(element => element.textContent === 'New terminal')
-        const arrow = entry.querySelector('button[aria-label="Choose shell"]')
-        if (title === undefined || arrow === null) return null
-        const titleBounds = title.getBoundingClientRect()
-        const arrowBounds = arrow.getBoundingClientRect()
-        const gap = arrowBounds.left - titleBounds.right
-        return { ordered: gap >= 0, adjacent: gap < 8 }
-      })).toEqual({ ordered: true, adjacent: true })
-      await shellMenu.click()
-      await page.getByRole('menu').waitFor()
-      expect(await panel.locator('[data-sidebar-terminal]').count()).toBe(0)
-      await page.keyboard.press('Escape')
-      await page.getByRole('menu').waitFor({ state: 'detached' })
-      expect(await shellMenu.evaluate(element => element === document.activeElement)).toBe(true)
 
       await bind(page, primary, 'Browser', 'Toggle right sidebar')
       const browserGuide = panel.locator('[data-sidebar-right-guide-entry="browser"]')
@@ -224,22 +192,18 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       await page.keyboard.press(`${primary}+Shift+,`)
       expect(await right.locator('[data-dockkit-tab]').filter({ hasText: 'Files' }).count()).toBe(1)
 
-      await bind(page, primary, 'New terminal', 'Workspace files')
+      await bind(page, primary, 'Browser', 'Workspace files')
       await right.locator('[data-dockkit-tab]').filter({ hasText: 'Files' }).focus()
       await page.keyboard.press(`${primary}+Shift+,`)
-      await right.locator('[data-sidebar-terminal]').waitFor()
-      await expect.poll(() => right.locator('.xterm-rows').innerText()).toContain('bash-')
-      await right.locator('.xterm-helper-textarea').focus()
-      await page.keyboard.press(`${primary}+Shift+,`)
-      await expect.poll(() => right.getByRole('tab').count()).toBe(3)
-      await expect.poll(() => right.locator('.xterm-rows').innerText()).toContain('bash-')
+      await right.getByPlaceholder('Enter an HTTP(S) address').waitFor()
+      await expect.poll(() => right.getByRole('tab').count()).toBe(2)
       expect(await left.getByRole('tab').count()).toBe(1)
       await compareOrRefreshGolden(join(expected, 'panels.expected.md'),
         await captureStableAria(page, '[data-sidebar-right-panel]', scaffold.workspaceCwd), mode)
-      await bind(page, primary, 'Refresh current page', 'New terminal')
-      await right.locator('.xterm-helper-textarea').focus()
+      await bind(page, primary, 'Refresh current page', 'Browser')
+      await right.getByPlaceholder('Enter an HTTP(S) address').focus()
       await page.keyboard.press(`${primary}+Shift+,`)
-      expect(await right.getByRole('tab').count()).toBe(3)
+      expect(await right.getByRole('tab').count()).toBe(2)
       await left.getByRole('tab', { name: /Files/ }).click()
       await writeFile(join(scaffold.workspaceCwd, 'workspace', 't6-refresh.txt'), 'page refresh evidence\n')
       await left.getByRole('tab', { name: /Files/ }).focus()
@@ -249,12 +213,12 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
       await bind(page, primary, 'Close current page or window', 'Refresh current page')
       await right.getByRole('tab').last().focus()
       await page.keyboard.press(`${primary}+Shift+,`)
-      await expect.poll(() => right.getByRole('tab').count()).toBe(2)
+      await expect.poll(() => right.getByRole('tab').count()).toBe(1)
       expect(await left.getByRole('tab').count()).toBe(1)
       await panel.getByRole('button', { name: 'Exit fullscreen', exact: true }).click()
       await composer.click()
       await page.keyboard.press(`${primary}+Shift+,`)
-      expect(await right.getByRole('tab').count()).toBe(2)
+      expect(await right.getByRole('tab').count()).toBe(1)
       await compareOrRefreshGolden(join(expected, 'page-actions.expected.md'),
         await captureStableAria(page, '[data-sidebar-right-panel]', scaffold.workspaceCwd), mode)
       const menuTab = left.getByRole('tab', { name: /Files/ })
@@ -274,13 +238,11 @@ describe.skipIf(process.platform === 'win32')('Web sidebar shortcuts', () => {
         await page.keyboard.press('Escape')
         await page.getByRole('menu').waitFor({ state: 'detached' })
         expect(await left.getByRole('tab').count()).toBe(1)
-        expect(await right.getByRole('tab').count()).toBe(2)
+        expect(await right.getByRole('tab').count()).toBe(1)
       }
       expect(await menuTab.evaluate(tab => tab === document.activeElement)).toBe(true)
       expect(await menuTab.evaluate(tab => getComputedStyle(tab).outlineStyle)).toBe('none')
       await (closeFirst === 'right' ? right : left).getByRole('tab').last().focus()
-      await page.keyboard.press(`${primary}+Shift+,`)
-      await expect.poll(() => panel.getByRole('tab').count()).toBe(2)
       await page.keyboard.press(`${primary}+Shift+,`)
       await expect.poll(() => panel.getByRole('tab').count()).toBe(1)
       expect(await panel.locator('[data-dockkit-pane]').count()).toBe(1)

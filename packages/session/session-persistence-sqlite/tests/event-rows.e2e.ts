@@ -51,7 +51,7 @@ describe('SQLite persistence through the production headless profile', () => {
         { provider: 'cli-mock', model: 'cli-mock', input_tokens: 11, output_tokens: 3, cache_read_tokens: 2, reasoning_tokens: null },
         { provider: 'cli-mock', model: 'cli-mock', input_tokens: 7, output_tokens: 5, cache_read_tokens: null, reasoning_tokens: 1 },
       ],
-      tools: [{ tool: process.platform === 'win32' ? 'pwsh' : 'bash', is_error: 0, answered: 1, timed: 1 }],
+      tools: [{ tool: 'bash', is_error: 0, answered: 1, timed: 1 }],
       efforts: [{ effort: 'off' }],
       turns: [{ outcome: 'completed' }],
       behind: [{ behind: 0 }],

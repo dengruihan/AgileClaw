@@ -57,8 +57,15 @@ function realPackageNames(repoRoot: string): Set<string> {
  */
 const PKG_REF = /\bpackages\/[A-Za-z0-9._/-]+/g
 
+/**
+ * Removed package paths that history prose cites on purpose. `sdk/protocol`'s
+ * leaf name is reused by the live `typert/protocol`, so the drift heuristic
+ * would read a correct record of the removed unit as a moved package.
+ */
+const REMOVED_PACKAGE_PATHS: ReadonlySet<string> = new Set(['packages/sdk/protocol'])
+
 function isDriftedPackageReference(repoRoot: string, packageNames: ReadonlySet<string>, ref: string): boolean {
-  if (existsSync(resolve(repoRoot, ref))) return false
+  if (existsSync(resolve(repoRoot, ref)) || REMOVED_PACKAGE_PATHS.has(ref)) return false
   // Ignore unbuilt `lib/` paths only under an existing depth-two package root:
   // CI runs this gate before build, while stale group-less paths must still fail.
   const parts = ref.split('/')

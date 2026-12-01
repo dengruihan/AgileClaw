@@ -98,9 +98,6 @@
       "path": "../../feedback/command-feedback"
     },
     {
-      "path": "../terminal-controller/tsconfig.client.json"
-    },
-    {
       "path": "../../boot/plugin-manager"
     },
     {
@@ -111,9 +108,6 @@
     },
     {
       "path": "../../interaction/action-cards"
-    },
-    {
-      "path": "../../extensions/plugin-recommendations"
     },
     {
       "path": "../../document/office-kit"

@@ -105,7 +105,7 @@ it.skipIf(!process.env.DEEPSEEK_API_KEY || !runtime)('exports PDF with document_
         : event.type === 'tool/ptc-dispatch' ? [{ name: event.data.name, arguments: JSON.stringify(event.data.arguments) }] : [])
       const skills = calls.filter(call => call.name === 'skill').map(call => (JSON.parse(call.arguments) as { name: string }).name)
       const office = officeCalls(events)
-      const commands = calls.filter(call => call.name === 'bash' || call.name === 'pwsh')
+      const commands = calls.filter(call => call.name === 'bash')
         .map(call => (JSON.parse(call.arguments) as { command: string }).command).join('\n')
       const converted = convertedPdfFiles(events)
       const diagnostic = JSON.stringify({ calls: calls.map(call => call.name), skills, commands,

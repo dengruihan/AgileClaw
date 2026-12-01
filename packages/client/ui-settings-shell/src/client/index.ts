@@ -16,7 +16,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import { ShellCard } from './ShellCard.tsx'
-import { BASH_NS, PWSH_NS, ShellCardController } from './shell-card-controller.ts'
+import { BASH_NS, ShellCardController } from './shell-card-controller.ts'
 import { en, ja, es, fr, de, ru, pt, zh, type ShellSettingsLocaleKey } from './locales.ts'
 
 export type { ShellCardProps } from './ShellCard.tsx'
@@ -43,11 +43,10 @@ export const inject = ['slots', 'locale', 'configForms']
 export function apply(ctx: ClientContext): void {
   const t = ctx.locale.bind(NS)
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'ui-settings-shell: dictionaries')
-  // The base bundle composes exactly one shell executor per platform; the page binds the served one.
-  const bash = new ShellCardController(ctx.configForms.get(BASH_NS))
-  const pwsh = new ShellCardController(ctx.configForms.get(PWSH_NS))
-  ctx.effect(() => () => { bash.dispose(); pwsh.dispose() }, 'ui-settings-shell: form subscriptions')
-  ctx.effect(() => ctx.configForms.whileServed([BASH_NS, PWSH_NS], served => ctx.slots.inject('plugins.item', () => ctx.slots.register({
-    name: 'plugins.item', id: 'shell', order: 40, label: () => t('title'), locale: NS, inject: () => (served.has(PWSH_NS) ? pwsh : bash).inject(),
+  // The base bundle composes one shell executor; the page binds its served entry.
+  const shell = new ShellCardController(ctx.configForms.get(BASH_NS))
+  ctx.effect(() => () => { shell.dispose() }, 'ui-settings-shell: form subscriptions')
+  ctx.effect(() => ctx.configForms.whileServed([BASH_NS], () => ctx.slots.inject('plugins.item', () => ctx.slots.register({
+    name: 'plugins.item', id: 'shell', order: 40, label: () => t('title'), locale: NS, inject: () => shell.inject(),
   }, ShellCard))), 'ui-settings-shell: page')
 }

@@ -1,15 +1,22 @@
 - tablist:
-  - tab "Files Close":
+  - tab "Files Close" [selected]:
     - text: Files
-    - button "Close"
-  - tab "bash Close" [selected]:
-    - text: bash
     - button "Close"
   - button "New tab"
   - button "Split" [disabled]
   - button "Fullscreen"
   - button "Collapse right sidebar"
-- textbox "Terminal"
+- text: {{cwd}}/workspace
+- button "Reload"
+- button "Search files" [expanded]
+- complementary "Workspace files":
+  - button "Search settings"
+  - searchbox "Search files"
+  - button "Show hidden entries"
+  - paragraph
+  - list:
+    - listitem:
+      - button "t6-refresh.txt"
 - tablist:
   - tab "Files Close" [selected]:
     - text: Files

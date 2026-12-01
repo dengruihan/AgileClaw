@@ -35,18 +35,14 @@ export const VARIANT_TITLE_KEYS = {
 } as const satisfies Record<ToolRowVariant, ToolTitleKey>
 
 /**
- * Known tool name -> variant.
- *
- * `cordis_define` is deliberately absent: ui-cordis registers a keyed
- * `tool.call.toolview` entry for it, and a keyed hit REPLACES the generic row
- * (this table is only reached through GenericToolCard, the dispatch fallback in
- * ToolCallTree). An entry here would be unreachable, and a second title for the
- * same call would be a second answer to a question the card already owns.
+ * Known tool name -> variant. Recorded `cordis_define` calls keep the generic
+ * row: they carry their program in `code`, and no keyed view claims that name.
  */
 const TOOL_VARIANTS: Record<string, ToolRowVariant> = {
   bash: 'bash',
-  // The PowerShell twin is a shell tool: the bash row family (icon, colors)
-  // with its own title from TOOL_TITLE_KEYS, not the generic `others` row.
+  // `pwsh` is the recorded Windows shell tool: it keeps the bash row family
+  // (icon, colors) and its own title from TOOL_TITLE_KEYS, not the generic row,
+  // so a Session recorded on Windows still reads as a shell command.
   pwsh: 'bash',
   read: 'read',
   // read_image is a single-file read: the same browse icon and the same openable

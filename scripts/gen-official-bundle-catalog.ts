@@ -125,13 +125,26 @@ function localized(value: LocalizedText): string {
   return `{ ${Object.entries(value).sort(([left], [right]) => left.localeCompare(right)).map(([language, text]) => `${quote(language)}: ${quote(text)}`).join(', ')} }`
 }
 
+/** The package lists one catalog render embeds, each in its own list order. */
+export interface OfficialCatalogSelection {
+  /** On-demand bundle names. */
+  readonly onDemand: readonly string[]
+  /** Official connector bundle names. */
+  readonly connectors: readonly string[]
+}
+
 /**
  * Write changed metadata or freshness-check it against the owning package resources.
  * @param root - Repository root containing source and metadata resources.
  * @param check - Reject drift without changing the generated file.
+ * @param selection - Package lists to render; defaults to the installation-owned lists.
  */
-export function syncOfficialBundleCatalog(root: string, check: boolean): void {
-  const source = renderOfficialBundleCatalog(generateOfficialBundleCatalog(root), generateOfficialBundleCatalog(root, CONNECTOR_BUNDLES))
+export function syncOfficialBundleCatalog(
+  root: string, check: boolean, selection: OfficialCatalogSelection = { onDemand: ON_DEMAND_BUNDLES, connectors: CONNECTOR_BUNDLES },
+): void {
+  const source = renderOfficialBundleCatalog(
+    generateOfficialBundleCatalog(root, selection.onDemand), generateOfficialBundleCatalog(root, selection.connectors),
+  )
   const path = resolve(root, OUTPUT)
   let current: string | undefined
   try { current = readFileSync(path, 'utf8') }
