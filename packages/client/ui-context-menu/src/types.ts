@@ -1,5 +1,5 @@
 /** Context-menu plugin configuration shared by the Host and Client faces; types only. */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@agileclaw/cordis'
 
 /** Live preparation budget; the browser receives it through its synced Config. */
 export interface ContextMenuConfig {

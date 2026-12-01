@@ -1,7 +1,7 @@
 /** File-drag failure presentation in the existing application overlay. */
-import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { InjectFace } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Toast } from '@agileclaw/dsh-client-ui-primitives/client'
+import type { ObservableSnapshot } from '@agileclaw/dsh-client-store'
+import type { InjectFace } from '@agileclaw/dsh-client-ui-slots/client'
 
 /** Localized transient failure, with identity for restarting its presentation lifetime. */
 export interface FileDragFailure {

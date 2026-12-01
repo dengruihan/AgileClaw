@@ -3,7 +3,7 @@ description: "在 SQLite 中以每个事件一行的方式保存并重新打开 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-persistence-sqlite
+# @agileclaw/dsh-session-persistence-sqlite
 
 [English](README.md) | 中文
 
@@ -37,7 +37,7 @@ kind: "package-reference"
 
 - insert:
     - id: session-persistence-sqlite
-      name: '@deepseek-ai/dsh-session-persistence-sqlite'
+      name: '@agileclaw/dsh-session-persistence-sqlite'
       config:
         root: !!js dshHomePath('sessions')
 ```

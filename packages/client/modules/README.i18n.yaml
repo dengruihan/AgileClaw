@@ -5,81 +5,81 @@
 /:
   en: 97d39db1617684ea
   zh: de11ba354583a044
-/deepseek-ai-dsh-client-modules:
-  en: ee2f6f3ccafafa13
-  zh: 3a37d4c4b69708dd
-/deepseek-ai-dsh-client-modules/summary:
+/agileclaw-dsh-client-modules:
+  en: 141112a0553b60ce
+  zh: f00be3b28166ea4d
+/agileclaw-dsh-client-modules/summary:
   en: ab7ece5891dd6289
   zh: b9b5baab328be517
-/deepseek-ai-dsh-client-modules/table-of-contents:
+/agileclaw-dsh-client-modules/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-modules/use-this-package:
+/agileclaw-dsh-client-modules/use-this-package:
   en: 25f536f156ec0bcc
   zh: a522355b3e0edeae
-/deepseek-ai-dsh-client-modules/use-this-package/declaring-a-client-plugin:
+/agileclaw-dsh-client-modules/use-this-package/declaring-a-client-plugin:
   en: cc0eb2c35a7a0998
   zh: 0e1df23869410c7a
-/deepseek-ai-dsh-client-modules/use-this-package/package-assets:
+/agileclaw-dsh-client-modules/use-this-package/package-assets:
   en: a739c06257d7cf70
   zh: b0d07206a4619809
-/deepseek-ai-dsh-client-modules/use-this-package/what-the-browser-loads:
+/agileclaw-dsh-client-modules/use-this-package/what-the-browser-loads:
   en: 3402ce993a0f4a1d
   zh: 683a4f16b64210b6
-/deepseek-ai-dsh-client-modules/use-this-package/live-plugin-composition:
+/agileclaw-dsh-client-modules/use-this-package/live-plugin-composition:
   en: 09ed5277078f44ee
   zh: 3643210476149b2a
-/deepseek-ai-dsh-client-modules/use-this-package/synced-plugin-configuration:
-  en: 38db27b964db3cdf
-  zh: 674d3361160e0c53
-/deepseek-ai-dsh-client-modules/use-this-package/host-release-changes:
+/agileclaw-dsh-client-modules/use-this-package/synced-plugin-configuration:
+  en: ce9f7b630f5381ec
+  zh: 78b9cd24f1178d4b
+/agileclaw-dsh-client-modules/use-this-package/host-release-changes:
   en: 5c0aa6f1d8df8e1c
   zh: 34005131c9bdce3b
-/deepseek-ai-dsh-client-modules/use-this-package/sharing-modules:
+/agileclaw-dsh-client-modules/use-this-package/sharing-modules:
   en: a9afb5955b52a42f
   zh: c2ef6b47acc304df
-/deepseek-ai-dsh-client-modules/use-this-package/build-requirements:
+/agileclaw-dsh-client-modules/use-this-package/build-requirements:
   en: b6a4d3b901c89efe
   zh: 615b5f3eec41f281
-/deepseek-ai-dsh-client-modules/understand-the-implementation:
+/agileclaw-dsh-client-modules/understand-the-implementation:
   en: 7ab11d2c2bdc6eaa
   zh: 54c3c9091cf59711
-/deepseek-ai-dsh-client-modules/understand-the-implementation/design-concept:
+/agileclaw-dsh-client-modules/understand-the-implementation/design-concept:
   en: 49dcadc166c2d06e
   zh: bbf67c6dc47f4ead
-/deepseek-ai-dsh-client-modules/understand-the-implementation/lazy-cjs-model:
+/agileclaw-dsh-client-modules/understand-the-implementation/lazy-cjs-model:
   en: 7685cf8d45d4e223
   zh: 58cebfaaa6125151
-/deepseek-ai-dsh-client-modules/understand-the-implementation/main-execution-environment:
+/agileclaw-dsh-client-modules/understand-the-implementation/main-execution-environment:
   en: 3b2d663c0304e78a
   zh: 32aa738248e6080b
-/deepseek-ai-dsh-client-modules/understand-the-implementation/testing-package-isolation:
+/agileclaw-dsh-client-modules/understand-the-implementation/testing-package-isolation:
   en: a27f06a4f165ccd5
   zh: c3f43faa67e1287f
-/deepseek-ai-dsh-client-modules/understand-the-implementation/incremental-composition:
+/agileclaw-dsh-client-modules/understand-the-implementation/incremental-composition:
   en: 99483432e6390ca4
   zh: f92c018273aa07e4
-/deepseek-ai-dsh-client-modules/understand-the-implementation/boot-manifest-injection:
+/agileclaw-dsh-client-modules/understand-the-implementation/boot-manifest-injection:
   en: 253d9f265cd83ed0
   zh: 9d0f8df84d9d3ac9
-/deepseek-ai-dsh-client-modules/understand-the-implementation/entry-ownership:
+/agileclaw-dsh-client-modules/understand-the-implementation/entry-ownership:
   en: a0d8dbb15e079ec0
   zh: 7d215cb85fa8b2c7
-/deepseek-ai-dsh-client-modules/understand-the-implementation/source-map:
+/agileclaw-dsh-client-modules/understand-the-implementation/source-map:
   en: e646f9b2c9021cd4
   zh: 376d2af776f1251e
-/deepseek-ai-dsh-client-modules/further-exploration:
+/agileclaw-dsh-client-modules/further-exploration:
   en: 7e5b283efe4f1d16
   zh: 79472b64a0d759fe
-/deepseek-ai-dsh-client-modules/model-experience:
+/agileclaw-dsh-client-modules/model-experience:
   en: abb2fc0416e1482c
   zh: 0e8a913d424a0c28
-/deepseek-ai-dsh-client-modules/model-experience/kv-cache-effect:
+/agileclaw-dsh-client-modules/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-client-modules/known-limitations-and-deferred-work:
+/agileclaw-dsh-client-modules/known-limitations-and-deferred-work:
   en: 8ba377999c1cd27e
   zh: 6e04e6dcb6704539
-/deepseek-ai-dsh-client-modules/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-client-modules/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

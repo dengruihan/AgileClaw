@@ -5,14 +5,14 @@ const CLIENT_FACE_INCLUDE: readonly string[] = []
 
 /** Packages exempted from automatic Client/Host treatment despite declaring `dsh.client`. */
 const CLIENT_FACE_EXCLUDE: readonly string[] = [
-  '@deepseek-ai/dsh-api-session-controller',
-  '@deepseek-ai/dsh-api-workspace-controller',
+  '@agileclaw/dsh-api-session-controller',
+  '@agileclaw/dsh-api-workspace-controller',
 ]
 
 /** Host-only packages whose peer relays are deliberately flattened. */
 const HOST_DEPENDENCY_PACKAGES: readonly string[] = [
-  '@deepseek-ai/dsh-llm',
-  '@deepseek-ai/dsh-session',
+  '@agileclaw/dsh-llm',
+  '@agileclaw/dsh-session',
 ]
 
 /** Required Cordis services whose Host imports are type-only. */
@@ -21,27 +21,27 @@ const REQUIRED_SERVICE_PEERS = {
 
 /** Development-only package relationships not represented by source imports. */
 const CONFIGURATION_ONLY_DEV_DEPENDENCIES = {
-  '@deepseek-ai/dsh-client-locale': ['@deepseek-ai/dsh-api-remotes'],
-  '@deepseek-ai/dsh-client-ui-conversation': [
-    '@deepseek-ai/dsh-api-remotes',
-    '@deepseek-ai/dsh-client-ui-workspace',
+  '@agileclaw/dsh-client-locale': ['@agileclaw/dsh-api-remotes'],
+  '@agileclaw/dsh-client-ui-conversation': [
+    '@agileclaw/dsh-api-remotes',
+    '@agileclaw/dsh-client-ui-workspace',
   ],
-  '@deepseek-ai/dsh-client-ui-model-selection': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-  '@deepseek-ai/dsh-client-ui-sidebar': ['@deepseek-ai/dsh-client-ui-workspace'],
-  '@deepseek-ai/dsh-client-ui-subagent': ['@deepseek-ai/dsh-client-ui-input-trigger'],
-  '@deepseek-ai/dsh-client-ui-theme': ['@deepseek-ai/dsh-api-remotes'],
-  '@deepseek-ai/dsh-client-ui-tool': ['@deepseek-ai/dsh-api-remotes'],
+  '@agileclaw/dsh-client-ui-model-selection': ['@agileclaw/dsh-client-ui-input-trigger'],
+  '@agileclaw/dsh-client-ui-sidebar': ['@agileclaw/dsh-client-ui-workspace'],
+  '@agileclaw/dsh-client-ui-subagent': ['@agileclaw/dsh-client-ui-input-trigger'],
+  '@agileclaw/dsh-client-ui-theme': ['@agileclaw/dsh-api-remotes'],
+  '@agileclaw/dsh-client-ui-tool': ['@agileclaw/dsh-api-remotes'],
 } as const satisfies Readonly<Record<string, readonly string[]>>
 
 /** Workspace packages whose complete runtime surface is safe across duplicate installations. */
 const DUPLICATE_SAFE_PACKAGES: readonly string[] = [
-  '@deepseek-ai/dsh-brand',
-  '@deepseek-ai/dsh-lazy-require',
-  '@deepseek-ai/dsh-typert-protocol',
-  '@deepseek-ai/dsh-util-code-language',
-  '@deepseek-ai/dsh-util-crypto',
-  '@deepseek-ai/dsh-util-text-search',
-  '@deepseek-ai/dsh-util-values',
+  '@agileclaw/dsh-brand',
+  '@agileclaw/dsh-lazy-require',
+  '@agileclaw/dsh-typert-protocol',
+  '@agileclaw/dsh-util-code-language',
+  '@agileclaw/dsh-util-crypto',
+  '@agileclaw/dsh-util-text-search',
+  '@agileclaw/dsh-util-values',
 ]
 
 /**
@@ -51,16 +51,16 @@ const DUPLICATE_SAFE_PACKAGES: readonly string[] = [
  * prominent heading in the pull request description.
  */
 const SAFE_HOST_DEPENDENCY_EXPORTS = {
-  '@deepseek-ai/dsh-deque': ['Deque'],
+  '@agileclaw/dsh-deque': ['Deque'],
   // Builds a dispatcher from the resolved proxy policy; the caller owns and closes it.
   // The shipped profile templates are plain data; a consumer reads their bundle names only.
   // Messages and assembled blocks are plain data. Each caller owns its assembler.
-  '@deepseek-ai/dsh-llm': ['callConfigEquals'],
-  '@deepseek-ai/dsh-session-format': ['sessionFormatLogFilename'],
-  '@deepseek-ai/dsh-timeout': ['MAX_TIMER_DELAY_MS'],
+  '@agileclaw/dsh-llm': ['callConfigEquals'],
+  '@agileclaw/dsh-session-format': ['sessionFormatLogFilename'],
+  '@agileclaw/dsh-timeout': ['MAX_TIMER_DELAY_MS'],
   // Both operate only on the caller's subprocess service and handle; the module memoizes only the binary path.
-  '@deepseek-ai/dsh-util-ripgrep': ['readRipgrepLines', 'spawnRipgrep'],
-  '@deepseek-ai/schemastery': ['default'],
+  '@agileclaw/dsh-util-ripgrep': ['readRipgrepLines', 'spawnRipgrep'],
+  '@agileclaw/schemastery': ['default'],
 } as const satisfies HostDependencyExports
 
 /** Runtime exports that require every consumer to resolve the provider's shared peer instance. */
@@ -71,16 +71,16 @@ const PEER_REQUIRED_HOST_EXPORTS = {
   // Tool consumers check UserQuestionError and preserve AttachmentError from image admission; longEdgeDimensions is
   // pure arithmetic that rides the same peer.
   // The tool registry and every subclass rely on `instanceof` against one HarnessError class.
-  '@deepseek-ai/dsh-error': ['HarnessError'],
+  '@agileclaw/dsh-error': ['HarnessError'],
   // The Remote plugin uses the injected credential service; its key helper follows that peer.
-  '@deepseek-ai/dsh-credentials': ['credentialKey'],
+  '@agileclaw/dsh-credentials': ['credentialKey'],
   // Stateless; the injected WebServer remains a peer.
-  '@deepseek-ai/dsh-host-webserver': ['normalizeBindAddress'],
+  '@agileclaw/dsh-host-webserver': ['normalizeBindAddress'],
   // Consumers match ctx.fs failures with `instanceof FsError`.
-  '@deepseek-ai/dsh-scope': ['carrierKeyOf', 'createScope', 'scopeOf', 'scopeTarget'],
+  '@agileclaw/dsh-scope': ['carrierKeyOf', 'createScope', 'scopeOf', 'scopeTarget'],
   // appendPluginRecord writes through the Session class's private log; pluginRecordOf is stateless.
-  '@deepseek-ai/dsh-session': ['SESSION_FORMAT_VERSION'],
-  '@deepseek-ai/dsh-session-persistence': ['SessionPersistenceNotFoundError'],
+  '@agileclaw/dsh-session': ['SESSION_FORMAT_VERSION'],
+  '@agileclaw/dsh-session-persistence': ['SessionPersistenceNotFoundError'],
   // Imported titles follow the installed title service's normalization.
   // Error classes have instance identity; consumers throw the registry's own copy so `instanceof` against it matches.
   // Readers recognize a deadline's TimeoutReason only by `instanceof` against their own copy.

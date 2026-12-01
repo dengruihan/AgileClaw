@@ -3,18 +3,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import LocalFileReference from '@deepseek-ai/dsh-file-reference-local'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@agileclaw/cordis'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import * as JsonlSessionPersistence from '@agileclaw/dsh-session-persistence-jsonl'
+import { mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import type { SessionId } from '@agileclaw/dsh-session'
+import LocalFileReference from '@agileclaw/dsh-file-reference-local'
+import type { Agent } from '@agileclaw/dsh-agent'
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import { brandString } from '@agileclaw/dsh-brand'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'due-work': { kind: 'due-work'; plugin: string } & ContextFormed
   }

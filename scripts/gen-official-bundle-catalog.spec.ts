@@ -12,8 +12,8 @@ const roots: string[] = []
 const output = 'packages/util/official-bundles/src/catalog.generated.ts'
 
 // The shipped lists are empty, so the mechanism's tests admit these synthetic bundles instead.
-const ON_DEMAND = ['@deepseek-ai/dsh-fixture-agent']
-const CONNECTORS = ['@deepseek-ai/dsh-fixture-connector']
+const ON_DEMAND = ['@agileclaw/dsh-fixture-agent']
+const CONNECTORS = ['@agileclaw/dsh-fixture-connector']
 const selection = { onDemand: ON_DEMAND, connectors: CONNECTORS }
 
 function write(root: string, path: string, content: unknown): void {
@@ -21,12 +21,12 @@ function write(root: string, path: string, content: unknown): void {
   writeFileSync(join(root, path), typeof content === 'string' ? content : `${JSON.stringify(content)}\n`)
 }
 
-function directory(name: string): string { return `packages/bundle/${name.slice('@deepseek-ai/dsh-'.length)}` }
+function directory(name: string): string { return `packages/bundle/${name.slice('@agileclaw/dsh-'.length)}` }
 
 function fixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'dsh-official-catalog-'))
   roots.push(root)
-  write(root, 'apps/cli/package.json', { name: '@deepseek-ai/dsh' })
+  write(root, 'apps/cli/package.json', { name: '@agileclaw/dsh' })
   for (const name of [...ON_DEMAND, ...CONNECTORS]) {
     const dir = directory(name)
     write(root, `${dir}/package.json`, {
@@ -105,8 +105,8 @@ describe('Official bundle catalog generation', () => {
   it.each([false, true])('rejects an on-demand provider in the installed dependency closure (indirect=%s)', (indirect) => {
     const root = fixture()
     const name = ON_DEMAND[0]!
-    write(root, 'apps/cli/package.json', { name: '@deepseek-ai/dsh', dependencies: { [indirect ? '@deepseek-ai/dsh-layer' : name]: '*' } })
-    if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@deepseek-ai/dsh-layer', dependencies: { [name]: '*' } })
+    write(root, 'apps/cli/package.json', { name: '@agileclaw/dsh', dependencies: { [indirect ? '@agileclaw/dsh-layer' : name]: '*' } })
+    if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@agileclaw/dsh-layer', dependencies: { [name]: '*' } })
     expect(() => generateOfficialBundleCatalog(root, ON_DEMAND)).toThrow('must not be installed by the DSH distribution')
   })
 

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-fs",
+  "name": "@agileclaw/dsh-fs",
   "description": "Abstract filesystem capability seam (ctx.fs) for AgileClaw — vocabulary types, the FileSystem service (text IO + optional version-guarded atomic mutations), and the fs/* policy event vocabulary",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -30,17 +30,17 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-sandbox": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-sandbox": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-fs-patch": "workspace:*"
+    "@agileclaw/dsh-fs-patch": "workspace:*"
   }
 }

@@ -1,14 +1,14 @@
 /** Host registry for model-visible, read-only Cordis capability queries. */
 
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import type {} from '@deepseek-ai/dsh-api-gateway'
-import { snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
-import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@deepseek-ai/dsh-tools'
-import type { JsonSchemaNode } from '@deepseek-ai/dsh-tools'
+import { Service } from '@agileclaw/cordis'
+import type { Context } from '@agileclaw/cordis'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { SessionId } from '@agileclaw/dsh-session'
+import { HarnessError } from '@agileclaw/dsh-error'
+import type {} from '@agileclaw/dsh-api-gateway'
+import { snapshotJsonValue, type JsonValue } from '@agileclaw/dsh-util-values'
+import { assertSupportedJsonSchema, validateJsonSchemaValue } from '@agileclaw/dsh-tools'
+import type { JsonSchemaNode } from '@agileclaw/dsh-tools'
 import type {
   CordisInspectMethodManifest, CordisInspectPlatform, CordisInspectProviderManifest,
   CordisInspectProviderView, CordisInspectQueryRequest, CordisInspectQueryResolution,
@@ -74,7 +74,7 @@ interface PendingClientQuery {
   settle(resolution: CordisInspectQueryResolution): void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Host registry for Cordis inspect providers and Client manifest/query routing. */
     cordisInspect: CordisInspectRegistryService

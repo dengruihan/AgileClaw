@@ -1,7 +1,7 @@
 /** Independent work-details preferences backed by the same Host configuration form. */
 
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
+import { createSnapshotStore, type SnapshotStore } from '@agileclaw/dsh-client-store'
+import type { ConfigForm } from '@agileclaw/dsh-client-ui-settings/client'
 import type { CollapseTiming, FoldedReplies } from './presentation-policy.ts'
 import {
   COLLAPSE_TIMING_FIELD, DEFAULT_COLLAPSE_TIMING, DEFAULT_FOLDED_REPLIES, FOLDED_REPLIES_FIELD,

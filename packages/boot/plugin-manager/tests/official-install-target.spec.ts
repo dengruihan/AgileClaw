@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
 import { officialBundleInstallTarget } from '../src/official-install-target.ts'
 
-const name = '@deepseek-ai/dsh-experimental-session-search'
+const name = '@agileclaw/dsh-experimental-session-search'
 const version = '0.2.1-alpha.1'
 
 function fixture() {
@@ -14,8 +14,8 @@ function fixture() {
   const root = realpathSync(temporary)
   const anchor = join(root, 'apps', 'cli', 'package.json')
   mkdirSync(dirname(anchor), { recursive: true })
-  writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-root' }))
-  writeFileSync(anchor, JSON.stringify({ name: '@deepseek-ai/dsh', version, dependencies: { '@deepseek-ai/dsh-app-boot': 'workspace:*' } }))
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@agileclaw/dsh-root' }))
+  writeFileSync(anchor, JSON.stringify({ name: '@agileclaw/dsh', version, dependencies: { '@agileclaw/dsh-app-boot': 'workspace:*' } }))
   const directory = join(root, 'packages', 'relocated', 'native-provider')
   mkdirSync(join(directory, 'lib'), { recursive: true })
   writeFileSync(join(directory, 'package.json'), JSON.stringify({ name, version, main: 'lib/index.js', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
@@ -26,13 +26,13 @@ function fixture() {
 
 it('offers an exact prerelease registry target for a packed installation inside a checkout', () => {
   const { anchor } = fixture()
-  writeFileSync(anchor, JSON.stringify({ name: '@deepseek-ai/dsh', version, dependencies: { '@deepseek-ai/dsh-app-boot': version } }))
+  writeFileSync(anchor, JSON.stringify({ name: '@agileclaw/dsh', version, dependencies: { '@agileclaw/dsh-app-boot': version } }))
   expect(officialBundleInstallTarget(name, anchor, version)).toEqual({ spec: `${name}@${version}`, version })
 })
 
 it('keeps an installation without workspace dependencies on the registry path', () => {
   const { anchor } = fixture()
-  writeFileSync(anchor, JSON.stringify({ name: '@deepseek-ai/dsh', version }))
+  writeFileSync(anchor, JSON.stringify({ name: '@agileclaw/dsh', version }))
   expect(officialBundleInstallTarget(name, anchor, version)).toEqual({ spec: `${name}@${version}`, version })
 })
 
@@ -43,7 +43,7 @@ it('finds the package by manifest name rather than assuming its workspace direct
 
 it('follows the CLI directory link used by an unpackaged Desktop application', () => {
   const { root, anchor, directory } = fixture()
-  const link = join(root, 'desktop-runtime', 'node_modules', '@deepseek-ai', 'dsh')
+  const link = join(root, 'desktop-runtime', 'node_modules', '@agileclaw', 'dsh')
   mkdirSync(dirname(link), { recursive: true })
   symlinkSync(dirname(anchor), link, process.platform === 'win32' ? 'junction' : 'dir')
   expect(officialBundleInstallTarget(name, join(link, 'package.json'), version)).toEqual({ spec: `link:${directory}`, version })

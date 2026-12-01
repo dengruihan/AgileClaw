@@ -15,14 +15,14 @@ Approval outcomes, audit events, policy defaults, and synchronous business metho
 
 ## Migration
 
-1. In custom `cordis.yml` files, mount `@deepseek-ai/dsh-session-projection` before `@deepseek-ai/dsh-user-approval`. Avoid adding a duplicate registry to a shipped profile.
+1. In custom `cordis.yml` files, mount `@agileclaw/dsh-session-projection` before `@agileclaw/dsh-user-approval`. Avoid adding a duplicate registry to a shipped profile.
 2. In direct host compositions, use `ctx.plugin(ApprovalService)` and await activation before using `ctx.approval`. Do not construct the service with `new ApprovalService(...)`: that does not run `Service.init`.
 
    ```ts
-   import { Context } from '@deepseek-ai/cordis'
-   import SessionStore from '@deepseek-ai/dsh-session'
-   import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-   import ApprovalService from '@deepseek-ai/dsh-user-approval'
+   import { Context } from '@agileclaw/cordis'
+   import SessionStore from '@agileclaw/dsh-session'
+   import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+   import ApprovalService from '@agileclaw/dsh-user-approval'
 
    const ctx = new Context()
    await ctx.plugin(SessionStore)

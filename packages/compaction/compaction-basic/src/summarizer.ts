@@ -1,16 +1,16 @@
 /**
  * Default one-shot summarization and durable checkpoint framing.
  *
- * @module @deepseek-ai/dsh-compaction-basic/summarizer
+ * @module @agileclaw/dsh-compaction-basic/summarizer
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { contentHasImage, BlockAssembler, LlmError } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@agileclaw/cordis'
+import { contentHasImage, BlockAssembler, LlmError } from '@agileclaw/dsh-llm'
+import { deepFreeze } from '@agileclaw/dsh-util-values'
 import type {
   ContentBlock, FinishReason, GenerateOptions, Message, RequestMessage, TokenUsage, ToolSchema,
-} from '@deepseek-ai/dsh-llm'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+} from '@agileclaw/dsh-llm'
+import type { Agent } from '@agileclaw/dsh-agent'
 
 interface SummaryConfig {
   readonly summarizationProvider: string

@@ -1,7 +1,7 @@
 # Live-recording patch: the search key reference names no credential, so the
 # model request withholds web_search while the rest of the tool surface stays.
 - id: web-deepseek-api
-  name: '@deepseek-ai/dsh-web-deepseek-api'
+  name: '@agileclaw/dsh-web-deepseek-api'
   config:
     searchApiKeyEnv: DSH_SNAPSHOT_UNSET_SEARCH_KEY
 

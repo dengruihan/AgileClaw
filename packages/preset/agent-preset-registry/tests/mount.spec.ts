@@ -2,13 +2,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, FiberState } from '@deepseek-ai/cordis'
-import Group from '@deepseek-ai/cordis-plugin-group'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
+import { Context, FiberState } from '@agileclaw/cordis'
+import Group from '@agileclaw/cordis-plugin-group'
+import Loader from '@agileclaw/cordis-plugin-loader'
 import {
   createRuntimeResolution, getDshRuntimeVersion, loadProfileDirectory, PluginPackages, type ProfileContext, type RuntimeResolution,
-} from '@deepseek-ai/dsh-app-boot'
-import { createScope } from '@deepseek-ai/dsh-scope'
+} from '@agileclaw/dsh-app-boot'
+import { createScope } from '@agileclaw/dsh-scope'
 import { expect, it, onTestFinished } from 'vitest'
 import { harness, declare } from './harness.ts'
 import { auditRows, mountPreset, type PresetMount } from '../src/mount.ts'
@@ -113,7 +113,7 @@ it('mounts a profile-denied row disabled and the same row active once exempted',
   const loaded = join(pluginDir, 'loaded.txt')
   writeFileSync(join(pluginDir, 'package.json'), JSON.stringify({
     name: 'incompatible-preset-plugin', version: '1.0.0', type: 'module', main: 'index.mjs',
-    peerDependencies: { '@deepseek-ai/dsh': '<0.0.0' },
+    peerDependencies: { '@agileclaw/dsh': '<0.0.0' },
   }))
   writeFileSync(join(pluginDir, 'index.mjs'), [
     "import { writeFileSync } from 'node:fs'",
@@ -178,12 +178,12 @@ it('mounts a row that a bundle lists in its preset from the package that bundle 
   // `schedule`, one that the running release does not admit.
   const install = join(home, 'install')
   const preset = { id: 'standard', plugins: [{ id: 'schedule', name: 'schedule' }] }
-  write(join(install, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh', version: '1.0.0', dependencies: { base: '*' } }))
+  write(join(install, 'package.json'), JSON.stringify({ name: '@agileclaw/dsh', version: '1.0.0', dependencies: { base: '*' } }))
   write(join(install, 'node_modules', 'base', 'package.json'), JSON.stringify({
     name: 'base', version: '1.0.0', dependencies: { schedule: '*' }, dsh: { bundle: { patch: './cordis.patch.yml' } },
   }))
   write(join(install, 'node_modules', 'base', 'cordis.patch.yml'), JSON.stringify([
-    { insert: [{ id: 'preset-standard', name: '@deepseek-ai/dsh-agent-preset', config: preset }] },
+    { insert: [{ id: 'preset-standard', name: '@agileclaw/dsh-agent-preset', config: preset }] },
   ]))
   copy(join(install, 'node_modules', 'schedule'), 'installed')
   const profileDir = join(home, 'profiles', 'web')
@@ -194,7 +194,7 @@ it('mounts a row that a bundle lists in its preset from the package that bundle 
   write(join(profileDir, 'node_modules', 'third', 'package.json'), JSON.stringify({
     name: 'third', version: '1.0.0', dependencies: { schedule: '1.0.0' },
   }))
-  copy(join(profileDir, 'node_modules', 'schedule'), 'pinned', { '@deepseek-ai/dsh': '<0.0.0' })
+  copy(join(profileDir, 'node_modules', 'schedule'), 'pinned', { '@agileclaw/dsh': '<0.0.0' })
   const installAnchor = join(install, 'package.json')
   const profile = loadProfileDirectory('dsh', profileDir, installAnchor)
   const computed = await createRuntimeResolution({ installAnchor, profile, home })

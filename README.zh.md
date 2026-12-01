@@ -23,7 +23,7 @@ AgileClaw 处于 _开发者预览_ 阶段，正在快速迭代。**未来将出�
 安装 `Node.js`，然后运行：
 
 ```sh
-npx @deepseek-ai/dsh web
+npx @agileclaw/dsh web
 ```
 
 发布的包同时安装 `agc` 与 `dsh`；下文所有命令用哪个名字都等价。

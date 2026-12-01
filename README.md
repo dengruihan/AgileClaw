@@ -21,7 +21,7 @@ Review the [safety notice](SAFETY.md) before running the project.
 Install `Node.js`, then run:
 
 ```sh
-npx @deepseek-ai/dsh web
+npx @agileclaw/dsh web
 ```
 
 The published package installs both `agc` and `dsh`; every command below works with either name and behaves identically.

@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId, LlmAdapter } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId, SessionLogOffset, type SessionEvent } from '@deepseek-ai/dsh-session'
-import AgentRegistry, { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { unsupportedModel, unsupportedInbox, mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as timeContext from '@deepseek-ai/dsh-time-context'
-import type { Config } from '@deepseek-ai/dsh-time-context'
+import { Context } from '@agileclaw/cordis'
+import Loader from '@agileclaw/cordis-plugin-loader'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createUserMessage, type ToolCallId, LlmAdapter } from '@agileclaw/dsh-llm'
+import type { GenerateOptions, StreamChunk } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import { Session, type SessionId, SessionLogOffset, type SessionEvent } from '@agileclaw/dsh-session'
+import AgentRegistry, { agentEvents, type Agent } from '@agileclaw/dsh-agent'
+import { defineContentToolFixture } from '@agileclaw/dsh-tool-testkit'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import { unsupportedModel, unsupportedInbox, mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import * as timeContext from '@agileclaw/dsh-time-context'
+import type { Config } from '@agileclaw/dsh-time-context'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'compaction-basic': { kind: 'compaction-basic' } & ContextFormed
     'time-context-test': { kind: 'time-context-test' } & ContextFormed

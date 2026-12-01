@@ -1,36 +1,36 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@agileclaw/dsh-tools/pipeline'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 import { mountWorkingDirectoryFixture } from '../../subagent/tests/working-directory-fixture.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId, ReasoningEffortId } from '@deepseek-ai/dsh-llm/types'
-import { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
-import { assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentStartRequest } from '@deepseek-ai/dsh-subagent'
-import * as SubagentSpawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
+import { Context } from '@agileclaw/cordis'
+import Loader from '@agileclaw/cordis-plugin-loader'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { ToolCallId, ReasoningEffortId } from '@agileclaw/dsh-llm/types'
+import { TOOL_ABORTED_BEFORE_DISPATCH } from '@agileclaw/dsh-tools'
+import { assembleContextFor } from '@agileclaw/dsh-agent'
+import type { Agent } from '@agileclaw/dsh-agent'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import { mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import * as JsonlSessionPersistence from '@agileclaw/dsh-session-persistence-jsonl'
+import SubagentRuntime from '@agileclaw/dsh-subagent'
+import type { SubagentStartRequest } from '@agileclaw/dsh-subagent'
+import * as SubagentSpawn from '@agileclaw/dsh-subagent-spawn-in-process'
 import { MockAdapter, textResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { loadStoredSession } from '../../subagent/tests/persistence-helpers.ts'
 import * as mock from './scripted-provider.ts'
 import type { Config as toolConfig } from '../src/index.ts'
 import * as tool from '../src/index.ts'
 import SubagentModelSelectionConfig from '../src/model-selection-settings.ts'
-import * as Cordis from '@deepseek-ai/cordis'
-import * as Brand from '@deepseek-ai/dsh-brand'
-import * as Subagent from '@deepseek-ai/dsh-subagent'
-import * as Tools from '@deepseek-ai/dsh-tools'
-import * as Schemastery from '@deepseek-ai/schemastery'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
+import * as Cordis from '@agileclaw/cordis'
+import * as Brand from '@agileclaw/dsh-brand'
+import * as Subagent from '@agileclaw/dsh-subagent'
+import * as Tools from '@agileclaw/dsh-tools'
+import * as Schemastery from '@agileclaw/schemastery'
+import { Session, type SessionId } from '@agileclaw/dsh-session'
 import {
   callSubagent,
   disposeSetupProvider,
@@ -1079,7 +1079,7 @@ describe('depth budget configuration', () => {
   })
 })
 
-function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').PromptAssembly) {
+function admittedMessages(assembly: import('@agileclaw/dsh-system-prompt').PromptAssembly) {
   return assembly.systemUpdates(false).map(update => update.message)
 }
 
@@ -1090,8 +1090,8 @@ function admittedMessages(assembly: import('@deepseek-ai/dsh-system-prompt').Pro
  */
 async function secondToolCopy(): Promise<typeof tool> {
   const shared = new Map<string, object>([
-    ['@deepseek-ai/cordis', Cordis], ['@deepseek-ai/dsh-brand', Brand],
-    ['@deepseek-ai/dsh-subagent', Subagent], ['@deepseek-ai/dsh-tools', Tools], ['@deepseek-ai/schemastery', Schemastery],
+    ['@agileclaw/cordis', Cordis], ['@agileclaw/dsh-brand', Brand],
+    ['@agileclaw/dsh-subagent', Subagent], ['@agileclaw/dsh-tools', Tools], ['@agileclaw/schemastery', Schemastery],
   ])
   for (const [id, namespace] of shared) vi.doMock(id, () => namespace)
   vi.resetModules()

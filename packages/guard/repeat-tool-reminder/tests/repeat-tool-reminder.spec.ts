@@ -1,21 +1,21 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import * as RepeatToolGuard from '@deepseek-ai/dsh-repeat-tool-reminder'
-import type { Config } from '@deepseek-ai/dsh-repeat-tool-reminder'
+import { Context } from '@agileclaw/cordis'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { ToolCallId } from '@agileclaw/dsh-llm/types'
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import type { SessionId, SessionEvent } from '@agileclaw/dsh-session'
+import { defineContentToolFixture } from '@agileclaw/dsh-tool-testkit'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { ToolExecutionResult } from '@agileclaw/dsh-tools'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import { mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import * as RepeatToolGuard from '@agileclaw/dsh-repeat-tool-reminder'
+import type { Config } from '@agileclaw/dsh-repeat-tool-reminder'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

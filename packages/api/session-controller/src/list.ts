@@ -2,14 +2,14 @@
 
 import { performance } from 'node:perf_hooks'
 import { scheduler } from 'node:timers/promises'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type { ImageAttachmentLimits } from '@deepseek-ai/dsh-attachment'
-import type { Session, SessionHeader, SessionId, SessionOrigin } from '@deepseek-ai/dsh-session'
-import type { ProjectionSnapshot } from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-session-projection-cache'
-import { SessionQueryError, type SessionRecord, type SessionSearchCursor } from '@deepseek-ai/dsh-session-query'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-agent-preset-registry'
+import type { ImageAttachmentLimits } from '@agileclaw/dsh-attachment'
+import type { Session, SessionHeader, SessionId, SessionOrigin } from '@agileclaw/dsh-session'
+import type { ProjectionSnapshot } from '@agileclaw/dsh-session-projection'
+import type {} from '@agileclaw/dsh-session-projection-cache'
+import { SessionQueryError, type SessionRecord, type SessionSearchCursor } from '@agileclaw/dsh-session-query'
+import { RemoteError } from '@agileclaw/dsh-typert-protocol'
 import { z } from 'zod'
 import {
   SESSION_SEARCH_RESULT_LIMIT,
@@ -172,7 +172,7 @@ export class ApiSessionList {
     if (provider === undefined) {
       throw new RemoteError(
         'gateway/internal',
-        'session search is unavailable: this deployment does not mount @deepseek-ai/dsh-session-query',
+        'session search is unavailable: this deployment does not mount @agileclaw/dsh-session-query',
         {},
       )
     }

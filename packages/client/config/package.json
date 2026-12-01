@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-config",
+  "name": "@agileclaw/dsh-client-config",
   "description": "Types of browser-synced plugin configuration",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -41,12 +41,12 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-client-store": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*"
   },
   "files": [
     "locale/*.json",

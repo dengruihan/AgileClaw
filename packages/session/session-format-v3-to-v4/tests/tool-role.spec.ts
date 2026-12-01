@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionFormatEvent, SessionFormatHeader, SessionFormatJsonObject } from '@deepseek-ai/dsh-session-format'
-import { SessionFormatEventCollector, SessionFormatUnsupportedMigrationError } from '@deepseek-ai/dsh-session-format'
-import { createToolResultMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { SessionFormatEvent, SessionFormatHeader, SessionFormatJsonObject } from '@agileclaw/dsh-session-format'
+import { SessionFormatEventCollector, SessionFormatUnsupportedMigrationError } from '@agileclaw/dsh-session-format'
+import { createToolResultMessage, type ToolCallId } from '@agileclaw/dsh-llm'
+import { brandString } from '@agileclaw/dsh-brand'
 import { createSessionFormatV3ToV4, releasedV4SessionFormatCodec, restoreReleasedV4Artifact, sessionFormatV3ToV4 } from '../src/index.ts'
 import { assertV4ToolResultMessage, liftToolResult } from '../src/tool-role.ts'
 

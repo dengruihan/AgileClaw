@@ -16,8 +16,8 @@
 合规的入口——四件套，同包测试路径以注释记录，而不是加出第五个导出。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
 
 // The plugin entry: the Loader four, and no fifth value
 export const name = 'web-app'
@@ -56,7 +56,7 @@ import { isSurfaceEligibleType } from '../../core/session/src/surface.ts'
 
 ```json
 {
-  "name": "@deepseek-ai/dsh-example",
+  "name": "@agileclaw/dsh-example",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
@@ -69,7 +69,7 @@ import { isSurfaceEligibleType } from '../../core/session/src/surface.ts'
 手写的 `external` 清单——以及在它旁边为单个包新造的 `tsconfig.foo.json`——让扫描无从推导，构建产物与清单随之不再一致。
 
 ```json
-{ "name": "@deepseek-ai/dsh-example", "external": ["@deepseek-ai/*"] }
+{ "name": "@agileclaw/dsh-example", "external": ["@agileclaw/*"] }
 ```
 
 ## `package.json` `exports` 使用标准键集合
@@ -79,8 +79,8 @@ import { isSurfaceEligibleType } from '../../core/session/src/surface.ts'
 - 标准键，每个键在全仓只有一个含义，统计口径是 `packages/*/*/package.json` 与 `apps/*/package.json`：`.`（包主入口）、`./package.json`（工具链访问，不是语义导出）、`./src/*`（测试与工具的源码透传，文档状态仍待定）、`./client`（浏览器入口，与 `dsh.client` 声明配对）、`./types`（类型入口）、`./typert`（typert 类型运行时）、`./remote`（`@Remote` 调用面）、`./locale/*.json`（本地化资源）、`./cordis.patch.yml`（`dsh.bundle` 声明的 bundle 补丁层）。这里不列各键的包数，因为下一个包就会让它过期；下面的复算命令会打印当前数字。
 - 集合之外的键（`./brand` 5 个包、`./worker` 4 个、`./startup`、`./runner`、`./protocol` 各 2 个，另有大量一次性键）没有文档含义，属待核项，不是可照抄的先例。
 - `dsh-tools` 另行提供 `./pipeline`，用于复用调用阶段与批量调度。主入口与 pipeline bundle 共享运行时 chunk，以保持错误类的身份一致；工作区检查验证导出目标与发布文件。
-- `dsh-llm-pi-ai` 提供 `./provider`，用于它的提供方条目插件：这是第二个 Loader 入口，配置层以 `@deepseek-ai/dsh-llm-pi-ai/provider` 指名；另提供 `./provider/locale/*.json`，用于该插件的 locale 资源。条目插件向适配器入口的注册表注册，因此两个入口位于同一个包。工作区检查验证其导出目标与发布文件。
-- `dsh-mcp-manager` 提供 `./server`，用于它的服务器条目插件：这是第二个 Loader 入口，配置层以 `@deepseek-ai/dsh-mcp-manager/server` 指名；另提供 `./server/locale/*.json`，用于该插件的 locale 资源。条目插件向管理器入口的注册表注册，因此两个入口位于同一个包。工作区检查验证其导出目标与发布文件。
+- `dsh-llm-pi-ai` 提供 `./provider`，用于它的提供方条目插件：这是第二个 Loader 入口，配置层以 `@agileclaw/dsh-llm-pi-ai/provider` 指名；另提供 `./provider/locale/*.json`，用于该插件的 locale 资源。条目插件向适配器入口的注册表注册，因此两个入口位于同一个包。工作区检查验证其导出目标与发布文件。
+- `dsh-mcp-manager` 提供 `./server`，用于它的服务器条目插件：这是第二个 Loader 入口，配置层以 `@agileclaw/dsh-mcp-manager/server` 指名；另提供 `./server/locale/*.json`，用于该插件的 locale 资源。条目插件向管理器入口的注册表注册，因此两个入口位于同一个包。工作区检查验证其导出目标与发布文件。
 - 判定条件：改动是否新增了标准集合以外的 export 键？
 - 例外：无默认例外；新增键须先改正家文档与检查，并取得对应领域专家确认。
 - 复算分布：
@@ -132,10 +132,10 @@ python3 -c "import json,glob,collections; c=collections.Counter(); [c.update(jso
 pnpm run verify-package-dependencies
 
 # 2. The diagnostic names the manifest, the section, the dependency, and the expected range
-#    packages/example/package.json: dependencies.@deepseek-ai/dsh-base must use workspace:*, found workspace:~
+#    packages/example/package.json: dependencies.@agileclaw/dsh-base must use workspace:*, found workspace:~
 
 # 3. The fix goes into the manifest, never into the policy file or the scan
-#    "dependencies": { "@deepseek-ai/dsh-base": "workspace:*" }
+#    "dependencies": { "@agileclaw/dsh-base": "workspace:*" }
 
 # 4. Re-run the scan until every package matches the published policy
 pnpm run verify-package-dependencies
@@ -150,16 +150,16 @@ Restating a required-devDependency package list or the field rules on this page 
 
 ## 内部依赖写法按包族保证
 
-内部依赖写法按包族决定：`@deepseek-ai/dsh` 与 `@deepseek-ai/dsh-*` 用 `workspace:*`，其余内部包用 `workspace:~`，`workspace:^` 已退出。同一个依赖名在所有 workspace 内写法一致，不一致是扫描硬失败，不是评审可以放行的警告。写法统一才能保持一条解析路径，避免同一个依赖出现重复实例以及随之而来的解析差异。
+内部依赖写法按包族决定：`@agileclaw/dsh` 与 `@agileclaw/dsh-*` 用 `workspace:*`，其余内部包用 `workspace:~`，`workspace:^` 已退出。同一个依赖名在所有 workspace 内写法一致，不一致是扫描硬失败，不是评审可以放行的警告。写法统一才能保持一条解析路径，避免同一个依赖出现重复实例以及随之而来的解析差异。
 
-- 判定在 [verify-package-dependencies.ts](../../scripts/verify-package-dependencies.ts) 的 `workspaceRange()`：`@deepseek-ai/dsh` 与 `@deepseek-ai/dsh-*` 包族取 `workspace:*`，其余内部包取 `workspace:~`；扫描遍历受管清单，比对同一依赖名的每一处声明。
+- 判定在 [verify-package-dependencies.ts](../../scripts/verify-package-dependencies.ts) 的 `workspaceRange()`：`@agileclaw/dsh` 与 `@agileclaw/dsh-*` 包族取 `workspace:*`，其余内部包取 `workspace:~`；扫描遍历受管清单，比对同一依赖名的每一处声明。
 - 边界：同命名空间但不是 workspace 成员的包按普通第三方版本范围声明，不受包族规则约束——`@deepseek-ai/libreoffice-kit` 在 `packages/bundle/web-app/package.json`（devDependencies）和 `packages/document/office-kit/package.json`（dependencies）中声明为 `0.2.4`。
 - 分布不在此复述；下面的复算命令会打印 `workspace:*`、`workspace:~`、`workspace:^` 的当前数量，以及族规则之外的精确版本声明。
 - 例外：门禁机械判定；确需例外意味着修改扫描与策略文件，并须经对应领域专家确认、在改动上说明理由。
 - 复算：
 
 ```sh
-python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]) for p in glob.glob('apps/*/package.json')+glob.glob('packages/*/*/package.json')+glob.glob('vendor/*/package.json') for s in ('dependencies','devDependencies','optionalDependencies','peerDependencies') for n,r in (json.load(open(p)).get(s) or {}).items() if n.startswith('@deepseek-ai/')]; print(c.most_common())"
+python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]) for p in glob.glob('apps/*/package.json')+glob.glob('packages/*/*/package.json')+glob.glob('vendor/*/package.json') for s in ('dependencies','devDependencies','optionalDependencies','peerDependencies') for n,r in (json.load(open(p)).get(s) or {}).items() if n.startswith('@agileclaw/')]; print(c.most_common())"
 ```
 
 每个包族各用其写法，非成员的例外保持普通版本范围。
@@ -167,12 +167,12 @@ python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]
 ```json
 {
   "dependencies": {
-    "@deepseek-ai/dsh-base": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@agileclaw/dsh-base": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
     "@deepseek-ai/libreoffice-kit": "0.2.4"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-typert-registry": "workspace:*"
+    "@agileclaw/dsh-typert-registry": "workspace:*"
   }
 }
 ```
@@ -182,8 +182,8 @@ python3 -c "import json,glob,collections; c=collections.Counter(); [c.update([r]
 ```json
 {
   "dependencies": {
-    "@deepseek-ai/dsh-base": "workspace:~",
-    "@deepseek-ai/cordis": "^4.0.0"
+    "@agileclaw/dsh-base": "workspace:~",
+    "@agileclaw/cordis": "^4.0.0"
   }
 }
 ```
@@ -216,7 +216,7 @@ not a confirmation.
 ```ts ignore-check
 // Added so one specifier resolves to the local source copy
 export async function resolve(specifier: string, parentURL: string, importAttributes: object) {
-  if (specifier === '@deepseek-ai/dsh-example') return { url: localSourceUrl, shortCircuit: true }
+  if (specifier === '@agileclaw/dsh-example') return { url: localSourceUrl, shortCircuit: true }
   return defaultResolve(specifier, parentURL, importAttributes)
 }
 

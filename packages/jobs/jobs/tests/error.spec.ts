@@ -1,5 +1,5 @@
-import { HarnessError } from '@deepseek-ai/dsh-error'
-import { JOB_ERROR_CODES, JobError } from '@deepseek-ai/dsh-jobs'
+import { HarnessError } from '@agileclaw/dsh-error'
+import { JOB_ERROR_CODES, JobError } from '@agileclaw/dsh-jobs'
 import { describe, expect, it } from 'vitest'
 
 describe('JobError', () => {

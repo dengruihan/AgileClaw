@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/deepseek-llm-api-wire-extensions.md
 /official-deepseek-llm-api-wire-extensions:
-  en: 258498fbae768a5c
-  zh: da7a262b544c7832
+  en: 778d436724be2deb
+  zh: f02ded7190bf7c18
 /official-deepseek-llm-api-wire-extensions/wire-namespaces-and-versioning:
   en: f6d69bd4b762b76b
   zh: c07d19791211a3bc
 /official-deepseek-llm-api-wire-extensions/request-headers:
-  en: 20235be34b2dbff0
-  zh: c256cf69ad87c9fe
+  en: c5fa1fdfa14861a3
+  zh: cdb1e5c5bd9379dc
 /official-deepseek-llm-api-wire-extensions/body-extension-transaction:
   en: 48001cfd1281a23b
   zh: d410530ae8aa2823
@@ -18,8 +18,8 @@
   en: 21648fa4219f5dcd
   zh: 36bc1189df352e80
 /official-deepseek-llm-api-wire-extensions/dsh-session-log:
-  en: 0d033f72951e2920
-  zh: 767efca0dc39ac03
+  en: 4c538ed3cbcba217
+  zh: 9c3d06d3ef9ef078
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/wire-session-header:
   en: 34fd244492ce64b5
   zh: ed4b9e9da5e198c4

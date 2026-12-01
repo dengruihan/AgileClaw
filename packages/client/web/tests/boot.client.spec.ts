@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import type { Context } from '@deepseek-ai/cordis'
-import * as modulesClient from '@deepseek-ai/dsh-client-modules/client'
+import type { Context } from '@agileclaw/cordis'
+import * as modulesClient from '@agileclaw/dsh-client-modules/client'
 import type {
   ClientBundleRegistration, ClientModuleCreateOptions, ClientModuleLoaderTarget, DshWindow,
   WebBootEntry,
-} from '@deepseek-ai/dsh-client-modules/client'
+} from '@agileclaw/dsh-client-modules/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppWebEntry } from '../src/boot.ts'
 
@@ -13,8 +13,8 @@ vi.mock('../src/seed.ts', () => ({
   getStaticModules: (): ClientModuleCreateOptions['staticModules'] => [],
 }))
 
-const MODULES_ID = '@deepseek-ai/dsh-client-modules'
-const REQUIRED_ID = '@deepseek-ai/dsh-client-ui-chat'
+const MODULES_ID = '@agileclaw/dsh-client-modules'
+const REQUIRED_ID = '@agileclaw/dsh-client-ui-chat'
 const PROVIDER_CLIENT_ID = 'provider/client'
 const RUNTIME_CLIENT_ID = 'runtime/client'
 const win = globalThis as DshWindow

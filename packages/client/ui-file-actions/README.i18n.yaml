@@ -5,36 +5,36 @@
 /:
   en: db8b44fa8e1d0a79
   zh: 3431d73a8dc16800
-/deepseek-ai-dsh-client-ui-file-actions:
-  en: d5e3417adce936da
-  zh: bf4d42392bdb01eb
-/deepseek-ai-dsh-client-ui-file-actions/summary:
+/agileclaw-dsh-client-ui-file-actions:
+  en: 78f9c010aa6c9698
+  zh: e82836d93c8a950c
+/agileclaw-dsh-client-ui-file-actions/summary:
   en: c65f856928f2a411
   zh: 053f56ca704412f8
-/deepseek-ai-dsh-client-ui-file-actions/table-of-contents:
+/agileclaw-dsh-client-ui-file-actions/table-of-contents:
   en: d152484eb41ac6b4
   zh: 725b47765ee8f30b
-/deepseek-ai-dsh-client-ui-file-actions/use-this-package:
+/agileclaw-dsh-client-ui-file-actions/use-this-package:
   en: 3d9faac620769c8f
   zh: 2d3e55294f6dbb42
-/deepseek-ai-dsh-client-ui-file-actions/use-this-package/original-content:
+/agileclaw-dsh-client-ui-file-actions/use-this-package/original-content:
   en: fce75f484abb2ebd
   zh: bd91a6e5226f1f76
-/deepseek-ai-dsh-client-ui-file-actions/understand-the-implementation:
+/agileclaw-dsh-client-ui-file-actions/understand-the-implementation:
   en: 985c2447da1b27b8
   zh: 4489ff16e755ac69
-/deepseek-ai-dsh-client-ui-file-actions/further-exploration:
+/agileclaw-dsh-client-ui-file-actions/further-exploration:
   en: 034c1677717fb11a
   zh: ab039ca37dc38947
-/deepseek-ai-dsh-client-ui-file-actions/model-experience:
+/agileclaw-dsh-client-ui-file-actions/model-experience:
   en: 2c988a6ba09ee7af
   zh: 02de272dc2baf7cc
-/deepseek-ai-dsh-client-ui-file-actions/model-experience/kv-cache-effect:
+/agileclaw-dsh-client-ui-file-actions/model-experience/kv-cache-effect:
   en: 8e9edd2069fa84dc
   zh: 1e007d71bf2bccf1
-/deepseek-ai-dsh-client-ui-file-actions/known-limitations-and-deferred-work:
+/agileclaw-dsh-client-ui-file-actions/known-limitations-and-deferred-work:
   en: 030208ab1bd1b027
   zh: c11f27bed0231602
-/deepseek-ai-dsh-client-ui-file-actions/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-client-ui-file-actions/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 6c5f9788c6536776

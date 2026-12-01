@@ -5,19 +5,19 @@
  * HTTP session, and disposal stopping reconnection.
  * Isolated file so vi.mock of the MCP SDK doesn't pollute other test suites.
  */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
 import { describe, expect, it, vi, beforeEach, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { ProtocolError, SdkError, SdkErrorCode, SdkHttpError, type Transport } from '@modelcontextprotocol/client'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm/types'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import McpResources from '@agileclaw/dsh-mcp-resources'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { ToolCallId } from '@agileclaw/dsh-llm/types'
 import { TestCredentials } from './credential-fixture.ts'
-import type { Config } from '@deepseek-ai/dsh-mcp-client'
+import type { Config } from '@agileclaw/dsh-mcp-client'
 
 // ---- Mock MCP SDK ----
 
@@ -91,11 +91,11 @@ vi.mock('@modelcontextprotocol/client/stdio', () => ({
 
 // vi.mock is hoisted above static imports, so the modules under test see the
 // mocked SDK even through a static import.
-import { Config as ConfigSchema, apply } from '@deepseek-ai/dsh-mcp-client/src/index.ts'
-import { connectionStatusIn as connectionStatusOf } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@deepseek-ai/dsh-mcp-client/src/connection.ts'
-import { McpStatusCell } from '@deepseek-ai/dsh-mcp-client/src/status.ts'
-import { McpGeneration } from '@deepseek-ai/dsh-mcp-client/src/generation.ts'
+import { Config as ConfigSchema, apply } from '@agileclaw/dsh-mcp-client/src/index.ts'
+import { connectionStatusIn as connectionStatusOf } from '@agileclaw/dsh-mcp-client/src/status.ts'
+import { RECONNECT_DEFAULTS, resolveReconnectPolicy, startConnection } from '@agileclaw/dsh-mcp-client/src/connection.ts'
+import { McpStatusCell } from '@agileclaw/dsh-mcp-client/src/status.ts'
+import { McpGeneration } from '@agileclaw/dsh-mcp-client/src/generation.ts'
 
 // ---- Helpers ----
 

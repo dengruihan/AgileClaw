@@ -14,18 +14,18 @@
  * holds this package's 'root' row in this compilation unit, but consumers
  * merge keys in; the rule fires on the narrow-map view, not on real
  * redundancy. */
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
-import { SlotCore, StaleAuthorizationError, standardHookPropName } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Service } from '@agileclaw/cordis'
+import type { Context } from '@agileclaw/cordis'
+import { SlotCore, StaleAuthorizationError, standardHookPropName } from '@agileclaw/dsh-client-ui-slots/client'
 import type {
   HostObservable, LiveCompositionNode, LocaleFace, OwnerOf, RegisterFactory, SlotEntryDef, SlotMap, SlotRenderer, SlotRendererHost,
   RootStandardSourceContribution, ScopedStandardSourceBinding, SlotScope, SlotScopeAdapter, SlotSpec,
   StandardSourceBinding, StoredFactory,
   StoreDecl, StoreFactory, StoredEntry, StoreInstanceLike,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@agileclaw/dsh-client-ui-slots/client'
 import { SlotAssemblyError } from './errors.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@agileclaw/dsh-client-ui-slots/client' {
   interface SlotMap {
     /**
      * The built-in render-tree root hole (seeded by SlotCore): the one slot the
@@ -592,7 +592,7 @@ export class SlotRegistry extends Service {
   /** Validate and atomically publish the current root contribution roster. */
   private rebuildRootBinding(): void {
     const hooks: Record<string, HostObservable<unknown>> = {}
-    const keyedHooks: Record<string, import('@deepseek-ai/dsh-client-ui-slots/client').KeyedStandardSource> = {}
+    const keyedHooks: Record<string, import('@agileclaw/dsh-client-ui-slots/client').KeyedStandardSource> = {}
     const props: Record<string, unknown> = {}
     const finalProps = new Set<string>()
     for (const contribution of this._rootContributions) {

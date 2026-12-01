@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-office-kit",
+  "name": "@agileclaw/dsh-office-kit",
   "description": "Shared Office rendering, conversion, and recalculation with bounded queues and caching",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -50,24 +50,24 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
-    "@deepseek-ai/dsh-fs": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/cordis-plugin-include": "workspace:~",
+    "@agileclaw/dsh-api-workspace-files": "workspace:*",
+    "@agileclaw/dsh-fs": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-subprocess-local": "workspace:*"
   },
   "dependencies": {
     "@deepseek-ai/libreoffice-kit": "0.2.4",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/dsh-subprocess": "workspace:*",
     "zod": "4.6.6",
-    "@deepseek-ai/dsh-home-paths": "workspace:*"
+    "@agileclaw/dsh-home-paths": "workspace:*"
   }
 }

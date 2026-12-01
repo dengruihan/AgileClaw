@@ -1,23 +1,23 @@
-import { CompactionId } from '@deepseek-ai/dsh-compaction'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { CompactionId } from '@agileclaw/dsh-compaction'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { type Agent, type ModelSelection } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { installModelSelection } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { toPiContext } from '@deepseek-ai/dsh-llm-pi-ai/src/context.ts'
-import SessionStore, { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { Context } from '@agileclaw/cordis'
+import AgentRegistry, { type Agent, type ModelSelection } from '@agileclaw/dsh-agent'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import { installModelSelection } from '@agileclaw/dsh-agent'
+import { brandString } from '@agileclaw/dsh-brand'
+import LlmRuntime, { createUserMessage, LlmError, type ReasoningEffortId, type GenerateOptions } from '@agileclaw/dsh-llm'
+import { toPiContext } from '@agileclaw/dsh-llm-pi-ai/src/context.ts'
+import SessionStore, { Session, type SessionId } from '@agileclaw/dsh-session'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import { defineContentToolFixture } from '@agileclaw/dsh-tool-testkit'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
-    'test-compaction': { kind: 'test-compaction' } & import('@deepseek-ai/dsh-llm').ContextFormed
+    'test-compaction': { kind: 'test-compaction' } & import('@agileclaw/dsh-llm').ContextFormed
   }
 }
 
@@ -68,8 +68,8 @@ async function send(agent: Agent, text: string) {
   await agent.whenIdle()
 }
 
-function compact(agent: Agent, start: import('@deepseek-ai/dsh-session').SessionSeq,
-  end: import('@deepseek-ai/dsh-session').SessionSeq, turn: number | null) {
+function compact(agent: Agent, start: import('@agileclaw/dsh-session').SessionSeq,
+  end: import('@agileclaw/dsh-session').SessionSeq, turn: number | null) {
   const session = agent.session
   const nodes = session.surface.nodes
   const shadowedSeqs = nodes.slice(nodes.indexOf(start), nodes.indexOf(end) + 1)

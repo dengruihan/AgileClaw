@@ -3,7 +3,7 @@ description: "The model-facing todo_write tool over AgileClaw session log: whole
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-todo
+# @agileclaw/dsh-tool-todo
 
 English | [中文](README.zh.md)
 
@@ -38,7 +38,7 @@ Choose it when one agent session should own the task list and whole-list updates
 `reminder` is optional and defaults to disabled (`enabled: false`), so compositions such as `dsh-base` keep reminders off until opted in. When `reminder.enabled` is `true`, `intervalSteps` sets how many completed `assistant/message` records must follow the latest Todo write or delivered reminder before injecting a nudge (default `64`), and `maxReminderChars` caps the complete model-visible reminder by JavaScript string length (default `16384`). The Loader rejects non-integer intervals, intervals below one, and character caps too small to preserve the fixed guidance and truncation notice.
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-todo'
+- name: '@agileclaw/dsh-tool-todo'
   config:
     allowParallelInProgress: true
     reminder:
@@ -108,7 +108,7 @@ The plugin is a function/namespace plugin: it exports `name` / `inject` / `Confi
 
 ### Session projection
 
-When the composition mounts `ctx.sessionProjections` ([`@deepseek-ai/dsh-session-projection`](../../session/session-projection/README.md)), this package registers the `todos` unit on an injected child: the projection is the standing plan — the latest whole `todo/write` list, `null` before the first write, cleared when the next turn starts while `turn/end` keeps the finished checklist visible. The key merges into `SessionProjectionMap` here; carriers serve the value on the history tail page and the `session/projection` push frame. When `reminder.enabled` is `true`, [src/reminder.ts](src/reminder.ts) additionally registers the host-only `todoReminder` unit (without a wire view) to track unfinished Todo items and assistant messages since the last write or reminder.
+When the composition mounts `ctx.sessionProjections` ([`@agileclaw/dsh-session-projection`](../../session/session-projection/README.md)), this package registers the `todos` unit on an injected child: the projection is the standing plan — the latest whole `todo/write` list, `null` before the first write, cleared when the next turn starts while `turn/end` keeps the finished checklist visible. The key merges into `SessionProjectionMap` here; carriers serve the value on the history tail page and the `session/projection` push frame. When `reminder.enabled` is `true`, [src/reminder.ts](src/reminder.ts) additionally registers the host-only `todoReminder` unit (without a wire view) to track unfinished Todo items and assistant messages since the last write or reminder.
 
 ### Call mechanics
 

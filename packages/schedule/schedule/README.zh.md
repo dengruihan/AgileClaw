@@ -3,7 +3,7 @@ description: "创建和管理定时指令，将其投递到已有或新建对话
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-schedule
+# @agileclaw/dsh-schedule
 
 [English](README.md) | 中文
 
@@ -192,9 +192,9 @@ v2 写入后，v1 程序会拒绝该存储。无效或有歧义的回执会被�
 在拥有生产者的 `ctx.effect` 内构造实例。本例中，集成方的 `start` 开始观测，返回的 disposer 停止生产并排空尚未结束的 `publish` 调用。集成方报告被拒绝的后台调用。每个实例捕获当前 Schedule 服务，而不是在每次投递时查找替代服务。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type { AutomationCandidate } from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
+import type { Context } from '@agileclaw/cordis'
+import type { AutomationCandidate } from '@agileclaw/dsh-schedule'
+import type { ScheduleId } from '@agileclaw/dsh-schedule/client'
 
 class ObservationSource {
   constructor(private readonly submit: (candidate: AutomationCandidate) => Promise<void>) {}
@@ -245,7 +245,7 @@ source、手动与定时投递共用单任务准入：复用目标共用执行�
 
 #### 模型看到什么
 
-[生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-schedule) 包含 `schedule_create`、`schedule_list`、`schedule_view` 和 `schedule_edit` 的描述与 schema；这些工具由 [`@deepseek-ai/dsh-tool-schedule`](../tool-schedule/README.zh.md) 贡献给挂载它的 preset。
+[生成的工具目录](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-schedule) 包含 `schedule_create`、`schedule_list`、`schedule_view` 和 `schedule_edit` 的描述与 schema；这些工具由 [`@agileclaw/dsh-tool-schedule`](../tool-schedule/README.zh.md) 贡献给挂载它的 preset。
 
 #### Token 影响
 

@@ -9,27 +9,27 @@
  * formatted-result spill handoff, and the no-background-job invariant.
  * Real-`rg` behavior is pinned separately in integration.spec.ts.
  */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
+import { provideWorkingDirectoryFixture } from '@agileclaw/dsh-agent-loop-testkit'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
+import { Context } from '@agileclaw/cordis'
+import { createScope, type Scope } from '@agileclaw/dsh-scope'
 import { join, sep } from 'node:path'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH, type ToolExecution, type ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
-import type { SubprocessCollectedOutputs, SubprocessHandle, SubprocessOutcome, SubprocessOutputRead, SubprocessOutputReader, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
-import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { createUserMessage, type ToolCallId } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import SystemPrompt, { renderPrompt } from '@agileclaw/dsh-system-prompt'
+import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH, type ToolExecution, type ToolExecutionToken } from '@agileclaw/dsh-tools'
+import { SubprocessRuntime } from '@agileclaw/dsh-subprocess'
+import type { SubprocessCollectedOutputs, SubprocessHandle, SubprocessOutcome, SubprocessOutputRead, SubprocessOutputReader, SubprocessSpawnSpec } from '@agileclaw/dsh-subprocess'
+import { MAX_TIMER_DELAY_MS } from '@agileclaw/dsh-timeout'
 import { rgPath } from '@vscode/ripgrep'
-import { type SpillLocator, SpillStore } from '@deepseek-ai/dsh-spill'
-import type { SaveTextSpill, SpillRef } from '@deepseek-ai/dsh-spill'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { type SpillLocator, SpillStore } from '@agileclaw/dsh-spill'
+import type { SaveTextSpill, SpillRef } from '@agileclaw/dsh-spill'
+import * as ToolFsSearch from '@agileclaw/dsh-tool-fs-search'
+import { brandString } from '@agileclaw/dsh-brand'
 import {
   buildGlobCommand,
   buildGrepCommand,
@@ -44,9 +44,9 @@ import {
   runRipgrep,
   sampleAcrossTopLevel,
   toWorkdirRelative,
-} from '@deepseek-ai/dsh-tool-fs-search'
+} from '@agileclaw/dsh-tool-fs-search'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

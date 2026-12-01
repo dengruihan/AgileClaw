@@ -5,7 +5,7 @@
  * patch overlays to apply, and the config dumps — and hands **everything after
  * its own flags** to the booted tree verbatim, where injected app plugins parse
  * their own flag families and print their own `--help` (see
- * `@deepseek-ai/dsh-cmdline`). Launcher flags therefore come first: the first
+ * `@agileclaw/dsh-cmdline`). Launcher flags therefore come first: the first
  * token this parser does not recognize starts the inner arguments, so
  * `agc --profile tui --resume abc` boots the tui profile with `--resume abc`,
  * and `agc --profile web -h` prints the web app's help, not this one's.
@@ -13,7 +13,7 @@
  * `agc <name>` abbreviates `agc --profile <name>`; `plugin` manages a profile's
  * plugin dependencies by forwarding to pnpm.
  * `dsh` is installed as an alias of `agc` and resolves identically.
- * @module @deepseek-ai/dsh/args
+ * @module @agileclaw/dsh/args
  */
 
 import { Command, CommanderError, InvalidArgumentError } from 'commander'

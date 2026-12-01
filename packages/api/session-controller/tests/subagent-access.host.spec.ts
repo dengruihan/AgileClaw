@@ -2,23 +2,23 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
-import type { RemoteAccessBinding } from '@deepseek-ai/dsh-api-remote-access'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { PeerId, PeerScope, Principal } from '@deepseek-ai/dsh-typert-protocol'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@agileclaw/cordis'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import { mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import TypertGatewayService from '@agileclaw/dsh-api-gateway'
+import type { RemoteAccessBinding } from '@agileclaw/dsh-api-remote-access'
+import type { SessionId } from '@agileclaw/dsh-session'
+import * as JsonlSessionPersistence from '@agileclaw/dsh-session-persistence-jsonl'
+import SubagentRuntime from '@agileclaw/dsh-subagent'
+import type { PeerId, PeerScope, Principal } from '@agileclaw/dsh-typert-protocol'
+import TypertRegistry from '@agileclaw/dsh-typert-registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MockAdapter } from '../../../core/agent-loop/tests/mock-adapter.ts'
 import { mountWorkingDirectoryFixture } from '../../../subagent/subagent/tests/working-directory-fixture.ts'
 import { createSessionTestController } from './test-remote.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
-declare module '@deepseek-ai/dsh-typert-protocol' {
+declare module '@agileclaw/dsh-typert-protocol' {
   interface PrincipalMap {
     /** Test-only non-owner caller shared by the access specs. */
     'test-guest': { readonly kind: 'test-guest'; readonly guest: string }

@@ -4,9 +4,9 @@ import type {
   SessionAssistantStreamBaseline,
   SessionAssistantStreamFrame,
 } from '../../types.ts'
-import { expandAssistantStream } from '@deepseek-ai/dsh-llm/assistant-stream'
-import type { AssistantStreamRecord } from '@deepseek-ai/dsh-llm/assistant-stream'
-import type { LlmAttemptId } from '@deepseek-ai/dsh-llm/types'
+import { expandAssistantStream } from '@agileclaw/dsh-llm/assistant-stream'
+import type { AssistantStreamRecord } from '@agileclaw/dsh-llm/assistant-stream'
+import type { LlmAttemptId } from '@agileclaw/dsh-llm/types'
 import type {
   SessionAssistantSettlementEntry,
   SessionEventLikeEntry,

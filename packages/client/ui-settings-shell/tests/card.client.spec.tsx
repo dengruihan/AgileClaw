@@ -3,9 +3,9 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SettingsFieldState, SettingsFormShell } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { bindSnapshotSelector } from '@agileclaw/dsh-client-test-runtime'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import type { SettingsFieldState, SettingsFormShell } from '@agileclaw/dsh-client-ui-primitives/client'
 import { ShellCard, type ShellCardProps } from '../src/client/ShellCard.tsx'
 import type { ShellCardState } from '../src/client/shell-card-controller.ts'
 import { en } from '../src/client/locales.ts'

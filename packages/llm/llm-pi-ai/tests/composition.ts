@@ -2,18 +2,18 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import Loader, { type EntryOptions, type ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import Include, { stringifyEntryYaml, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { readProfilePatches, reconcileProfilePatches } from '@deepseek-ai/dsh-app-boot'
-import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
-import * as ProviderRow from '@deepseek-ai/dsh-llm-pi-ai/provider'
+import type { Context } from '@agileclaw/cordis'
+import Loader, { type EntryOptions, type ModuleLoaderV2 } from '@agileclaw/cordis-plugin-loader'
+import Include, { stringifyEntryYaml, type PatchOptions } from '@agileclaw/cordis-plugin-include'
+import { readProfilePatches, reconcileProfilePatches } from '@agileclaw/dsh-app-boot'
+import * as LlmPiAi from '@agileclaw/dsh-llm-pi-ai'
+import * as ProviderRow from '@agileclaw/dsh-llm-pi-ai/provider'
 import { profileComposition } from '../../../settings/settings/tests/profile-composition.ts'
 
 /** Module name of the adapter row. */
-export const ADAPTER = '@deepseek-ai/dsh-llm-pi-ai'
+export const ADAPTER = '@agileclaw/dsh-llm-pi-ai'
 /** Module name of a provider row. */
-export const PROVIDER = '@deepseek-ai/dsh-llm-pi-ai/provider'
+export const PROVIDER = '@agileclaw/dsh-llm-pi-ai/provider'
 /** Entry id of the adapter row, which is the settings namespace of its `providers` dict. */
 export const NS = 'llm-pi-ai'
 

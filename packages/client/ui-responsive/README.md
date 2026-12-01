@@ -3,7 +3,7 @@ description: "Read CSS media-query answers and the mobile-device class in Web Cl
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-responsive
+# @agileclaw/dsh-client-ui-responsive
 
 English | [中文](README.zh.md)
 

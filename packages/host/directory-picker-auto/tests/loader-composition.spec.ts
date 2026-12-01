@@ -12,11 +12,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import type { DirectoryPicker } from '@deepseek-ai/dsh-host-directory-picker'
-import BrowseDirectoryPicker from '@deepseek-ai/dsh-host-directory-picker-browse'
+import { Context } from '@agileclaw/cordis'
+import Loader from '@agileclaw/cordis-plugin-loader'
+import Include from '@agileclaw/cordis-plugin-include'
+import type { DirectoryPicker } from '@agileclaw/dsh-host-directory-picker'
+import BrowseDirectoryPicker from '@agileclaw/dsh-host-directory-picker-browse'
 import * as DirectoryPickerAuto from '../src/index.ts'
 
 const renameControl = vi.hoisted(() => ({
@@ -42,9 +42,9 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   }
 })
 
-const AUTO = '@deepseek-ai/dsh-host-directory-picker-auto'
-const BROWSE = '@deepseek-ai/dsh-host-directory-picker-browse'
-const BROWSE_SURFACE = '@deepseek-ai/dsh-client-ui-directory-picker-browse'
+const AUTO = '@agileclaw/dsh-host-directory-picker-auto'
+const BROWSE = '@agileclaw/dsh-host-directory-picker-browse'
+const BROWSE_SURFACE = '@agileclaw/dsh-client-ui-directory-picker-browse'
 
 /**
  * Loader-visible stand-in for the client surface package: the surface belongs

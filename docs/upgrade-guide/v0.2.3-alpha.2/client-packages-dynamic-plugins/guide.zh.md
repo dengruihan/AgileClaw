@@ -9,7 +9,7 @@ description: "ui-slots、ui-primitives、ui-dockkit 改为带 immediately: true 
 
 ## 变更
 
-在 0.2.3-alpha.2 中，Web 外壳静态链接 `@deepseek-ai/dsh-client-ui-slots`、`@deepseek-ai/dsh-client-ui-primitives` 和 `@deepseek-ai/dsh-client-ui-dockkit`：包根是带 `__$dsh_client_module_manifest` 导出的浏览器 ESM。升级后，每个包都是带 `immediately: true` 的动态插件包，与 `ui-renderer` 相同。它的 row 先于其他插件加载，它的 `./client` 导出 `lib/client.js` 向模块加载器登记本包的模块，因此其他 bundle 可以 require 它的导出。这些 `/client` 实体导出暂时保留，并会逐步缩减。`@deepseek-ai/dsh-client-store` 不变，仍静态链接。
+在 0.2.3-alpha.2 中，Web 外壳静态链接 `@agileclaw/dsh-client-ui-slots`、`@agileclaw/dsh-client-ui-primitives` 和 `@agileclaw/dsh-client-ui-dockkit`：包根是带 `__$dsh_client_module_manifest` 导出的浏览器 ESM。升级后，每个包都是带 `immediately: true` 的动态插件包，与 `ui-renderer` 相同。它的 row 先于其他插件加载，它的 `./client` 导出 `lib/client.js` 向模块加载器登记本包的模块，因此其他 bundle 可以 require 它的导出。这些 `/client` 实体导出暂时保留，并会逐步缩减。`@agileclaw/dsh-client-store` 不变，仍静态链接。
 
 值、类型和 `declare module` 扩展的推荐写法都是 `<包名>/client`。对按包根编写的代码，这几个包调整了导出与类型，DSH 也保留两条兼容承诺，每条都有测试守住：
 
@@ -22,17 +22,17 @@ description: "ui-slots、ui-primitives、ui-dockkit 改为带 immediately: true 
 
 ## 迁移
 
-1. 通过 `<包名>/client` 引用这些包，例如 `import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'` 和 `declare module '@deepseek-ai/dsh-client-ui-slots/client'`。现有的包根 import 和扩展仍能编译，在浏览器中也仍能加载。
+1. 通过 `<包名>/client` 引用这些包，例如 `import { Button } from '@agileclaw/dsh-client-ui-primitives/client'` 和 `declare module '@agileclaw/dsh-client-ui-slots/client'`。现有的包根 import 和扩展仍能编译，在浏览器中也仍能加载。
 2. 在 Node 中运行浏览器侧代码的测试，从 `<包名>/client` import 这些包的值，并像本仓库的 tsconfig paths 那样把它解析到 `src/client/index.ts`；或者把精确的包根别名到 `<包名>/client`。
 3. 替换内置 Web 客户端组合的自定义 `cordis.yml`，要在 `ui-renderer` 之前加入这几行，与 [`packages/bundle/web-app/cordis.patch.yml`](../../../../packages/bundle/web-app/cordis.patch.yml) 相同：
 
    ```yaml
    - id: ui-slots
-     name: '@deepseek-ai/dsh-client-ui-slots'
+     name: '@agileclaw/dsh-client-ui-slots'
    - id: ui-primitives
-     name: '@deepseek-ai/dsh-client-ui-primitives'
+     name: '@agileclaw/dsh-client-ui-primitives'
    - id: ui-dockkit
-     name: '@deepseek-ai/dsh-client-ui-dockkit'
+     name: '@agileclaw/dsh-client-ui-dockkit'
    ```
 
 4. 打开 Web 客户端确认：应用正常挂载，没有启动失败页；页面中的 `window.__DSH_BOOT__.entries` 列出这三个包名，且带 `immediately: true`。

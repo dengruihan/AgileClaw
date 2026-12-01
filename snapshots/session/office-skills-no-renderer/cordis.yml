@@ -1,12 +1,12 @@
 - insert:
     - id: workspace-dependencies
-      name: '@deepseek-ai/dsh-tool-workspace-dependencies'
+      name: '@agileclaw/dsh-tool-workspace-dependencies'
       config:
         source: !!js process.cwd() + '/runtime-source'
         root: !!js process.cwd() + '/runtime-installed'
 
     - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
+      name: '@agileclaw/dsh-skill-office'
       config:
         assetRoot: !!js process.cwd() + '/office-skills'
 

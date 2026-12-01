@@ -3,15 +3,15 @@
  * Accepted sequence watermarks live in the canonical log, so restart recovery
  * can conservatively resend uncertain tails without maintaining another store.
  * Subagent attribution headers are registered independently of log upload.
- * @module @deepseek-ai/dsh-session-log-deepseek
+ * @module @agileclaw/dsh-session-log-deepseek
  */
 
 import { Buffer } from 'node:buffer'
-import { Service, type Context, type Volatile } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { DeepSeekLlmApiHeaderRequest } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
-import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
+import { Service, type Context, type Volatile } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { DeepSeekLlmApiHeaderRequest } from '@agileclaw/dsh-deepseek-llm-api-extensions'
+import { KNOWN_SESSION_EVENT_TYPES, SessionLogOffset, SessionSeq } from '@agileclaw/dsh-session'
 import type {
   Session,
   SessionEvent,
@@ -21,8 +21,8 @@ import type {
   SessionSeq as SessionSeqType,
   SessionSeqCursor,
   SurfaceOp,
-} from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+} from '@agileclaw/dsh-session'
+import type { JsonValue } from '@agileclaw/dsh-util-values'
 import type {
   DeepSeekSessionLogExtension,
   DeepSeekSessionLogWireEvent,
@@ -34,7 +34,7 @@ import type {
 
 export type * from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     sessionLogDeepSeek: SessionLogDeepSeekService
   }

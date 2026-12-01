@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-agent",
+  "name": "@agileclaw/dsh-agent",
   "description": "Agent interface, registry, initiator scope, and event vocabulary for AgileClaw",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -37,35 +37,35 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/dsh-workspace": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-workspace": {
+    "@agileclaw/dsh-workspace": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/dsh-typert-registry": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/dsh-workspace": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-brand": "workspace:*",
     "zod": "4.6.6"
   }
 }

@@ -1,14 +1,14 @@
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { ToolExecutionPipeline } from '@agileclaw/dsh-tools/pipeline'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import { createUserMessage, type ToolCallId, HarnessError , createMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@deepseek-ai/dsh-timeout'
-import * as TimeoutPolicy from '@deepseek-ai/dsh-tool-call-timeout-policy'
+import { Context, type Fiber } from '@agileclaw/cordis'
+import { brandString } from '@agileclaw/dsh-brand'
+import AgentRegistry, { type Agent } from '@agileclaw/dsh-agent'
+import { createUserMessage, type ToolCallId, HarnessError , createMessage } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import { MAX_TIMER_DELAY_MS, TimeoutReason } from '@agileclaw/dsh-timeout'
+import * as TimeoutPolicy from '@agileclaw/dsh-tool-call-timeout-policy'
 import SessionStore, {
   SESSION_FORMAT_VERSION,
   type SessionId,
@@ -17,8 +17,8 @@ import SessionStore, {
   type SessionEvent,
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+} from '@agileclaw/dsh-session'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
 import SessionQueryEngine, {
   SessionQueryError,
   type SessionSearchCursor,
@@ -31,13 +31,13 @@ import SessionQueryEngine, {
   type SessionSearchPage,
   type SessionSearchRequest,
   type SessionTitleObservationResult,
-} from '@deepseek-ai/dsh-session-query'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolExecutionResult } from '@deepseek-ai/dsh-tools'
-import type { Config as ToolSessionQueryConfig } from '@deepseek-ai/dsh-tool-session-query'
-import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
+} from '@agileclaw/dsh-session-query'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime, { type ToolExecutionResult } from '@agileclaw/dsh-tools'
+import type { Config as ToolSessionQueryConfig } from '@agileclaw/dsh-tool-session-query'
+import * as ToolSessionQuery from '@agileclaw/dsh-tool-session-query'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

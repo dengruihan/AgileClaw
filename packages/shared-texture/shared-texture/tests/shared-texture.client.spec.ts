@@ -1,5 +1,5 @@
 /** The Client plugin provides the host shell's texture bridge as `ctx.sharedTexture` for as long as it is mounted. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply, type SharedTextureClientExport } from '../src/client/index.ts'
 

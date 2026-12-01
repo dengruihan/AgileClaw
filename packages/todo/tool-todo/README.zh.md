@@ -3,7 +3,7 @@ description: "面向 AgileClaw 会话日志的模型侧 todo_write 工具：整�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-todo
+# @agileclaw/dsh-tool-todo
 
 [English](README.md) | 中文
 
@@ -38,7 +38,7 @@ kind: "package-reference"
 `reminder` 为可选配置且默认关闭（`enabled: false`），因此 `dsh-base` 等组合在未显式启用前均保持关闭。当 `reminder.enabled` 为 `true` 时，`intervalSteps` 表示最新 Todo 写入或已交付提醒之后需要完成多少条 `assistant/message` 记录再注入提示（默认 `64`），`maxReminderChars` 按 JavaScript 字符串长度限制完整模型可见提醒（默认 `16384`）。Loader 会拒绝非整数或小于一的间隔，也会拒绝无法保留固定指引与截断提示的过小字符上限。
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-todo'
+- name: '@agileclaw/dsh-tool-todo'
   config:
     allowParallelInProgress: true
     reminder:
@@ -108,7 +108,7 @@ agent 每次更新都发送完整列表；新列表替换旧列表，因此没�
 
 ### 会话投影
 
-当组合挂载 `ctx.sessionProjections`（[`@deepseek-ai/dsh-session-projection`](../../session/session-projection/README.zh.md)）时，本包在注入的子插件中注册 `todos` 单元：投影即有效计划——最新的整份 `todo/write` 列表，首次写入前为 `null`，下一轮次开始时清空，而 `turn/end` 保留刚完成的清单。该键在此处合并进 `SessionProjectionMap`；载体通过历史尾页与 `session/projection` 推送帧提供该值。当 `reminder.enabled` 为 `true` 时，[src/reminder.ts](src/reminder.ts) 还会注册仅限宿主的 `todoReminder` 单元（无 wire 视图），用于追踪自上次写入或提醒以来的未完成 Todo 条目与 assistant 消息。
+当组合挂载 `ctx.sessionProjections`（[`@agileclaw/dsh-session-projection`](../../session/session-projection/README.zh.md)）时，本包在注入的子插件中注册 `todos` 单元：投影即有效计划——最新的整份 `todo/write` 列表，首次写入前为 `null`，下一轮次开始时清空，而 `turn/end` 保留刚完成的清单。该键在此处合并进 `SessionProjectionMap`；载体通过历史尾页与 `session/projection` 推送帧提供该值。当 `reminder.enabled` 为 `true` 时，[src/reminder.ts](src/reminder.ts) 还会注册仅限宿主的 `todoReminder` 单元（无 wire 视图），用于追踪自上次写入或提醒以来的未完成 Todo 条目与 assistant 消息。
 
 ### 调用机制
 

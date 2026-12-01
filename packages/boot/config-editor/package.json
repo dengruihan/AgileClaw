@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-config-editor",
+  "name": "@agileclaw/dsh-config-editor",
   "description": "Persist plugin configuration through profile patches and Loader reconciliation",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,25 +32,25 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-hmr": "workspace:*",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-hmr": "workspace:*",
+    "@agileclaw/cordis-plugin-include": "workspace:~",
+    "@agileclaw/dsh-app-boot": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-atomic-write": "workspace:*",
+    "@agileclaw/dsh-atomic-write": "workspace:*",
     "yaml": "^2.8.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-hmr": "workspace:*",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-hmr": "workspace:*",
+    "@agileclaw/cordis-plugin-include": "workspace:~",
+    "@agileclaw/dsh-app-boot": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-hmr": {
+    "@agileclaw/dsh-hmr": {
       "optional": true
     }
   }

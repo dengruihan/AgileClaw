@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { RemoteError, responsiveHooks, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+import { RemoteError, responsiveHooks, SlotTestRuntime } from '@agileclaw/dsh-client-test-runtime'
+import type { SessionId } from '@agileclaw/dsh-session/types'
+import type { ModelSelection } from '@agileclaw/dsh-api-remotes/client'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
 import type { ComponentProps } from 'react'
-import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { OwnerOf } from '@agileclaw/dsh-client-ui-slots/client'
 import type { ModelDirectoryState } from '../src/client/directory.ts'
 import { ModelSelect } from '../src/client/ModelSelect.tsx'
 import { en, zh } from '../src/client/locales.ts'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
+import { zh as commonZh } from '@agileclaw/dsh-client-locale/src/locales/zh.ts'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createDocumentPortal } from '@agileclaw/dsh-client-ui-renderer/src/client/document-portal.tsx'
 
 /** The renderer's portal into this test document, as a mounted Slot receives it. */
 const Portal = createDocumentPortal(document)

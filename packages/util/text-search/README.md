@@ -27,8 +27,8 @@ One search index for every in-memory search list in the Web client and for Host 
 It is a **library, not a service or plugin**: no `ctx` and registers nothing. The caller owns each index; browser bundles inline it.
 
 ```ts
-import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
-import { localizedValues, TextSearchIndex, type SearchKeys } from '@deepseek-ai/dsh-util-text-search'
+import type { LocalizedText } from '@agileclaw/dsh-package-manifest'
+import { localizedValues, TextSearchIndex, type SearchKeys } from '@agileclaw/dsh-util-text-search'
 
 interface Row { readonly id: string; readonly meta?: { readonly title?: LocalizedText; readonly description?: LocalizedText } }
 const keys = (row: Row): SearchKeys => ({

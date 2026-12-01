@@ -4,12 +4,12 @@
  * be usable; without one, exactly one usable provider is required, except that a search prefers the
  * usable DeepSeek provider assigned to the route of the model request it serves, so selection never
  * depends on registration order.
- * @module @deepseek-ai/dsh-web
+ * @module @agileclaw/dsh-web
  */
 
-import { Context, type Volatile } from '@deepseek-ai/cordis'
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
-import z from '@deepseek-ai/schemastery'
+import { Context, type Volatile } from '@agileclaw/cordis'
+import { Remote, TypertRemoteService } from '@agileclaw/dsh-typert-protocol'
+import z from '@agileclaw/schemastery'
 import type {
   WebFetchProvider,
   WebFetchRequest,
@@ -38,7 +38,7 @@ export type {
   WebSearchSource,
 } from './types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     web: WebRuntime
   }

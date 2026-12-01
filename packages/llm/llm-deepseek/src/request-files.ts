@@ -1,8 +1,8 @@
 /** Shared Files resolution, bounded stale-id recovery, and normalized-image diagnostics. */
 
-import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
-import type { RequestImageAttachment } from '@deepseek-ai/dsh-attachment'
-import { deadline } from '@deepseek-ai/dsh-timeout'
+import type { AttachmentId } from '@agileclaw/dsh-attachment/types'
+import type { RequestImageAttachment } from '@agileclaw/dsh-attachment'
+import { deadline } from '@agileclaw/dsh-timeout'
 import { FILES_API_TIMEOUT, type DeepSeekFileStore, type DeepSeekFileConnection, type DeepSeekFilePolicy, type FileRequestBackoff } from './file-store.ts'
 import type { DeepSeekFileId } from './file-id.ts'
 

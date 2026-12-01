@@ -1,14 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { JobsSnapshot, JobView, ObservedJob } from '@deepseek-ai/dsh-api-job-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { JobsSnapshot, JobView, ObservedJob } from '@agileclaw/dsh-api-job-controller/client'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 import {
   HoverCard, HoverCardGroup, IconChevronDownOutlineRegular, IconStopFillRegular, MarqueeText,
   StateDot, type StateDotState, TerminalBlock, type TerminalBlockLabels, Tooltip, useHoverMarquee,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, PropsStore, TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@agileclaw/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, PropsStore, TranslateNS } from '@agileclaw/dsh-client-ui-slots/client'
 import type { createJobsSectionStore, JobGroup } from './jobs-store.ts'
 import { NS } from './locales.ts'
-import type {} from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import type {} from '@agileclaw/dsh-client-ui-session-panel/client'
 import css from './JobsSection.module.css'
 
 /** Registration-side business face for the background-jobs section. */

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-bash-local",
+  "name": "@agileclaw/dsh-bash-local",
   "description": "Local-subprocess implementation of AgileClaw bash executor seam",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,19 +32,19 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-shell": "workspace:*",
+    "@agileclaw/dsh-subprocess": "workspace:*",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@agileclaw/schemastery": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-shell": "workspace:*",
+    "@agileclaw/dsh-subprocess": "workspace:*",
+    "@agileclaw/dsh-subprocess-local": "workspace:*",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   }
 }

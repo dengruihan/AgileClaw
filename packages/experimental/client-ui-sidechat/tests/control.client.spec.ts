@@ -1,7 +1,7 @@
 /** `/side` forks at the latest completed Turn, opens the child beside the on-screen Session, and reports outcomes once. */
-import { Context } from '@deepseek-ai/cordis'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { Context } from '@agileclaw/cordis'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { SidechatControl } from '../src/client/control.ts'
 import { sidechatAddress } from '../src/client/resource.ts'

@@ -6,13 +6,13 @@
       name: './web-fetch-transport-failure-fixture.mjs'
 
 - id: web
-  name: '@deepseek-ai/dsh-web'
+  name: '@agileclaw/dsh-web'
 
 - id: web-fetch-http
-  name: '@deepseek-ai/dsh-web-fetch-http'
+  name: '@agileclaw/dsh-web-fetch-http'
   disabled: true
 
 - id: tool-web
-  name: '@deepseek-ai/dsh-tool-web'
+  name: '@agileclaw/dsh-tool-web'
   config:
     search: false

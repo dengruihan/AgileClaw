@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { deepFreeze } from '@deepseek-ai/dsh-util-values'
+import { Context } from '@agileclaw/cordis'
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import { deepFreeze } from '@agileclaw/dsh-util-values'
 import SessionStore, { Session, type SessionId, SessionSeq, SessionLogOffset, foldSurface, deriveEventMessage } from '../src/index.ts'
 import type { SessionEvent, SessionMessageProjection } from '../src/index.ts'
 import { MESSAGE_PROJECTION_EVENT_TYPES } from '../src/known-event-types.ts'
 import { SurfaceManager } from '../src/surface.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@agileclaw/dsh-session/types' {
   interface SessionEventMap {
     'test/project': { seq: SessionSeq; text: string }
   }

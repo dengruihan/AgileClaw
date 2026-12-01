@@ -1,21 +1,21 @@
 /** ui-theme apply wiring: service provision, settings dictionaries riding the
  * locale service, declaration-aware Appearance row registration, snapshot
  * projection into the row store, and HMR collapse recovery. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { SlotRegistry } from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { TestRemote, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply as settingsApply, inject as settingsInject } from '@deepseek-ai/dsh-client-ui-settings/client'
-import { apply, inject, SETTINGS_NS, ThemeRuntime } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { AppearanceRowInjected, FontSettingsInjected, ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { SlotRendererHost } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { SlotRegistry } from '@agileclaw/dsh-client-ui-renderer/client'
+import { LocaleRuntime } from '@agileclaw/dsh-client-locale/client'
+import { TestRemote, stubConfigForm } from '@agileclaw/dsh-client-test-runtime'
+import { apply as settingsApply, inject as settingsInject } from '@agileclaw/dsh-client-ui-settings/client'
+import { apply, inject, SETTINGS_NS, ThemeRuntime } from '@agileclaw/dsh-client-ui-theme/client'
+import type { AppearanceRowInjected, FontSettingsInjected, ThemeSnapshot } from '@agileclaw/dsh-client-ui-theme/client'
+import type { SlotRendererHost } from '@agileclaw/dsh-client-ui-slots/client'
 import { THEME_SETTINGS_NAMESPACE, ThemeSettingsSchema, type ThemeSettings } from '../src/theme-settings.ts'
 import { AppearanceRow } from '../src/client/AppearanceRow.tsx'
 import type { createAppearanceRowStore, createFontRowStore } from '../src/client/settings-store.ts'
 import { FontSettingsGroup } from '../src/client/FontSettingsGroup.tsx'
-import type { Shortcuts, ShortcutContext, ShortcutFixedInput, ShortcutGesture, ShortcutPlatform } from '@deepseek-ai/dsh-client-shortcuts/client'
-import { bindingKey, normalizeBinding, presentBinding } from '@deepseek-ai/dsh-client-shortcuts/protocol'
+import type { Shortcuts, ShortcutContext, ShortcutFixedInput, ShortcutGesture, ShortcutPlatform } from '@agileclaw/dsh-client-shortcuts/client'
+import { bindingKey, normalizeBinding, presentBinding } from '@agileclaw/dsh-client-shortcuts/protocol'
 import { ShortcutRegistry } from '../../shortcuts/src/client/registry.ts'
 
 // These specs assert the shipped Chinese copy. The lane has no jsdom `window`,

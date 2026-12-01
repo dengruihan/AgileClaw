@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-file-reference-local",
+  "name": "@agileclaw/dsh-file-reference-local",
   "description": "Local-filesystem ctx.fileReferences provider with bounded fuzzy indexes",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,26 +32,26 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@agileclaw/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-file-reference": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-file-reference": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-working-directory": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-file-reference": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/dsh-fs-local": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-file-reference": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-tool-registry-native": "workspace:*",
+    "@agileclaw/dsh-tool-testkit": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-working-directory": "workspace:*",
+    "@agileclaw/dsh-fs-local": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*"
   }
 }

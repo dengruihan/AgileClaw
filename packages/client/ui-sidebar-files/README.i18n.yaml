@@ -5,39 +5,39 @@
 /:
   en: d7dbdeee1744fac0
   zh: 35dc07a9e797f855
-/deepseek-ai-dsh-client-ui-sidebar-files:
-  en: ae5625c23b3a864f
-  zh: 20cf48a229e806bf
-/deepseek-ai-dsh-client-ui-sidebar-files/summary:
+/agileclaw-dsh-client-ui-sidebar-files:
+  en: c47babbc1050430f
+  zh: 012c8cbf5e01dde1
+/agileclaw-dsh-client-ui-sidebar-files/summary:
   en: 46067f0415ea2e76
   zh: f0b48804ad460a05
-/deepseek-ai-dsh-client-ui-sidebar-files/table-of-contents:
+/agileclaw-dsh-client-ui-sidebar-files/table-of-contents:
   en: 81cb6e051699a7b4
   zh: 566d0278acae69fa
-/deepseek-ai-dsh-client-ui-sidebar-files/what-it-registers:
-  en: 329cdffbf80fab65
-  zh: 27241bf596b7b06f
-/deepseek-ai-dsh-client-ui-sidebar-files/the-navigator:
+/agileclaw-dsh-client-ui-sidebar-files/what-it-registers:
+  en: 0903fa84d4e869f3
+  zh: c0605e3de5992f10
+/agileclaw-dsh-client-ui-sidebar-files/the-navigator:
   en: 8fa65039e503afa5
   zh: f00dddebd31369c0
-/deepseek-ai-dsh-client-ui-sidebar-files/the-tree:
-  en: 1dad02ab06633ff1
-  zh: c8fef1739280d88a
-/deepseek-ai-dsh-client-ui-sidebar-files/search:
-  en: fe964bf291d46508
-  zh: 019e91b2413bca95
-/deepseek-ai-dsh-client-ui-sidebar-files/reusable-tree-factory:
-  en: 76e4d93d65d3c50e
-  zh: b611bba888f86b85
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience:
+/agileclaw-dsh-client-ui-sidebar-files/the-tree:
+  en: ef73e97109c94f2a
+  zh: 18a69893836ffd17
+/agileclaw-dsh-client-ui-sidebar-files/search:
+  en: 1f7d714bbffb3b54
+  zh: 6410cc58960e2ddc
+/agileclaw-dsh-client-ui-sidebar-files/reusable-tree-factory:
+  en: ece62f6aec6e676c
+  zh: 05d22f326d5a3bf5
+/agileclaw-dsh-client-ui-sidebar-files/model-experience:
   en: a18a43f6842f1371
   zh: 69f2a2b35f06dfc7
-/deepseek-ai-dsh-client-ui-sidebar-files/model-experience/kv-cache-effect:
+/agileclaw-dsh-client-ui-sidebar-files/model-experience/kv-cache-effect:
   en: 39debadcc6cefd24
   zh: cc212c8377851a91
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work:
+/agileclaw-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work:
   en: 512748ddab435d31
   zh: bb8f6039a547be34
-/deepseek-ai-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
   en: 753149828a165920
   zh: a4daff5bb946b14e

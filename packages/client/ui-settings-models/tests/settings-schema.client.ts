@@ -1,5 +1,5 @@
-import { Context } from '@deepseek-ai/cordis'
-import { SettingsSchemaService } from '@deepseek-ai/dsh-client-ui-settings/src/client/schema.ts'
+import { Context } from '@agileclaw/cordis'
+import { SettingsSchemaService } from '@agileclaw/dsh-client-ui-settings/src/client/schema.ts'
 import { createSettingsSchemaOperations } from '../src/client/schema-operations.ts'
 
 /** Stateless schema operations used by settings-model component fixtures. */

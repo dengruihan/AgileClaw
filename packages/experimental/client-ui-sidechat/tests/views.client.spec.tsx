@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { makeTranslate } from '@agileclaw/dsh-client-test-runtime'
 import { SidechatConversation, SidechatTab, SidechatTitle, SidechatToast } from '../src/client/views.tsx'
 import { en } from '../src/client/locales.ts'
 

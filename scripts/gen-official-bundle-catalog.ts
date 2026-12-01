@@ -45,11 +45,11 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
     if (names.includes(name)) throw new Error(`${name}: Official catalog packages must not be installed by the DSH distribution`)
     for (const dependency of manifests.get(name)?.runtime ?? []) checkInstallation(dependency)
   }
-  if (!manifests.has('@deepseek-ai/dsh')) throw new Error('Official catalog requires the DSH installation manifest')
-  checkInstallation('@deepseek-ai/dsh')
+  if (!manifests.has('@agileclaw/dsh')) throw new Error('Official catalog requires the DSH installation manifest')
+  checkInstallation('@agileclaw/dsh')
   return names.map((packageName) => {
     const entry = manifests.get(packageName)
-    if (entry === undefined || !entry.path.startsWith('packages/') || !packageName.startsWith('@deepseek-ai/dsh-') || entry.private || !entry.bundle) {
+    if (entry === undefined || !entry.path.startsWith('packages/') || !packageName.startsWith('@agileclaw/dsh-') || entry.private || !entry.bundle) {
       throw new Error(`${packageName}: Official catalog entries must be public DSH bundle packages`)
     }
     try { assertBundlePlatform(entry.platforms, process.platform) } catch (error) {

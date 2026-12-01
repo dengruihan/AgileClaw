@@ -12,14 +12,14 @@
   en: cd2f5576a616ad28
   zh: ea9d4eb60d576f42
 /package-surface-rules/package-json-exports-uses-the-standard-key-set:
-  en: 243371b187db0bf2
-  zh: 56056e3f13fb37a0
+  en: baa91fc458afb0de
+  zh: a6ad6e3915ed9635
 /package-surface-rules/dependency-declarations-and-version-consistency-are-enforced-by-the-dependency-scan:
   en: e68bfcde70f845b4
   zh: 73e5c4fb067c4fa1
 /package-surface-rules/internal-dependency-syntax-follows-the-package-family:
-  en: c160b78d6f649faa
-  zh: e65a5a3852e6c359
+  en: 018e92eb7704181c
+  zh: f116182dd22db806
 /package-surface-rules/a-new-resolve-hook-is-refused-outright:
   en: b420ae3e228432d5
   zh: 0c49c4a9c3a5262c

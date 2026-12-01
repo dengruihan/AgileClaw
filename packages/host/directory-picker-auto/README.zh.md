@@ -3,7 +3,7 @@ description: "目录选择 seam 的选择器：为 web GUI 宿主挂载浏览后
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-directory-picker-auto
+# @agileclaw/dsh-host-directory-picker-auto
 
 [English](README.md) | 中文
 

@@ -2,7 +2,7 @@
  * Cordis catalog-specific projection over the compiler-independent Typert
  * model. This module owns Cordis validation and text projection mechanics;
  * callers supply repository-specific type classifications and inherited data.
- * @module @deepseek-ai/dsh-typert-generator
+ * @module @agileclaw/dsh-typert-generator
  */
 
 import { WorkspaceAnalyzer, WorkspaceCaches } from './analyzer.ts'
@@ -686,7 +686,7 @@ function renderRuntimeApi(
     ' * the same AST walk as docs/cordis-catalog, so this data and the rendered',
     ' * docs cannot diverge.',
     ' *',
-    ' * @module @deepseek-ai/dsh-cordis-host-runner/api-catalog',
+    ' * @module @agileclaw/dsh-cordis-host-runner/api-catalog',
     ' */',
     '',
     '/* jscpd:ignore-start */',

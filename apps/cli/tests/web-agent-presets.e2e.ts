@@ -1,6 +1,6 @@
-import { executeToolFixture, stepToolNames } from '@deepseek-ai/dsh-tool-testkit'
-import '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+import { executeToolFixture, stepToolNames } from '@agileclaw/dsh-tool-testkit'
+import '@agileclaw/dsh-agent-preset-registry'
+import type {} from '@agileclaw/dsh-tool-subagent/model-selection-settings'
 import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import {
   initProfile,
   createRuntimeResolution,
@@ -16,29 +16,29 @@ import {
   loadProfile,
   PluginPackages,
   type Profile,
-} from '@deepseek-ai/dsh-app-boot'
-import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+} from '@agileclaw/dsh-app-boot'
+import { provideCmdline } from '@agileclaw/dsh-cmdline'
+import type { SessionId } from '@agileclaw/dsh-session'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { PatchOptions } from '@agileclaw/cordis-plugin-include'
 import { beforeAll, describe, expect, it, onTestFinished } from 'vitest'
-import { bundlePatchPaths, composeEntries } from '@deepseek-ai/dsh-app-boot'
+import { bundlePatchPaths, composeEntries } from '@agileclaw/dsh-app-boot'
 const SUBAGENT_MODEL_SELECTION_SETTINGS_NAMESPACE = 'subagent-model-selection-settings'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, LlmAdapter, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-compaction-basic'
-import { codePointLength } from '@deepseek-ai/dsh-compaction-tool-result-pruner'
-import type {} from '@deepseek-ai/dsh-skill'
-import { projectToolSchema } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import { brandString } from '@agileclaw/dsh-brand'
+import { type ToolCallId, LlmAdapter, createUserMessage } from '@agileclaw/dsh-llm'
+import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from '@agileclaw/dsh-llm'
+import type {} from '@agileclaw/dsh-compaction-basic'
+import { codePointLength } from '@agileclaw/dsh-compaction-tool-result-pruner'
+import type {} from '@agileclaw/dsh-skill'
+import { projectToolSchema } from '@agileclaw/dsh-tools'
+import { ToolStep } from '@agileclaw/dsh-tools/pipeline'
 // Type-only: resolves `ctx.get('sessionProjections')` and `ctx.get('tokenMeter')`.
-import type {} from '@deepseek-ai/dsh-session-projection'
-import type {} from '@deepseek-ai/dsh-token-meter'
-import type {} from '@deepseek-ai/dsh-plan-mode'
+import type {} from '@agileclaw/dsh-session-projection'
+import type {} from '@agileclaw/dsh-token-meter'
+import type {} from '@agileclaw/dsh-plan-mode'
 
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-const { boot } = createRequire(import.meta.url)(join(REPO_ROOT, 'packages/boot/app-boot/lib/index.js')) as typeof import('@deepseek-ai/dsh-app-boot')
+const { boot } = createRequire(import.meta.url)(join(REPO_ROOT, 'packages/boot/app-boot/lib/index.js')) as typeof import('@agileclaw/dsh-app-boot')
 /** The shipped Web surface: the dsh-base and dsh-web-app bundle patches over an empty profile. */
 const BASE_PATCH = join(REPO_ROOT, 'packages/bundle/base/cordis.patch.yml')
 const WEB_BUNDLE = join(REPO_ROOT, 'packages/bundle/web-app')
@@ -147,8 +147,8 @@ async function bootWeb(
     // supplies `directoryPicker` without one.
     { id: 'directory-picker', disabled: true },
     { insert: [
-      { id: 'directory-picker-browse', name: '@deepseek-ai/dsh-host-directory-picker-browse' },
-      { id: 'ui-directory-picker-browse', name: '@deepseek-ai/dsh-client-ui-directory-picker-browse' },
+      { id: 'directory-picker-browse', name: '@agileclaw/dsh-host-directory-picker-browse' },
+      { id: 'ui-directory-picker-browse', name: '@agileclaw/dsh-client-ui-directory-picker-browse' },
     ] },
     { id: 'agent-preset-registry', config: { default: 'standard' } },
     ...extra,
@@ -156,7 +156,7 @@ async function bootWeb(
   const home = profileHome
   const profileDir = join(home, 'profiles', surface)
   await mkdir(profileDir, { recursive: true })
-  if (profileBundles === undefined) initProfile(profileDir, ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
+  if (profileBundles === undefined) initProfile(profileDir, ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app'])
   // Product Bundles are installed into the Profile, not the dsh app. Model
   // pnpm's package link for only the selected products; their own production
   // dependencies resolve from the linked workspace packages, while shared
@@ -202,7 +202,7 @@ async function bootWeb(
   return await boot('dsh-test', rootConfig, [...bundlePatches, ...overrides], async (bootCtx) => {
     bootCtx.provide('profileContext', { name: surface, dir: profileDir, patchPath: profile.patchPath,
       installAnchor: INSTALL_ANCHOR, home, cwd: home,
-      startedBundles: profileBundles ?? ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'],
+      startedBundles: profileBundles ?? ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app'],
       overlayPaths: [], telemetryDisabledEnv: '1' })
     await bootCtx.plugin(PluginPackages, { resolution })
     bootCtx.provide('connection', {
@@ -301,7 +301,7 @@ describe('the shipped Web composition', () => {
       .find(row => row.id === `preset-${preset}`)!.config as {
       id: string
       order: number
-      plugins: import('@deepseek-ai/cordis-plugin-loader').EntryOptions[]
+      plugins: import('@agileclaw/cordis-plugin-loader').EntryOptions[]
     }
     const configured = await bootWeb(root, [{
       id: `preset-${preset}`,
@@ -660,7 +660,7 @@ describe('the shipped Web composition', () => {
           : section))
         expect(await toolNames(ctx, handle.agent)).toContain('apply_patch')
         const definition = composeEntries([webPatches('Creator persona')])
-          .find(row => row.id === 'preset-cordis')!.config as import('@deepseek-ai/dsh-agent-preset-registry').PresetDefinition
+          .find(row => row.id === 'preset-cordis')!.config as import('@agileclaw/dsh-agent-preset-registry').PresetDefinition
         const unregister = await ctx.agentPresets.register({
           ...definition, id: 'cordis-coding-only',
           plugins: definition.plugins.map(row => row.id === 'persona'

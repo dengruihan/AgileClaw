@@ -2,12 +2,12 @@
 import type { CommandDescriptor } from './types.ts'
 
 const BUILTINS = {
-  goal: '@deepseek-ai/dsh-command-goal',
-  plan: '@deepseek-ai/dsh-plan-mode',
-  feedback: '@deepseek-ai/dsh-command-feedback',
-  compact: '@deepseek-ai/dsh-command-compact',
-  permission: '@deepseek-ai/dsh-permission-presets',
-  export: '@deepseek-ai/dsh-session-log-export',
+  goal: '@agileclaw/dsh-command-goal',
+  plan: '@agileclaw/dsh-plan-mode',
+  feedback: '@agileclaw/dsh-command-feedback',
+  compact: '@agileclaw/dsh-command-compact',
+  permission: '@agileclaw/dsh-permission-presets',
+  export: '@agileclaw/dsh-session-log-export',
 } as const
 
 /** Stable first-party capabilities, independent of their registered command names. */

@@ -2,24 +2,24 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/README.md
-/deepseek-ai-dsh:
-  en: 5ef063b2310c81ed
-  zh: 731dace5a5981d36
-/deepseek-ai-dsh/entry-modes:
+/agileclaw-dsh:
+  en: e0ac16e4590ece4f
+  zh: 0636cc8ac026d469
+/agileclaw-dsh/entry-modes:
   en: 65384e82b577ca16
   zh: f3dec75b4f211e1d
-/deepseek-ai-dsh/app-arguments:
+/agileclaw-dsh/app-arguments:
   en: cc03e6b75206661b
   zh: 99e41f4143198352
-/deepseek-ai-dsh/profiles:
-  en: 3445b4d401ece510
-  zh: f749062cd47b4c53
-/deepseek-ai-dsh/optional-overlays:
+/agileclaw-dsh/profiles:
+  en: 2ed888074d2c70c6
+  zh: 3aa0ce87ba4fff60
+/agileclaw-dsh/optional-overlays:
   en: bedb55bd3a80599c
   zh: a381da5cd5db885b
-/deepseek-ai-dsh/installed-payload:
+/agileclaw-dsh/installed-payload:
   en: 129b14997bf42d8c
   zh: 5002a7a318414960
-/deepseek-ai-dsh/development:
-  en: e98ca649fe06cbe2
-  zh: 8404515ec36caaf1
+/agileclaw-dsh/development:
+  en: 609b54616bc10215
+  zh: eaa30094d24fee4d

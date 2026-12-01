@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-llm-deepseek-account",
+  "name": "@agileclaw/dsh-llm-deepseek-account",
   "description": "DeepSeek account provider authentication and discovery",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,40 +32,40 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/cosmokit": "workspace:~",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@agileclaw/cosmokit": "workspace:~",
+    "@agileclaw/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-launch-environment": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-llm-deepseek": "workspace:*",
+    "@agileclaw/dsh-launch-environment": "workspace:*",
+    "@agileclaw/dsh-deepseek-account": "workspace:*",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-deepseek-auth": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-    "@deepseek-ai/dsh-launch-environment": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-llm-deepseek-api-key": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-auth": "workspace:*"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-llm-deepseek": "workspace:*",
+    "@agileclaw/dsh-launch-environment": "workspace:*",
+    "@agileclaw/dsh-deepseek-account": "workspace:*",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-llm-deepseek-api-key": "workspace:*",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-deepseek-auth": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@deepseek-ai/dsh-deepseek-account": {
+    "@agileclaw/dsh-deepseek-account": {
       "optional": true
     },
-    "@deepseek-ai/cordis-plugin-loader": {
+    "@agileclaw/cordis-plugin-loader": {
       "optional": true
     },
-    "@deepseek-ai/dsh-agent": {
+    "@agileclaw/dsh-agent": {
       "optional": true
     }
   }

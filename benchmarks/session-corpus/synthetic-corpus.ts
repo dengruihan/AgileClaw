@@ -2,12 +2,12 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent, SessionEventMap, SessionEventType, SessionHeader } from '@deepseek-ai/dsh-session'
+import { AssistantStreamAccumulator } from '@agileclaw/dsh-llm/assistant-stream'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { MessageId, ToolCallId } from '@agileclaw/dsh-llm'
+import type { ContentBlock, StreamChunk } from '@agileclaw/dsh-llm'
+import { SESSION_FORMAT_VERSION, type SessionId } from '@agileclaw/dsh-session'
+import type { SessionEvent, SessionEventMap, SessionEventType, SessionHeader } from '@agileclaw/dsh-session'
 import {
   eventLines,
   generationLogPath,

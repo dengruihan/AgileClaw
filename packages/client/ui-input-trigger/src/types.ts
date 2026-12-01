@@ -10,15 +10,15 @@
 import type { ComponentType } from 'react'
 import type {
   CommandClaim, PickOutcome, ReferenceInsert, TokenSpan,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { IconProps } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+} from '@agileclaw/dsh-client-ui-conversation/client'
+import type { IconProps } from '@agileclaw/dsh-client-ui-primitives/client'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 
 export type {
   ArbitrateKey, ArbitrateOutcome, BeginCommandRequest, CommandClaim, ConsumeTokenRequest,
   InsertReferenceRequest, InsertTextRequest, PickOutcome, ReferenceInsert, SubmitAttachment,
   SubmitOutcome, TokenSpan,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@agileclaw/dsh-client-ui-conversation/client'
 
 /**
  * The provider-facing projection of one client session. It carries stable

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readRelease } from '../src/client/manifest.ts'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apply, createClientModuleSystem, parseBootManifest,
@@ -8,7 +8,7 @@ import {
   type ClientModuleLoader, type ClientModuleLoaderTarget, type DshWindow,
 } from '../src/client/index.ts'
 
-const MODULES_ID = '@deepseek-ai/dsh-client-modules'
+const MODULES_ID = '@agileclaw/dsh-client-modules'
 
 // The host composes graph rows and batch descriptors as app-directory-relative
 // browser references, so these fixtures carry the same form.
@@ -630,7 +630,7 @@ describe('require resolution', () => {
 
   // Compatibility commitment: a bundle built outside this repository may require a dynamic Client package by its root.
   it('returns one exports object for require(<package>) and require(<package>/client) of a dynamic row', async () => {
-    const id = '@deepseek-ai/dsh-client-ui-slots'
+    const id = '@agileclaw/dsh-client-ui-slots'
     const packageExports = { resolveSlotLabel: () => undefined }
     let built = 0
     const b = bench([row(id), row('consumer')], {

@@ -3,7 +3,7 @@
  * ): the exit-status marker contract the tool's renderer emits,
  * Host `presentResult` implementations parse here, and the Web terminal card
  * model mirrors without importing Host code.
- * @module @deepseek-ai/dsh-shell/render
+ * @module @agileclaw/dsh-shell/render
  */
 
 /**

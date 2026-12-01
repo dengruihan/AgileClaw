@@ -10,13 +10,13 @@ const built = ['lib/index.js', 'lib/process.js'].every(file => existsSync(join(p
 describe.skipIf(!built)('persistent PTC published exports', () => {
   it.each(['repl', 'script', 'scoped-repl'])('retains variables through published configuration and runtime exports with %s syntax', async (programFormat) => {
     const script = `
-      const { Context } = await import('@deepseek-ai/cordis')
-      const { default: NodeRuntime } = await import('@deepseek-ai/dsh-ptc-runtime-node')
-      const { resolvePersistentExecution } = await import('@deepseek-ai/dsh-ptc-runtime-node/configuration')
+      const { Context } = await import('@agileclaw/cordis')
+      const { default: NodeRuntime } = await import('@agileclaw/dsh-ptc-runtime-node')
+      const { resolvePersistentExecution } = await import('@agileclaw/dsh-ptc-runtime-node/configuration')
       const ctx = new Context()
       try {
         for (const name of ['session-projection', 'fs-local', 'subprocess-local', 'sandbox-local', 'sandbox-policy']) {
-          await ctx.plugin((await import('@deepseek-ai/dsh-' + name)).default)
+          await ctx.plugin((await import('@agileclaw/dsh-' + name)).default)
         }
         await ctx.plugin(NodeRuntime, resolvePersistentExecution(${JSON.stringify(programFormat)}))
         const stateOwner = {}
@@ -49,13 +49,13 @@ describe.skipIf(!built)('persistent PTC published exports', () => {
 
   it('redeclares names through published exports with scoped-repl syntax while earlier closures keep their values', async () => {
     const script = `
-      const { Context } = await import('@deepseek-ai/cordis')
-      const { default: NodeRuntime } = await import('@deepseek-ai/dsh-ptc-runtime-node')
-      const { resolvePersistentExecution } = await import('@deepseek-ai/dsh-ptc-runtime-node/configuration')
+      const { Context } = await import('@agileclaw/cordis')
+      const { default: NodeRuntime } = await import('@agileclaw/dsh-ptc-runtime-node')
+      const { resolvePersistentExecution } = await import('@agileclaw/dsh-ptc-runtime-node/configuration')
       const ctx = new Context()
       try {
         for (const name of ['session-projection', 'fs-local', 'subprocess-local', 'sandbox-local', 'sandbox-policy']) {
-          await ctx.plugin((await import('@deepseek-ai/dsh-' + name)).default)
+          await ctx.plugin((await import('@agileclaw/dsh-' + name)).default)
         }
         await ctx.plugin(NodeRuntime, resolvePersistentExecution('scoped-repl'))
         const stateOwner = {}

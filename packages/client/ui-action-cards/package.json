@@ -7,7 +7,7 @@
   "main": "lib/index.js",
   "types": "lib/types/index.d.ts",
   "license": "MIT",
-  "name": "@deepseek-ai/dsh-client-ui-action-cards",
+  "name": "@agileclaw/dsh-client-ui-action-cards",
   "description": "Action cards below completed answers: the shared card frame, kind bodies and the layer that hides the answer blocks offering them",
   "repository": {
     "type": "git",
@@ -31,35 +31,35 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-chat",
-        "@deepseek-ai/dsh-client-ui-session",
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@agileclaw/dsh-api-remotes",
+        "@agileclaw/dsh-client-locale",
+        "@agileclaw/dsh-client-ui-conversation",
+        "@agileclaw/dsh-client-ui-chat",
+        "@agileclaw/dsh-client-ui-session",
+        "@agileclaw/dsh-client-ui-settings"
       ]
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-api-remotes": "workspace:*",
-    "@deepseek-ai/dsh-client-locale": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-chat": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-session": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-client-ui-renderer": "workspace:*",
+    "@agileclaw/dsh-api-remotes": "workspace:*",
+    "@agileclaw/dsh-client-locale": "workspace:*",
+    "@agileclaw/dsh-client-ui-conversation": "workspace:*",
+    "@agileclaw/dsh-client-ui-chat": "workspace:*",
+    "@agileclaw/dsh-client-ui-session": "workspace:*",
+    "@agileclaw/dsh-client-ui-slots": "workspace:*",
+    "@agileclaw/dsh-client-ui-primitives": "workspace:*",
     "react": "^19.3.1",
-    "@deepseek-ai/dsh-action-cards": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-settings": "workspace:*"
+    "@agileclaw/dsh-action-cards": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/dsh-client-test-runtime": "workspace:*",
+    "@agileclaw/dsh-client-ui-settings": "workspace:*"
   },
   "files": [
     "locale/*.json",

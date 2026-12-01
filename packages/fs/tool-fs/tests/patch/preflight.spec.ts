@@ -1,9 +1,9 @@
 /** Whole-patch admission rejects all writes while preserving prior observation state. */
 import { mkdir, symlink, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { FsError, type FsVersion } from '@deepseek-ai/dsh-fs'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { FsErrorCode } from '@deepseek-ai/dsh-fs'
+import { FsError, type FsVersion } from '@agileclaw/dsh-fs'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { FsErrorCode } from '@agileclaw/dsh-fs'
 import { expect, it, vi } from 'vitest'
 import { add, move, patch, remove, setup, update } from './harness.ts'
 

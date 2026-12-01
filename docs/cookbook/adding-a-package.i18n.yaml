@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-package.md
 /cookbook-adding-a-workspace-package:
-  en: b94bcdbebcd6355e
-  zh: 9fd61c2b986da759
+  en: 79054a821cfea6a2
+  zh: ff92714dbb7e4925
 /cookbook-adding-a-workspace-package/1-create-the-package:
-  en: 8dced23a19db2c69
-  zh: ad9021f9fe5e9bb2
+  en: 723cca112e242168
+  zh: 9641afa8ba548be6
 /cookbook-adding-a-workspace-package/2-register-it-in-the-root-configs:
-  en: 12b985dee93a47a7
-  zh: 1027db3d251cd860
+  en: 5d8243971e7437e5
+  zh: 6ca3bc6852cd5934
 /cookbook-adding-a-workspace-package/3-decide-the-package-topology:
   en: 31e02ad4677cb64c
   zh: 9da58f20edfb3af6

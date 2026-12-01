@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-`@deepseek-ai/dsh-session-persistence-sqlite` previously stored events as compressed frames of up to `frameEvents` events. It now stores one row per event, with the event's sequence, type and time as columns, and keeps derived tables for model calls, tool calls and compactions. The `frameEvents` setting no longer exists.
+`@agileclaw/dsh-session-persistence-sqlite` previously stored events as compressed frames of up to `frameEvents` events. It now stores one row per event, with the event's sequence, type and time as columns, and keeps derived tables for model calls, tool calls and compactions. The `frameEvents` setting no longer exists.
 
 A database written by an earlier release has schema version 1. The first open upgrades it to version 3 in one transaction; a failed upgrade leaves the file unchanged. Earlier releases refuse a version 3 database. Only profiles that replaced the default JSONL provider with this package are affected. Unshared Sessions idle for 30 days now move to [cold archives](../../../../packages/session/session-persistence-sqlite/README.md#archiving-idle-sessions) by default (`coldAfterDays: 30`; set `0` to keep all payloads inline).
 

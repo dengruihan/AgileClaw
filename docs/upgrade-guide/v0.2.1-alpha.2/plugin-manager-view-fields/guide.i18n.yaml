@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.2/plugin-manager-view-fields/guide.md
 /:
-  en: ce2254ec04c7e121
-  zh: d41be1b049886b05
+  en: 1f347d0ac24af72b
+  zh: b008dd98676cd214
 /viewprofilepackage-takes-the-fields-it-prints:
   en: 2b42139fb8291351
   zh: 142078b83eec688c
 /viewprofilepackage-takes-the-fields-it-prints/change:
-  en: 72177a0fbf9d18de
-  zh: 0e689154933a6174
+  en: ffd793e475450ab1
+  zh: 7b789a965be7af26
 /viewprofilepackage-takes-the-fields-it-prints/migration:
-  en: 7107ae7573558a60
-  zh: 17c4428c0e83a842
+  en: be59ff1c9b2dc748
+  zh: 8e7bd87ea15518d2

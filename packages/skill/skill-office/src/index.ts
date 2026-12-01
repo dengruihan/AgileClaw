@@ -3,9 +3,9 @@
 import { readFile } from 'node:fs/promises'
 import { isAbsolute, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { BUNDLED_SKILL_RANK, type SkillCandidate } from '@deepseek-ai/dsh-skill'
+import type { Context } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
+import { BUNDLED_SKILL_RANK, type SkillCandidate } from '@agileclaw/dsh-skill'
 import { parse as parseYaml } from 'yaml'
 
 const SKILL_NAMES = ['office'] as const

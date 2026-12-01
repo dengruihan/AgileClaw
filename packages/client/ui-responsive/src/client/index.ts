@@ -1,14 +1,14 @@
 /**
  * Page media-query answers and the device class, published to every Slot scope.
- * @module @deepseek-ai/dsh-client-ui-responsive/client
+ * @module @agileclaw/dsh-client-ui-responsive/client
  */
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { isMobileDevice } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { HostObservable, RootStandardSourceContribution } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Service, type Context } from '@agileclaw/cordis'
+import { isMobileDevice } from '@agileclaw/dsh-client-ui-primitives/client'
+import type { HostObservable, RootStandardSourceContribution } from '@agileclaw/dsh-client-ui-slots/client'
 // Type-only: the SlotRegistry (`ctx.slots`) merge.
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@agileclaw/dsh-client-ui-renderer/client'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /**
      * Owner of the `useMediaQuery` and `useMobile` standard props. A plugin whose components read them injects
@@ -19,7 +19,7 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@agileclaw/dsh-client-ui-slots/client' {
   interface GlobalStandardProps {
     /**
      * Whether a CSS media query currently matches in the page window; the component rerenders when the answer

@@ -1,5 +1,5 @@
 /** Model placeholder for consumer tests that do not read or change model selection. */
-import type { Model } from '@deepseek-ai/dsh-agent'
+import type { Model } from '@agileclaw/dsh-agent'
 
 /**
  * Create an unsupported Model placeholder for structural Agent stubs.

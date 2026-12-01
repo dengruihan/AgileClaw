@@ -1,25 +1,25 @@
 /** Schedule task delivery driven by observations and time callbacks; activation is a delivery operation. */
 import { randomUUID } from 'node:crypto'
 import { inspect } from 'node:util'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'schedule': { kind: 'schedule' } & ContextFormed
   }
 }
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { SessionId as SessionIdType } from '@deepseek-ai/dsh-session/types'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { SessionId as SessionIdType } from '@agileclaw/dsh-session/types'
+import type { Context } from '@agileclaw/cordis'
+import type { Agent } from '@agileclaw/dsh-agent'
 import { SourceError } from './source-error.ts'
 import type { AutomationCandidate } from './source-types.ts'
 import { TimeSource } from './time-source.ts'
-import { SessionPersistenceNotFoundError } from '@deepseek-ai/dsh-session-persistence'
-import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-session-controller'
-import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-workspace'
+import { SessionPersistenceNotFoundError } from '@agileclaw/dsh-session-persistence'
+import { RemoteError } from '@agileclaw/dsh-typert-protocol'
+import type {} from '@agileclaw/dsh-api-session-controller'
+import type {} from '@agileclaw/dsh-session-title'
+import type {} from '@agileclaw/dsh-workspace'
 import {
   isRecurringScheduleRecord, MIN_EVERY_INTERVAL_SECONDS, renderRecurringReminderBatchFraming, renderReminderFraming,
   resolveRecurringOccurrence, type RecurringOccurrence,

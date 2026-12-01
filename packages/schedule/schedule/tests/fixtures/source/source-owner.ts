@@ -1,5 +1,5 @@
 /** Loader-owned ordinary producers submitting observations to their stored automation tasks. */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@agileclaw/cordis'
 import { ObservationSource } from './world.ts'
 
 /** Test producer owner name. */

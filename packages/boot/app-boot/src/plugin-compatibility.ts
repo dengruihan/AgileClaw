@@ -70,7 +70,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
     if (typeof range !== 'string') {
       throw new Error(`Plugin manifest peerDependencies[${JSON.stringify(name)}] must be a string`)
     }
-    if (name !== '@deepseek-ai/dsh' && !name.startsWith('@deepseek-ai/dsh-')) continue
+    if (name !== '@agileclaw/dsh' && !name.startsWith('@agileclaw/dsh-')) continue
     const requirement = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range
     if (!satisfies(runtimeVersion, requirement)) unmet[name] = range
   }
@@ -80,7 +80,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 /**
  * Check the plugin's dsh requirements against the runtime. An own `engines.agileclaw`
  * range, else a legacy `engines.dsh` range, decides alone and peerDependencies are
- * ignored; otherwise every @deepseek-ai/dsh or @deepseek-ai/dsh-* peer must match.
+ * ignored; otherwise every @agileclaw/dsh or @agileclaw/dsh-* peer must match.
  * Prereleases participate in ranges. For peers only, workspace:^, workspace:~, and workspace:* refer to
  * the current runtime; other empty or invalid ranges, including any workspace: engine range, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.

@@ -8,8 +8,8 @@
  * select one by name.
  *
  * This package owns the Service Definition role of the capability seam. Service Providers
- * (`@deepseek-ai/dsh-subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
- * consumer (`@deepseek-ai/dsh-tool-subagent`) are separate packages.
+ * (`@agileclaw/dsh-subagent-spawn-in-process`, `-fork`, `-acp`) and the model-facing
+ * consumer (`@agileclaw/dsh-tool-subagent`) are separate packages.
  *
  * `startActivation` establishes every child under the activation manager, which
  * owns execution, result delivery, and resource release. Local providers seed
@@ -25,23 +25,23 @@
  * serialization and hostile-input validation belong at real process, worker,
  * persistence, and model boundaries.
  *
- * @module @deepseek-ai/dsh-subagent
+ * @module @agileclaw/dsh-subagent
  */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@agileclaw/cordis'
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import type {} from '@deepseek-ai/dsh-working-directory'
-import type {} from '@deepseek-ai/dsh-attachment'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { scopeTarget } from '@deepseek-ai/dsh-scope'
-import type { Scoped } from '@deepseek-ai/dsh-scope'
-import { assertObjectJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ContentBlock, MessageId, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { canonicalClientTimeZone } from '@deepseek-ai/dsh-util-time'
-import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@deepseek-ai/dsh-typert-protocol'
+import { Context, Service } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
+import type {} from '@agileclaw/dsh-working-directory'
+import type {} from '@agileclaw/dsh-attachment'
+import { brandString } from '@agileclaw/dsh-brand'
+import { scopeTarget } from '@agileclaw/dsh-scope'
+import type { Scoped } from '@agileclaw/dsh-scope'
+import { assertObjectJsonSchema } from '@agileclaw/dsh-tools'
+import type { ContentBlock, MessageId, ReasoningEffortId } from '@agileclaw/dsh-llm'
+import type { Agent, ModelSelection } from '@agileclaw/dsh-agent'
+import type { SessionId } from '@agileclaw/dsh-session'
+import { canonicalClientTimeZone } from '@agileclaw/dsh-util-time'
+import { Remote, RemoteError, TypertRemoteService, principalOf, type Principal } from '@agileclaw/dsh-typert-protocol'
 import {
   rejectModelSelection, rejectPrompt, validateControlRequest,
 } from './control.ts'
@@ -132,7 +132,7 @@ export type { SubagentDescendantListEntry } from './list-children.ts'
 export type { SubagentRunEndInfo, SubagentRunInfo } from './types.ts'
 export type { SubagentCatalogEntry, SubagentIdentityProjection, SubagentTimingProjection } from './projection-types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     subagents: SubagentRuntime
   }

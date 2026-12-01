@@ -3,7 +3,7 @@ description: "Native function calls with scoped tools and bounded batch executio
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-registry-native
+# @agileclaw/dsh-tool-registry-native
 
 English | [中文](README.zh.md)
 
@@ -28,7 +28,7 @@ Use this root registry when models should call each visible tool directly. Mount
 Add this row to a composition with `dsh-tools` mounted. The plugin installs a native root in the mounting scope: `ctx.tools.setRoot()` gives the root the registrations the scope's Agents see, and the root offers each of them as a directly callable entry. Agents use the nearest root, and each scope allows one; the [tools package](../tools/README.md#compose-registries) owns root selection and unavailable roots.
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-registry-native'
+- name: '@agileclaw/dsh-tool-registry-native'
 ```
 
 Configure [agent-loop concurrency](../agent-loop/README.md) for Agent steps; the loop reads the limit once per batch, and `ctx.tools.execute()` runs a batch without a limit at `DEFAULT_MAX_PARALLEL_TOOL_CALLS` (10). Limits must be positive integers; `1` selects serial execution. This plugin has no configuration fields. A plugin that installs its own native root constructs `NativeToolRegistry`, whose only argument is a label for diagnostics, and passes it to `ctx.tools.setRoot()`, which gives it the registrations. A root must not include `ctx.tools`: the inclusion would read the root back, so `setRoot()` rejects such a root with `INVALID_TOOL_COMPOSITION`.

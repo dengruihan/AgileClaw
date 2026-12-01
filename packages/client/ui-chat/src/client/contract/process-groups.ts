@@ -23,7 +23,7 @@ export interface ProcessGroupData {
   readonly summary: ProcessActivitySummary
 }
 
-declare module '@deepseek-ai/dsh-client-ui-conversation/client' {
+declare module '@agileclaw/dsh-client-ui-conversation/client' {
   interface ConversationGroupDataMap {
     chat: ProcessGroupData
   }

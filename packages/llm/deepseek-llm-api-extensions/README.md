@@ -3,7 +3,7 @@ description: "Official DeepSeek request-extension registry for provider plugins 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-llm-api-extensions
+# @agileclaw/dsh-deepseek-llm-api-extensions
 
 English | [中文](README.zh.md)
 
@@ -33,12 +33,12 @@ Each field provider sees the exact serialized Messages body, the request `AbortS
 
 Request `purpose` is the producer-defined string forwarded by the adapter, or absent for ordinary conversation requests. The registry forwards unfamiliar purposes without choosing field-specific policy.
 
-The registry owns addition and lifecycle, not field or header semantics. `@deepseek-ai/dsh-session-log-deepseek` owns `dsh_session_log` and the `x-deepseek-harness-session-type` and `x-deepseek-harness-subagent-parent-session-id` headers; No shipped provider contributes `dsh_plugin_packages`; a profile plugin can register one. The [DeepSeek wire reference](../../../docs/deepseek-llm-api-wire-extensions.md) defines their values. The provider-neutral LLM seam and `llm-pi-ai` do not consume this registry.
+The registry owns addition and lifecycle, not field or header semantics. `@agileclaw/dsh-session-log-deepseek` owns `dsh_session_log` and the `x-deepseek-harness-session-type` and `x-deepseek-harness-subagent-parent-session-id` headers; No shipped provider contributes `dsh_plugin_packages`; a profile plugin can register one. The [DeepSeek wire reference](../../../docs/deepseek-llm-api-wire-extensions.md) defines their values. The provider-neutral LLM seam and `llm-pi-ai` do not consume this registry.
 
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through `@deepseek-ai/dsh-llm-deepseek`, which sends registered fields and headers outside the model's `messages`, system prompt, and tool schemas.
+Indirectly, through `@agileclaw/dsh-llm-deepseek`, which sends registered fields and headers outside the model's `messages`, system prompt, and tool schemas.
 
 #### KV Cache effect
 

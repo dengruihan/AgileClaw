@@ -17,7 +17,7 @@
 ### 反例
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Agent } from '@agileclaw/dsh-agent'
 
 declare function publishSummary(agent: Agent): Promise<void>
 
@@ -42,8 +42,8 @@ export function watchSummaries(agent: Agent): void {
 ### 示例
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { Session } from '@agileclaw/dsh-session'
 
 declare function publishSummary(session: Session, turn: number): void
 
@@ -95,7 +95,7 @@ export function watchSummaries(agent: Agent): void {
 
 ```yaml
 - id: llm-router
-  name: '@deepseek-ai/dsh-llm-pi-ai'
+  name: '@agileclaw/dsh-llm-pi-ai'
   config:
     providers:
       openai:
@@ -113,16 +113,16 @@ export function watchSummaries(agent: Agent): void {
 
 ```yaml
 - id: agent-preset-registry
-  name: '@deepseek-ai/dsh-agent-preset-registry'
+  name: '@agileclaw/dsh-agent-preset-registry'
   config:
     default: standard
 - id: preset-standard
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@agileclaw/dsh-agent-preset'
   config:
     id: standard
     plugins: []
 - id: preset-review
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@agileclaw/dsh-agent-preset'
   config:
     id: review
     plugins: []

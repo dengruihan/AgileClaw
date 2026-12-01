@@ -3,7 +3,7 @@ description: "具有作用域工具和有界批次执行的原生函数调用。
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-registry-native
+# @agileclaw/dsh-tool-registry-native
 
 [English](README.md) | 中文
 
@@ -28,7 +28,7 @@ kind: "package-reference"
 将此行加入已经挂载 `dsh-tools` 的组合。插件在挂载作用域中安装一个原生根注册表：`ctx.tools.setRoot()` 把该作用域中 Agent 看到的注册项交给该根注册表，根注册表再把其中每一项作为可直接调用的条目提供。Agent 使用最近的根注册表，每个作用域只允许一个；根注册表的选择与不可用的根注册表由 [tools 包](../tools/README.zh.md#compose-registries)负责。
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-registry-native'
+- name: '@agileclaw/dsh-tool-registry-native'
 ```
 
 Agent 步骤使用 [agent-loop 并发配置](../agent-loop/README.zh.md)，循环在每个批次开始时读取一次上限；对于未设上限的批次，`ctx.tools.execute()` 按 `DEFAULT_MAX_PARALLEL_TOOL_CALLS`（10）运行。上限必须是正整数；`1` 表示串行执行。本插件没有配置字段。自行安装原生根注册表的插件构造 `NativeToolRegistry`（其唯一参数是用于诊断信息的标签），再把它传给 `ctx.tools.setRoot()`，由后者把注册项交给它。根注册表不得引入 `ctx.tools`：这一引入会回读该根注册表自身，因此 `setRoot()` 以 `INVALID_TOOL_COMPOSITION` 拒绝这样的根注册表。

@@ -1,19 +1,19 @@
-import { imageOffloadProjection } from '@deepseek-ai/dsh-compaction-image-offload/projection'
+import { imageOffloadProjection } from '@agileclaw/dsh-compaction-image-offload/projection'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import { BasicCompactionEngine } from '@deepseek-ai/dsh-compaction-basic'
-import type { CompactionId } from '@deepseek-ai/dsh-compaction/types'
-import { isCompactCheckpointSource, ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult } from '@deepseek-ai/dsh-compaction'
+import { Context } from '@agileclaw/cordis'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
+import { mountAgentLoopTestDependencies } from '@agileclaw/dsh-agent-loop-testkit'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { CommandId } from '@agileclaw/dsh-commands/types'
+import { BasicCompactionEngine } from '@agileclaw/dsh-compaction-basic'
+import type { CompactionId } from '@agileclaw/dsh-compaction/types'
+import { isCompactCheckpointSource, ManualCompactionError } from '@agileclaw/dsh-compaction'
+import type { CompactionResult } from '@agileclaw/dsh-compaction'
 import {
   createAssistantMessage,
   createUserMessage,
   LlmAdapter,
-} from '@deepseek-ai/dsh-llm'
+} from '@agileclaw/dsh-llm'
 import type {
   ContentBlock,
   LlmResolvedModelInfo,
@@ -21,19 +21,19 @@ import type {
   RequestMessage,
   StreamChunk,
   TokenUsage,
-} from '@deepseek-ai/dsh-llm'
-import SessionStore, { buildForkSeed, Session, type SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import TokenMeter from '@deepseek-ai/dsh-token-meter'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+} from '@agileclaw/dsh-llm'
+import SessionStore, { buildForkSeed, Session, type SessionId, type SessionEvent } from '@agileclaw/dsh-session'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import LlmRuntime from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import TokenMeter from '@agileclaw/dsh-token-meter'
+import type { Agent } from '@agileclaw/dsh-agent'
 import type {
   SummarizationInput,
   SummaryResult,
-} from '@deepseek-ai/dsh-compaction-basic/src/summarizer.ts'
+} from '@agileclaw/dsh-compaction-basic/src/summarizer.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'listener': { kind: 'listener' } & ContextFormed
     'rival': { kind: 'rival' } & ContextFormed

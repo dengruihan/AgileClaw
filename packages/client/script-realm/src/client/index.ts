@@ -1,6 +1,6 @@
 /** Cordis registry for script-environment providers; installs itself on the page module system when present. */
-import { Service } from '@deepseek-ai/cordis'
-import type { Context } from '@deepseek-ai/cordis'
+import { Service } from '@agileclaw/cordis'
+import type { Context } from '@agileclaw/cordis'
 import type { ScriptRealm, ScriptRealmCreateOptions, ScriptRealmFactory, ScriptRealmId } from './types.ts'
 
 export type { ScriptRealm, ScriptRealmCreateOptions, ScriptRealmFactory, ScriptRealmId, ScriptRealmScript } from './types.ts'
@@ -39,7 +39,7 @@ export interface ScriptRealmRegistryHost {
   installRealmRegistry(registry: ScriptRealmRegistry): () => void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Registered execution-environment providers; instances belong to their creators. */
     scriptRealms: ScriptRealmRegistry

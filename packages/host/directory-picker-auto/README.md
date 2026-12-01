@@ -3,7 +3,7 @@ description: "Chooser of the directory-picker seam: mounts the browse backend an
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-host-directory-picker-auto
+# @agileclaw/dsh-host-directory-picker-auto
 
 English | [中文](README.zh.md)
 

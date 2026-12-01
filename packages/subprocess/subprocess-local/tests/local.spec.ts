@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { basename, dirname, join, relative } from 'node:path'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { Context } from '@deepseek-ai/cordis'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import type { SubprocessSpawnSpec, SubprocessTerminalHandle, SubprocessTerminalSpawnSpec } from '@deepseek-ai/dsh-subprocess'
+import { Context } from '@agileclaw/cordis'
+import LocalSubprocessRuntime from '@agileclaw/dsh-subprocess-local'
+import type { SubprocessSpawnSpec, SubprocessTerminalHandle, SubprocessTerminalSpawnSpec } from '@agileclaw/dsh-subprocess'
 import { LinuxScopeNotStartedError, signalLinuxDirectProcess } from '../src/linux-scope.ts'
 
 function mockNodePtyForIsolatedRuntime(spawn: unknown): void {
-  vi.doMock('@deepseek-ai/dsh-lazy-require', () => ({
+  vi.doMock('@agileclaw/dsh-lazy-require', () => ({
     createLazyRequire: (specifier: string) => () => {
       if (specifier === 'node-pty') return { spawn }
       throw new Error(`unexpected lazy dependency ${specifier}`)
@@ -20,7 +20,7 @@ function mockNodePtyForIsolatedRuntime(spawn: unknown): void {
 }
 
 function unmockLazyRequireForIsolatedRuntime(): void {
-  vi.doUnmock('@deepseek-ai/dsh-lazy-require')
+  vi.doUnmock('@agileclaw/dsh-lazy-require')
 }
 
 function spec(command: string, overrides: Partial<SubprocessSpawnSpec> = {}): SubprocessSpawnSpec {
@@ -443,7 +443,7 @@ describe('LocalSubprocessRuntime', () => {
   it('reports an unloadable node-pty as SUBPROCESS_PTY_UNAVAILABLE', async () => {
     const loadFailure = new Error('Cannot find module node-pty')
     vi.resetModules()
-    vi.doMock('@deepseek-ai/dsh-lazy-require', () => ({
+    vi.doMock('@agileclaw/dsh-lazy-require', () => ({
       createLazyRequire: () => () => { throw loadFailure },
     }))
     vi.doMock('../src/linux-scope.ts', async importOriginal => ({

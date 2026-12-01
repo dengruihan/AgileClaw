@@ -1,30 +1,30 @@
 /** Real Loader composition preserves retrievable source text outside the bounded preview. */
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
-import { agentEvents, type Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
-import * as systemPromptPlugin from '@deepseek-ai/dsh-system-prompt'
-import * as toolsPlugin from '@deepseek-ai/dsh-tools'
-import * as fsPlugin from '@deepseek-ai/dsh-fs-local'
-import * as toolFsPlugin from '@deepseek-ai/dsh-tool-fs'
-import * as sessionPlugin from '@deepseek-ai/dsh-session'
-import * as sessionProjectionPlugin from '@deepseek-ai/dsh-session-projection'
-import * as workingDirectoryPlugin from '@deepseek-ai/dsh-working-directory'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import * as queryPlugin from '@deepseek-ai/dsh-session-query-sqlite'
-import * as referencePlugin from '@deepseek-ai/dsh-session-reference'
-import * as spillPlugin from '@deepseek-ai/dsh-spill-local'
-import { sessionDir } from '@deepseek-ai/dsh-spill-local'
+import { Context } from '@agileclaw/cordis'
+import Loader from '@agileclaw/cordis-plugin-loader'
+import Include from '@agileclaw/cordis-plugin-include'
+import { agentEvents, type Agent } from '@agileclaw/dsh-agent'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createUserMessage, type ToolCallId } from '@agileclaw/dsh-llm'
+import * as systemPromptPlugin from '@agileclaw/dsh-system-prompt'
+import * as toolsPlugin from '@agileclaw/dsh-tools'
+import * as fsPlugin from '@agileclaw/dsh-fs-local'
+import * as toolFsPlugin from '@agileclaw/dsh-tool-fs'
+import * as sessionPlugin from '@agileclaw/dsh-session'
+import * as sessionProjectionPlugin from '@agileclaw/dsh-session-projection'
+import * as workingDirectoryPlugin from '@agileclaw/dsh-working-directory'
+import { Session, type SessionId } from '@agileclaw/dsh-session'
+import * as queryPlugin from '@agileclaw/dsh-session-query-sqlite'
+import * as referencePlugin from '@agileclaw/dsh-session-reference'
+import * as spillPlugin from '@agileclaw/dsh-spill-local'
+import { sessionDir } from '@agileclaw/dsh-spill-local'
 import * as sourcePlugin from './fixtures/source-session.ts'
 
 let context: Context | undefined
@@ -49,17 +49,17 @@ describe('session-reference real Loader composition', () => {
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
     const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session', sessionPlugin],
-      ['@deepseek-ai/dsh-session-projection', sessionProjectionPlugin],
-      ['@deepseek-ai/dsh-working-directory', workingDirectoryPlugin],
-      ['@deepseek-ai/dsh-system-prompt', systemPromptPlugin],
-      ['@deepseek-ai/dsh-tools', toolsPlugin],
-      ['@deepseek-ai/dsh-tool-registry-native', NativeToolRegistry],
-      ['@deepseek-ai/dsh-fs-local', fsPlugin],
-      ['@deepseek-ai/dsh-tool-fs', toolFsPlugin],
-      ['@deepseek-ai/dsh-session-query-sqlite', queryPlugin],
-      ['@deepseek-ai/dsh-session-reference', referencePlugin],
-      ['@deepseek-ai/dsh-spill-local', spillPlugin],
+      ['@agileclaw/dsh-session', sessionPlugin],
+      ['@agileclaw/dsh-session-projection', sessionProjectionPlugin],
+      ['@agileclaw/dsh-working-directory', workingDirectoryPlugin],
+      ['@agileclaw/dsh-system-prompt', systemPromptPlugin],
+      ['@agileclaw/dsh-tools', toolsPlugin],
+      ['@agileclaw/dsh-tool-registry-native', NativeToolRegistry],
+      ['@agileclaw/dsh-fs-local', fsPlugin],
+      ['@agileclaw/dsh-tool-fs', toolFsPlugin],
+      ['@agileclaw/dsh-session-query-sqlite', queryPlugin],
+      ['@agileclaw/dsh-session-reference', referencePlugin],
+      ['@agileclaw/dsh-spill-local', spillPlugin],
       ['./source-session.ts', sourcePlugin],
     ])
     ctx.loader.internal = {

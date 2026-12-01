@@ -1,10 +1,10 @@
 /** Web tools that each Agent sees only while its model route can use them. @module */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-credentials'
-import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@agileclaw/cordis'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type {} from '@agileclaw/dsh-agent-preset-registry'
+import type {} from '@agileclaw/dsh-credentials'
+import { AgentToolRegistry } from '@agileclaw/dsh-tools/pipeline'
+import type { ToolDefinition } from '@agileclaw/dsh-tools'
 
 /**
  * Register a Web tool that each Agent sees only while the route of its next

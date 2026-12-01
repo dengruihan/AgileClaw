@@ -1,5 +1,5 @@
 /** Synthetic Official on-demand entry for the plugin-manager specs: no shipped release member uses the venue. */
-import type { OfficialBundleCatalogEntry } from '@deepseek-ai/dsh-official-bundles'
+import type { OfficialBundleCatalogEntry } from '@agileclaw/dsh-official-bundles'
 
 /** One catalog entry exercising the Official install, detail, and platform-admission paths. */
 export const OFFICIAL_CATALOG_FIXTURE: OfficialBundleCatalogEntry = {

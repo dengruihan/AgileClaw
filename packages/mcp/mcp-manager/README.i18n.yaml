@@ -5,66 +5,66 @@
 /:
   en: 706845526cca8ee3
   zh: 8807cb31259da85a
-/deepseek-ai-dsh-mcp-manager:
-  en: 4aaba88431d337f0
-  zh: dbeb71a252aa7748
-/deepseek-ai-dsh-mcp-manager/summary:
-  en: 09c5be14ae731fc2
-  zh: 95a61d34358aca5d
-/deepseek-ai-dsh-mcp-manager/table-of-contents:
+/agileclaw-dsh-mcp-manager:
+  en: 03779470effba604
+  zh: e95b9f6232ebeec4
+/agileclaw-dsh-mcp-manager/summary:
+  en: 7da44c16e50e4d7a
+  zh: de4c2442029fab6f
+/agileclaw-dsh-mcp-manager/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
-/deepseek-ai-dsh-mcp-manager/use-this-package:
+/agileclaw-dsh-mcp-manager/use-this-package:
   en: dc2e4021b8e157f0
   zh: 390a993d1989ed9e
-/deepseek-ai-dsh-mcp-manager/use-this-package/when-to-choose-it:
+/agileclaw-dsh-mcp-manager/use-this-package/when-to-choose-it:
   en: c6a69efec6b5bd8c
   zh: 63e39cf97578e09c
-/deepseek-ai-dsh-mcp-manager/use-this-package/minimal-configuration:
+/agileclaw-dsh-mcp-manager/use-this-package/minimal-configuration:
   en: 1c7de82eda539390
   zh: 73bfdffac41e5ae9
-/deepseek-ai-dsh-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
-  en: 83b461b78fcfe43a
-  zh: 9f8c48fe15c1a944
-/deepseek-ai-dsh-mcp-manager/use-this-package/managing-configured-servers:
+/agileclaw-dsh-mcp-manager/use-this-package/declaring-a-server-as-its-own-row:
+  en: 7aa56275728044c9
+  zh: 0f74abeb476efd33
+/agileclaw-dsh-mcp-manager/use-this-package/managing-configured-servers:
   en: 765209b5639c4be2
   zh: 48211813d2d25afc
-/deepseek-ai-dsh-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
+/agileclaw-dsh-mcp-manager/use-this-package/registering-a-server-from-a-plugin:
   en: f39381880e3be29b
   zh: bbf72968e33cac3b
-/deepseek-ai-dsh-mcp-manager/use-this-package/observing-and-recovering:
+/agileclaw-dsh-mcp-manager/use-this-package/observing-and-recovering:
   en: 9d234b85bc63166d
   zh: 99140450ba4e8ad7
-/deepseek-ai-dsh-mcp-manager/use-this-package/oauth-authorization:
+/agileclaw-dsh-mcp-manager/use-this-package/oauth-authorization:
   en: 86ad23ffe9337ec1
   zh: 33671e9bacf7eb6e
-/deepseek-ai-dsh-mcp-manager/use-this-package/remote-operations:
+/agileclaw-dsh-mcp-manager/use-this-package/remote-operations:
   en: 882a53319e38c06a
   zh: e87b47fd7ebb7152
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation:
+/agileclaw-dsh-mcp-manager/understand-the-implementation:
   en: 8a74186fa5bfe79d
   zh: c7c952876ca2992b
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/design-philosophy:
+/agileclaw-dsh-mcp-manager/understand-the-implementation/design-philosophy:
   en: 11d1977fbb442b49
   zh: e11948571f3a1266
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/source-map:
+/agileclaw-dsh-mcp-manager/understand-the-implementation/source-map:
   en: a3853c09381759f1
   zh: f1674ac80026d90f
-/deepseek-ai-dsh-mcp-manager/understand-the-implementation/lifecycle-notes:
+/agileclaw-dsh-mcp-manager/understand-the-implementation/lifecycle-notes:
   en: ca31d0c252cc42ac
   zh: e9c4c537a6b10426
-/deepseek-ai-dsh-mcp-manager/further-exploration:
+/agileclaw-dsh-mcp-manager/further-exploration:
   en: 644d052e6856c56e
   zh: 95cabfc24eb8592f
-/deepseek-ai-dsh-mcp-manager/model-experience:
+/agileclaw-dsh-mcp-manager/model-experience:
   en: 622033747c4c0066
   zh: 821213fd61a98105
-/deepseek-ai-dsh-mcp-manager/model-experience/kv-cache-effect:
+/agileclaw-dsh-mcp-manager/model-experience/kv-cache-effect:
   en: 7a8d0bf11425040b
   zh: b39181f89ba4fbe8
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work:
+/agileclaw-dsh-mcp-manager/known-limitations-and-deferred-work:
   en: 6adee396559d9cc4
   zh: 2f4c5b00e0c69699
-/deepseek-ai-dsh-mcp-manager/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-mcp-manager/known-limitations-and-deferred-work/dev-note:
   en: 22b977acde90c5b7
   zh: 756afde34c9bcd99

@@ -20,7 +20,7 @@
 
 - insert:
     - id: session-persistence-sqlite
-      name: '@deepseek-ai/dsh-session-persistence-sqlite'
+      name: '@agileclaw/dsh-session-persistence-sqlite'
       config:
         root: './.sessions'
 

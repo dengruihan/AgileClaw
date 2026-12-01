@@ -8,7 +8,7 @@
  * Readers normalize once after parsing and keep reading the canonical `dsh`
  * member, which is the in-memory field every consumer already uses.
  *
- * @module @deepseek-ai/dsh-app-boot/manifest-keys
+ * @module @agileclaw/dsh-app-boot/manifest-keys
  */
 
 /** Manifest key carrying author declarations under the current product name. */

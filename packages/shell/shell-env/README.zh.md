@@ -3,7 +3,7 @@ description: "受管 DSH_* shell 环境，供选择、配置或扩展每次模�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-shell-env
+# @agileclaw/dsh-shell-env
 
 [English](README.md) | 中文
 
@@ -29,15 +29,15 @@ kind: "package-reference"
 
 ### 每次 shell 调用都会收到什么
 
-每次调用都会收到 `AGILECLAW_HOME`（Harness 主目录的绝对路径）、`DSH_SHELL=1`，agent 调用还会收到 `DSH_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DSH_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DSH_PROFILE`（profile 名）、`DSH_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 dsh 安装目录解析）与 `DSH_INSTALL_DIR`（作为安装锚点的 `@deepseek-ai/dsh` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
+每次调用都会收到 `AGILECLAW_HOME`（Harness 主目录的绝对路径）、`DSH_SHELL=1`，agent 调用还会收到 `DSH_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DSH_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DSH_PROFILE`（profile 名）、`DSH_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 dsh 安装目录解析）与 `DSH_INSTALL_DIR`（作为安装锚点的 `@agileclaw/dsh` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
 
 ### 添加你自己的环境事实
 
 其他插件通过注册一个 contributor 来贡献事实，需要提供稳定名称、它可能返回的完整 `DSH_*` 键集合、每个键的描述，以及为一次执行计算取值的 resolver：
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-shell-env'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-shell-env'
 
 export const inject = ['shellEnv']
 

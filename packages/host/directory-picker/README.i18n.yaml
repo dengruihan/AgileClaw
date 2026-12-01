@@ -5,54 +5,54 @@
 /:
   en: 12d81f579b3578c5
   zh: 31ceb9bec2a62864
-/deepseek-ai-dsh-host-directory-picker:
-  en: e84723c63aadd64b
-  zh: 352d628e628db0b8
-/deepseek-ai-dsh-host-directory-picker/summary:
+/agileclaw-dsh-host-directory-picker:
+  en: 30f370a9af661f18
+  zh: 78dc4473e722fbd9
+/agileclaw-dsh-host-directory-picker/summary:
   en: eccb4c3b89bf1072
   zh: 97f245651d77ec7c
-/deepseek-ai-dsh-host-directory-picker/table-of-contents:
+/agileclaw-dsh-host-directory-picker/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-host-directory-picker/use-this-package:
+/agileclaw-dsh-host-directory-picker/use-this-package:
   en: 05f272a3dc5484cb
   zh: 0cc21b2d26fc0ff0
-/deepseek-ai-dsh-host-directory-picker/use-this-package/choosing-a-backend:
+/agileclaw-dsh-host-directory-picker/use-this-package/choosing-a-backend:
   en: aa1911851f8120da
   zh: c01b57551ce0342e
-/deepseek-ai-dsh-host-directory-picker/use-this-package/the-capability-contract:
+/agileclaw-dsh-host-directory-picker/use-this-package/the-capability-contract:
   en: cb6a87e5fa0dcda6
   zh: 721c2c9271f633df
-/deepseek-ai-dsh-host-directory-picker/use-this-package/what-rows-carry:
+/agileclaw-dsh-host-directory-picker/use-this-package/what-rows-carry:
   en: 9842d42847a8240f
   zh: e3bba4ee8075e6bc
-/deepseek-ai-dsh-host-directory-picker/understand-the-implementation:
+/agileclaw-dsh-host-directory-picker/understand-the-implementation:
   en: 42b15ac6321706aa
   zh: 4ed0861911abaf5d
-/deepseek-ai-dsh-host-directory-picker/understand-the-implementation/design-concept:
+/agileclaw-dsh-host-directory-picker/understand-the-implementation/design-concept:
   en: 83c5f6025b89178a
   zh: 8e7c011376abef02
-/deepseek-ai-dsh-host-directory-picker/understand-the-implementation/the-merge-extensible-vocabulary:
+/agileclaw-dsh-host-directory-picker/understand-the-implementation/the-merge-extensible-vocabulary:
   en: 3a5018ce8b2b8a6f
   zh: 6d27549330773627
-/deepseek-ai-dsh-host-directory-picker/understand-the-implementation/source-map:
+/agileclaw-dsh-host-directory-picker/understand-the-implementation/source-map:
   en: 742ee37fe9c70d93
   zh: 93f0371cc6ec6dae
-/deepseek-ai-dsh-host-directory-picker/understand-the-implementation/failure-vocabulary:
+/agileclaw-dsh-host-directory-picker/understand-the-implementation/failure-vocabulary:
   en: 410862f3762b441a
   zh: f15318e549388618
-/deepseek-ai-dsh-host-directory-picker/further-exploration:
+/agileclaw-dsh-host-directory-picker/further-exploration:
   en: c751c3817761ea4c
   zh: a77b3692e438594e
-/deepseek-ai-dsh-host-directory-picker/model-experience:
+/agileclaw-dsh-host-directory-picker/model-experience:
   en: 90a8149ae911c396
   zh: 887d434607099162
-/deepseek-ai-dsh-host-directory-picker/model-experience/kv-cache-effect:
+/agileclaw-dsh-host-directory-picker/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-host-directory-picker/known-limitations-and-deferred-work:
+/agileclaw-dsh-host-directory-picker/known-limitations-and-deferred-work:
   en: 8c2c5c2dcb2bd5ec
   zh: 17005c66ae6029ad
-/deepseek-ai-dsh-host-directory-picker/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-host-directory-picker/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

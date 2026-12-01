@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-ui-session",
+  "name": "@agileclaw/dsh-client-ui-session",
   "description": "Session Controller adapter for React and session-scoped slots",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -29,9 +29,9 @@
   "dsh": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-remote-access",
-        "@deepseek-ai/dsh-api-session-controller",
-        "@deepseek-ai/dsh-client-ui-renderer"
+        "@agileclaw/dsh-api-remote-access",
+        "@agileclaw/dsh-api-session-controller",
+        "@agileclaw/dsh-client-ui-renderer"
       ],
       "platform": "web"
     }
@@ -42,18 +42,18 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-remote-access": "workspace:*",
-    "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-api-remote-access": "workspace:*",
+    "@agileclaw/dsh-api-session-controller": "workspace:*",
+    "@agileclaw/dsh-client-store": "workspace:*",
+    "@agileclaw/dsh-client-test-runtime": "workspace:*",
+    "@agileclaw/dsh-client-ui-renderer": "workspace:*",
+    "@agileclaw/dsh-client-ui-slots": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
     "react": "^19.3.1"
   },
   "files": [

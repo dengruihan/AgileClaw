@@ -3,13 +3,13 @@ description: "Host and Client shared-texture Cordis services (ctx.sharedTexture)
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-shared-texture
+# @agileclaw/dsh-shared-texture
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-Use `@deepseek-ai/dsh-shared-texture` to present or receive shared GPU-backed frames through `ctx.sharedTexture` without depending on Electron or Desktop internals. Its Host entry defines the abstract `SharedTexture` service, which a presentation host such as Desktop Host subclasses to grant exclusive claims (`claim()`). Its Client half is a plugin that provides the host shell's `SharedTextureClientExport` as the Client `ctx.sharedTexture`, and preload or IPC modules import the renderer types from the Cordis-free `./types` subpath.
+Use `@agileclaw/dsh-shared-texture` to present or receive shared GPU-backed frames through `ctx.sharedTexture` without depending on Electron or Desktop internals. Its Host entry defines the abstract `SharedTexture` service, which a presentation host such as Desktop Host subclasses to grant exclusive claims (`claim()`). Its Client half is a plugin that provides the host shell's `SharedTextureClientExport` as the Client `ctx.sharedTexture`, and preload or IPC modules import the renderer types from the Cordis-free `./types` subpath.
 
 ## Table of Contents
 
@@ -25,17 +25,17 @@ Use `@deepseek-ai/dsh-shared-texture` to present or receive shared GPU-backed fr
 <a id="use-this-package"></a>
 ## Use this package
 
-### Host service (`@deepseek-ai/dsh-shared-texture`)
+### Host service (`@agileclaw/dsh-shared-texture`)
 
 A presentation host subclasses `SharedTexture`, implements `claim(): SharedTextureClaim`, and owns exclusive-claim concurrency control and native transport; Desktop Host is the provider. Consumers read `ctx.get('sharedTexture')`, which is absent in Hosts that do not present shared textures, and call `claim()` to obtain `capabilities(timeoutMs)`, `nativeSink(timeoutMs)`, `adapterLuid(timeoutMs)`, and `release()`. The Host entry's `apply` does nothing, because the Loader mounts the package only to deliver its Client half. Desktop Host provides the absolute path of the preinstalled receiver as `desktopFrameReceiver.path`.
 
-### Client plugin (`@deepseek-ai/dsh-shared-texture/client`)
+### Client plugin (`@agileclaw/dsh-shared-texture/client`)
 
 web-app mounts the Client plugin in every Web document. Where Desktop's product preload exposes `dshDesktop.textures`, the plugin provides that bridge as `ctx.sharedTexture` until it unloads; other documents get no service. Client plugins inject the service or read `ctx.get('sharedTexture')` and register their single `onFrame` consumer instead of reading host globals.
 
-### Renderer types (`@deepseek-ai/dsh-shared-texture/types`)
+### Renderer types (`@agileclaw/dsh-shared-texture/types`)
 
-Preload and main-process modules that compile under the Host TypeScript program import `SharedTextureClientExport` and `SharedTextureLease` from `@deepseek-ai/dsh-shared-texture/types`, and Client plugins import them from `./client`. `src/types.ts` declares no Cordis `Context`, so a program that must not see the Host service declaration can still use the renderer vocabulary; `SharedTextureHostExport` states the document global the Client plugin reads the export from.
+Preload and main-process modules that compile under the Host TypeScript program import `SharedTextureClientExport` and `SharedTextureLease` from `@agileclaw/dsh-shared-texture/types`, and Client plugins import them from `./client`. `src/types.ts` declares no Cordis `Context`, so a program that must not see the Host service declaration can still use the renderer vocabulary; `SharedTextureHostExport` states the document global the Client plugin reads the export from.
 
 ### Configuration
 

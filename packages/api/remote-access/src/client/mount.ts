@@ -3,20 +3,20 @@
  * the `remoteAccess` Client service, and publishes the global-resource `useRemoteAccess` Hook.
  * The entry module supplies the generated `remoteAccess` contribution, so
  * specs mount a fake one.
- * @module @deepseek-ai/dsh-api-remote-access/src/client/mount
+ * @module @agileclaw/dsh-api-remote-access/src/client/mount
  */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
+import { Service, type Context } from '@agileclaw/cordis'
 import {
   RemoteSnapshotStream,
   RemoteStreamCarrierError,
   type ClientRemote,
-} from '@deepseek-ai/dsh-api-gateway/client'
-import type {} from '@deepseek-ai/dsh-api-remote-access/remote'
-import type { HostObservable, RootStandardSourceContribution } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@agileclaw/dsh-api-gateway/client'
+import type {} from '@agileclaw/dsh-api-remote-access/remote'
+import type { HostObservable, RootStandardSourceContribution } from '@agileclaw/dsh-client-ui-slots/client'
 // Type-only: the SlotRegistry (`ctx.slots`) merge.
-import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { TypertRemoteContribution, TypertRemoteMap, TypertResourceKind } from '@deepseek-ai/dsh-typert-protocol'
+import type {} from '@agileclaw/dsh-client-ui-renderer/client'
+import type { TypertRemoteContribution, TypertRemoteMap, TypertResourceKind } from '@agileclaw/dsh-typert-protocol'
 import type { RemoteAccessFrame } from '../types.ts'
 import { ClientAccessState, type Baseline } from './state.ts'
 import { whenAllowed, type AccessEffect } from './when-allowed.ts'
@@ -66,14 +66,14 @@ export interface ClientRemoteAccess {
   whenResourceAccess(kind: TypertResourceKind, id: string, action: RemoteEndpoint, callback: () => AccessEffect): () => void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Client access answers for the calling Peer. */
     remoteAccess: ClientRemoteAccess
   }
 }
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@agileclaw/dsh-client-ui-slots/client' {
   interface GlobalStandardProps {
     /** Whether the current Peer may call `action` on the global resource. */
     useRemoteAccess: (action: RemoteEndpoint) => boolean

@@ -1,13 +1,13 @@
 /**
  * Client plugin that exposes the host shell's renderer texture bridge as `ctx.sharedTexture`.
- * @module @deepseek-ai/dsh-shared-texture/client
+ * @module @agileclaw/dsh-shared-texture/client
  */
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@agileclaw/cordis'
 import type { SharedTextureClientExport, SharedTextureHostExport } from '../types.ts'
 
 export type { SharedTextureClientExport, SharedTextureHostExport, SharedTextureLease } from '../types.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /**
      * Renderer shared-texture bridge; present only in documents whose host shell exposes one, so consumers inject or

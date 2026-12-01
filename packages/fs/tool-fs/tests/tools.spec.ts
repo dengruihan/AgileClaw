@@ -1,22 +1,22 @@
-import AgentRegistry from '@deepseek-ai/dsh-agent'
+import AgentRegistry from '@agileclaw/dsh-agent'
 /**
  * Consumer API tests over a fake provider and the real policy collaborator: schemas,
  * validation, formatting, typed errors, intent dispatch, and observation-driven authorization.
  */
-import { ToolExecutionPipeline } from '@deepseek-ai/dsh-tools/pipeline'
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { ToolExecutionPipeline } from '@agileclaw/dsh-tools/pipeline'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
-import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
+import * as PtcToolRegistry from '@agileclaw/dsh-tool-registry-ptc'
+import { provideWorkingDirectoryFixture } from '@agileclaw/dsh-agent-loop-testkit'
 import { describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { PtcRuntime } from '@deepseek-ai/dsh-ptc-runtime'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { type ToolResult } from '@deepseek-ai/dsh-tools'
-import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@deepseek-ai/dsh-fs'
+import { Context } from '@agileclaw/cordis'
+import { PtcRuntime } from '@agileclaw/dsh-ptc-runtime'
+import { createScope, type Scope } from '@agileclaw/dsh-scope'
+import type { ToolCallId } from '@agileclaw/dsh-llm'
+import SystemPrompt, { renderPrompt } from '@agileclaw/dsh-system-prompt'
+import ToolRuntime, { type ToolResult } from '@agileclaw/dsh-tools'
+import { FileSystem, FsError, type FsTargetKey, type FsVersion } from '@agileclaw/dsh-fs'
 import type {
   FsDirEntry,
   FsEditOutcome,
@@ -26,19 +26,19 @@ import type {
   FsTarget,
   FsWriteIntent,
   FsWriteOutcome,
-} from '@deepseek-ai/dsh-fs'
-import * as FsPolicy from '@deepseek-ai/dsh-fs-observation-policy'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
+} from '@agileclaw/dsh-fs'
+import * as FsPolicy from '@agileclaw/dsh-fs-observation-policy'
+import * as ToolFs from '@agileclaw/dsh-tool-fs'
 import { STREAM_MIN_SIZE } from '../src/read.ts'
 import { formatReadOutput } from '../src/read-render.ts'
 import type { FileReadOutcome } from '../src/read-render.ts'
 import { sessionResolveOptions } from '../src/session-cwd.ts'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
-import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import ApprovalService from '@agileclaw/dsh-user-approval'
+import type { SandboxExecutionPolicy, SandboxMode } from '@agileclaw/dsh-sandbox'
+import SandboxPolicyService from '@agileclaw/dsh-sandbox-policy'
+import { type SessionId, SessionLogOffset, SessionSeq } from '@agileclaw/dsh-session'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import { brandString } from '@agileclaw/dsh-brand'
 
 const testToolSignal = new AbortController().signal
 
@@ -1233,7 +1233,7 @@ function withPersona(...sections: string[]): string {
 
 /** Schema assembly only: these cases never execute user code. */
 class GuidancePtcRuntime extends PtcRuntime {
-  resolve(request: import('@deepseek-ai/dsh-ptc-runtime').PtcRunRequest): import('@deepseek-ai/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
+  resolve(request: import('@agileclaw/dsh-ptc-runtime').PtcRunRequest): import('@agileclaw/dsh-ptc-runtime').PtcRunSpec { return { ...request, cwd: request.cwd ?? process.cwd(), timeoutMs: request.timeoutMs ?? 120_000 } }
 
   readonly language = 'typescript'
   readonly isolation = 'fake'

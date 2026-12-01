@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-bash-sandbox",
+  "name": "@agileclaw/dsh-bash-sandbox",
   "description": "Sandbox-consuming implementation of AgileClaw bash executor seam (confines every command via ctx.sandbox, reports denial/enforcement result facts)",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,21 +32,21 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-shell": "workspace:*",
+    "@agileclaw/dsh-bash-local": "workspace:*",
+    "@agileclaw/dsh-sandbox": "workspace:*",
+    "@agileclaw/dsh-sandbox-policy": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-shell": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-    "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/node-addon-system": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@agileclaw/dsh-shell": "workspace:*",
+    "@agileclaw/dsh-bash-local": "workspace:*",
+    "@agileclaw/dsh-subprocess-local": "workspace:*",
+    "@agileclaw/dsh-sandbox": "workspace:*",
+    "@agileclaw/dsh-sandbox-local": "workspace:*",
+    "@agileclaw/dsh-sandbox-policy": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/node-addon-system": "workspace:~",
+    "@agileclaw/dsh-session-projection": "workspace:*"
   }
 }

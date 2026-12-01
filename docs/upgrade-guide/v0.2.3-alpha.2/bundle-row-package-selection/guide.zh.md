@@ -9,7 +9,7 @@ description: "安装进 profile 的包不再替换 bundle 以同名插入的插�
 
 ## 变更
 
-在 0.2.3-alpha.2 中，profile 的每个插件行加载离它最近的同名包，从 profile 目录开始查找。因此，安装进 `<profile>/node_modules` 的副本（直接安装，或作为其他插件的依赖）会替换 `@deepseek-ai/dsh-base` 这类 bundle 所插入的行的包。升级后，bundle 插入的行（包括它插入的 agent preset 里的行），当该 bundle 的 `package.json` 在 `dependencies` 或 `optionalDependencies` 下声明了这个包时，加载的是该 bundle 自己 import 时加载的那份。多个 bundle 插入并声明同一个包名时，由 `dsh.profile.bundles` 里排在最前的 bundle 决定。profile 自己的 `cordis.patch.yml` 里写下同一包名的行也加载这个包。
+在 0.2.3-alpha.2 中，profile 的每个插件行加载离它最近的同名包，从 profile 目录开始查找。因此，安装进 `<profile>/node_modules` 的副本（直接安装，或作为其他插件的依赖）会替换 `@agileclaw/dsh-base` 这类 bundle 所插入的行的包。升级后，bundle 插入的行（包括它插入的 agent preset 里的行），当该 bundle 的 `package.json` 在 `dependencies` 或 `optionalDependencies` 下声明了这个包时，加载的是该 bundle 自己 import 时加载的那份。多个 bundle 插入并声明同一个包名时，由 `dsh.profile.bundles` 里排在最前的 bundle 决定。profile 自己的 `cordis.patch.yml` 里写下同一包名的行也加载这个包。
 
 bundle 把包声明在 `peerDependencies` 或 `devDependencies` 下、或者完全没有声明时，它的行不变：`<profile>/node_modules` 里有副本就加载那份，否则加载 `dsh` 自带的包。已安装插件自己的 import 不变：插件仍然得到它声明的副本。
 
@@ -27,7 +27,7 @@ bundle 把包声明在 `peerDependencies` 或 `devDependencies` 下、或者完�
      disabled: true
    - insert:
        - id: my-storage-domain
-         name: ./node_modules/@deepseek-ai/dsh-storage-domain/lib/index.js
+         name: ./node_modules/@agileclaw/dsh-storage-domain/lib/index.js
    ```
 
 3. 启动 profile，确认输出里没有针对该行的 `disabling profile plugin row`，并且你的插件的行为已经生效。

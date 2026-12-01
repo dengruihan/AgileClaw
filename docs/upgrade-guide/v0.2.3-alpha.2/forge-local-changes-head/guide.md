@@ -13,7 +13,7 @@ The `forgePanel.diffBases` Remote took `(session, query)` and `forgePanel.localC
 
 `ForgeLocalScope`, the argument of `forgePanel.localDiff`, `forgePanel.localText`, and the local source of `forgePanel.changesLens`, gains an optional `head` with the same meaning on each of its four kinds. `ForgeBaseBranch` and `ForgeLocalDiff` gain an optional `worktree`. Two error codes are new: `forgePanel/head-missing` when the branch does not exist, and `forgePanel/no-working-tree` when a scope other than `branch` names a head that no worktree has checked out.
 
-This affects code outside `@deepseek-ai/dsh-experimental-client-ui-forge` that calls `forgePanel.diffBases` or `forgePanel.localCommits`. Code that only builds `ForgeLocalScope` values or reads `ForgeBaseBranch` and `ForgeLocalDiff` is unaffected, because the new members are optional.
+This affects code outside `@agileclaw/dsh-experimental-client-ui-forge` that calls `forgePanel.diffBases` or `forgePanel.localCommits`. Code that only builds `ForgeLocalScope` values or reads `ForgeBaseBranch` and `ForgeLocalDiff` is unaffected, because the new members are optional.
 
 ## Migration
 

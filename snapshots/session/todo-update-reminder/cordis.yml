@@ -1,7 +1,7 @@
 # Live-recording patch for the Todo update-reminder scenario.
 
 - id: tool-todo
-  name: '@deepseek-ai/dsh-tool-todo'
+  name: '@agileclaw/dsh-tool-todo'
   config:
     allowParallelInProgress: true
     reminder:

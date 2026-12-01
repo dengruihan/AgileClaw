@@ -2,16 +2,16 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TeamProjection, TeamTaskId, TeamTaskView as TeamTask } from '@deepseek-ai/dsh-agent-team/client'
-import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
+import type { SessionId } from '@agileclaw/dsh-session/types'
+import type { TeamProjection, TeamTaskId, TeamTaskView as TeamTask } from '@agileclaw/dsh-agent-team/client'
+import type { SessionListState, SessionSummary } from '@agileclaw/dsh-api-session-controller/client'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import { bindSnapshotSelector, makeTranslate } from '@agileclaw/dsh-client-test-runtime'
+import { zh as commonZh } from '@agileclaw/dsh-client-locale/src/locales/zh.ts'
 import { TeamBoard, TeamProgress, type TeamBoardProps, type TeamProgressProps } from '../src/client/TeamBoard.tsx'
 import { createTeamBoardStore } from '../src/client/team-board-store.ts'
 import { en, zh } from '../src/client/locales.ts'
-import type { PanelDetailsProps, PanelFoldProps } from '@deepseek-ai/dsh-client-ui-session-panel/client'
+import type { PanelDetailsProps, PanelFoldProps } from '@agileclaw/dsh-client-ui-session-panel/client'
 
 afterEach(() => {
   cleanup()

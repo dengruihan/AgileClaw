@@ -3,7 +3,7 @@ description: "The human-facing /goal slash command for users and maintainers cho
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-command-goal
+# @agileclaw/dsh-command-goal
 
 English | [中文](README.zh.md)
 
@@ -54,11 +54,11 @@ The command injects the commands registry and the goal service. A custom app mou
 
 ```yaml
 - id: commands
-  name: '@deepseek-ai/dsh-commands'
+  name: '@agileclaw/dsh-commands'
 - id: goal
-  name: '@deepseek-ai/dsh-goal'
+  name: '@agileclaw/dsh-goal'
 - id: command-goal
-  name: '@deepseek-ai/dsh-command-goal'
+  name: '@agileclaw/dsh-command-goal'
 ```
 
 The shipped `dsh` base enables the persisted-goal stack and this command. The Web bundle keeps the goal service and driver on the Host, disables the base command producer, and mounts the producer in the `standard`, `code`, and `cordis` agent presets; `minimal` omits it.

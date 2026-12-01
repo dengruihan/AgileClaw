@@ -3,7 +3,7 @@
  * Landlock; macOS Seatbelt), functionally probes competing candidates once, and
  * reports each wrap's enforcement and stderr classification facts. Missing or
  * unusable confinement fails closed rather than returning the original argv.
- * @module @deepseek-ai/dsh-sandbox-local
+ * @module @agileclaw/dsh-sandbox-local
  */
 
 import { spawnSync } from 'node:child_process'
@@ -12,12 +12,12 @@ import {
   LAUNCHER_FAILURE_EXIT,
   launcherPath as landlockLauncherPath,
   probe as defaultProbeLandlock,
-} from '@deepseek-ai/node-addon-system/landlock-run'
-import { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { SandboxProvider, SandboxUnavailableError, canonicalPath } from '@deepseek-ai/dsh-sandbox'
-import type { ConfinedArgv, ConfinedSandboxMode, RunnerFailureRule, SandboxEnforcement, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
+} from '@agileclaw/node-addon-system/landlock-run'
+import { Context } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
+import { SandboxProvider, SandboxUnavailableError, canonicalPath } from '@agileclaw/dsh-sandbox'
+import type { ConfinedArgv, ConfinedSandboxMode, RunnerFailureRule, SandboxEnforcement, SandboxPolicy } from '@agileclaw/dsh-sandbox'
+import { assertNever } from '@agileclaw/dsh-util-values'
 import { bwrapProfileArgs, landlockProfileArgs, seatbeltProfileArgs } from './profiles.ts'
 
 /** Plugin config. All optional — `static Config` supplies the defaults. */

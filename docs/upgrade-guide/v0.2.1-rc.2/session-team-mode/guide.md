@@ -15,7 +15,7 @@ Disabling Team retains tasks and subagents. Admitted task operations finish; que
 
 ## Migration
 
-1. Start each existing profile once. Profile loading removes the retired `@deepseek-ai/dsh-experimental-agent-team-profile` bundle selection; the base and Web bundles supply its plugins. Keep `agent-team`, `tool-agent-team`, and `ui-agent-team` row overrides. Custom compositions replace package names `@deepseek-ai/dsh-experimental-agent-team`, `@deepseek-ai/dsh-experimental-tool-agent-team`, and `@deepseek-ai/dsh-experimental-client-ui-agent-team` with `@deepseek-ai/dsh-agent-team`, `@deepseek-ai/dsh-tool-agent-team`, and `@deepseek-ai/dsh-client-ui-agent-team`.
+1. Start each existing profile once. Profile loading removes the retired `@agileclaw/dsh-experimental-agent-team-profile` bundle selection; the base and Web bundles supply its plugins. Keep `agent-team`, `tool-agent-team`, and `ui-agent-team` row overrides. Custom compositions replace package names `@agileclaw/dsh-experimental-agent-team`, `@agileclaw/dsh-experimental-tool-agent-team`, and `@agileclaw/dsh-experimental-client-ui-agent-team` with `@agileclaw/dsh-agent-team`, `@agileclaw/dsh-tool-agent-team`, and `@agileclaw/dsh-client-ui-agent-team`.
 2. Toggle **Use Agent Teams** in the root conversation’s model and reasoning menu. The `/team on` and `/team off` commands are removed.
 3. Verify that enabling shows shared tasks in the root conversation below the Subagent tree in the same panel and exposes four task tools. Reload the Session to confirm the saved selection. Re-enabling after disabling restores the existing tasks.
 

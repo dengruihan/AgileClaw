@@ -2,7 +2,7 @@
   disabled: true
 - insert:
     - id: untrusted-test-web-runtime
-      name: '@deepseek-ai/dsh-web-app'
+      name: '@agileclaw/dsh-web-app'
       inject: [webServer]
       config:
         openBrowser: false

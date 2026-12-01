@@ -3,7 +3,7 @@ description: "面向提供方插件的官方 DeepSeek 请求扩展注册表，�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-deepseek-llm-api-extensions
+# @agileclaw/dsh-deepseek-llm-api-extensions
 
 [English](README.md) | 中文
 
@@ -33,12 +33,12 @@ kind: "package-reference"
 
 请求的 `purpose` 是适配器转发的生产方自定义字符串，普通对话请求则省略它。注册器转发不熟悉的用途，不替各个字段决定策略。
 
-注册表拥有字段与标头的添加和生命周期，不拥有其语义。`@deepseek-ai/dsh-session-log-deepseek` 拥有 `dsh_session_log` 以及 `x-deepseek-harness-session-type` 和 `x-deepseek-harness-subagent-parent-session-id` 标头；没有随发行版交付的提供方贡献 `dsh_plugin_packages`；profile 插件可以注册一个。[DeepSeek 协议参考](../../../docs/deepseek-llm-api-wire-extensions.zh.md)定义它们的取值。提供方无关的 LLM seam 与 `llm-pi-ai` 都不消费该注册表。
+注册表拥有字段与标头的添加和生命周期，不拥有其语义。`@agileclaw/dsh-session-log-deepseek` 拥有 `dsh_session_log` 以及 `x-deepseek-harness-session-type` 和 `x-deepseek-harness-subagent-parent-session-id` 标头；没有随发行版交付的提供方贡献 `dsh_plugin_packages`；profile 插件可以注册一个。[DeepSeek 协议参考](../../../docs/deepseek-llm-api-wire-extensions.zh.md)定义它们的取值。提供方无关的 LLM seam 与 `llm-pi-ai` 都不消费该注册表。
 
 <a id="model-experience"></a>
 ## 模型体验
 
-通过 `@deepseek-ai/dsh-llm-deepseek` 间接生效；该包在模型的 `messages`、系统提示词与工具 schema 之外发送已注册字段与标头。
+通过 `@agileclaw/dsh-llm-deepseek` 间接生效；该包在模型的 `messages`、系统提示词与工具 schema 之外发送已注册字段与标头。
 
 #### KV Cache 影响
 

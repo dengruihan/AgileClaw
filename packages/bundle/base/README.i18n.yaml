@@ -5,54 +5,54 @@
 /:
   en: 21c1b63e74134d34
   zh: 78c69828d5930a86
-/deepseek-ai-dsh-base:
-  en: 501b1b61d4739d2a
-  zh: 5faba14f2480be3b
-/deepseek-ai-dsh-base/summary:
+/agileclaw-dsh-base:
+  en: 7206110553ef856c
+  zh: 91446a1c4c5e3c2c
+/agileclaw-dsh-base/summary:
   en: 6cced268dba20e7e
   zh: f3593308db3a1f06
-/deepseek-ai-dsh-base/table-of-contents:
+/agileclaw-dsh-base/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-base/use-this-package:
+/agileclaw-dsh-base/use-this-package:
   en: a8724cab0f4b5c31
   zh: 17c2fd91d95ce49b
-/deepseek-ai-dsh-base/use-this-package/a-minimal-custom-profile:
-  en: 28db1cd3965441ff
-  zh: 675e323d0ced6417
-/deepseek-ai-dsh-base/use-this-package/what-you-get:
+/agileclaw-dsh-base/use-this-package/a-minimal-custom-profile:
+  en: dd6e5eb64cf6b588
+  zh: c9e62338b4eda920
+/agileclaw-dsh-base/use-this-package/what-you-get:
   en: 2be4427d168b5bf1
   zh: cdb6481a466c32f6
-/deepseek-ai-dsh-base/use-this-package/shell-tools:
+/agileclaw-dsh-base/use-this-package/shell-tools:
   en: 6c8139c0b53267d0
   zh: 268efa01bac2ede2
-/deepseek-ai-dsh-base/use-this-package/changing-the-defaults:
+/agileclaw-dsh-base/use-this-package/changing-the-defaults:
   en: 96a55abd5f7007dd
   zh: d94f020708c38a17
-/deepseek-ai-dsh-base/understand-the-implementation:
+/agileclaw-dsh-base/understand-the-implementation:
   en: 094cfca8e26a0042
   zh: de435e3e38420c01
-/deepseek-ai-dsh-base/understand-the-implementation/composition-mechanics:
+/agileclaw-dsh-base/understand-the-implementation/composition-mechanics:
   en: fd37bc66e39ac5e7
   zh: 1a039afb8bf2d517
-/deepseek-ai-dsh-base/understand-the-implementation/platform-scope:
+/agileclaw-dsh-base/understand-the-implementation/platform-scope:
   en: 90fda89daff39118
   zh: 1a61c2402fb31f8b
-/deepseek-ai-dsh-base/understand-the-implementation/source-map:
+/agileclaw-dsh-base/understand-the-implementation/source-map:
   en: 008540a3ee0cdfc8
   zh: c8221593709fbb99
-/deepseek-ai-dsh-base/further-exploration:
+/agileclaw-dsh-base/further-exploration:
   en: da58047f2d74d131
   zh: d1a0ba2eb3cd930d
-/deepseek-ai-dsh-base/model-experience:
+/agileclaw-dsh-base/model-experience:
   en: f6c4d2609b5f4bb6
   zh: 869a9565a133fb01
-/deepseek-ai-dsh-base/model-experience/kv-cache-effect:
+/agileclaw-dsh-base/model-experience/kv-cache-effect:
   en: e6e907c99df7cd0a
   zh: f19f2f84a5f95177
-/deepseek-ai-dsh-base/known-limitations-and-deferred-work:
+/agileclaw-dsh-base/known-limitations-and-deferred-work:
   en: 6c1aae093a24574c
   zh: ee2e41e3132ebfa1
-/deepseek-ai-dsh-base/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-base/known-limitations-and-deferred-work/dev-note:
   en: ca037cb236aa841a
   zh: e06f3899be43b572

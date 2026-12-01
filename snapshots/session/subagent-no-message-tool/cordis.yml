@@ -13,27 +13,27 @@
 
 - insert:
     - id: agent-preset-registry
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@agileclaw/dsh-agent-preset-registry'
       config:
         default: parent
     - id: preset-parent
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@agileclaw/dsh-agent-preset'
       config:
         id: parent
         plugins:
-          - name: '@deepseek-ai/dsh-tool-fs'
-          - name: '@deepseek-ai/dsh-tool-fs-search'
+          - name: '@agileclaw/dsh-tool-fs'
+          - name: '@agileclaw/dsh-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
-          - name: '@deepseek-ai/dsh-tool-web'
+          - name: '@agileclaw/dsh-tool-web'
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - name: '@deepseek-ai/dsh-tool-subagent-control'
+          - name: '@agileclaw/dsh-tool-subagent-control'
             config:
               interrupt: false
     - id: preset-child
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@agileclaw/dsh-agent-preset'
       config:
         id: child
         plugins: []
@@ -41,7 +41,7 @@
       name: '../../../packages/test-support/session-snapshot/tests/fixtures/parent-agent-preset.ts'
 
 - id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
+  name: '@agileclaw/dsh-tool-subagent'
   inject: [agentPresets]
   config:
     provider: spawn

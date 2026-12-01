@@ -1,20 +1,20 @@
-- name: '@deepseek-ai/dsh-llm'
-- name: '@deepseek-ai/dsh-session'
-- name: '@deepseek-ai/dsh-session-projection'
-- name: '@deepseek-ai/dsh-agent'
-- name: '@deepseek-ai/dsh-system-prompt'
-- name: '@deepseek-ai/dsh-tools'
-- name: '@deepseek-ai/dsh-tool-registry-native'
-- name: '@deepseek-ai/dsh-session-persistence-jsonl'
+- name: '@agileclaw/dsh-llm'
+- name: '@agileclaw/dsh-session'
+- name: '@agileclaw/dsh-session-projection'
+- name: '@agileclaw/dsh-agent'
+- name: '@agileclaw/dsh-system-prompt'
+- name: '@agileclaw/dsh-tools'
+- name: '@agileclaw/dsh-tool-registry-native'
+- name: '@agileclaw/dsh-session-persistence-jsonl'
   config:
     root: ./sessions
     compression: none
-- name: '@deepseek-ai/dsh-agent-loop'
-- name: '@deepseek-ai/dsh-storage'
-- name: '@deepseek-ai/dsh-storage-json'
+- name: '@agileclaw/dsh-agent-loop'
+- name: '@agileclaw/dsh-storage'
+- name: '@agileclaw/dsh-storage-json'
   config:
     root: ./storage
-- name: '@deepseek-ai/dsh-storage-domain'
+- name: '@agileclaw/dsh-storage-domain'
   config:
     backend: json
 - id: schedule

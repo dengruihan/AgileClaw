@@ -223,7 +223,7 @@ A deployment can supply providers to every profile on a machine by writing provi
 ```yaml
 - insert:
     - id: llm-pi-ai-team-gateway
-      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      name: '@agileclaw/dsh-llm-pi-ai/provider'
       config:
         provider: team-gateway
         displayName: Team Gateway

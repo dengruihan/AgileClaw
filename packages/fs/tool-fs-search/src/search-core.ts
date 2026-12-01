@@ -16,19 +16,19 @@
  * artifact is the formatted result saved through `ctx.spillStore.saveText()`
  * ({@link trySaveFormattedResult}).
  *
- * @module @deepseek-ai/dsh-tool-fs-search/search-core
+ * @module @agileclaw/dsh-tool-fs-search/search-core
  */
 
 import { isAbsolute, relative, sep } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { spawnRipgrep } from '@deepseek-ai/dsh-util-ripgrep'
-export { resolveRgPath } from '@deepseek-ai/dsh-util-ripgrep'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
-import { ItemRetainer, TextRetainer } from '@deepseek-ai/dsh-output-retention'
-import type { RetainedItems } from '@deepseek-ai/dsh-output-retention'
-import type { SubprocessHandle, SubprocessOutcome, SubprocessOutputRead, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
-import type { SaveTextSpill, SpillRef } from '@deepseek-ai/dsh-spill'
-import type { ToolExecution } from '@deepseek-ai/dsh-tools'
+import type { Context } from '@agileclaw/cordis'
+import { spawnRipgrep } from '@agileclaw/dsh-util-ripgrep'
+export { resolveRgPath } from '@agileclaw/dsh-util-ripgrep'
+import { HarnessError } from '@agileclaw/dsh-llm'
+import { ItemRetainer, TextRetainer } from '@agileclaw/dsh-output-retention'
+import type { RetainedItems } from '@agileclaw/dsh-output-retention'
+import type { SubprocessHandle, SubprocessOutcome, SubprocessOutputRead, SubprocessSpawnSpec } from '@agileclaw/dsh-subprocess'
+import type { SaveTextSpill, SpillRef } from '@agileclaw/dsh-spill'
+import type { ToolExecution } from '@agileclaw/dsh-tools'
 
 /**
  * Default cap on the complete raw `rg` stdout the tools will parse (the
@@ -39,7 +39,7 @@ export const RAW_OUTPUT_MAX_BYTES = 20_000_000
 /**
  * Default cooperative tool-call timeout budget in milliseconds (the `timeoutMs`
  * config), attached to both tool definitions for
- * `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce through `exec.signal`.
+ * `@agileclaw/dsh-tool-call-timeout-policy` to enforce through `exec.signal`.
  */
 export const SEARCH_TIMEOUT_MS = 30_000
 
@@ -160,7 +160,7 @@ function completeStdout(toolName: string, stdout: SubprocessOutputRead, rawOutpu
  * complete raw stdout. The working directory is the calling agent's session
  * current directory when available, else
  * `process.cwd()`. `exec.signal` is forwarded so the cooperative tool timeout
- * (`@deepseek-ai/dsh-tool-call-timeout-policy`) and caller cancellation terminate the
+ * (`@agileclaw/dsh-tool-call-timeout-policy`) and caller cancellation terminate the
  * process tree.
  *
  * The spawn is unconfined (a plain `ctx.subprocess` call), so `--no-config`
@@ -304,9 +304,9 @@ export function previewLine(line: string, maxBytes: number): string {
 /**
  * Apply the shared inline cap to a canonical `grep` match list: preview each
  * retained line to `maxLineBytes` and keep the first `maxMatches`. The single
- * retention pass both the model-facing render ({@link module:@deepseek-ai/dsh-tool-fs-search/grep}
+ * retention pass both the model-facing render ({@link module:@agileclaw/dsh-tool-fs-search/grep}
  * `formatGrepOutput`) and the search-card projection
- * ({@link module:@deepseek-ai/dsh-tool-fs-search/presentation} `grepSearchMeta`)
+ * ({@link module:@agileclaw/dsh-tool-fs-search/presentation} `grepSearchMeta`)
  * consume, so text and card never disagree about which matches survived.
  *
  * @param matches - every match the search parsed (the canonical value's matches).

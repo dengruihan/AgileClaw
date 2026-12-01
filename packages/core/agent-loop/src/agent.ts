@@ -16,26 +16,26 @@ import type {
   InboxTarget,
   PreStepDecision,
   RequestErrorAction,
-} from '@deepseek-ai/dsh-agent'
-import { AgentModel, agentEvents, assembleContextFor } from '@deepseek-ai/dsh-agent'
-import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@deepseek-ai/dsh-llm'
+} from '@agileclaw/dsh-agent'
+import { AgentModel, agentEvents, assembleContextFor } from '@agileclaw/dsh-agent'
+import type { GenerateOptions, LlmCallConfig, Message, PreparedLlmCall } from '@agileclaw/dsh-llm'
 import {
   LlmError,
   createAssistantMessage,
   createDeveloperMessage,
   errorChain,
   markAgentLoopRequest,
-} from '@deepseek-ai/dsh-llm'
-import { assertNever, deepFreeze } from '@deepseek-ai/dsh-util-values'
-import type { Scope } from '@deepseek-ai/dsh-scope'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@deepseek-ai/dsh-session'
-import { canonicalHeader, headerEquals, ToolCallRecovery } from '@deepseek-ai/dsh-session'
-import { renderContextSections } from '@deepseek-ai/dsh-system-prompt'
-import type { PromptAssembly } from '@deepseek-ai/dsh-system-prompt'
-import { ToolBatchExecutionError } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
-import type { Context } from '@deepseek-ai/cordis'
+} from '@agileclaw/dsh-llm'
+import { assertNever, deepFreeze } from '@agileclaw/dsh-util-values'
+import type { Scope } from '@agileclaw/dsh-scope'
+import { createScope } from '@agileclaw/dsh-scope'
+import type { EpochHeader, RequestContext, Session, SessionId, SessionSeq, TurnEndReason, UserMessage } from '@agileclaw/dsh-session'
+import { canonicalHeader, headerEquals, ToolCallRecovery } from '@agileclaw/dsh-session'
+import { renderContextSections } from '@agileclaw/dsh-system-prompt'
+import type { PromptAssembly } from '@agileclaw/dsh-system-prompt'
+import { ToolBatchExecutionError } from '@agileclaw/dsh-tools'
+import { ToolStep } from '@agileclaw/dsh-tools/pipeline'
+import type { Context } from '@agileclaw/cordis'
 import { ReactLoopInbox, type InboxProjectionState } from './inbox.ts'
 import { RuntimeContextProjection } from './runtime-context.ts'
 import { AssistantStreamAttempt } from './assistant-stream.ts'

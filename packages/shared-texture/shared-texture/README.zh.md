@@ -3,13 +3,13 @@ description: "Host 与 Client 共享纹理 Cordis 服务（ctx.sharedTexture）�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-shared-texture
+# @agileclaw/dsh-shared-texture
 
 [English](README.md) | 中文
 
 ## 概述
 
-使用 `@deepseek-ai/dsh-shared-texture`，插件可以通过 `ctx.sharedTexture` 呈现或接收共享 GPU 帧，而不依赖 Electron 或 Desktop 的内部实现。Host 入口定义抽象服务 `SharedTexture`，由呈现宿主（例如 Desktop Host）继承，提供独占认领（`claim()`）。Client 半边是一个插件，把宿主壳提供的 `SharedTextureClientExport` 提供为 Client 侧的 `ctx.sharedTexture`；preload 与 IPC 模块从不含 Cordis 声明的 `./types` 子路径导入这些渲染端类型。
+使用 `@agileclaw/dsh-shared-texture`，插件可以通过 `ctx.sharedTexture` 呈现或接收共享 GPU 帧，而不依赖 Electron 或 Desktop 的内部实现。Host 入口定义抽象服务 `SharedTexture`，由呈现宿主（例如 Desktop Host）继承，提供独占认领（`claim()`）。Client 半边是一个插件，把宿主壳提供的 `SharedTextureClientExport` 提供为 Client 侧的 `ctx.sharedTexture`；preload 与 IPC 模块从不含 Cordis 声明的 `./types` 子路径导入这些渲染端类型。
 
 ## 目录
 
@@ -25,17 +25,17 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
-### Host 服务（`@deepseek-ai/dsh-shared-texture`）
+### Host 服务（`@agileclaw/dsh-shared-texture`）
 
 呈现宿主继承 `SharedTexture` 并实现 `claim(): SharedTextureClaim`，自行负责独占认领的并发控制与原生传输；目前的提供方是 Desktop Host。消费方通过 `ctx.get('sharedTexture')` 读取服务（不呈现共享纹理的 Host 中没有这个服务），再调用 `claim()` 获取 `capabilities(timeoutMs)`、`nativeSink(timeoutMs)`、`adapterLuid(timeoutMs)` 与 `release()`。Host 入口的 `apply` 什么也不做，因为 Loader 挂载本包只是为了送出它的 Client 半边。Desktop Host 通过 `desktopFrameReceiver.path` 提供预装接收器的绝对路径。
 
-### Client 插件（`@deepseek-ai/dsh-shared-texture/client`）
+### Client 插件（`@agileclaw/dsh-shared-texture/client`）
 
 web-app 在每个 Web 文档中挂载这个 Client 插件。Desktop 的产品 preload 暴露 `dshDesktop.textures` 时，插件把这个桥接提供为 `ctx.sharedTexture`，直到插件卸载；其他文档中没有这个服务。Client 插件注入该服务或读取 `ctx.get('sharedTexture')`，并注册唯一的 `onFrame` 消费者，不再读取宿主全局变量。
 
-### 渲染端类型（`@deepseek-ai/dsh-shared-texture/types`）
+### 渲染端类型（`@agileclaw/dsh-shared-texture/types`）
 
-在 Host TypeScript 程序下编译的 preload 与主进程模块从 `@deepseek-ai/dsh-shared-texture/types` 导入 `SharedTextureClientExport` 和 `SharedTextureLease`，Client 插件则从 `./client` 导入。`src/types.ts` 不声明任何 Cordis `Context`，因此不能看到 Host 服务声明的程序也能使用这套渲染端词汇；`SharedTextureHostExport` 描述 Client 插件读取该导出的文档全局。
+在 Host TypeScript 程序下编译的 preload 与主进程模块从 `@agileclaw/dsh-shared-texture/types` 导入 `SharedTextureClientExport` 和 `SharedTextureLease`，Client 插件则从 `./client` 导入。`src/types.ts` 不声明任何 Cordis `Context`，因此不能看到 Host 服务声明的程序也能使用这套渲染端词汇；`SharedTextureHostExport` 描述 Client 插件读取该导出的文档全局。
 
 ### 配置
 

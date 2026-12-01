@@ -1,13 +1,13 @@
 /** Script execution in the Main Realm or a package's resident iframe. */
 import type {
   ScriptRealm, ScriptRealmCreateOptions, ScriptRealmId, ScriptRealmRegistry, ScriptRealmRegistryHost,
-} from '@deepseek-ai/dsh-client-script-realm/client'
+} from '@agileclaw/dsh-client-script-realm/client'
 import type { BootModuleRow } from './manifest.ts'
 
 /** Ordinary Loader rows whose activation supplies the iframe provider at cold boot. */
 export const ISOLATED_REALM_PROVIDER_ROWS: readonly string[] = [
-  '@deepseek-ai/dsh-client-script-realm',
-  '@deepseek-ai/dsh-client-script-realm-iframe',
+  '@agileclaw/dsh-client-script-realm',
+  '@agileclaw/dsh-client-script-realm-iframe',
 ]
 
 interface Frame {

@@ -1,7 +1,7 @@
 /** Row insertion, removal, and config replacement through a real profile, root Include, and Loader. */
 import { rmSync, writeFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { FiberState } from '@deepseek-ai/cordis'
+import { FiberState } from '@agileclaw/cordis'
 import { editorProfile, HEADER, PROBE, TEMPLATE, WAITING } from './profile-fixture.ts'
 
 const RESTORE_WARNING = 'Prior profile patches did not reconcile after a rejected write'

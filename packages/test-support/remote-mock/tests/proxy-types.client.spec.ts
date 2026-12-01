@@ -4,8 +4,8 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import type { MaybeMockedDeep } from '@vitest/spy'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import type { TypertRemoteNamespace, TypertRemoteNamespaceMap } from '@deepseek-ai/dsh-typert-protocol'
-import type {} from '@deepseek-ai/dsh-api-settings-controller/remote'
+import type { TypertRemoteNamespace, TypertRemoteNamespaceMap } from '@agileclaw/dsh-typert-protocol'
+import type {} from '@agileclaw/dsh-api-settings-controller/remote'
 import type { RemoteMock } from '../src/index.ts'
 
 const root = resolve(import.meta.dirname, '../../../..')
@@ -41,11 +41,11 @@ function compile(source: string, artifact?: string) {
     rewriteRelativeImportExtensions: false,
     types: ['node'],
     paths: {
-      '@deepseek-ai/cordis': [cordisEntry],
-      '@deepseek-ai/dsh-brand': [brandEntry],
-      '@deepseek-ai/dsh-error': [errorEntry],
-      '@deepseek-ai/dsh-typert-protocol': [protocolEntry],
-      '@deepseek-ai/fixture/remote': [artifactPath],
+      '@agileclaw/cordis': [cordisEntry],
+      '@agileclaw/dsh-brand': [brandEntry],
+      '@agileclaw/dsh-error': [errorEntry],
+      '@agileclaw/dsh-typert-protocol': [protocolEntry],
+      '@agileclaw/fixture/remote': [artifactPath],
     },
   }
   // The real protocol and Mock alias are compiled; only unrelated Cordis/runtime assembly is excluded.
@@ -82,7 +82,7 @@ function compile(source: string, artifact?: string) {
 describe('RemoteMock proxy types', { timeout: 60_000 }, () => {
   it('keeps production closed while an empty generated map permits Mock calls and overrides', () => {
     compile(`
-import type { TypertRemoteNamespace, TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
+import type { TypertRemoteNamespace, TypertClientRemote } from '@agileclaw/dsh-typert-protocol'
 import type { MockedRemote } from '../src/remote-proxy.ts'
 type IsAny<T> = 0 extends (1 & T) ? true : false
 declare const local: MockedRemote
@@ -103,7 +103,7 @@ void loose
   it('preserves generated arguments, results and native spy overrides', () => {
     compile(`
 import type { MockedRemote } from '../src/remote-proxy.ts'
-import type {} from '@deepseek-ai/fixture/remote'
+import type {} from '@agileclaw/fixture/remote'
 type IsAny<T> = 0 extends (1 & T) ? true : false
 declare const local: MockedRemote
 const spy = local.fixture.echo
@@ -126,9 +126,9 @@ void [argumentIsTyped, resultIsTyped, result]
 
   it('keeps partial and empty namespaces closed inside a non-empty map', () => {
     compile(`
-import type { TypertClientRemote, TypertRemoteNamespace } from '@deepseek-ai/dsh-typert-protocol'
+import type { TypertClientRemote, TypertRemoteNamespace } from '@agileclaw/dsh-typert-protocol'
 import type { MockedRemote } from '../src/remote-proxy.ts'
-import type {} from '@deepseek-ai/fixture/remote'
+import type {} from '@agileclaw/fixture/remote'
 type PartialMap = { fixture: Pick<TypertRemoteNamespace<'fixture'>, 'echo'>; empty: {} }
 declare const local: MockedRemote<PartialMap>
 declare const production: TypertClientRemote
@@ -168,15 +168,15 @@ void known
       fileName: proxyPath,
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024 },
     })
-    expect(runtime.outputText).not.toContain('@deepseek-ai/dsh-typert-protocol')
+    expect(runtime.outputText).not.toContain('@agileclaw/dsh-typert-protocol')
     expect(runtime.outputText).not.toContain('@vitest/spy')
   })
 })
 
 /** Synthetic Remote methods exercise the mapping without copying business signatures. */
 const fixtureDeclaration = `
-import type { TypertRemoteNamespace } from '@deepseek-ai/dsh-typert-protocol'
-declare module '@deepseek-ai/dsh-typert-protocol' {
+import type { TypertRemoteNamespace } from '@agileclaw/dsh-typert-protocol'
+declare module '@agileclaw/dsh-typert-protocol' {
   interface TypertRemoteMap {
     'fixture/echo': (value: string) => number
     'fixture/watch': (after: number, signal?: AbortSignal) => AsyncIterable<number>

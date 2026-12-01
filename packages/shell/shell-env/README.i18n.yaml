@@ -5,54 +5,54 @@
 /:
   en: c54342d0151b089c
   zh: 9ad6284f24c5e3f6
-/deepseek-ai-dsh-shell-env:
-  en: d26b77029fa722ab
-  zh: 8e6bed763372b561
-/deepseek-ai-dsh-shell-env/summary:
+/agileclaw-dsh-shell-env:
+  en: 1775639b49c6e450
+  zh: 75e430740fba2c81
+/agileclaw-dsh-shell-env/summary:
   en: 07a387af9c126690
   zh: 8c2d181854873d43
-/deepseek-ai-dsh-shell-env/table-of-contents:
+/agileclaw-dsh-shell-env/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-shell-env/use-this-package:
+/agileclaw-dsh-shell-env/use-this-package:
   en: 89503583ff71f702
   zh: 2fd1ae21ad2a1de8
-/deepseek-ai-dsh-shell-env/use-this-package/what-every-shell-call-receives:
-  en: bec7678abcee78ff
-  zh: 8c7a840fa08ba57d
-/deepseek-ai-dsh-shell-env/use-this-package/adding-your-own-environment-facts:
+/agileclaw-dsh-shell-env/use-this-package/what-every-shell-call-receives:
+  en: a4eb6a83503604aa
+  zh: 28e544f4eab7284e
+/agileclaw-dsh-shell-env/use-this-package/adding-your-own-environment-facts:
   en: 14da34f853d089be
   zh: 5ad3942aa5321893
-/deepseek-ai-dsh-shell-env/use-this-package/choosing-the-harness-home:
+/agileclaw-dsh-shell-env/use-this-package/choosing-the-harness-home:
   en: 62a0922ec66be88a
   zh: 54ec57caf0851a9f
-/deepseek-ai-dsh-shell-env/use-this-package/what-can-go-wrong:
+/agileclaw-dsh-shell-env/use-this-package/what-can-go-wrong:
   en: f2c78c33dea848b0
   zh: ab7f8c863fb591a3
-/deepseek-ai-dsh-shell-env/understand-the-implementation:
+/agileclaw-dsh-shell-env/understand-the-implementation:
   en: f782557ca8da3138
   zh: e8f0082b9692cacc
-/deepseek-ai-dsh-shell-env/understand-the-implementation/design-philosophy:
+/agileclaw-dsh-shell-env/understand-the-implementation/design-philosophy:
   en: d0ac17d39676a4af
   zh: 1765e9a97161c79e
-/deepseek-ai-dsh-shell-env/understand-the-implementation/source-map:
+/agileclaw-dsh-shell-env/understand-the-implementation/source-map:
   en: da18240c8c1dc687
   zh: a854ddaca8953832
-/deepseek-ai-dsh-shell-env/understand-the-implementation/collection:
+/agileclaw-dsh-shell-env/understand-the-implementation/collection:
   en: 0c2d7d5b2131630f
   zh: b44d4f0ddf89421b
-/deepseek-ai-dsh-shell-env/further-exploration:
+/agileclaw-dsh-shell-env/further-exploration:
   en: a4717930e49df63f
   zh: c58ea3d79c1b5023
-/deepseek-ai-dsh-shell-env/model-experience:
+/agileclaw-dsh-shell-env/model-experience:
   en: 0d2abd444c8bfb39
   zh: e22990d4096b7d1d
-/deepseek-ai-dsh-shell-env/model-experience/kv-cache-effect:
+/agileclaw-dsh-shell-env/model-experience/kv-cache-effect:
   en: e95e649f0410fa75
   zh: b3d64877420b4c0d
-/deepseek-ai-dsh-shell-env/known-limitations-and-deferred-work:
+/agileclaw-dsh-shell-env/known-limitations-and-deferred-work:
   en: cacde548253dcc0e
   zh: 3da9c3897fa6b962
-/deepseek-ai-dsh-shell-env/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-shell-env/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

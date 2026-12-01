@@ -1,5 +1,5 @@
 /** Host `SharedTexture` registers subclasses as `ctx.sharedTexture`, and the Host Loader entry provides nothing. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { describe, expect, it, vi } from 'vitest'
 import { SharedTexture, apply, type SharedTextureClaim } from '../src/index.ts'
 

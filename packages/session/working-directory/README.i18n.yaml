@@ -5,42 +5,42 @@
 /:
   en: 06d920cc3955e86b
   zh: 585026a33ed20a0f
-/deepseek-ai-dsh-working-directory:
-  en: 95a830627ed07991
-  zh: 91d15dd147bc21ab
-/deepseek-ai-dsh-working-directory/summary:
+/agileclaw-dsh-working-directory:
+  en: 548b788bbb2b89de
+  zh: 3f4b60c1f166bb8a
+/agileclaw-dsh-working-directory/summary:
   en: 594fc1c3e0a4e9e3
   zh: 21b605d98f2ca5cb
-/deepseek-ai-dsh-working-directory/table-of-contents:
+/agileclaw-dsh-working-directory/table-of-contents:
   en: d152484eb41ac6b4
   zh: 87d7d2dbd7777429
-/deepseek-ai-dsh-working-directory/use-this-package:
-  en: 4bb4eccf3b4b5f2f
-  zh: 41aae306e7fc82cf
-/deepseek-ai-dsh-working-directory/understand-the-implementation:
+/agileclaw-dsh-working-directory/use-this-package:
+  en: f172aef8ad377403
+  zh: 15fff0f7a36e6616
+/agileclaw-dsh-working-directory/understand-the-implementation:
   en: 72f9d764f7caa22e
   zh: 8598c11c937f2236
-/deepseek-ai-dsh-working-directory/further-exploration:
+/agileclaw-dsh-working-directory/further-exploration:
   en: eabff683146786c8
   zh: 7997dec17802ef64
-/deepseek-ai-dsh-working-directory/model-experience:
+/agileclaw-dsh-working-directory/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-working-directory/model-experience/working-directory-context:
+/agileclaw-dsh-working-directory/model-experience/working-directory-context:
   en: 6fcebaf8006123ef
   zh: 950162891001da33
-/deepseek-ai-dsh-working-directory/model-experience/working-directory-context/what-the-model-sees:
+/agileclaw-dsh-working-directory/model-experience/working-directory-context/what-the-model-sees:
   en: 9a9f7113edc9f15f
   zh: 56ac4fbd55b73ef0
-/deepseek-ai-dsh-working-directory/model-experience/working-directory-context/token-effect:
+/agileclaw-dsh-working-directory/model-experience/working-directory-context/token-effect:
   en: a02a00deaddbccea
   zh: b3f216eb7e95f5ce
-/deepseek-ai-dsh-working-directory/model-experience/working-directory-context/kv-cache-effect:
+/agileclaw-dsh-working-directory/model-experience/working-directory-context/kv-cache-effect:
   en: f5a095acef81df3b
   zh: 758796edbc4337fc
-/deepseek-ai-dsh-working-directory/known-limitations-and-deferred-work:
+/agileclaw-dsh-working-directory/known-limitations-and-deferred-work:
   en: c0574fcf5c49d827
   zh: 286d7ab2aefc4c7f
-/deepseek-ai-dsh-working-directory/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-working-directory/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: a4b126f9a4eaca6f

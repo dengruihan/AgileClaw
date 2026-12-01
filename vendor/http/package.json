@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cordis-plugin-http",
+  "name": "@agileclaw/cordis-plugin-http",
   "description": "HTTP client service for Cordis",
   "version": "1.6.1-alpha.2",
   "type": "module",
@@ -39,16 +39,16 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-logger-console": "workspace:~",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis-plugin-logger-console": "workspace:~",
+    "@agileclaw/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/cordis-fetch-file": "workspace:~",
-    "@deepseek-ai/cosmokit": "workspace:~",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/cordis-fetch-file": "workspace:~",
+    "@agileclaw/cosmokit": "workspace:~",
+    "@agileclaw/schemastery": "workspace:~",
     "undici": "8.12.4"
   },
   "publishConfig": {

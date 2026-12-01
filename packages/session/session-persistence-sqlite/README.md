@@ -3,7 +3,7 @@ description: "Save and reopen Session histories in SQLite as one row per event, 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-persistence-sqlite
+# @agileclaw/dsh-session-persistence-sqlite
 
 English | [中文](README.zh.md)
 
@@ -37,7 +37,7 @@ Disable the default JSONL provider in your profile patch or `--patch` overlay an
 
 - insert:
     - id: session-persistence-sqlite
-      name: '@deepseek-ai/dsh-session-persistence-sqlite'
+      name: '@agileclaw/dsh-session-persistence-sqlite'
       config:
         root: !!js dshHomePath('sessions')
 ```

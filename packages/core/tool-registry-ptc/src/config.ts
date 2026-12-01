@@ -1,5 +1,5 @@
 /** Configuration shared by plugin mounting and direct registry construction. @module */
-import z from '@deepseek-ai/schemastery'
+import z from '@agileclaw/schemastery'
 
 /** Program execution limits. */
 export interface Config {

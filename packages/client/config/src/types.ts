@@ -1,12 +1,12 @@
 /**
  * Types of browser-synced plugin configuration. A plugin declares its Config once, with a Host schema; its Client face
- * receives the top-level volatile fields as a {@link SyncedConfig} through `apply`. `@deepseek-ai/dsh-client-modules`
+ * receives the top-level volatile fields as a {@link SyncedConfig} through `apply`. `@agileclaw/dsh-client-modules`
  * implements these types; plugins import them from here only.
- * @module @deepseek-ai/dsh-client-config/types
+ * @module @agileclaw/dsh-client-config/types
  */
-import type { Volatile, VolatileSnapshot } from '@deepseek-ai/cordis'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { Volatile, VolatileSnapshot } from '@agileclaw/cordis'
+import type { ObservableSnapshot } from '@agileclaw/dsh-client-store'
+import type { JsonValue } from '@agileclaw/dsh-util-values'
 
 /** JSON values of one plugin's synced Config fields, keyed by field name. */
 export type SyncedConfigValues = { readonly [field: string]: JsonValue }
@@ -41,7 +41,7 @@ export interface SyncedConfigService {
   resolveConfigByPackage<C>(packageName: string): SyncedConfig<C> | undefined
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Read-only lookup of other packages' synced Config, provided by the client-modules plugin face. */
     config: SyncedConfigService

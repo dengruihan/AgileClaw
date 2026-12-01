@@ -23,10 +23,10 @@
  * @module dsh-llm-pi-ai/discovery
  */
 
-import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
-import { INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/dsh-llm'
-import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@deepseek-ai/dsh-llm'
-import { attributionHeaders } from '@deepseek-ai/dsh-llm'
+import { normalizeApiKey } from '@agileclaw/dsh-credentials'
+import { INVALID_CREDENTIAL_CODE, LlmError } from '@agileclaw/dsh-llm'
+import type { LlmDiscoveredModel, LlmModelDiscoveryOperation } from '@agileclaw/dsh-llm'
+import { attributionHeaders } from '@agileclaw/dsh-llm'
 import { catalogModels } from './catalog.ts'
 
 /**

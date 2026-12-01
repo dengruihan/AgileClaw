@@ -1,10 +1,10 @@
-import { Context } from '@deepseek-ai/cordis'
-import Sessions, { type SessionId } from '@deepseek-ai/dsh-session'
-import SandboxPolicy, { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
-import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import { Context } from '@agileclaw/cordis'
+import Sessions, { type SessionId } from '@agileclaw/dsh-session'
+import SandboxPolicy, { setSandboxMode } from '@agileclaw/dsh-sandbox-policy'
+import SessionProjections from '@agileclaw/dsh-session-projection'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { PolicyProcesses } from '../src/policy-processes.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 async function setup() {
   const ctx = new Context()

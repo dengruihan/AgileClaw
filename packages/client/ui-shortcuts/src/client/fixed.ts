@@ -1,6 +1,6 @@
 /** Menu reservations contributed by the product's shortcut reference integration. */
-import type { ShortcutFixedCommand, ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { ShortcutFixedCommand, ShortcutCommandId } from '@agileclaw/dsh-client-shortcuts/client'
+import type { PropsLocale } from '@agileclaw/dsh-client-ui-slots/client'
 
 /**
  * Describe shared menu actions for display and conflict checking.

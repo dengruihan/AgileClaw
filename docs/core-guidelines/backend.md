@@ -17,7 +17,7 @@ Rules for Host-side packages: agent runtime, services, tools, and process manage
 ### Example, bad
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Agent } from '@agileclaw/dsh-agent'
 
 declare function publishSummary(agent: Agent): Promise<void>
 
@@ -42,8 +42,8 @@ A follow-up can start a turn between `whenIdle()` and the `seq` read, so the sum
 ### Example
 
 ```ts
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { Session } from '@deepseek-ai/dsh-session'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { Session } from '@agileclaw/dsh-session'
 
 declare function publishSummary(session: Session, turn: number): void
 
@@ -95,7 +95,7 @@ Review: flag a new or changed loop in package source that awaits `whenIdle()` or
 
 ```yaml
 - id: llm-router
-  name: '@deepseek-ai/dsh-llm-pi-ai'
+  name: '@agileclaw/dsh-llm-pi-ai'
   config:
     providers:
       openai:
@@ -113,16 +113,16 @@ A bundle that adds one gateway must restate `openai`, and an invalid `acme-gatew
 
 ```yaml
 - id: agent-preset-registry
-  name: '@deepseek-ai/dsh-agent-preset-registry'
+  name: '@agileclaw/dsh-agent-preset-registry'
   config:
     default: standard
 - id: preset-standard
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@agileclaw/dsh-agent-preset'
   config:
     id: standard
     plugins: []
 - id: preset-review
-  name: '@deepseek-ai/dsh-agent-preset'
+  name: '@agileclaw/dsh-agent-preset'
   config:
     id: review
     plugins: []
