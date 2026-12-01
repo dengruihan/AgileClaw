@@ -28,7 +28,7 @@ it('reports each refused MCP server row alone and completes the headless task', 
   })
   expect(stdout).toBe('CLI tool round trip complete: CLI_TOOL_ROUND_TRIP\n')
   // The manager with its dictionary entry and the valid `silent` row activate, so the warning counts only the three refused rows.
-  expect(stderr).toContain('dsh: warning: 3 entries did not activate')
+  expect(stderr).toContain('agc: warning: 3 entries did not activate')
   expect(stderr).toContain('mcp-server-incomplete (@deepseek-ai/dsh-mcp-manager/server)')
   expect(stderr).toContain('servers.incomplete: a stdio server requires "command"')
   expect(stderr).toContain('mcp-server-copied (@deepseek-ai/dsh-mcp-manager/server)')

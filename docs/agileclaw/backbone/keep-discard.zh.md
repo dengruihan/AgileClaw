@@ -608,7 +608,7 @@
 | `dsh.*` 清单键 | 110 个 `package.json` | bundle 与插件 manifest | (b) 同时读 `dsh.*` 与 `agileclaw.*` |
 | `DSH_HOME` | 保留面源码 67 处；全仓 505 个文件 1,303 处 | `packages/util/home-paths` | (e) `DSH_HOME` 作为新主目录变量的别名 |
 | `engines.dsh` | 仓库内 0 个 manifest 声明；86 个文件 219 处为文档示例 | `docs/user/develop/basic/publish.md` | (c) 同时读 `engines.dsh` 与 `engines.agileclaw` |
-| `dsh` 命令 | `apps/cli` 的 `bin.dsh` | `apps/cli/package.json` | (d) `dsh` 作为 `agileclaw` 的别名 |
+| `agc` 命令 | `apps/cli` 的 `bin.agc`，`bin.dsh` 为别名 | `apps/cli/package.json` | (d) 主命令 `agc`；`dsh` 作为别名保留 |
 | 产品文案 | 保留面源码 146 处 `DeepSeek Harness`；86 个 locale 文件 142 处 `DeepSeek` | `packages/client/ui-brand-official`、各包 `locale/*.json` | 无要求，全部要改 |
 | 主目录与安装位 | 默认目录 `.dsh` | `packages/util/home-paths` | (e) 新目录 `~/.agileclaw`，旧名保留为别名 |
 | 图标与视觉资产 | `client/ui-brand-official`（481 行）与 `apps/web/public` | 控制台品牌位 | 无要求，全部要改 |

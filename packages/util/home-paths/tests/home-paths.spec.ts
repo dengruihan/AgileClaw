@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AGENTS_HOME_DIR_NAME,
+  AGILECLAW_HOME_DIR_NAME,
   DEFAULT_AGENTS_HOME_DISPLAY,
   DEFAULT_DSH_HOME_DISPLAY,
   DSH_HOME_DIR_NAME,
@@ -16,6 +17,7 @@ import {
   dshHomePath,
   dshPath,
   expandHomePath,
+  legacyDshHomeHint,
   resolveAgentsHome,
   resolveDshHome,
 } from '@deepseek-ai/dsh-home-paths'
@@ -25,29 +27,35 @@ afterEach(() => {
 })
 
 describe('dsh path helpers', () => {
-  it('owns the shared default DSH home directory name', () => {
-    expect(DSH_HOME_DIR_NAME).toBe('.dsh')
-    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.dsh')
-    expect(defaultDshHome()).toBe(join(homedir(), '.dsh'))
+  it('owns the shared default AgileClaw home directory name', () => {
+    expect(AGILECLAW_HOME_DIR_NAME).toBe('.agileclaw')
+    expect(DSH_HOME_DIR_NAME).toBe('.agileclaw')
+    expect(DEFAULT_DSH_HOME_DISPLAY).toBe('~/.agileclaw')
+    expect(defaultDshHome()).toBe(join(homedir(), '.agileclaw'))
   })
 
   it('expands tilde paths without changing non-tilde paths', () => {
     expect(expandHomePath('~')).toBe(homedir())
-    expect(expandHomePath('~/.dsh')).toBe(join(homedir(), '.dsh'))
-    expect(expandHomePath('~\\.dsh')).toBe(join(homedir(), '.dsh'))
-    expect(expandHomePath('/tmp/.dsh')).toBe('/tmp/.dsh')
-    expect(expandHomePath('~other/.dsh')).toBe('~other/.dsh')
+    expect(expandHomePath('~/.agileclaw')).toBe(join(homedir(), '.agileclaw'))
+    expect(expandHomePath('~\\.agileclaw')).toBe(join(homedir(), '.agileclaw'))
+    expect(expandHomePath('/tmp/.agileclaw')).toBe('/tmp/.agileclaw')
+    expect(expandHomePath('~other/.agileclaw')).toBe('~other/.agileclaw')
   })
 
-  it('resolves explicit path before DSH_HOME and the default', () => {
+  it('resolves explicit path before AGILECLAW_HOME, the DSH_HOME alias, and the default', () => {
     const envHome = join(homedir(), 'env-dsh')
 
-    expect(resolveDshHome('/tmp/explicit-dsh', { DSH_HOME: '~/env-dsh' })).toBe(resolve('/tmp/explicit-dsh'))
-    expect(resolveDshHome(undefined, { DSH_HOME: '~/env-dsh' })).toBe(envHome)
+    expect(resolveDshHome('/tmp/explicit-dsh', { AGILECLAW_HOME: '~/env-dsh' })).toBe(resolve('/tmp/explicit-dsh'))
+    expect(resolveDshHome(undefined, { AGILECLAW_HOME: '~/env-dsh' })).toBe(envHome)
+    expect(resolveDshHome(undefined, { DSH_HOME: '~/legacy-dsh' })).toBe(join(homedir(), 'legacy-dsh'))
+    expect(resolveDshHome(undefined, { AGILECLAW_HOME: '~/env-dsh', DSH_HOME: '~/legacy-dsh' })).toBe(envHome)
+    expect(resolveDshHome(undefined, { AGILECLAW_HOME: '  ', DSH_HOME: '~/legacy-dsh' })).toBe(join(homedir(), 'legacy-dsh'))
     expect(resolveDshHome(undefined, {})).toBe(defaultDshHome())
   })
 
-  it('treats an empty or whitespace-only DSH_HOME as unset', () => {
+  it('treats an empty or whitespace-only home variable as unset', () => {
+    expect(resolveDshHome(undefined, { AGILECLAW_HOME: '' })).toBe(defaultDshHome())
+    expect(resolveDshHome(undefined, { AGILECLAW_HOME: '   ' })).toBe(defaultDshHome())
     expect(resolveDshHome(undefined, { DSH_HOME: '' })).toBe(defaultDshHome())
     expect(resolveDshHome(undefined, { DSH_HOME: '   ' })).toBe(defaultDshHome())
   })
@@ -59,8 +67,8 @@ describe('dsh path helpers', () => {
   })
 
   it('labels a resolved home by whether it is the default root', () => {
-    expect(dshHomeDisplay(resolve(defaultDshHome()))).toBe('~/.dsh')
-    expect(dshHomeDisplay('/some/other/root')).toBe('$DSH_HOME')
+    expect(dshHomeDisplay(resolve(defaultDshHome()))).toBe('~/.agileclaw')
+    expect(dshHomeDisplay('/some/other/root')).toBe('$AGILECLAW_HOME')
   })
 
   it('owns the shared default agents home directory name', () => {
@@ -88,9 +96,9 @@ describe('dsh path helpers', () => {
   })
 
   it.each([
-    [undefined, join(homedir(), '.dsh')],
-    ['', join(homedir(), '.dsh')],
-    ['   ', join(homedir(), '.dsh')],
+    [undefined, join(homedir(), '.agileclaw')],
+    ['', join(homedir(), '.agileclaw')],
+    ['   ', join(homedir(), '.agileclaw')],
     ['~/env-dsh', join(homedir(), 'env-dsh')],
     ['./relative-dsh', resolve('./relative-dsh')],
   ] as const)('resolves cache paths with DSH_HOME=%j', (home, expectedHome) => {
@@ -116,8 +124,8 @@ describe('dsh path helpers', () => {
   })
 
   it.each([
-    [undefined, join(homedir(), '.dsh')],
-    ['', join(homedir(), '.dsh')],
+    [undefined, join(homedir(), '.agileclaw')],
+    ['', join(homedir(), '.agileclaw')],
     ['~/env-dsh', join(homedir(), 'env-dsh')],
     ['./relative-dsh', resolve('./relative-dsh')],
   ] as const)('resolves category paths with DSH_HOME=%j', (home, expectedHome) => {
@@ -132,6 +140,26 @@ describe('dsh path helpers', () => {
     vi.stubEnv('DSH_HOME', '~/env-dsh')
     expect(dshPath({ category: 'state', dshHome: '~/explicit-dsh' }, 'logs')).toBe(join(homedir(), 'explicit-dsh', 'state', 'logs'))
     expect(dshPath({ category: 'data', dshHome: undefined })).toBe(join(homedir(), 'env-dsh', 'data'))
+  })
+
+  it('suggests the pre-rename home only while it is the only one that exists', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'dsh-legacy-home-'))
+    try {
+      expect(legacyDshHomeHint({}, home)).toBeUndefined()
+      await mkdir(join(home, '.dsh'))
+      expect(legacyDshHomeHint({}, home)).toBe(
+        'agc: using ~/.agileclaw; your previous data remains in ~/.dsh (set AGILECLAW_HOME=~/.dsh to keep using it)',
+      )
+      expect(legacyDshHomeHint({ AGILECLAW_HOME: '~/elsewhere' }, home)).toBeUndefined()
+      expect(legacyDshHomeHint({ DSH_HOME: '~/elsewhere' }, home)).toBeUndefined()
+      expect(legacyDshHomeHint({ AGILECLAW_HOME: '   ' }, home)).toBe(
+        'agc: using ~/.agileclaw; your previous data remains in ~/.dsh (set AGILECLAW_HOME=~/.dsh to keep using it)',
+      )
+      await mkdir(join(home, '.agileclaw'))
+      expect(legacyDshHomeHint({}, home)).toBeUndefined()
+    } finally {
+      await rm(home, { recursive: true, force: true })
+    }
   })
 
   it('canonicalizes a watcher ancestor while preserving a missing suffix', async () => {

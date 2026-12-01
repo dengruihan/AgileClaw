@@ -25,13 +25,13 @@ interface LauncherPolicy {
 
 /** Public product launcher. */
 const MANIFEST_BIN_ALLOWLIST = new Map<string, ManifestBin>([
-  ['apps/cli/package.json', { dsh: 'lib/bin.js' }],
+  ['apps/cli/package.json', { agc: 'lib/bin.js', dsh: 'lib/bin.js' }],
 ])
 
 /** Every JavaScript executable in an application or packaging workspace has one explicit role. */
 const EXECUTABLE_SOURCE_ALLOWLIST = new Map<string, string>([
-  ['apps/cli/src/installed-bin.ts', 'installed dsh command entry'],
-  ['apps/cli/src/bin.ts', 'supported dsh application launcher'],
+  ['apps/cli/src/installed-bin.ts', 'installed agc command entry'],
+  ['apps/cli/src/bin.ts', 'supported agc application launcher'],
   ['packages/context/time-context/tests/fixtures/driver.ts', 'test-only subprocess driver'],
   ['packages/session/session-persistence-sqlite/tests/fixtures/loader/driver.ts', 'test-only subprocess driver'],
   ['packages/session/session-telemetry-otel/tests/fixtures/driver.ts', 'test-only subprocess driver'],

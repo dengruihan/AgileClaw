@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/home-paths/README.md
 /:
-  en: f9a4cf8ae5a00fa2
-  zh: a7fccbffa7e63ae5
+  en: e876a99089851fde
+  zh: 6d99c7bcb226b83b
 /deepseek-ai-dsh-home-paths:
   en: 6a18bcb84ce35987
   zh: f26144b659925421
 /deepseek-ai-dsh-home-paths/summary:
-  en: 52245b057c8de494
-  zh: cd18fb40ad09aecc
+  en: 81a816b760bf9999
+  zh: c962d7d6a32d5fe6
 /deepseek-ai-dsh-home-paths/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
@@ -18,17 +18,17 @@
   en: 5322022224da2f27
   zh: d5cba67f4ea3e429
 /deepseek-ai-dsh-home-paths/use-this-package/resolving-the-home:
-  en: da3b53cf08826d46
-  zh: a0d25c8932307bbd
+  en: ddbdfc8bb4fe8bd7
+  zh: 399908b4fa2f89e4
 /deepseek-ai-dsh-home-paths/use-this-package/choosing-a-category-for-a-new-path:
   en: b067146c36447eee
   zh: a3c1c4955842ddf4
 /deepseek-ai-dsh-home-paths/use-this-package/resolving-the-shared-agents-root:
-  en: 899c53a36b4a77cd
-  zh: 216532c8876d201d
+  en: 51ad9899b53c5bd9
+  zh: 3c78f8b7c8beb8a9
 /deepseek-ai-dsh-home-paths/use-this-package/displaying-a-home:
-  en: 5296a54cce9be374
-  zh: e408ce14b8be4698
+  en: 1a4a3ecc6dda6e90
+  zh: dd6666a13fac5a9f
 /deepseek-ai-dsh-home-paths/use-this-package/expanding-user-paths:
   en: 80bf5dead177c1d8
   zh: 6faf257afbb9c246
@@ -42,14 +42,14 @@
   en: 584610e67c4aa386
   zh: 766f77e35c65193d
 /deepseek-ai-dsh-home-paths/understand-the-implementation/resolution-rules:
-  en: f8935bcc43a7749e
-  zh: 863e3f58eb88b342
+  en: 1643ea0d58970478
+  zh: 889863fb12bda640
 /deepseek-ai-dsh-home-paths/understand-the-implementation/canonicalization-mechanics:
   en: a79aecd162317dc2
   zh: 342f9bae0231c3de
 /deepseek-ai-dsh-home-paths/further-exploration:
-  en: 20c1a7aad2c891e7
-  zh: 66977a9714e6eff8
+  en: 8d67aa625c5192b0
+  zh: d14949f1d81a8177
 /deepseek-ai-dsh-home-paths/known-limitations-and-deferred-work:
   en: aa4aecf31a596da0
   zh: 22dea997610fae2d

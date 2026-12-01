@@ -19,7 +19,7 @@ import { readBundleDocument, readBundleImage, type BundleDetailOptions } from '.
 import { pluginEntryId, readPluginInventory } from '@deepseek-ai/dsh-host-plugin-inventory'
 import {
   readPluginMeta, readProfileManifest, resolveBundleDir, loadOverlayPatches, composeEntries,
-  readProfilePatches, bundlePatchPaths,
+  readProfilePatches, bundlePatchPaths, normalizeManifestBrand,
   evaluatePluginCompatibility, readProfileCompatibility, readProfileVersionExemptions,
   setProfileVersionExemption, validatePluginVersionExemption, PROFILE_COMPATIBILITY_FILENAME,
   getDshRuntimeVersion, ResolutionRestartRequired,
@@ -667,7 +667,7 @@ export class PluginManager extends TypertRemoteService {
         if (!existsSync(parsed.path)) return refused('not-a-package', 'the path does not exist')
         let read: object
         try {
-          read = JSON.parse(await readFile(join(parsed.path, 'package.json'), 'utf8')) as object
+          read = normalizeManifestBrand(JSON.parse(await readFile(join(parsed.path, 'package.json'), 'utf8')) as object)
         } catch (error) {
           return refused('not-a-package', `no readable package.json at the path: ${messageOf(error)}`)
         }

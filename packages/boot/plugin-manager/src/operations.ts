@@ -9,7 +9,7 @@ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import {
   assertBundlePlatform, UnsupportedBundlePlatformError, bundlePatchPaths, initProfile, readProfileManifest,
   resolveBundleDir, resolveProfileDir, loadOverlayPatches, composeEntries, readProfileVersionExemptions,
-  evaluatePluginCompatibility, pluginCompatibilityWarning, type ProfileManifest,
+  evaluatePluginCompatibility, pluginCompatibilityWarning, normalizeManifestBrand, type ProfileManifest,
 } from '@deepseek-ai/dsh-app-boot'
 import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
 import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
@@ -186,7 +186,7 @@ async function namedSpecManifest(
   const parsed = parseInstallSpec(spec)
   if (parsed.kind === 'path') {
     const filename = join(parsed.path, 'package.json')
-    return existsSync(filename) ? JSON.parse(readFileSync(filename, 'utf8')) as object : undefined
+    return existsSync(filename) ? normalizeManifestBrand(JSON.parse(readFileSync(filename, 'utf8')) as object) : undefined
   }
   if (parsed.kind !== 'registry') return undefined
   const viewed = await execa(options.command ?? 'pnpm', [
