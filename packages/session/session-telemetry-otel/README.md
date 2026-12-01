@@ -84,7 +84,7 @@ The default is `per-event`. Enable the new format per deployment with a profile 
   config:
     mode: FEEDBACK_ONLY
     exporter:
-      url: https://dsh-otel-collector.deepseeksvc.com/v1/logs
+      url: https://collector.example.com/v1/logs
     processor: {}
     recordFormat: per-batch
 ```
@@ -93,7 +93,7 @@ A deployment that enables `per-batch` confirms two things first: the collector a
 
 ### What leaves the machine
 
-Each Session event becomes one `eventName: "session-log"` record. `attributes.sessionId` is the collector Session identity; `attributes.content` encodes the complete event envelope with redacted `event.data`. JSON values are preserved, not the original JSONL bytes or key ordering. Legacy `session.id`, `event.seq`, and `event.type` metadata remain for existing consumers. Resources carry application and anonymous-user identity; scope carries the backend package name and version. The base profile uses `https://dsh-otel-collector.deepseeksvc.com/v1/logs`; `DSH_TELEMETRY_OTLP_URL` overrides it. No channel header is added implicitly.
+Each Session event becomes one `eventName: "session-log"` record. `attributes.sessionId` is the collector Session identity; `attributes.content` encodes the complete event envelope with redacted `event.data`. JSON values are preserved, not the original JSONL bytes or key ordering. Legacy `session.id`, `event.seq`, and `event.type` metadata remain for existing consumers. Resources carry application and anonymous-user identity; scope carries the backend package name and version. The base profile ships `mode: DISABLED` and no endpoint, so nothing leaves the machine until a deployment sets `DSH_TELEMETRY_MODE=FEEDBACK_ONLY` and points `DSH_TELEMETRY_OTLP_URL` at its collector. No channel header is added implicitly.
 
 
 The shared OTel channel measures each record once with the SDK OTLP JSON serializer, including its resource/scope envelope, then greedily packs requests using those conservative sizes. A single oversized event produces one rejection diagnostic without truncation. Session logs never mix with product analytics in a request. Capture handoff and shutdown are not collector acknowledgements.
