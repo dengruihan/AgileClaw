@@ -28,7 +28,6 @@ const EXPECTED_TOOLS = [
   'apply_patch',
   'ask_user_question',
   'bash',
-  'cordis_inspect',
   'create_goal',
   'edit',
   'get_goal',

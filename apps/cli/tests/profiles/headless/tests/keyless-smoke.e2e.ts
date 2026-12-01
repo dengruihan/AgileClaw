@@ -50,7 +50,7 @@ describe('headless-agent keyless smoke', () => {
     const events = lines.slice(0, -1).map(line => line['event'] as SessionEvent)
     const result = lines.at(-1)
     expect(stderr).toBe('')
-    const shellTool = process.platform === 'win32' ? 'pwsh' : 'bash'
+    const shellTool = 'bash'
     expect(events.some(event => event.type === 'tool/call' && event.data.name === shellTool)).toBe(true)
     const toolResult = events.find(event => event.type === 'tool/result')
     expect(JSON.stringify(toolResult)).toContain('CLI_TOOL_ROUND_TRIP')

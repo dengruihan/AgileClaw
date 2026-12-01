@@ -12,8 +12,8 @@
 
 | 判定 | 单元数 | 生产代码行数 | 含义 |
 |---|---|---|---|
-| 保留 | 293 | 484,799 | 进 AgileClaw 骨干 |
-| 丢弃 | 136 | 267,805 | 从新仓库删除，需要时从 git 历史取回 |
+| 保留 | 295 | 484,823 | 进 AgileClaw 骨干 |
+| 丢弃 | 134 | 267,781 | 从新仓库删除，需要时从 git 历史取回 |
 | 未定 | 15 | 9,589 | 需要负责人拍板，本文各给一个建议默认 |
 
 三条结论值得先说：
@@ -254,7 +254,7 @@
 | `dsh-terminal` | `packages/terminal/terminal` | 694 | 12 | 丢弃 | PTY 服务，只服务精简 preset 的常驻 shell（AG-16） |
 | `dsh-terminal-bash` | `packages/terminal/terminal-bash` | 1369 | 7 | 丢弃 | PTY 的 bash 后端（AG-16） |
 
-### 交互与能力（57 个：保留 43、丢弃 11、未定 3）
+### 交互与能力（57 个：保留 45、丢弃 9、未定 3）
 
 | 单元 | 目录 | 生产行数 | 引用者 | 判定 | 依据 |
 |---|---|---|---|---|---|
@@ -520,7 +520,7 @@
 |---|---|---|---|---|---|
 | `dsh-acp` | `packages/acp/acp` | 1786 | 3 | 丢弃 | ACP 明确不做（AG-34） |
 | `dsh-sdk-client` | `packages/sdk/client` | 1438 | 4 | 未定 | JSON-RPC 客户端（AG-34） |
-| `dsh-sdk-protocol` | `sdk/protocol` | 577 | 5 | 未定 | SDK 协议（AG-34） |
+| `dsh-sdk-protocol` | `packages/sdk/protocol` | 577 | 5 | 未定 | SDK 协议（AG-34） |
 | `dsh-sdk-jsonrpc-server` | `packages/sdk/server` | 1299 | 5 | 未定 | JSON-RPC 服务端（AG-34） |
 
 ## 未定清单
@@ -533,7 +533,7 @@
 | `dsh-sdk-app` | `packages/bundle/sdk-app` | JSON-RPC SDK 是否作为产品能力保留；PRD 未列 SDK，AG-34 只点名 ACP | 丢弃。headless profile 已覆盖脚本化调用，MVP-0 的验收用的就是它 |
 | `dsh-sdk-minimal` | `packages/bundle/sdk-minimal` | 同上，无 base 的精简 SDK 组合 | 丢弃，理由同上 |
 | `dsh-sdk-client` | `packages/sdk/client` | SDK 客户端 | 丢弃，跟随 SDK 决策 |
-| `dsh-sdk-protocol` | `sdk/protocol` | SDK 协议定义 | 丢弃，跟随 SDK 决策 |
+| `dsh-sdk-protocol` | `packages/sdk/protocol` | SDK 协议定义 | 丢弃，跟随 SDK 决策 |
 | `dsh-sdk-server` | `packages/sdk/server` | SDK 服务端 | 丢弃，跟随 SDK 决策 |
 | `dsh-client-product-analytics` | `packages/client/product-analytics` | 产品分析是否随代码删除；A12 只要求默认关闭 | 保留代码、默认关闭。删除要改 13 个客户端包的调用点，收益低于成本 |
 | `dsh-product-telemetry-otel` | `packages/host/product-telemetry-otel` | 产品遥测出口 | 同上：保留、默认关闭，品牌化阶段切断端点 |
@@ -706,7 +706,7 @@
 
 ### 与原计划的偏差
 
-- **`sdk/protocol` 保留。** `packages/subagent/subagent-codex`（本次任务不删除的丢弃单元）引用它的按行传输，删掉协议包会让仍在交付的包无法构建。该包仍留在 workspace 中，只是不再作为任何 SDK 应用的一部分发布。
+- **`packages/sdk/protocol` 在本步保留。** `packages/subagent/subagent-codex`（本次任务不删除的丢弃单元）引用它的按行传输，删掉协议包会让仍在交付的包无法构建。该包仍留在 workspace 中，只是不再作为任何 SDK 应用的一部分发布；第 ⑥ 步随该消费方一并删除。
 - **`scripts/build-exe-for-python-sdk-staging.ts` 与 `scripts/verify-runtime-closure.ts` 保留。** 第 ② 步把 `scripts/build-exe-for-python-sdk*` 列为删除对象，但 `build-exe-for-ssh-helper.ts` 从前者导入暂存助手（`materializeStagedLinks`、`deduplicateStagedWorkspacePackages`），从后者导入闭包检查器，因此两者随第 ⑤ 步的 SSH-helper 构建处理。
 - **review-ownership 的 Python 测试迁到独立的 PR 工作流。** `ci-python.yml` 是唯一在每次 PR 中运行 `.github/review-ownership` 的 `unittest` 套件的作业，因此第 ② 步之后，保留的审批与 blame 评分测试不再运行。`.github/workflows/review-ownership.yml` 在 `pull_request` 上恢复该步骤；`weighted-approval.yml` 无法承载它，因为它按设计在 `pull_request_target` 上检出默认分支。
 - **`host/directory-picker-auto` 只挂载浏览后端对。** 原生后端已删除，因此选择器的判定、探测及其测试一并移除。
@@ -879,7 +879,7 @@
 | `dsh-harness-dev-context` | `packages/context/harness-dev-context` | 173 |
 | `dsh-subagent-codex` | `packages/subagent/subagent-codex` | 1,277 |
 | `dsh-subagent-claude-code` | `packages/subagent/subagent-claude-code` | 893 |
-| `dsh-sdk-protocol` | `sdk/protocol` | 577 |
+| `dsh-sdk-protocol` | `packages/sdk/protocol` | 577 |
 | `cordis-plugin-hmr` | `vendor/hmr` | 464 |
 
 步骤 ⑤ 的非包面改动：
@@ -887,9 +887,10 @@
 - 组合与清单：`base` 删去 PowerShell 两行与依赖；`web-app` 删去终端接口与界面、`harness-dev-context` 行与依赖；`presets/minimal` 的常驻 shell 组换成沙箱化 `tool-bash`，其余 preset 删去 `tool-pwsh` 与平台门控；`official-bundles` 的 `ON_DEMAND_BUNDLES` 与生成目录清空（机制保留），`MORE_BUNDLES` 删去两个 subagent 条目。
 - CI 与脚本：删除 `ci-windows.yml`、`build-exe-for-ssh-helper.yml`、`publish-ssh-helper.yml`、`wine-windows-gates.sh`、`scripts/ssh-helper/`、`build-exe-for-ssh-helper.ts`、两个 `verify-ssh-helper-*`；`ci-master.yml` 删去 wine、ssh-helper、serial-windows 三个作业、两个 suite 选项与 Windows 基准行；根 `package.json` 删去 `check:windows-wine` 与三个 `check:ci:windows-*`；`run-gates` 与 `.github/AGENTS.md` 同步收缩；`scripts/` 的清单、产品分类、入口导出、工具目录、doc-graph、Cordis 目录与 unknown-cast 基线删条目。
 - 子系统源码：`subprocess-local` 删除 Windows Job runner（`windows-job.ts` 及其协议、启动与测试），`runnerStdio` 退回单一 POSIX 形态；`sandbox-local` 删除 Windows ACL 档、写授权、探测与配置钩子；`api/remotes` 删去终端 Remote；`official-bundles`、`plugin-manager` 与相关单测改用合成官方目录条目。
-- 测试与快照：删除 `apps/web/tests` 的终端、pwsh、open-in-app-ssh、官方 subagent 安装、Windows shell 等用例与 fixture/golden；`permission-policy-context` 去掉用户终端覆盖，`shortcuts-panels` 的第三页改为 Browser，`seeded-history`、`details-session-lifecycle`、`sidebar-right` 删去终端步骤；删除 5 个 session 快照与 2 个 web 快照；`headless.snapshot.ts` 去掉 pwsh 平台探测；删除 `benchmarks/terminal-io`。
+- 测试与快照：删除 `apps/web/tests` 的终端、pwsh、open-in-app-ssh、官方 subagent 安装、Windows shell 等用例与 fixture/golden；`permission-policy-context` 去掉用户终端覆盖，`shortcuts-panels` 的第三页改为 Browser，`seeded-history`、`details-session-lifecycle`、`sidebar-right` 删去终端步骤；删除 5 个 session 快照与 3 个 web 快照；另有三个第 ⑤ 步主题的 session 快照（`windows-acl-skill`、`product-subagent-both`、`headless-credentials`）随第 ⑥ 步提交删除，因此仅第 ⑤ 步的提交并非快照干净；`headless.snapshot.ts` 去掉 pwsh 平台探测；删除 `benchmarks/terminal-io`。
+- `harness-dev-context` 之后的 web goldens：该包提供 `harness:source` 与 `app:web-surface` 两段提示词，因此每个回放已记录 Session 的 web 场景都需要重录。已重录并回放通过：`creator-persona`、`plan-review`、`question-composer`、`question-composer-recommended`、`mention-path-presence`、`present-svg`、`standard-dsh-doc`、`deepseek-messages-chat`、`feedback-command`、`steering`、`file-upload-round`、`web-search-round`、`code-language` 与 `session-send-message`。`apps/web/tests/{standard-dsh-doc,agent-preset-selection,shipped-composition}.e2e.ts` 同时删去 `cordis_inspect` 断言。
 - 文档：删除 `docs/subsystems/{lsp,ssh,terminal}` 三对页面；`shell`、`storage`、`sandbox`、`skills`、`context`、`api`、`client`、`subagent`、`subprocess`、`base`、`web-app`、CLI reference 与 `docs/testing` 同步改写；生成目录（tool、config、cordis、module graph、persistence、third-party notices、dependency）重新生成；升级指南中的已删包链接改为纯文本；新增 `2026-12-01-platform-side-branch-source-removal` 同一版本持久化变更记录；归档 7 份 Agent Note 三件套。
-- 偏差：塔上决定补删了三个未分配到任何步骤的丢弃单元 `dsh-subagent-codex`、`dsh-subagent-claude-code` 与 `sdk/protocol`，以及不再被任何组合引用的 `vendor/hmr`；`dsh-doc` 技能的两个示例包模板不是独立单元，按“被保留技能的一般示例”保留，两行判定改为保留。
+- 偏差：塔上决定补删了三个未分配到任何步骤的丢弃单元 `dsh-subagent-codex`、`dsh-subagent-claude-code` 与 `packages/sdk/protocol`，以及不再被任何组合引用的 `vendor/hmr`；`dsh-doc` 技能的两个示例包模板不是独立单元，按“被保留技能的一般示例”保留，两行判定改为保留。
 
 ### 步骤 ⑥：推荐与自省
 
@@ -908,12 +909,18 @@
 步骤 ⑥ 的非包面改动：
 
 - 组合与清单：`web-app` 删去账号通知、Cordis 面板、推荐四行、入口定制四行与依赖；`base` 删去插件包清单行；`presets/standard` 与 `presets/cordis` 删去 `tool-cordis` 行；`api/remotes` 删去插件推荐 Remote；`apps/web` 的 scaffold 与 tsconfig 删去相应用例。
-- 测试与快照：删除 `creation-recommendations`、`entry-customization`、`bonus-notice`、`cordis-inspect-subagent`、`cordis-tool-round` 五个 Web 用例及 fixture/golden，删除对应 web 快照；删除三个 `cordis-inspect-*` session 快照与三个调用 `cordis_inspect` 的 `advanced-toolchain*` 快照（重录需要密钥，记为覆盖缺口）；`agent-instructions-budget*` 三个场景改为自持系统提示词 sidecar。
+- 测试与快照：删除 `creation-recommendations`、`entry-customization`、`bonus-notice`、`cordis-inspect-subagent`、`cordis-tool-round` 五个 Web 用例及 fixture/golden，删除对应 web 快照；删除三个 `cordis-inspect-*` session 快照、三个调用 `cordis_inspect` 的 `advanced-toolchain*` 快照，以及本次一并删除的三个第 ⑤ 步 session 快照（`windows-acl-skill`、`product-subagent-both`、`headless-credentials`；重录需要密钥，记为覆盖缺口）；`agent-instructions-budget*` 三个场景改为自持系统提示词 sidecar。`apps/cli/tests/web-agent-presets.e2e.ts` 删去推荐技能 `it.each`（两个技能来自已删的 `creation-recommendations`），从 `standard` 精确目录与 `cordis` 工具集中删去 `cordis_inspect`，全局技能目录收窄为 `['office']`，`cordis` preset 的 `tool-skill` 行删去已空的 `excludedSkills` 配置；该文件同时改为固定 `minimal` preset 的沙箱 `bash` 描述，而不是已退出的持久 shell。该 e2e 通道只在有模型密钥时运行，因此没有任何无密钥关卡发现它。
 - 生成器与文档：工具目录、doc-graph、Cordis 目录、客户端目录、插件包参考、配置目录与依赖目录重新生成；`extensions`、`client`、`llm`、`web-app` 组页与 `deepseek-llm-api-wire-extensions` 改写；`llm-deepseek` 的请求字段与单测、以及插件管理器的官方目录单测改用合成 fixture。
 - Agent Note：归档 `plugin-entry-customization` 与 `connector-recommendations` 两套三件套；更新宿主平面、when-access、客户端配置同步与 DeepSeek 请求扩展四份现行记录。
 - 侧栏默认页：终端页是第二个引导入口，删除后文件页成为唯一入口，`defaultSeed` 的“唯一入口直接打开”规则会让每个会话自动打开工作区文件。步骤 ⑥ 关闭该捷径，默认页恒为引导页（Start），并在 `ui-sidebar-right` 的单元测试与 README 中同步。
 - 账号通知行：`ui-account-notifications` 是 `ui-settings-account` 所声明的 `settings.launcher.notifications` 子插槽的唯一投稿方，删除后账号入口上方的通知行渲染为空；包 README 记录了这一缺口，原先观察通知轮询的四个 `ui-settings-account` 组合测试改为观察资料与钱包读取。Host 的 `account/getNotifications` Remote 仍然发布，但树内已无客户端使用方。
 - Web 验收：`sidebar-right`、`seeded-history`、`details-session-lifecycle`、`shortcuts-panels` 与 `permission-policy-context` 的 goldens 重新录制并回放通过；`seeded-history` 现在会先展开压缩摘要之前的“Load earlier”历史再检查冷日志工具行，并删去已随第 ① 步退出的 open-in-app “Show file location” 断言。
+
+### 步骤 ⑤ 与 ⑥ 之后的残留
+- **需要沙箱宿主才能重录的 web 场景。** `approval-composer`、`turn-tail-actions`、`goal-multi-turn-actions`、`changed-files-turn`、`background-job-list`、`standalone-string-editor`、`shipped-composition`、`ptc-round`、`ptc-round-scoped`、`ptc-escalation` 与 `skill-tool-row` 记录的仍是删除前的 Session（含已删的运行时上下文章节），且会执行命令，在本机重录只会记录下缺失的 bubblewrap；`subagent-fork-schedule.snapshot.ts` 另需 Playwright WebKit 浏览器。在有密钥且具备沙箱后端的宿主上执行一次 `DSH_SNAPSHOT=refresh pnpm run test:web:built` 即可收口。
+
+- **第 ⑥ 步之后的自省管线清理。** `cordis_inspect` 工具随 `tool-cordis` 删除，但服务它的部件仍留在树内且已无面向模型的消费方：`packages/extensions/cordis-host-runner/src/inspect-providers.ts`、`packages/extensions/cordis-client-runner/src/client/providers.ts`、仍写着 `cordis_inspect what:"client"` 交付它们的生成物 `slot-catalog.ts` 与 `api-catalog.ts` 头部注释、`packages/api/remotes/src/remote-events.ts` 的 `cordis/inspect-query*` 订阅、`gen-client-catalog` 与 `gen-cordis-inspect-catalog` 生成器及其 `doc-sync` 关卡，以及 `scripts/gen-plugin-packages.ts`、`scripts/verify-package-readme-model-experience.ts`、`scripts/gen-client-catalog.ts` 中的说明文字。这项清理单独进行，因为客户端渲染器仍要展示既有 Session 中记录的 `cordis_inspect` 调用。
+- **已删工具的历史调用渲染保留。** `ui-tool` 保留 `pwsh` 变体及其标题键、`cordis_inspect*` 行与按 key 的 `tool.call.toolview` 注册，以及 `terminal_*`／`lsp` 注册与标题键；`ui-conversation` 保留这些行所用的 8 个 `tool.title.pwsh` 文案。已提交的 Session 日志记录了这些调用，包测试套件固定了这段历史渲染行为，因此移除属于另一项独立改动。
 
 ### 步骤 ⑤ 与 ⑥ 之后的总量
 

@@ -6,8 +6,8 @@
   en: f880241926b2bb79
   zh: 110b7fc19f865051
 /keeping-and-discarding-the-dsh-backbone/summary:
-  en: 3bf6be19a05965a1
-  zh: 2503c00c12b33403
+  en: 819c2bea2546a5b1
+  zh: 9e785dbd5cef3eb4
 /keeping-and-discarding-the-dsh-backbone/the-yardstick:
   en: a7ce38fc27d110ec
   zh: e642ae2d9565e7a0
@@ -26,9 +26,9 @@
 /keeping-and-discarding-the-dsh-backbone/the-full-table/execution-sandbox-jobs-45-units-28-keep-17-discard-0-unsure:
   en: ba15e0d1fcabc176
   zh: 04f13d17850054e8
-/keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-43-keep-11-discard-3-unsure:
-  en: 8ee3e374e4decce8
-  zh: 8519f352d032170f
+/keeping-and-discarding-the-dsh-backbone/the-full-table/interaction-and-capabilities-57-units-45-keep-9-discard-3-unsure:
+  en: a9707158cbe47070
+  zh: acd2c116b70b49d0
 /keeping-and-discarding-the-dsh-backbone/the-full-table/web-console-100-units-86-keep-11-discard-3-unsure:
   en: fa66b2574c43fd41
   zh: abe1db0a4ff778bd
@@ -36,11 +36,11 @@
   en: 31033e11ef957e41
   zh: 1668073a99432596
 /keeping-and-discarding-the-dsh-backbone/the-full-table/automation-interfaces-4-units-0-keep-1-discard-3-unsure:
-  en: 2b9b9717ab8cb7c4
-  zh: 9a2cb733f68727ea
+  en: a841a34dbab8524e
+  zh: 23774dc24ac12e10
 /keeping-and-discarding-the-dsh-backbone/the-unsure-list:
-  en: f68c42c9ddbf2efe
-  zh: 176fc8bd650c7d8d
+  en: 9745d1397a1def44
+  zh: db06fd6a58d59cd1
 /keeping-and-discarding-the-dsh-backbone/dependency-closure-and-deletion-order:
   en: f04d412de4e5783b
   zh: c6c2eb07071c711f
@@ -72,8 +72,8 @@
   en: 8ce3205251299664
   zh: 161eaf1db1baac39
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/deviations-from-the-plan:
-  en: 0ec7253e0d5af44b
-  zh: 8b4df136ccf5ef3e
+  en: 297f3d899183bc44
+  zh: 44b9e612ec26d356
 /keeping-and-discarding-the-dsh-backbone/execution-status-m14/new-totals:
   en: 367bde548afa4aec
   zh: bb11713d30d535aa
@@ -96,11 +96,14 @@
   en: d04cdf0cb619e1b5
   zh: 7c7c5e9c46ce12f0
 /keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-platform-side-branches:
-  en: 6a71c7f74b14784f
-  zh: d669f360e6cad6d2
+  en: a4268ca5fbe84aeb
+  zh: 1ad2d04c35080992
 /keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/step-recommendations-and-introspection:
-  en: 7894fa10f9e0c484
-  zh: 7f33dc9f4a684601
+  en: 0b26c086f9e2d01f
+  zh: 5cd66f1047717b3c
+/keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/residue-after-steps-and:
+  en: 20671ce1b180354b
+  zh: a80c6ede2a151beb
 /keeping-and-discarding-the-dsh-backbone/execution-status-m16-steps-and/totals-after-steps-and:
   en: 31868ee91d2feaba
   zh: aaa3d6b1be6c18b0

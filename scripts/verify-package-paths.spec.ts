@@ -65,6 +65,11 @@ describe('historical package references', () => {
       .toEqual([{ file: historicalPath, line: 2, ref: removedReference }])
   })
 
+  it('keeps the removed sdk protocol package citable as history', () => {
+    const file = 'docs/current.md'
+    expect(scan(file, 'packages/sdk/protocol')).toEqual([])
+  })
+
   it('retains existing-path and hypothetical-package handling outside historical content', () => {
     const file = 'docs/current.md'
     expect(scan(file, [currentReference, 'packages/hypothetical/unpublished/src/types.ts', removedReference].join('\n')))

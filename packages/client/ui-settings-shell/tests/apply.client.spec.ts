@@ -72,7 +72,7 @@ describe('ui-settings-shell apply', () => {
   })
 
   it('registers nothing while the namespace is not served, and follows the Host when that changes', async () => {
-    // A deployment composing no POSIX or PowerShell executor serves neither executor entry.
+    // A deployment composing no shell executor serves no executor entry.
     const { ctx, slots, describeSettings, remote } = await bench(['agent-loop'])
     declareRoot(slots)
     await ctx.plugin({ inject: [...inject], apply }).await()
@@ -88,15 +88,6 @@ describe('ui-settings-shell apply', () => {
     describeSettings.mockResolvedValue({ ok: true, value: { writable: true, hasDocument: true, namespaces: [] } })
     remote.emit('settings/document-updated', ['bash-sandbox', 2])
     await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(0) })
-  })
-
-  it('binds the page to the PowerShell executor entry when that is the composed shell', async () => {
-    const { ctx, slots } = await bench(['pwsh-sandbox'])
-    declareRoot(slots)
-    await ctx.plugin({ inject: [...inject], apply }).await()
-    await vi.waitFor(() => { expect(slots.entries('plugins.item')).toHaveLength(1) })
-    const face = (slots.entries('plugins.item')[0]!.inject as () => Pick<ShellCardFace, 'hooks'>)()
-    expect(Object.keys(face.hooks)).toEqual(['shellCard'])
   })
 
   it('registers into a declaration that arrives after apply', async () => {

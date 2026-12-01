@@ -6,10 +6,8 @@ import {
   type SettingsFieldState, type SettingsFormActions, type SettingsFormScope, type SettingsFormShell,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
-/** Profile entry id of the POSIX shell executor; the base bundle composes it off Windows. */
+/** Profile entry id of the shell executor; the base bundle composes it. */
 export const BASH_NS = 'bash-sandbox'
-/** Profile entry id of the PowerShell executor; the base bundle composes it on Windows. */
-export const PWSH_NS = 'pwsh-sandbox'
 
 /** The shell fields this page edits — a subset of the served schema by design. */
 export interface ShellSettings {

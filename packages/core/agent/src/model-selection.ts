@@ -171,7 +171,7 @@ export function installModelSelection(agentCtx: Context): () => void {
         || (modelSelection.provider === previous.provider && modelSelection.model === previous.model)
       ) return decision
       const admitted = decision.messages
-      // Context snapshots (runtime, time, tmux) trail the input; the notice goes before the first one.
+      // Context snapshots (runtime, time) trail the input; the notice goes before the first one.
       const snapshot = admitted.findIndex(message => 'form' in message.source && message.source.form === 'snapshot')
       const at = snapshot === -1 ? admitted.length : snapshot
       return { ...decision, messages: [...admitted.slice(0, at), modelSwitchNotice(previous, modelSelection), ...admitted.slice(at)] }
