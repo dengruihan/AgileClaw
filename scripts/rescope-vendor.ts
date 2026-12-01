@@ -88,6 +88,8 @@ const GENERIC_SKIPS: readonly GenericSkip[] = [
   { file: 'vendor/schemastery/src/index.ts', upstream: ['schemastery'] },
   // Narrows a Standard Schema by the same upstream `vendor:` identifier.
   { file: 'vendor/loader/src/config/diff.ts', upstream: ['schemastery'] },
+  // The compatibility alias derives a scoped name from the package short name; the bare name is not a reference.
+  { file: 'packages/boot/app-boot/src/profile-resolution/resolver.ts', upstream: ['cordis'] },
   // Native schema detection and its fixture share the vendored runtime's Symbol.for identifier.
   { file: 'packages/boot/app-boot/src/config-schema/native.ts', upstream: ['schemastery'] },
   { file: 'packages/boot/app-boot/tests/config-schema.spec.ts', upstream: ['schemastery'] },
