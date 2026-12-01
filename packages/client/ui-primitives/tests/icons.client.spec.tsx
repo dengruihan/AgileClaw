@@ -280,16 +280,16 @@ describe('product icon set', () => {
   })
 })
 
-describe('FishLogo', () => {
-  it('renders the fish path in currentColor at the native ratio', () => {
-    const { container } = render(<primitives.FishLogo />)
+describe('LinglongMark', () => {
+  it('renders the fox mark in currentColor on a square canvas', () => {
+    const { container } = render(<primitives.LinglongMark />)
     const svg = container.querySelector('svg')!
     expect(svg.getAttribute('width')).toBe('24')
-    expect(Number(svg.getAttribute('height'))).toBeCloseTo(17.66, 1)
-    expect(svg.getAttribute('viewBox')).toBe('0 0 23.16 17.04')
-    expect(container.querySelectorAll('path')).toHaveLength(1)
+    expect(svg.getAttribute('height')).toBe('24')
+    expect(svg.getAttribute('viewBox')).toBe('0 0 24 24')
+    expect(container.querySelectorAll('path')).toHaveLength(primitives.LINGLONG_MARK_PATHS.length)
     expect(container.innerHTML).toContain('currentColor')
-    expect(container.innerHTML).not.toContain('M0 0L23.16')
+    expect(primitives.LINGLONG_MARK_PATHS.every(path => path.startsWith('M'))).toBe(true)
   })
 })
 
@@ -297,11 +297,13 @@ describe('BrandWordmark', () => {
   it('can render the name artwork with or without its leading mark', () => {
     const view = render(<primitives.BrandWordmark />)
     const svg = view.container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('182')
-    expect(svg.getAttribute('viewBox')).toBe('0 0 182 24')
+    expect(svg.getAttribute('width')).toBe('144')
+    expect(svg.getAttribute('viewBox')).toBe('0 0 144 24')
+    expect(svg.querySelectorAll('path')).toHaveLength(primitives.LINGLONG_MARK_PATHS.length + 1)
 
     view.rerender(<primitives.BrandWordmark includeMark={false} />)
-    expect(svg.getAttribute('width')).toBe('156')
-    expect(svg.getAttribute('viewBox')).toBe('26 0 156 24')
+    expect(svg.querySelectorAll('path')).toHaveLength(1)
+    expect(svg.getAttribute('width')).toBe('116')
+    expect(svg.getAttribute('viewBox')).toBe('28 0 116 24')
   })
 })

@@ -1,13 +1,13 @@
-import { BrandWordmark, FishLogo } from '@agileclaw/dsh-client-ui-primitives/client'
+import { BrandWordmark, LinglongMark } from '@agileclaw/dsh-client-ui-primitives/client'
 import type { SidebarBrandMarkOwnerProps } from '@agileclaw/dsh-client-ui-sidebar/client'
 
 /**
  * Render the official mark with the presentation requested by its host surface.
  * @param props - Host-supplied mark presentation.
- * @returns the official whale mark.
+ * @returns the official Linglong mark.
  */
 export function OfficialBrandMark({ size }: SidebarBrandMarkOwnerProps) {
-  return <FishLogo size={size} />
+  return <LinglongMark size={size} />
 }
 
 /**
