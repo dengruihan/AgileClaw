@@ -2,10 +2,10 @@
  * Per-harness-home anonymous user id shared by telemetry and feedback.
  *
  * The id is a random UUID persisted as a bare line in `.anonymous-user-id` inside the
- * harness home resolved by {@link resolveDshHome} (`$DSH_HOME` > `~/.dsh`),
+ * harness home resolved by {@link resolveDshHome} (`$AGILECLAW_HOME` > `~/.agileclaw`),
  * and never derived from the hostname, network address, git remote, or any
  * other identifying source. It is scoped to the harness home, not the
- * machine: every process sharing one `$DSH_HOME` reports the same id, and
+ * machine: every process sharing one `$AGILECLAW_HOME` reports the same id, and
  * deleting the file mints a fresh identity on the next launch.
  *
  * Reads and writes are synchronous so boot-time and command consumers can

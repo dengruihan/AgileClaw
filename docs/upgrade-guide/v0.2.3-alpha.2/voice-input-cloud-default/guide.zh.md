@@ -12,5 +12,5 @@ description: "语音输入 Bundle 的识别服务默认值由本地 SenseVoice �
 
 ## 迁移
 
-1. 如需继续使用本地识别，打开插件页，进入“语音输入”详情，在识别服务中选择“SenseVoiceSmall (INT8) 本地识别”。这会把 `defaultProvider: sensevoice-local` 写入 profile patch `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中的 `speech-to-text` 条目。
+1. 如需继续使用本地识别，打开插件页，进入“语音输入”详情，在识别服务中选择“SenseVoiceSmall (INT8) 本地识别”。这会把 `defaultProvider: sensevoice-local` 写入 profile patch `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml` 中的 `speech-to-text` 条目。
 2. 确认方法：把鼠标悬停在输入框的麦克风上，提示为“听写”而不带“云端识别”，详情中显示当前使用本地识别器。

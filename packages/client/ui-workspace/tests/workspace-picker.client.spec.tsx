@@ -248,7 +248,7 @@ describe('WorkspacePicker', () => {
   it('ranks name prefixes, substrings and fuzzy hits ahead of path matches', () => {
     const b = mount([
       { ...workspace('path', 'Archive'), path: '/projects/dsh/Archive' },
-      workspace('fuzzy', 'deepseek-harness'),
+      workspace('fuzzy', 'agileclaw-dash'),
       workspace('substring', 'Team DSH'),
       workspace('prefix', 'DSH release'),
     ])
@@ -256,7 +256,7 @@ describe('WorkspacePicker', () => {
     expect(screen.queryByRole('button', { name: '清除搜索' })).toBeNull()
     fireEvent.change(search, { target: { value: 'ＤＳＨ' } })
     expect(screen.getAllByRole('menuitem').map(entry => entry.textContent))
-      .toEqual(['DSH release', 'Team DSH', 'deepseek-harness', 'Archive', '添加工作区…'])
+      .toEqual(['DSH release', 'Team DSH', 'agileclaw-dash', 'Archive', '添加工作区…'])
     fireEvent.keyDown(search, { key: 'Enter' })
     expect(b.onPick).toHaveBeenCalledWith(wid('prefix'))
   })

@@ -1,13 +1,13 @@
 ---
 name: dsh-doc-writing
-description: Create, restructure, review, audit, or migrate DeepSeek Harness Markdown documentation and package READMEs using audience-first hierarchy, kind-mapped YAML metadata, bilingual line alignment, summary/contents navigation, progressive user-to-developer detail, executed-operation fact-checking, and repository validation. Use for new or revised DSH docs, docs-tree organization, documentation-quality audits and budgets, and bilingual documentation structure changes.
+description: Create, restructure, review, audit, or migrate AgileClaw Markdown documentation and package READMEs using audience-first hierarchy, kind-mapped YAML metadata, bilingual line alignment, summary/contents navigation, progressive user-to-developer detail, executed-operation fact-checking, and repository validation. Use for new or revised DSH docs, docs-tree organization, documentation-quality audits and budgets, and bilingual documentation structure changes.
 ---
 
-# DeepSeek Harness documentation
+# AgileClaw documentation
 
 ## Summary
 
-The DeepSeek Harness documentation standard: make every page searchable, newcomer-readable, and exact enough for agents and maintainers, with repository Markdown as the only content source. Apply repository `AGENTS.md` files and executed gates first, then this workflow for kind-mapped metadata, progressive detail, line-aligned bilingual pages, and corpus audits. Preserve one owner per fact: source, tests, generated catalogs, package READMEs, guides, Agent Notes, and scratch each keep their own kind of truth. The `session-persistence-jsonl` README pair is the reference example of the format.
+The AgileClaw documentation standard: make every page searchable, newcomer-readable, and exact enough for agents and maintainers, with repository Markdown as the only content source. Apply repository `AGENTS.md` files and executed gates first, then this workflow for kind-mapped metadata, progressive detail, line-aligned bilingual pages, and corpus audits. Preserve one owner per fact: source, tests, generated catalogs, package READMEs, guides, Agent Notes, and scratch each keep their own kind of truth. The `session-persistence-jsonl` README pair is the reference example of the format.
 
 ## Table of Contents
 

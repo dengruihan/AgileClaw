@@ -15,7 +15,7 @@ Affected: `cordis.yml`, profile patches, overlays, and saved or custom agent pre
 
 ## Migration
 
-1. Replace `@deepseek-ai/dsh-tool-office` with `@deepseek-ai/dsh-tool-document` in every `cordis.yml`, `cordis.patch.yml`, overlay, `package.json`, and import, including `$DSH_HOME/profiles/<profile>/cordis.patch.yml`.
+1. Replace `@deepseek-ai/dsh-tool-office` with `@deepseek-ai/dsh-tool-document` in every `cordis.yml`, `cordis.patch.yml`, overlay, `package.json`, and import, including `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`.
 2. Change patch rows that target `id: tool-office`, such as `- {id: tool-office, config: {activationSkills: [office]}}`, to `id: tool-document`. For a Web or Desktop preset edited in the Agent presets settings page, open the preset and confirm that its Office tools row names `@deepseek-ai/dsh-tool-document`.
 3. Rename `office_render`, `office_convert`, and `office_recalculate` to `document_render`, `document_convert`, and `document_recalculate` in tool allowlists, preset tool lists, guard and approval rules, hooks, and scripts that inspect tool calls.
 4. Confirm with `dsh --profile <profile> --dump-config` that a `tool-document` row appears and no row names `@deepseek-ai/dsh-tool-office`, then load the `office` skill in a new Session and check that the next request declares the three `document_*` tools.

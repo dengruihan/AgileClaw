@@ -15,6 +15,6 @@ Affected: the `headless`, `sdk`, and `acp` profiles with or without the PTC over
 
 ## Migration
 
-1. To run without `apply_patch`, set `applyPatch: false` on the `tool-fs` row: add `- {id: tool-fs, config: {applyPatch: false}}` to the profile's `cordis.patch.yml` (`$DSH_HOME/profiles/<profile>/cordis.patch.yml`) for `headless`, `sdk`, and `acp`; for a Web or Desktop preset, edit its `tool-fs` row from the Agent presets settings page; for a custom preset or plugin, add the key to its `tool-fs` declaration.
+1. To run without `apply_patch`, set `applyPatch: false` on the `tool-fs` row: add `- {id: tool-fs, config: {applyPatch: false}}` to the profile's `cordis.patch.yml` (`$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`) for `headless`, `sdk`, and `acp`; for a Web or Desktop preset, edit its `tool-fs` row from the Agent presets settings page; for a custom preset or plugin, add the key to its `tool-fs` declaration.
 2. A row that disables `edit` but needs `apply_patch` sets `applyPatch: true`.
 3. Confirm with `dsh --profile <profile> --dump-config` that each `tool-fs` row shows the intended `edit` value and any `applyPatch` you wrote; the dump omits the derived value, so check that the model request lists `apply_patch` only where expected.

@@ -23,7 +23,7 @@ jobs:
           node-version: '^24.22.3'
           package-manager-cache: false
 
-      - uses: deepseek-harness/deepseek-harness-check@master
+      - uses: dengruihan/AgileClaw-check@master
         with:
           check: recheck
           base-branch: ${{ github.ref_name }}

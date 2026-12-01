@@ -12,5 +12,5 @@ The experimental voice input bundle set `speech-to-text.defaultProvider` to `sen
 
 ## Migration
 
-1. To keep local recognition, open Plugins, open the Voice input details, and choose SenseVoiceSmall (INT8) local recognition under the recognizer setting. This writes `defaultProvider: sensevoice-local` into the `speech-to-text` entry of the profile patch, `$DSH_HOME/profiles/<profile>/cordis.patch.yml`.
+1. To keep local recognition, open Plugins, open the Voice input details, and choose SenseVoiceSmall (INT8) local recognition under the recognizer setting. This writes `defaultProvider: sensevoice-local` into the `speech-to-text` entry of the profile patch, `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`.
 2. To confirm, hover the microphone in the composer: the tooltip reads Dictate without cloud recognition, and the details name the local recognizer as the one in use.

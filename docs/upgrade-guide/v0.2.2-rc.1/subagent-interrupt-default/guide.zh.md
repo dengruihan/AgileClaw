@@ -15,7 +15,7 @@ base 组合包及 Web 的 `standard`、`cordis`、`ptc` preset 现在为各自�
 
 保留 `interrupt: false` 可维持内置行为。如需恢复中断工具：
 
-1. 编辑 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`。对于 `headless`、`sdk`、`acp` 等基于 base 的 profile，追加：
+1. 编辑 `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`。对于 `headless`、`sdk`、`acp` 等基于 base 的 profile，追加：
 
    ```yaml
    - id: tool-subagent-control

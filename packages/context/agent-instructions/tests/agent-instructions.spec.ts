@@ -154,7 +154,7 @@ async function write(path: string, content: string): Promise<void> {
 /**
  * Pin the harness home for the current test; the plugin resolves it from the
  * process environment and ignores row configuration.
- * @param home - absolute harness home that `$DSH_HOME` names.
+ * @param home - absolute harness home that `$AGILECLAW_HOME` names.
  */
 function pinHarnessHome(home: string): void {
   vi.stubEnv('DSH_HOME', home)
@@ -460,7 +460,7 @@ describe('workspace context instruction discovery', () => {
       const files = await discoverBaselineInstructionFiles({ cwd })
 
       expect(files.map(file => file.displayPath)).toEqual([
-        '$DSH_HOME/AGENTS.md',
+        '$AGILECLAW_HOME/AGENTS.md',
         'AGENTS.md',
         'CLAUDE.md',
         join('packages', 'CLAUDE.md'),
@@ -744,9 +744,9 @@ describe('workspace context instruction discovery', () => {
     const root = await tempRepo()
     const emptyHome = await tempRepo()
     // Isolate the default-home fallback: blank DSH_HOME is treated as unset, and
-    // the home dirs point at an empty dir so the default ~/.dsh holds no global
+    // the home dirs point at an empty dir so the default ~/.agileclaw holds no global
     // scope. Windows homedir() reads USERPROFILE (not HOME), so both must be
-    // stubbed or a real ~/.dsh/AGENTS.md would otherwise leak in.
+    // stubbed or a real ~/.agileclaw/AGENTS.md would otherwise leak in.
     vi.stubEnv('DSH_HOME', '')
     vi.stubEnv('HOME', emptyHome)
     if (process.platform === 'win32') vi.stubEnv('USERPROFILE', emptyHome)
@@ -779,7 +779,7 @@ describe('workspace context instruction discovery', () => {
       const files = await discoverBaselineInstructionFiles({ cwd: root, dshHome: ownerHome })
       const loaded = await loadBaselineInstructions({ cwd: root, dshHome: ownerHome, maxBytes: 65536 })
 
-      expect(files).toEqual([{ absolutePath: join(ownerHome, 'AGENTS.md'), displayPath: '$DSH_HOME/AGENTS.md' }])
+      expect(files).toEqual([{ absolutePath: join(ownerHome, 'AGENTS.md'), displayPath: '$AGILECLAW_HOME/AGENTS.md' }])
       expect(loaded?.text).toContain('owner-resolved rule')
       expect(loaded?.text).not.toContain('environment rule')
     } finally {
@@ -799,7 +799,7 @@ describe('workspace context instruction discovery', () => {
 
       const files = await discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files).toEqual([{ absolutePath: join(envHome, 'AGENTS.md'), displayPath: '$DSH_HOME/AGENTS.md' }])
+      expect(files).toEqual([{ absolutePath: join(envHome, 'AGENTS.md'), displayPath: '$AGILECLAW_HOME/AGENTS.md' }])
     } finally {
       vi.unstubAllEnvs()
       await rm(root, { recursive: true, force: true })
@@ -841,7 +841,7 @@ describe('workspace context instruction discovery', () => {
       const loaded = await loadBaselineInstructions({ cwd: root, maxBytes: 65536 })
       const text = loaded?.text ?? ''
 
-      expect(text).toContain('Instructions from: $DSH_HOME/AGENTS.md\n\nharness home rule')
+      expect(text).toContain('Instructions from: $AGILECLAW_HOME/AGENTS.md\n\nharness home rule')
       expect(text).toContain('Instructions from: $DSH_AGENTS_HOME/AGENTS.md\n\nshared agents rule')
       expect(text.indexOf('harness home rule')).toBeLessThan(text.indexOf('shared agents rule'))
     } finally {
@@ -877,11 +877,11 @@ describe('workspace context instruction discovery', () => {
     }
   })
 
-  it('labels the default DSH home as ~/.dsh when HOME points at the configured default', async () => {
+  it('labels the default DSH home as ~/.agileclaw when HOME points at the configured default', async () => {
     const root = await tempRepo()
     const home = await tempRepo()
     try {
-      await write(join(home, '.dsh/AGENTS.md'), 'global default rule')
+      await write(join(home, '.agileclaw/AGENTS.md'), 'global default rule')
 
       // A set DSH_HOME would override the homedir default and relabel the home.
       vi.stubEnv('DSH_HOME', '')
@@ -890,7 +890,7 @@ describe('workspace context instruction discovery', () => {
       const isolated = await import('@deepseek-ai/dsh-agent-instructions')
       const files = await isolated.discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files.map(file => file.displayPath)).toEqual(['~/.dsh/AGENTS.md'])
+      expect(files.map(file => file.displayPath)).toEqual(['~/.agileclaw/AGENTS.md'])
     } finally {
       vi.unstubAllEnvs()
       vi.doUnmock('node:os')
@@ -900,19 +900,19 @@ describe('workspace context instruction discovery', () => {
     }
   })
 
-  it('expands a ~/.dsh DSH_HOME to the operating-system home directory', async () => {
+  it('expands a ~/.agileclaw DSH_HOME to the operating-system home directory', async () => {
     const root = await tempRepo()
     const home = await tempRepo()
     try {
-      await write(join(home, '.dsh/AGENTS.md'), 'global tilde rule')
+      await write(join(home, '.agileclaw/AGENTS.md'), 'global tilde rule')
 
       vi.resetModules()
       vi.doMock('node:os', () => ({ homedir: () => home }))
       const isolated = await import('@deepseek-ai/dsh-agent-instructions')
-      pinHarnessHome('~/.dsh')
+      pinHarnessHome('~/.agileclaw')
       const files = await isolated.discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files).toEqual([{ absolutePath: join(home, '.dsh/AGENTS.md'), displayPath: '~/.dsh/AGENTS.md' }])
+      expect(files).toEqual([{ absolutePath: join(home, '.agileclaw/AGENTS.md'), displayPath: '~/.agileclaw/AGENTS.md' }])
     } finally {
       vi.unstubAllEnvs()
       vi.doUnmock('node:os')
@@ -931,7 +931,7 @@ describe('workspace context instruction discovery', () => {
       pinHarnessHome(root)
       const files = await discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files).toEqual([{ absolutePath: join(root, 'AGENTS.md'), displayPath: '$DSH_HOME/AGENTS.md' }])
+      expect(files).toEqual([{ absolutePath: join(root, 'AGENTS.md'), displayPath: '$AGILECLAW_HOME/AGENTS.md' }])
     } finally {
       vi.unstubAllEnvs()
       await rm(root, { recursive: true, force: true })
@@ -1246,7 +1246,7 @@ describe('workspace context rendering', () => {
 
   it('renders a user-global file and project files that fit one budget as one unmarked chain', () => {
     const rendered = renderAgentInstructions([
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'Prefer pnpm.' },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'Prefer pnpm.' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root rules' },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'package rules' },
     ], { maxBytes: 65536 })
@@ -1256,7 +1256,7 @@ describe('workspace context rendering', () => {
         '<system-reminder>',
         baselineIntro,
         '',
-        'Instructions from: ~/.dsh/AGENTS.md',
+        'Instructions from: ~/.agileclaw/AGENTS.md',
         '',
         'Prefer pnpm.',
         '',
@@ -1277,10 +1277,10 @@ describe('workspace context rendering', () => {
   it.each([
     {
       layout: '20/30/20 KiB',
-      files: [kibInstruction('~/.dsh/AGENTS.md', 20), kibInstruction('AGENTS.md', 30), kibInstruction('pkg/AGENTS.md', 20)],
+      files: [kibInstruction('~/.agileclaw/AGENTS.md', 20), kibInstruction('AGENTS.md', 30), kibInstruction('pkg/AGENTS.md', 20)],
     },
-    { layout: '40/30 KiB', files: [kibInstruction('~/.dsh/AGENTS.md', 40), kibInstruction('AGENTS.md', 30)] },
-    { layout: '63.5/8 KiB', files: [kibInstruction('~/.dsh/AGENTS.md', 63.5), kibInstruction('AGENTS.md', 8)] },
+    { layout: '40/30 KiB', files: [kibInstruction('~/.agileclaw/AGENTS.md', 40), kibInstruction('AGENTS.md', 30)] },
+    { layout: '63.5/8 KiB', files: [kibInstruction('~/.agileclaw/AGENTS.md', 63.5), kibInstruction('AGENTS.md', 8)] },
   ])('keeps every file of the $layout layout when each chain fits its own budget', ({ files }) => {
     const { rendered, included } = renderAgentInstructionSet(files, { maxBytes: 65536 })
 
@@ -1294,7 +1294,7 @@ describe('workspace context rendering', () => {
 
   it('omits the harness-home file before the shared-root file when only the user-global chain exceeds its budget', () => {
     const files = [
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'home '.repeat(100) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'home '.repeat(100) },
       { absolutePath: '/home/user/.agents/AGENTS.md', displayPath: '~/.agents/AGENTS.md', content: 'shared rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root '.repeat(40) },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'package rule' },
@@ -1304,7 +1304,7 @@ describe('workspace context rendering', () => {
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 600 bytes: omitted ~/.dsh/AGENTS.md',
+      'Workspace instruction budget 600 bytes: omitted ~/.agileclaw/AGENTS.md',
       '',
       baselineIntro,
       '',
@@ -1321,7 +1321,7 @@ describe('workspace context rendering', () => {
       'package rule',
       '</system-reminder>',
     ].join('\n'))
-    expect(rendered.omitted).toEqual([{ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md' }])
+    expect(rendered.omitted).toEqual([{ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md' }])
     expect(rendered.truncated).toEqual([])
     expect(included).toEqual(files.slice(1))
     expect(Buffer.byteLength(rendered.text, 'utf8')).toBeGreaterThan(600)
@@ -1329,26 +1329,26 @@ describe('workspace context rendering', () => {
   })
 
   it('truncates an oversized user-global file within its own budget while the project chain renders whole', () => {
-    const userGlobal = kibInstruction('~/.dsh/AGENTS.md', 70)
+    const userGlobal = kibInstruction('~/.agileclaw/AGENTS.md', 70)
     const files = [
       userGlobal,
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root rule' },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'package rule' },
     ]
-    const truncated = [{ displayPath: '~/.dsh/AGENTS.md', originalBytes: 71680, includedBytes: 65129 }]
+    const truncated = [{ displayPath: '~/.agileclaw/AGENTS.md', originalBytes: 71680, includedBytes: 65117 }]
 
     const { rendered, included } = renderAgentInstructionSet(files, { maxBytes: 65536 })
 
     expect(rendered).toEqual({
       text: [
         '<system-reminder>',
-        'Workspace instruction budget 65536 bytes: truncated ~/.dsh/AGENTS.md from 71680 to 65129 bytes',
+        'Workspace instruction budget 65536 bytes: truncated ~/.agileclaw/AGENTS.md from 71680 to 65117 bytes',
         '',
         baselineIntro,
         '',
-        'Instructions from: ~/.dsh/AGENTS.md',
+        'Instructions from: ~/.agileclaw/AGENTS.md',
         '',
-        userGlobal.content.slice(0, 65129),
+        userGlobal.content.slice(0, 65117),
         '',
         'Instructions from: AGENTS.md',
         '',
@@ -1375,7 +1375,7 @@ describe('workspace context rendering', () => {
     const projectAlone = renderAgentInstructions(project, { maxBytes: 600 })
 
     const rendered = renderAgentInstructions([
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'Prefer pnpm.' },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'Prefer pnpm.' },
       ...project,
     ], { maxBytes: 600 })
 
@@ -1388,7 +1388,7 @@ describe('workspace context rendering', () => {
       '',
       baselineIntro,
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
       'Prefer pnpm.',
       '',
@@ -1401,7 +1401,7 @@ describe('workspace context rendering', () => {
   })
 
   it('keeps a user-global file that fills its budget exactly while the project chain fits only its notice and empty heading', () => {
-    const userGlobal = { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'Use pnpm.' }
+    const userGlobal = { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'Use pnpm.' }
     const project = [
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'r'.repeat(1000) },
       { absolutePath: '/repo/packages/app/AGENTS.md', displayPath: 'packages/app/AGENTS.md', content: 'a'.repeat(1000) },
@@ -1411,19 +1411,19 @@ describe('workspace context rendering', () => {
         content: 'f'.repeat(1000),
       },
     ]
-    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 320 }).text, 'utf8')).toBe(320)
-    expect(renderAgentInstructions(project, { maxBytes: 320 }).text).toMatch(/^Workspace instruction budget 320 bytes: /)
+    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 326 }).text, 'utf8')).toBe(326)
+    expect(renderAgentInstructions(project, { maxBytes: 326 }).text).toMatch(/^Workspace instruction budget 326 bytes: /)
 
-    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...project], { maxBytes: 320 })
+    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...project], { maxBytes: 326 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 320 bytes: omitted AGENTS.md, packages/app/AGENTS.md; '
+      'Workspace instruction budget 326 bytes: omitted AGENTS.md, packages/app/AGENTS.md; '
       + 'truncated packages/app/src/feature/AGENTS.md from 1000 to 0 bytes',
       '',
       baselineIntro,
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
       'Use pnpm.',
       '',
@@ -1434,69 +1434,74 @@ describe('workspace context rendering', () => {
     ].join('\n'))
     expect(rendered.text.split(baselineIntro)).toHaveLength(2)
     expect(included).toEqual([userGlobal])
-    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 320)
+    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 326)
   })
 
-  it('keeps a user-global file that fills its budget exactly while the project chain fits only its bare notice', () => {
-    const userGlobal = { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(5) }
-    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 316 }).text, 'utf8')).toBe(316)
-    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 316 }).text).toBe(deepProjectMarker(316))
+  it('keeps a user-global file that fills its budget exactly while the project chain keeps only its deepest heading', () => {
+    const userGlobal = { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(5) }
+    expect(Buffer.byteLength(renderAgentInstructions([userGlobal], { maxBytes: 322 }).text, 'utf8')).toBe(322)
+    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 322 }).text)
+      .toBe(`${deepProjectMarker(322)}\n\nInstructions from: aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md\n\n`)
 
-    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...deepProjectFiles], { maxBytes: 316 })
+    const { rendered, included } = renderAgentInstructionSet([userGlobal, ...deepProjectFiles], { maxBytes: 322 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      deepProjectMarker(316),
+      deepProjectMarker(322),
       '',
       baselineIntro,
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
       'g'.repeat(5),
+      '',
+      'Instructions from: aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md',
+      '',
+      '',
       '</system-reminder>',
     ].join('\n'))
     expect(included).toEqual([userGlobal])
-    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 316)
+    expect(Buffer.byteLength(rendered.text, 'utf8')).toBeLessThanOrEqual(2 * 322)
   })
 
   it('merges a frameless project chain at exactly twice the budget and falls back to one budget one byte above', () => {
     const userGlobal = (bytes: number): { absolutePath: string; displayPath: string; content: string } => (
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(bytes) }
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(bytes) }
     )
     const deepestHeading = 'Instructions from: aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md'
-    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 318 }).text).toBe(`${deepProjectMarker(318)}\n\n${deepestHeading}\n\n`)
-    expect(renderAgentInstructions([userGlobal(6)], { maxBytes: 318 })).toMatchObject({ omitted: [], truncated: [] })
+    expect(renderAgentInstructions(deepProjectFiles, { maxBytes: 319 }).text).toBe(`${deepProjectMarker(319)}\n\n${deepestHeading}\n\n`)
+    expect(renderAgentInstructions([userGlobal(1)], { maxBytes: 318 })).toMatchObject({ omitted: [], truncated: [] })
 
-    const atBound = renderAgentInstructionSet([userGlobal(5), ...deepProjectFiles], { maxBytes: 318 })
-    const overBound = renderAgentInstructionSet([userGlobal(6), ...deepProjectFiles], { maxBytes: 318 })
+    const atBound = renderAgentInstructionSet([userGlobal(1), ...deepProjectFiles], { maxBytes: 319 })
+    const overBound = renderAgentInstructionSet([userGlobal(2), ...deepProjectFiles], { maxBytes: 319 })
 
     expect(atBound.rendered.text).toBe([
       '<system-reminder>',
-      deepProjectMarker(318),
+      deepProjectMarker(319),
       '',
       baselineIntro,
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
-      'g'.repeat(5),
+      'g',
       '',
       deepestHeading,
       '',
       '',
       '</system-reminder>',
     ].join('\n'))
-    expect(Buffer.byteLength(atBound.rendered.text, 'utf8')).toBe(2 * 318)
-    expect(atBound.included).toEqual([userGlobal(5)])
-    expect(overBound.rendered.text).toBe('Workspace instruction budget 318 bytes: omitted ~/.dsh/AGENTS.md, AGENTS.md, aaaaaaaaaa/AGENTS.md, '
+    expect(Buffer.byteLength(atBound.rendered.text, 'utf8')).toBe(2 * 319)
+    expect(atBound.included).toEqual([userGlobal(1)])
+    expect(overBound.rendered.text).toBe('Workspace instruction budget 319 bytes: omitted ~/.agileclaw/AGENTS.md, AGENTS.md, aaaaaaaaaa/AGENTS.md, '
       + 'aaaaaaaaaa/bbbbbbbbbb/AGENTS.md, aaaaaaaaaa/bbbbbbbbbb/cccccccccc/AGENTS.md; '
       + 'truncated aaaaaaaaaa/bbbbbbbbbb/cccccccccc/dddddddddd/AGENTS.md from 5000 to 0 bytes')
-    expect(overBound.rendered.omitted[0]).toEqual({ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md' })
+    expect(overBound.rendered.omitted[0]).toEqual({ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md' })
     expect(overBound.included).toEqual([])
   })
 
   it('keeps both chains whole when each fills its budget exactly and truncates both one byte lower', () => {
     const files = [
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(289) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(283) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'p'.repeat(296) },
     ]
     for (const file of files) {
@@ -1510,7 +1515,7 @@ describe('workspace context rendering', () => {
     expect(Buffer.byteLength(exact.rendered.text, 'utf8')).toBe(928)
     expect(exact.included).toEqual(files)
     expect(below.rendered.text.split('\n')[1]).toBe(
-      'Workspace instruction budget 599 bytes: truncated ~/.dsh/AGENTS.md from 289 to 198 bytes, AGENTS.md from 296 to 212 bytes',
+      'Workspace instruction budget 599 bytes: truncated ~/.agileclaw/AGENTS.md from 283 to 186 bytes, AGENTS.md from 296 to 212 bytes',
     )
     expect(below.rendered.omitted).toEqual([])
     expect(below.included).toEqual(files)
@@ -1519,19 +1524,19 @@ describe('workspace context rendering', () => {
 
   it('frames both chains under the compact intro when neither chain fits the full intro', () => {
     const rendered = renderAgentInstructions([
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(1000) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(1000) },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'p'.repeat(1000) },
     ], { maxBytes: 300 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 300 bytes: truncated ~/.dsh/AGENTS.md from 1000 to 51 bytes, pkg/AGENTS.md from 1000 to 57 bytes',
+      'Workspace instruction budget 300 bytes: truncated ~/.agileclaw/AGENTS.md from 1000 to 39 bytes, pkg/AGENTS.md from 1000 to 57 bytes',
       '',
       'Workspace instructions were omitted or truncated to fit the configured byte budget.',
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
-      'g'.repeat(51),
+      'g'.repeat(39),
       '',
       'Instructions from: pkg/AGENTS.md',
       '',
@@ -1543,15 +1548,15 @@ describe('workspace context rendering', () => {
 
   it('frames the budget notices of both chains without an intro when neither chain fits a frame of its own', () => {
     const { rendered, included } = renderAgentInstructionSet([
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(1000) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(1000) },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'p'.repeat(1000) },
     ], { maxBytes: 150 })
 
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 150 bytes: truncated ~/.dsh/AGENTS.md from 1000 to 0 bytes, pkg/AGENTS.md from 1000 to 0 bytes',
+      'Workspace instruction budget 150 bytes: truncated ~/.agileclaw/AGENTS.md from 1000 to 0 bytes, pkg/AGENTS.md from 1000 to 0 bytes',
       '',
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
       '',
       '',
@@ -1566,20 +1571,20 @@ describe('workspace context rendering', () => {
 
   it('falls back to the single-budget notice when the merged chain notices would exceed twice the budget', () => {
     const rendered = renderAgentInstructions([
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(1000) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(1000) },
       { absolutePath: '/repo/pkg/AGENTS.md', displayPath: 'pkg/AGENTS.md', content: 'p'.repeat(1000) },
     ], { maxBytes: 50 })
 
     expect(rendered).toEqual({
       text: 'Workspace instruction budget 50 bytes: omitted ~/.',
-      omitted: [{ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md' }],
+      omitted: [{ absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md' }],
       truncated: [{ displayPath: 'pkg/AGENTS.md', originalBytes: 1000, includedBytes: 0 }],
     })
   })
 
   it('keeps every two-chain baseline and change batch within twice the budget at every limit', () => {
     const files = [
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'home '.repeat(200) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'home '.repeat(200) },
       { absolutePath: '/home/user/.agents/AGENTS.md', displayPath: '~/.agents/AGENTS.md', content: 'shared '.repeat(30) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root '.repeat(200) },
       { absolutePath: '/repo/packages/app/AGENTS.md', displayPath: 'packages/app/AGENTS.md', content: 'app '.repeat(100) },
@@ -1598,20 +1603,20 @@ describe('workspace context rendering', () => {
 
   it('truncates multibyte content in both chains on code point boundaries near the limit', () => {
     const files = [
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: '规'.repeat(400) },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: '规'.repeat(400) },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: '😀'.repeat(300) },
     ]
 
     const rendered = renderAgentInstructions(files, { maxBytes: 700 })
 
     expect(rendered.truncated).toEqual([
-      { displayPath: '~/.dsh/AGENTS.md', originalBytes: 1200, includedBytes: 297 },
+      { displayPath: '~/.agileclaw/AGENTS.md', originalBytes: 1200, includedBytes: 285 },
       { displayPath: 'AGENTS.md', originalBytes: 1200, includedBytes: 312 },
     ])
     expect(rendered.text).toContain([
-      'Instructions from: ~/.dsh/AGENTS.md',
+      'Instructions from: ~/.agileclaw/AGENTS.md',
       '',
-      '规'.repeat(99),
+      '规'.repeat(95),
       '',
       'Instructions from: AGENTS.md',
       '',
@@ -1627,7 +1632,7 @@ describe('workspace context rendering', () => {
 
   it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('renders nothing from either chain when the budget %s disables loading', (maxBytes) => {
     const files = [
-      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'global rule' },
+      { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'global rule' },
       { absolutePath: '/repo/AGENTS.md', displayPath: 'AGENTS.md', content: 'root rule' },
     ]
     const items = files.map(file => ({
@@ -1642,8 +1647,8 @@ describe('workspace context rendering', () => {
   it('retains a user-global change beside project changes when each chain fits its own budget', () => {
     const items = [
       {
-        change: { action: 'set' as const, scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.dsh/AGENTS.md', digest: 'global' },
-        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'Prefer pnpm.' },
+        change: { action: 'set' as const, scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.agileclaw/AGENTS.md', digest: 'global' },
+        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'Prefer pnpm.' },
       },
       {
         change: { action: 'set' as const, scope: sk('a', 'AGENTS.md'), path: 'a/AGENTS.md', digest: 'a' },
@@ -1659,7 +1664,7 @@ describe('workspace context rendering', () => {
     expect(rendered.changes).toEqual(items.map(item => item.change))
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Additional instructions from: ~/.dsh/AGENTS.md',
+      'Additional instructions from: ~/.agileclaw/AGENTS.md',
       '',
       `These user-global instructions apply to all work. ${additionalGuidance}`,
       '',
@@ -1685,8 +1690,8 @@ describe('workspace context rendering', () => {
   it('drops a user-global change that cannot fit its own budget while retaining the project changes', () => {
     const items = [
       {
-        change: { action: 'set' as const, scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.dsh/AGENTS.md', digest: 'global' },
-        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(1000) },
+        change: { action: 'set' as const, scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.agileclaw/AGENTS.md', digest: 'global' },
+        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(1000) },
       },
       {
         change: { action: 'replace' as const, scope: sk('a', 'AGENTS.md'), path: 'a/AGENTS.md', digest: 'a' },
@@ -1703,7 +1708,7 @@ describe('workspace context rendering', () => {
     expect(rendered.changes).toEqual([items[1]!.change, items[2]!.change])
     expect(rendered.text).toBe([
       '<system-reminder>',
-      'Workspace instruction budget 330 bytes: truncated ~/.dsh/AGENTS.md from 1000 to 0 bytes',
+      'Workspace instruction budget 330 bytes: truncated ~/.agileclaw/AGENTS.md from 1000 to 0 bytes',
       '',
       'Updated instructions from: a/AGENTS.md',
       '',
@@ -1726,8 +1731,8 @@ describe('workspace context rendering', () => {
         file: { absolutePath: '/repo/a/AGENTS.md', displayPath: 'a/AGENTS.md', content: 'a'.repeat(bytes) },
       },
       {
-        change: { action: 'set', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.dsh/AGENTS.md', digest: 'global' },
-        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(bytes) },
+        change: { action: 'set', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.agileclaw/AGENTS.md', digest: 'global' },
+        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(bytes) },
       },
     ]
     const batchText = (marker: string[], projectBytes: number, userGlobalBytes: number): string => [
@@ -1739,7 +1744,7 @@ describe('workspace context rendering', () => {
       '',
       'a'.repeat(projectBytes),
       '',
-      'Additional instructions from: ~/.dsh/AGENTS.md',
+      'Additional instructions from: ~/.agileclaw/AGENTS.md',
       '',
       `These user-global instructions apply to all work. ${additionalGuidance}`,
       '',
@@ -1757,7 +1762,7 @@ describe('workspace context rendering', () => {
     expect(split).toEqual(fits)
     expect(Buffer.byteLength(split.text, 'utf8')).toBeGreaterThan(400)
     expect(truncated).toEqual({
-      text: batchText(['Workspace instruction budget 400 bytes: truncated a/AGENTS.md from 1000 to 41 bytes, ~/.dsh/AGENTS.md from 1000 to 25 bytes', ''], 41, 25),
+      text: batchText(['Workspace instruction budget 400 bytes: truncated a/AGENTS.md from 1000 to 41 bytes, ~/.agileclaw/AGENTS.md from 1000 to 13 bytes', ''], 41, 13),
       changes: large.map(item => item.change),
     })
   })
@@ -1765,30 +1770,30 @@ describe('workspace context rendering', () => {
   it('retains a user-global change beside a frameless project batch at exactly twice the budget and drops it one byte above', () => {
     const items = (globalBytes: number): ChangeRenderItem[] => [
       {
-        change: { action: 'set', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.dsh/AGENTS.md', digest: 'global' },
-        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.dsh/AGENTS.md', content: 'g'.repeat(globalBytes) },
+        change: { action: 'set', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '~/.agileclaw/AGENTS.md', digest: 'global' },
+        file: { absolutePath: '/home/user/.dsh/AGENTS.md', displayPath: '~/.agileclaw/AGENTS.md', content: 'g'.repeat(globalBytes) },
       },
       {
         change: { action: 'set', scope: sk('a', 'AGENTS.md'), path: 'a/AGENTS.md', digest: 'a' },
         file: { absolutePath: '/repo/a/AGENTS.md', displayPath: 'a/AGENTS.md', content: 'p'.repeat(5000) },
       },
     ]
-    const atBoundItems = items(34)
-    expect(renderInstructionChanges(items(35).slice(0, 1), 321).changes).toHaveLength(1)
+    const atBoundItems = items(28)
+    expect(renderInstructionChanges(items(28).slice(0, 1), 321).changes).toHaveLength(1)
 
     const atBound = renderInstructionChanges(atBoundItems, 321)
-    const overBound = renderInstructionChanges(items(35), 321)
+    const overBound = renderInstructionChanges(items(29), 321)
 
     expect(atBound.changes).toEqual([atBoundItems[0]!.change])
     expect(atBound.text).toBe([
       '<system-reminder>',
       'Workspace instruction budget 321 bytes: truncated a/AGENTS.md from 5000 to 0 bytes',
       '',
-      'Additional instructions from: ~/.dsh/AGENTS.md',
+      'Additional instructions from: ~/.agileclaw/AGENTS.md',
       '',
       `These user-global instructions apply to all work. ${additionalGuidance}`,
       '',
-      'g'.repeat(34),
+      'g'.repeat(28),
       '',
       'Additional instructions from: a/AGENTS.md',
       '',
@@ -1799,7 +1804,7 @@ describe('workspace context rendering', () => {
     ].join('\n'))
     expect(Buffer.byteLength(atBound.text, 'utf8')).toBe(2 * 321)
     expect(overBound).toEqual({
-      text: 'Workspace instruction budget 321 bytes: omitted ~/.dsh/AGENTS.md; truncated a/AGENTS.md from 5000 to 0 bytes',
+      text: 'Workspace instruction budget 321 bytes: omitted ~/.agileclaw/AGENTS.md; truncated a/AGENTS.md from 5000 to 0 bytes',
       changes: [],
     })
   })
@@ -2060,7 +2065,7 @@ describe('workspace context request injection', () => {
       const contexts = original.session.snapshotEvents().filter(event => event.type === 'user/message'
         && event.data.source.kind === 'agent-instructions')
       expect(contexts).toHaveLength(1)
-      expect(derivedText(original)).toContain('truncated $DSH_HOME/AGENTS.md from 1900 to 0 bytes')
+      expect(derivedText(original)).toContain('truncated $AGILECLAW_HOME/AGENTS.md from 1900 to 0 bytes')
       expect(derivedText(original)).toContain('Instructions from: AGENTS.md\n\nproject')
       expect(derivedText(original)).not.toContain('global instruction')
       expect(derivedText(original)).not.toContain('$DSH_AGENTS_HOME')
@@ -2093,7 +2098,7 @@ describe('workspace context request injection', () => {
       await mountAgentInstructions(ctx, { maxBytes: 700 })
       const original = await stubAgent(root)
       await composeBaselinePrefix(ctx, original)
-      expect(derivedText(original)).toContain('Instructions from: $DSH_HOME/AGENTS.md')
+      expect(derivedText(original)).toContain('Instructions from: $AGILECLAW_HOME/AGENTS.md')
       const userGlobalScope = sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE)
       // The fixture models a log recorded under one shared budget: the same
       // identity, a baseline with only the project file, and its omission notice.
@@ -2101,7 +2106,7 @@ describe('workspace context request injection', () => {
         if (event.type !== 'user/message' || event.data.source.kind !== 'agent-instructions') return event
         const text = [
           '<system-reminder>',
-          'Workspace instruction budget 700 bytes: omitted $DSH_HOME/AGENTS.md',
+          'Workspace instruction budget 700 bytes: omitted $AGILECLAW_HOME/AGENTS.md',
           '',
           baselineIntro,
           '',
@@ -2124,10 +2129,10 @@ describe('workspace context request injection', () => {
       expect(transitions).toHaveLength(1)
       const transition = transitions[0]
       expect(transition?.type === 'user/message' ? transition.data.source : undefined).toMatchObject({
-        changes: [{ action: 'set', scope: userGlobalScope, path: '$DSH_HOME/AGENTS.md' }],
+        changes: [{ action: 'set', scope: userGlobalScope, path: '$AGILECLAW_HOME/AGENTS.md' }],
       })
       expect(transition?.type === 'user/message' ? blocksText(transition.data.content) : '').toContain([
-        'Additional instructions from: $DSH_HOME/AGENTS.md',
+        'Additional instructions from: $AGILECLAW_HOME/AGENTS.md',
         '',
         `These user-global instructions apply to all work. ${additionalGuidance}`,
         '',
@@ -2808,13 +2813,13 @@ describe('workspace context request injection', () => {
             {
               action: winner === 'edit' ? 'replace' : 'remove',
               scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE),
-              path: '$DSH_HOME/AGENTS.md',
+              path: '$AGILECLAW_HOME/AGENTS.md',
             },
             { action: 'set', scope: sk(AGENTS_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '$DSH_AGENTS_HOME/AGENTS.md' },
           ],
         })
         const recoveredText = blocksText(pending[0]?.content)
-        expect(recoveredText).toContain(`${winner === 'edit' ? 'Updated instructions from:' : 'Instructions removed:'} $DSH_HOME/AGENTS.md`)
+        expect(recoveredText).toContain(`${winner === 'edit' ? 'Updated instructions from:' : 'Instructions removed:'} $AGILECLAW_HOME/AGENTS.md`)
         expect(recoveredText).toContain('Additional instructions from: $DSH_AGENTS_HOME/AGENTS.md')
         expect(recoveredText).toContain('These user-global instructions apply to all work.')
         expect(recoveredText.match(/shared global rule/g)).toHaveLength(1)
@@ -2883,7 +2888,7 @@ describe('workspace context request injection', () => {
           { action: 'set', scope: sk(AGENTS_GLOBAL_DIRECTORY, USER_GLOBAL_FILE) },
         ],
       })
-      expect(blocksText(recovered.content)).toContain('Updated instructions from: $DSH_HOME/AGENTS.md')
+      expect(blocksText(recovered.content)).toContain('Updated instructions from: $AGILECLAW_HOME/AGENTS.md')
       expect(blocksText(recovered.content)).toContain('Additional instructions from: $DSH_AGENTS_HOME/AGENTS.md')
       expect(blocksText(recovered.content)).not.toContain('Additional instructions from: AGENTS.md')
       await appendAdditionalContexts(ctx, agent)
@@ -2912,7 +2917,7 @@ describe('workspace context request injection', () => {
       const agent = await stubAgent(root)
       const baseline = baselineInstructionState([{
         absolutePath: harnessPath,
-        displayPath: '$DSH_HOME/AGENTS.md',
+        displayPath: '$AGILECLAW_HOME/AGENTS.md',
         content: 'shared global rule',
         version: brandString<FsVersion>('harness-v1'),
       }])
@@ -2943,7 +2948,7 @@ describe('workspace context request injection', () => {
       expect(recovered?.context.source).toMatchObject({
         kind: 'agent-instructions',
         changes: [
-          { action: 'replace', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '$DSH_HOME/AGENTS.md' },
+          { action: 'replace', scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '$AGILECLAW_HOME/AGENTS.md' },
           { action: 'set', scope: sk(AGENTS_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '$DSH_AGENTS_HOME/AGENTS.md' },
         ],
       })
@@ -2978,7 +2983,7 @@ describe('workspace context request injection', () => {
       await syncAgentInstructions(ctx, agent)
 
       const text = blocksText((await agentInstructionsOf(agent))?.content)
-      expect(text).toContain('Instructions removed: $DSH_HOME/AGENTS.md')
+      expect(text).toContain('Instructions removed: $AGILECLAW_HOME/AGENTS.md')
       expect(text).toContain('Additional instructions from: $DSH_AGENTS_HOME/AGENTS.md')
       expect(text).toContain('shared global rule')
       expect(text).not.toContain('agents-global')
@@ -3056,7 +3061,7 @@ describe('workspace context request injection', () => {
         await mountAgentInstructionsPlugin(ctx, { maxBytes: 65536 })
         const agent = await stubAgent(root)
         await composeBaselinePrefix(ctx, agent)
-        expect(derivedText(agent)).toContain('Instructions from: $DSH_HOME/AGENTS.md')
+        expect(derivedText(agent)).toContain('Instructions from: $AGILECLAW_HOME/AGENTS.md')
         expect(derivedText(agent)).toContain('Instructions from: $DSH_AGENTS_HOME/AGENTS.md')
 
         if (formation === 'shared-edited') {
@@ -3092,7 +3097,7 @@ describe('workspace context request injection', () => {
             {
               action: winner === 'edit' ? 'replace' : 'remove',
               scope: sk(USER_GLOBAL_DIRECTORY, USER_GLOBAL_FILE),
-              path: '$DSH_HOME/AGENTS.md',
+              path: '$AGILECLAW_HOME/AGENTS.md',
             },
             { action: 'set', scope: sk(AGENTS_GLOBAL_DIRECTORY, USER_GLOBAL_FILE), path: '$DSH_AGENTS_HOME/AGENTS.md' },
           ],
@@ -3547,7 +3552,7 @@ describe('workspace context request injection', () => {
 
       const text = derivedText(agent)
       expect(text.match(/shared global rule/g)).toHaveLength(1)
-      expect(text).toContain('Instructions from: $DSH_HOME/AGENTS.md')
+      expect(text).toContain('Instructions from: $AGILECLAW_HOME/AGENTS.md')
       expect(text).not.toContain('Instructions from: $DSH_AGENTS_HOME/AGENTS.md')
     } finally {
       vi.unstubAllEnvs()
@@ -4140,7 +4145,7 @@ describe('workspace context request injection', () => {
     }
   })
 
-  it('labels a custom DSH_HOME as $DSH_HOME instead of pretending it is ~/.dsh', async () => {
+  it('labels a custom DSH_HOME as $AGILECLAW_HOME instead of pretending it is ~/.agileclaw', async () => {
     const root = await tempRepo()
     const home = await tempRepo()
     try {
@@ -4148,7 +4153,7 @@ describe('workspace context request injection', () => {
       pinHarnessHome(home)
       const files = await discoverBaselineInstructionFiles({ cwd: root })
 
-      expect(files.map(file => file.displayPath)).toEqual(['$DSH_HOME/AGENTS.md'])
+      expect(files.map(file => file.displayPath)).toEqual(['$AGILECLAW_HOME/AGENTS.md'])
     } finally {
       vi.unstubAllEnvs()
       await rm(root, { recursive: true, force: true })

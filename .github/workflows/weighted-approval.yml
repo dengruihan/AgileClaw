@@ -61,8 +61,8 @@ jobs:
         with:
           client-id: ${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}
           private-key: ${{ secrets.DSH_APPROVAL_APP_PRIVATE_KEY }}
-          owner: deepseek-harness
-          repositories: deepseek-harness
+          owner: agileclaw
+          repositories: agileclaw
           permission-checks: write
       - name: Revoke previous approval status
         id: revoke

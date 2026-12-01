@@ -15,7 +15,7 @@ description: "dsh-tool-office 包及其 office_render、office_convert、office_
 
 ## 迁移
 
-1. 在每个 `cordis.yml`、`cordis.patch.yml`、overlay、`package.json` 和 import 中，把 `@deepseek-ai/dsh-tool-office` 换成 `@deepseek-ai/dsh-tool-document`，包括 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`。
+1. 在每个 `cordis.yml`、`cordis.patch.yml`、overlay、`package.json` 和 import 中，把 `@deepseek-ai/dsh-tool-office` 换成 `@deepseek-ai/dsh-tool-document`，包括 `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`。
 2. 把以 `id: tool-office` 为目标的补丁行（例如 `- {id: tool-office, config: {activationSkills: [office]}}`）改为 `id: tool-document`。在 Agent 预设设置页编辑过的 Web 或 Desktop 预设，打开该预设并确认其 Office 工具行引用的是 `@deepseek-ai/dsh-tool-document`。
 3. 在工具白名单、预设工具列表、guard 与审批规则、hooks 以及检查工具调用的脚本中，把 `office_render`、`office_convert`、`office_recalculate` 改为 `document_render`、`document_convert`、`document_recalculate`。
 4. 用 `dsh --profile <profile> --dump-config` 确认出现 `tool-document` 行且没有行引用 `@deepseek-ai/dsh-tool-office`，然后在新 Session 中加载 `office` 技能，检查下一次请求声明了三个 `document_*` 工具。

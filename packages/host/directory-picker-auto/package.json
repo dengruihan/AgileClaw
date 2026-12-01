@@ -1,13 +1,13 @@
 {
   "name": "@deepseek-ai/dsh-host-directory-picker-auto",
-  "description": "Chooser of the directory-picker seam: mounts the browse backend and its client surface for the DeepSeek Harness web GUI host",
+  "description": "Chooser of the directory-picker seam: mounts the browse backend and its client surface for AgileClaw web GUI host",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/dengruihan/AgileClaw.git",
     "directory": "packages/host/directory-picker-auto"
   },
   "type": "module",

@@ -15,6 +15,6 @@ description: "workspace-changes.timeoutMs 默认值由 30000 改为 3000，单�
 
 ## 迁移
 
-1. 如需保留原上限，在 profile patch `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中加入 `- {id: workspace-changes, config: {timeoutMs: 30000}}`。此后这类仓库中的工具调用会重新等待最多这么久。
+1. 如需保留原上限，在 profile patch `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml` 中加入 `- {id: workspace-changes, config: {timeoutMs: 30000}}`。此后这类仓库中的工具调用会重新等待最多这么久。
 2. 如需保留卡片又不等待，把大的未跟踪目录加入仓库的 `.gitignore`。
 3. 用 `dsh --profile <profile> --dump-config` 确认 `workspace-changes` 条目显示预期的 `timeoutMs`。

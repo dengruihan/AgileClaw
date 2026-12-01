@@ -15,6 +15,6 @@ Affected: Web and Desktop users whose repositories need more than 3 seconds for 
 
 ## Migration
 
-1. To keep the previous bound, add `- {id: workspace-changes, config: {timeoutMs: 30000}}` to the profile patch `$DSH_HOME/profiles/<profile>/cordis.patch.yml`. Tool calls in such a repository then wait up to that long again.
+1. To keep the previous bound, add `- {id: workspace-changes, config: {timeoutMs: 30000}}` to the profile patch `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`. Tool calls in such a repository then wait up to that long again.
 2. To keep the card without the wait, add the large untracked directories to the repository's `.gitignore`.
 3. Confirm with `dsh --profile <profile> --dump-config` that the `workspace-changes` row shows the intended `timeoutMs`.

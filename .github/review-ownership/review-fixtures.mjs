@@ -48,7 +48,7 @@ export const accountUser = login => ({ login, id: accountId(login) })
  * @returns {object} Pull-request event.
  */
 export const pullRequestEvent = ({ author = 'author', draft = false } = {}) => ({
-  repository: { full_name: 'deepseek-harness/deepseek-harness' },
+  repository: { full_name: 'dengruihan/AgileClaw' },
   pull_request: {
     number: 42,
     state: 'open',
