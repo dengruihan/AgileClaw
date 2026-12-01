@@ -2,30 +2,30 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/cli/reference/README.md
-/dsh-cli-behavior-reference:
-  en: abffba1bcc44698c
-  zh: d58c479481cfa5fe
-/dsh-cli-behavior-reference/profile-boot:
-  en: 662f484c37696109
-  zh: 8390b490526689d1
-/dsh-cli-behavior-reference/profile-boot/app-arguments:
-  en: aa7943e19df6a260
-  zh: 5b871ec621967977
-/dsh-cli-behavior-reference/profile-boot/config-schema-dump:
+/agc-cli-behavior-reference:
+  en: d05536d62a0a563f
+  zh: bc7c1a64601b942a
+/agc-cli-behavior-reference/profile-boot:
+  en: 6fe805dd53b7f6b8
+  zh: 67fd262045defb5b
+/agc-cli-behavior-reference/profile-boot/app-arguments:
+  en: ddda064eec73ad85
+  zh: 0766dd7a14e20bbd
+/agc-cli-behavior-reference/profile-boot/config-schema-dump:
   en: a356f8a68f3b3685
   zh: c718713b5d709295
-/dsh-cli-behavior-reference/startup-diagnostics:
-  en: d6368bf97a02bd57
-  zh: 2ab7888a108961ce
-/dsh-cli-behavior-reference/plugin-management:
+/agc-cli-behavior-reference/startup-diagnostics:
+  en: e2aaab8ea485646a
+  zh: ce4ede4a65b63aa8
+/agc-cli-behavior-reference/plugin-management:
   en: 687ffd81752870e9
   zh: 13009851d70ef831
-/dsh-cli-behavior-reference/web-profile:
+/agc-cli-behavior-reference/web-profile:
   en: 878bee6538b70ed1
   zh: 22303484c110cd89
-/dsh-cli-behavior-reference/shared-deployment-behavior:
-  en: f02219118dcec531
-  zh: fe2977628d7340da
-/dsh-cli-behavior-reference/source-execution:
+/agc-cli-behavior-reference/shared-deployment-behavior:
+  en: 8f7d26d13f5d21ff
+  zh: c93dd7cd4144da7b
+/agc-cli-behavior-reference/source-execution:
   en: 0fd6c72ba9a7eb3b
   zh: 011c0ac4008ee480

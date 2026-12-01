@@ -436,6 +436,20 @@ describe('WorkspaceAnalyzer', { timeout: 60_000 }, () => {
     expect(mapped).not.toHaveProperty('value')
   })
 
+  it('treats an agileclaw.client declaration like the legacy dsh.client spelling', () => {
+    const analyzeWith = (declaration: Record<string, unknown>): unknown => {
+      const root = copyFixture('typert-dual-face-')
+      const manifestPath = join(root, 'packages/client/package.json')
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>
+      writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, ...declaration }, null, 2)}\n`)
+      return new WorkspaceAnalyzer({ root }).analyze().faces
+        .map(face => [face.face, face.packages.map(pkg => pkg.name)])
+    }
+    const client = { client: { platform: 'web' } }
+
+    expect(analyzeWith({ agileclaw: client })).toEqual(analyzeWith({ dsh: client }))
+  })
+
   it('fails in check mode and writes inferred public annotations in write mode', () => {
     const root = copyFixture('typert-type-model-')
     const options = {

@@ -1,5 +1,5 @@
 ---
-description: "面向 DeepSeek Harness 会话日志的模型侧 todo_write 工具：整表替换、单一会话归属、todos 投影以及默认关闭的过时列表更新提醒，供选择、配置或排查该工具的用户与维护者阅读。"
+description: "面向 AgileClaw 会话日志的模型侧 todo_write 工具：整表替换、单一会话归属、todos 投影以及默认关闭的过时列表更新提醒，供选择、配置或排查该工具的用户与维护者阅读。"
 kind: "package-reference"
 ---
 

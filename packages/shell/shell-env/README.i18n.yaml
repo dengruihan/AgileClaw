@@ -9,8 +9,8 @@
   en: d26b77029fa722ab
   zh: 8e6bed763372b561
 /deepseek-ai-dsh-shell-env/summary:
-  en: aa906b1443658a81
-  zh: 07dc71e41c3d333a
+  en: 07a387af9c126690
+  zh: 8c2d181854873d43
 /deepseek-ai-dsh-shell-env/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,23 +18,23 @@
   en: 89503583ff71f702
   zh: 2fd1ae21ad2a1de8
 /deepseek-ai-dsh-shell-env/use-this-package/what-every-shell-call-receives:
-  en: bab0b75fb967d41a
-  zh: 8f636d9965d01ad1
+  en: bec7678abcee78ff
+  zh: 8c7a840fa08ba57d
 /deepseek-ai-dsh-shell-env/use-this-package/adding-your-own-environment-facts:
   en: 14da34f853d089be
   zh: 5ad3942aa5321893
 /deepseek-ai-dsh-shell-env/use-this-package/choosing-the-harness-home:
-  en: 0041438f2b7f7e4f
-  zh: 93fa165b07adcdf4
+  en: 62a0922ec66be88a
+  zh: 54ec57caf0851a9f
 /deepseek-ai-dsh-shell-env/use-this-package/what-can-go-wrong:
-  en: 737e5607cb1229cc
-  zh: 835b3f225d91f6ea
+  en: f2c78c33dea848b0
+  zh: ab7f8c863fb591a3
 /deepseek-ai-dsh-shell-env/understand-the-implementation:
   en: f782557ca8da3138
   zh: e8f0082b9692cacc
 /deepseek-ai-dsh-shell-env/understand-the-implementation/design-philosophy:
-  en: 5438a951817526d9
-  zh: 66459cdea830a8c8
+  en: d0ac17d39676a4af
+  zh: 1765e9a97161c79e
 /deepseek-ai-dsh-shell-env/understand-the-implementation/source-map:
   en: da18240c8c1dc687
   zh: a854ddaca8953832
@@ -42,8 +42,8 @@
   en: 0c2d7d5b2131630f
   zh: b44d4f0ddf89421b
 /deepseek-ai-dsh-shell-env/further-exploration:
-  en: c7b7e17001ba6c9b
-  zh: 482abda112a6d31d
+  en: a4717930e49df63f
+  zh: c58ea3d79c1b5023
 /deepseek-ai-dsh-shell-env/model-experience:
   en: 0d2abd444c8bfb39
   zh: e22990d4096b7d1d
@@ -51,8 +51,8 @@
   en: e95e649f0410fa75
   zh: b3d64877420b4c0d
 /deepseek-ai-dsh-shell-env/known-limitations-and-deferred-work:
-  en: e61f29904019b35b
-  zh: bfe2e8363d6c7e58
+  en: cacde548253dcc0e
+  zh: 3da9c3897fa6b962
 /deepseek-ai-dsh-shell-env/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

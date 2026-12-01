@@ -212,7 +212,7 @@ The layer is not adapter code; it makes community plugins written for dsh work u
 | (a) Cordis service names | Identical to dsh: `agents`, `sessions`, `agentDefaultModel`, `agentPresets`, `credentials`, `workspaceRegistry`, `sessionQuery`, `llm`, `tools`, `systemPrompt`. These are generic concepts, not brand, so keeping them is the compatibility |
 | (b) Manifest keys | Boot and plugin management read `dsh.*` alongside `agileclaw.*`, with the former as a compatibility alias |
 | (c) Compatibility gate | The version check reads `engines.dsh` alongside `engines.agileclaw` |
-| (d) Command | `dsh` stays as an alias of the primary `agileclaw` command |
+| (d) Command | The primary command is `agc`; `dsh` stays as an alias and behaves identically |
 | (e) Home directory | `DSH_HOME` stays as an alias of the new home environment variable |
 | (f) Runtime module resolution | The installation keeps resolution entries for `@deepseek-ai/dsh-*` and `@deepseek-ai/cordis` pointing at the renamed packages; the profile template also carries pnpm overrides as the fallback for plugins that declare a hard dependency |
 
@@ -353,7 +353,7 @@ Every criterion is written as an executable check: given something, do something
 - A fresh profile installs `@dingtalk-real-ai/dsh-dingtalk` through our CLI with the plugin files unmodified; it loads and every injected service resolves.
 - One DingTalk message completes a round trip: received, turned into a session, answered.
 - A plugin that declares no dsh version is still admitted, and the log records "version not declared".
-- Starting the same profile through the `dsh` command alias and the `DSH_HOME` alias gives the same result as the primary command and the new home variable.
+- Starting the same profile through the `dsh` command alias and the `DSH_HOME` alias gives the same result as the primary `agc` command and the new `AGILECLAW_HOME` variable.
 
 ## 6 Non-functional requirements
 

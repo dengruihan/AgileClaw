@@ -59,7 +59,7 @@ const publicNativePackages = new Set([
   '@deepseek-ai/node-addon-system-linux-x64',
 ])
 /** Public source home recorded in maintained package manifests. */
-const publishedRepositoryUrl = 'git+https://github.com/deepseek-ai/deepseek-harness.git'
+const publishedRepositoryUrl = 'git+https://github.com/dengruihan/AgileClaw.git'
 /** Packages that participate in the experimental policy. */
 const experimentalPackageDirectory = /^packages\/experimental\/[^/]+$/
 /** Ordinary directories whose packages this repository publishes: one release member each. */

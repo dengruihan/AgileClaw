@@ -5,21 +5,21 @@
 /:
   en: d11ca88bdc409249
   zh: d11ca88bdc409249
-/dsh-cli-help:
-  en: b7174eab3476579d
-  zh: 5ddab967320e3cff
-/dsh-cli-help/contents:
-  en: 56a28cb6f4ce5899
-  zh: f33f0ee95de4832f
-/dsh-cli-help/dsh:
-  en: e0695abcf7d8b521
-  zh: 712c23b3c8a115ca
-/dsh-cli-help/dsh-plugin:
-  en: f4bf9e34eb5946d7
-  zh: fd7e7040cef20be1
-/dsh-cli-help/dsh-headless:
-  en: b3b195fba040fe3d
-  zh: 6396464a46275240
-/dsh-cli-help/dsh-web:
-  en: 5d073104e8954cc8
-  zh: 91cd28f7c6ac96ac
+/agc-cli-help:
+  en: bdea1ec79f6fa73f
+  zh: 6884bb6ace6933a6
+/agc-cli-help/contents:
+  en: 53f8f2976998d370
+  zh: 046fd1d51660bd3b
+/agc-cli-help/agc:
+  en: dc610170732f5033
+  zh: 3a78fb06ee70de23
+/agc-cli-help/agc-plugin:
+  en: 953aca924b410d77
+  zh: c9415c251ec5e0d4
+/agc-cli-help/agc-headless:
+  en: 93ed17957ad14eeb
+  zh: 741b3175c12fc309
+/agc-cli-help/agc-web:
+  en: ea39de047b3090d0
+  zh: 203546ff32c892f2

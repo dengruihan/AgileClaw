@@ -608,7 +608,7 @@ The branding work on the kept surface, for the next step to size: the count cove
 | `dsh.*` manifest keys | 110 `package.json` files | Bundle and plugin manifests | (b) read both `dsh.*` and `agileclaw.*` |
 | `DSH_HOME` | 67 occurrences in kept source; 505 files and 1,303 occurrences repository-wide | `packages/util/home-paths` | (e) keep `DSH_HOME` as an alias of the new home variable |
 | `engines.dsh` | No manifest in the repository declares it; 86 files carry 219 documentation examples | `docs/user/develop/basic/publish.md` | (c) read both `engines.dsh` and `engines.agileclaw` |
-| The `dsh` command | `bin.dsh` in `apps/cli` | `apps/cli/package.json` | (d) keep `dsh` as an alias of `agileclaw` |
+| The `agc` command | `bin.agc` in `apps/cli`, with `bin.dsh` as its alias | `apps/cli/package.json` | (d) primary `agc`; keep `dsh` as an alias |
 | Product copy | 146 occurrences of `DeepSeek Harness` in kept source; 86 locale files with 142 occurrences of `DeepSeek` | `packages/client/ui-brand-official`, every package's `locale/*.json` | No requirement; all of it changes |
 | Home directory and install location | The default directory is `.dsh` | `packages/util/home-paths` | (e) the new directory is `~/.agileclaw` with the old name kept as an alias |
 | Icons and visual assets | `client/ui-brand-official` (481 lines) and `apps/web/public` | Console brand surfaces | No requirement; all of it changes |

@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/home-directory-rename/guide.md
+/:
+  en: a37659745c94ec5e
+  zh: bb21b2ffe8e673cf
+/user-data-moves-to-agileclaw:
+  en: 08ff2419ed0a96fa
+  zh: 62b47386018f8e4b
+/user-data-moves-to-agileclaw/change:
+  en: 217a9df39a15c76c
+  zh: e7e6a90958df353c
+/user-data-moves-to-agileclaw/migration:
+  en: 51447a3f591ae407
+  zh: 2080dd6120a9732a

@@ -6,7 +6,7 @@ Status: proposed
 
 ## Problem
 
-DSH 的所有公开 API 都处于预稳定（pre-stable）阶段：根目录 `AGENTS.md` 要求 API 变化时同步更新每个消费方。这条规则在仓库内部可行，但外部插件现在从 npm 和插件市场安装，作者无法判断哪些 API 可以依赖。所有发布的包共用一个锁步版本，包版本无法说明哪个 API 变了。唯一的兼容检查是 [plugin-compatibility.ts](../../../../packages/boot/app-boot/src/plugin-compatibility.ts) 中的 `evaluatePluginCompatibility`，它把插件的 `engines.dsh` 范围（没有时改用 `@deepseek-ai/dsh` 和 `@deepseek-ai/dsh-*` peer 范围）与整个运行时版本比较；`workspace:` peer 范围视为当前运行版本。
+DSH 的所有公开 API 都处于预稳定（pre-stable）阶段：根目录 `AGENTS.md` 要求 API 变化时同步更新每个消费方。这条规则在仓库内部可行，但外部插件现在从 npm 和插件市场安装，作者无法判断哪些 API 可以依赖。所有发布的包共用一个锁步版本，包版本无法说明哪个 API 变了。唯一的兼容检查是 [plugin-compatibility.ts](../../../../packages/boot/app-boot/src/plugin-compatibility.ts) 中的 `evaluatePluginCompatibility`，它把插件的 `engines.agileclaw` 范围（没有时改用 `@deepseek-ai/dsh` 和 `@deepseek-ai/dsh-*` peer 范围）与整个运行时版本比较；`workspace:` peer 范围视为当前运行版本。
 
 源码中没有区分 stable 与 unstable API 的标记。导出不带 `@public`、`@beta`、`@stable` 或 `@since` 标签；`@internal` 出现约十次且含义不一，不带日期的 `@deprecated` 出现约十几次。唯一严格的兼容规则针对数据格式（[Session 格式状态](../../../../docs/session-format-status.zh.md)、SQLite schema 版本、持久化类型变更确认）和 [upgrade guide](../../../skills/dsh-create-upgrade-guide/SKILL.md)。
 
@@ -63,7 +63,7 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 
 ### 插件依赖声明
 
-插件可以声明所需的 seam 版本，例如 `"dsh": { "requires": { "agent": "^1.0.0" } }`。seam 检查是附加的：`evaluatePluginCompatibility` 仍然检查 `engines.dsh` 或 DSH peer 范围，同时把列出的每个 seam 范围与当前 Host 的 API 报告中记录的 seam 版本比较。声明了 seam 范围的插件可以把 `engines.dsh` 放宽到它支持的所有运行时。插件市场索引条目和 registry 更新检查读取同一声明，使发现、安装和更新得出相同结论。按约定，插件还列出它使用的 unstable seam；Host 无法验证这份列表，插件管理页把它显示为风险。该声明不限制插件能导入或访问什么：Cordis 插件在 Host 进程内运行，可以导入任意包或访问 `ctx` 上的任意服务。
+插件可以声明所需的 seam 版本，例如 `"dsh": { "requires": { "agent": "^1.0.0" } }`。seam 检查是附加的：`evaluatePluginCompatibility` 仍然检查 `engines.agileclaw` 或 DSH peer 范围，同时把列出的每个 seam 范围与当前 Host 的 API 报告中记录的 seam 版本比较。声明了 seam 范围的插件可以把 `engines.agileclaw` 放宽到它支持的所有运行时。插件市场索引条目和 registry 更新检查读取同一声明，使发现、安装和更新得出相同结论。按约定，插件还列出它使用的 unstable seam；Host 无法验证这份列表，插件管理页把它显示为风险。该声明不限制插件能导入或访问什么：Cordis 插件在 Host 进程内运行，可以导入任意包或访问 `ctx` 上的任意服务。
 
 ### 兼容层
 

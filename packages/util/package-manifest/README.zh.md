@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-使用 `DshPackageManifest` 描述包元数据、`DshManifest` 描述 `dsh` 下的公共字段，以及 `DshClientManifest` 等成员类型描述单个领域。各读取方负责 JSON 解析、校验和默认值解析。
+使用 `DshPackageManifest` 描述包元数据、`DshManifest` 描述公共作者字段，以及 `DshClientManifest` 等成员类型描述单个领域。`agileclaw` 是主作者声明键，`dsh` 是改名前的兼容别名；同时声明两者时以 `agileclaw` 为准，`engines.agileclaw` 相对 `engines.dsh` 遵循同样的优先级。读取方会归一化旧拼写，因此所有消费方仍读取规范的 `dsh` 成员。各读取方负责 JSON 解析、校验和默认值解析。
 
 ## 目录
 
@@ -53,7 +53,7 @@ const manifest: DshPackageManifest = {
 |---|---|
 | `dsh.manifestVersion` | manifest（元数据清单）格式标识；声明的格式为 `1`，独立于 npm 包版本和 Session 格式版本。 |
 | `dsh.bundle.platforms` | 可选的非空 Node Host 平台名称列表，例如 `["darwin"]`；省略时允许所有操作系统。启动器和插件管理器在组合或选择该组合包前检查此字段。 |
-| `engines.dsh` | 作者声明的兼容 DSH 版本，使用 SemVer 范围，也可填写精确的预发布版本。此字段与 `engines.node`、`engines.npm` 并列；engines 对象可省略 `dsh`。 |
+| `engines.agileclaw` | 作者声明的兼容 DSH 版本，使用 SemVer 范围，也可填写精确的预发布版本。此字段与 `engines.node`、`engines.npm` 并列；`engines.dsh` 是改名前的拼写，按同样方式读取，因此清单可以声明其一或都不声明。市场索引保留字面字段 `dsh`。 |
 
 `LocalizedText` 携带字面文本或带必需英文回退值的语言映射。`PluginLocalizedMeta` 携带已安装插件的可选展示标题、描述、从包根 `package.json.icon` 或导出的 `<标识>/icon` 解析的图片 data URL，以及元信息诊断。[App boot](../../boot/app-boot/README.zh.md) 读取这些值；本包只提供其类型。
 
@@ -93,7 +93,7 @@ const manifest: DshPackageManifest = {
 <a id="known-limitations-and-deferred-work"></a>
 
 - **仅提供静态类型。** 消费方读取并校验所需的 JSON 字段，再将共享声明适配为运行时数据。本包不提供解析器、getter helper、文件检查或默认值。
-- **兼容性仅作声明。** 当前安装器和加载器不强制检查 `dsh.manifestVersion` 或 `engines.dsh`；声明范围不会拒绝不兼容的宿主，也不会校验 SemVer 语法。
+- **兼容性仅作声明。** 当前安装器和加载器不强制检查 `dsh.manifestVersion` 或 `engines.agileclaw`；声明范围不会拒绝不兼容的宿主，也不会校验 SemVer 语法。
 
 <a id="dev-note"></a>
 ### 开发备注

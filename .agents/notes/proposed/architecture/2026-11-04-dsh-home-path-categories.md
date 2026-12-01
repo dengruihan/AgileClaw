@@ -6,11 +6,11 @@ English | [中文](2026-11-04-dsh-home-path-categories.zh.md)
 
 ## Problem
 
-Each package builds its own path under `$DSH_HOME` (default `~/.dsh`), so the home root mixes user configuration, durable records, logs, indexes, and downloads. A new service or plugin has no rule for where its files belong, and some owners resolve the home by hand: liveshare reads `process.env.DSH_HOME` directly, and [migrate-sessions-to-v4](../../../../scripts/migrate-sessions-to-v4.ts) defaults to `~/.dsh/sessions` without reading `DSH_HOME`.
+Each package builds its own path under `$AGILECLAW_HOME` (default `~/.agileclaw`), so the home root mixes user configuration, durable records, logs, indexes, and downloads. A new service or plugin has no rule for where its files belong, and some owners resolve the home by hand: liveshare reads `process.env.AGILECLAW_HOME` directly, and [migrate-sessions-to-v4](../../../../scripts/migrate-sessions-to-v4.ts) defaults to `~/.agileclaw/sessions` without reading `AGILECLAW_HOME`.
 
 ## Proposal
 
-Group paths under `$DSH_HOME` by the kinds the [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/) uses. Every category stays inside `$DSH_HOME`; the harness does not read `XDG_*` variables.
+Group paths under `$AGILECLAW_HOME` by the kinds the [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/) uses. Every category stays inside `$AGILECLAW_HOME`; the harness does not read `XDG_*` variables.
 
 | Category | Holds | Losing it |
 |---|---|---|
@@ -30,7 +30,7 @@ There is no `runtime` category, the XDG kind for sockets and pid files, because 
 
 Users open, edit, and script against these entries directly, and documentation across the repository names them, so they keep their current top-level locations and are not candidates for moving:
 
-| Path under `$DSH_HOME` | Owner | Kind |
+| Path under `$AGILECLAW_HOME` | Owner | Kind |
 |---|---|---|
 | `.env` | [app-boot](../../../../packages/boot/app-boot/README.md) environment layer | config |
 | `cordis.patch.yml` | [app-boot](../../../../packages/boot/app-boot/README.md) home patch layer | config |
@@ -47,7 +47,7 @@ Files inside a profile directory, such as `node_modules/`, `pnpm-lock.yaml`, `co
 
 These entries have no user-facing convention. Each row names the category it belongs to; moving it is a separate change that needs a data migration plan:
 
-| Current path under `$DSH_HOME` | Category | Owner | Why |
+| Current path under `$AGILECLAW_HOME` | Category | Owner | Why |
 |---|---|---|---|
 | `storages/` | `data` | storage-json root in the base bundle | Workspace, schedule, and other domain records; its `session_projcache` unit is a rebuildable cache, but storage-json has one root |
 | `attachments/v1/` | `data` | [attachment-local](../../../../packages/attachment/attachment-local/README.md) | User attachments; Session history records their absolute paths |
@@ -62,19 +62,19 @@ These entries have no user-facing convention. Each row names the category it bel
 
 ### Outside the home
 
-These locations are out of scope: `~/.agents` (`DSH_AGENTS_HOME`), shared with other agent tools; Electron `userData` and `logs`, managed by Electron; the Python SDK resource cache `~/.cache/deepseek-harness/resources` (`DSH_RESOURCE_CACHE`), shared across homes; spill and subprocess output directories under the operating-system temporary directory; and developer or release script state such as `~/.dsh-desktop-signing`.
+These locations are out of scope: `~/.agents` (`DSH_AGENTS_HOME`), shared with other agent tools; Electron `userData` and `logs`, managed by Electron; the Python SDK resource cache `~/.cache/agileclaw/resources` (`DSH_RESOURCE_CACHE`), shared across homes; spill and subprocess output directories under the operating-system temporary directory; and developer or release script state such as `~/.dsh-desktop-signing`.
 
 ## Alternatives considered
 
 **Move every entry now.** A first draft moved all entries, including the conventional ones, into category directories with no fallback. It made every existing home look empty after an upgrade, broke absolute attachment paths recorded in Sessions, and renamed files users edit by hand. The conventional entries above now stay, and the remaining moves wait for a migration plan.
 
-**Read `XDG_*` variables.** Splitting the home across `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and similar roots would scatter one installation across several directories and break the single `DSH_HOME` override that tests, the SDK, and Desktop rely on; the [single harness home resolver](../../implemented/architecture/2026-07-24-single-harness-home-resolver.md) already rejected separate roots. The proposal borrows only the classification, inside that one root.
+**Read `XDG_*` variables.** Splitting the home across `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and similar roots would scatter one installation across several directories and break the single `AGILECLAW_HOME` override that tests, the SDK, and Desktop rely on; the [single harness home resolver](../../implemented/architecture/2026-07-24-single-harness-home-resolver.md) already rejected separate roots. The proposal borrows only the classification, inside that one root.
 
 **Add a `runtime` category.** No current owner needs one; adding it would publish an unused value.
 
 ## Acceptance criteria
 
-- New paths under `$DSH_HOME` are built with `dshPath` and land in one category directory.
+- New paths under `$AGILECLAW_HOME` are built with `dshPath` and land in one category directory.
 - Each move of an entry from "Other existing entries" ships with a migration that preserves existing user data, plus an upgrade guide.
 - The conventional top-level entries keep their locations.
 

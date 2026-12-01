@@ -25,7 +25,7 @@ Enable `session_send_message` in a Web profile when an Agent needs to send instr
 
 The tool is disabled by default. Enabling it allows any Agent that sees it, including a subagent, to address any ordinary Session that the Web Session controller can open, including Sessions outside its current Workspace or cwd.
 
-Append this patch to `$DSH_HOME/profiles/<profile>/cordis.patch.yml` of a Web profile, preserving existing entries. If `DSH_HOME` is unset, use `~/.dsh`:
+Append this patch to `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml` of a Web profile, preserving existing entries. If `AGILECLAW_HOME` is unset, use `~/.agileclaw`:
 
 ```yaml
 - id: tool-session-control

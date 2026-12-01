@@ -34,7 +34,7 @@ Status: implemented
 
 ## Consequences
 
-升级后的 `$DSH_HOME` 目录会将旧版 `im.json`、`im_conversation.json` 与 `im_dispatch.json` 原样保留在 v4 存储单元旁且不再读取。v4 IM 服务以空的消息、会话与回执存储启动。
+升级后的 `$AGILECLAW_HOME` 目录会将旧版 `im.json`、`im_conversation.json` 与 `im_dispatch.json` 原样保留在 v4 存储单元旁且不再读取。v4 IM 服务以空的消息、会话与回执存储启动。
 
 今后若在这三个存储域内部进行兼容的 schema 变更，只需递增对应 unit 的版本号，并在旧记录符合新 schema 时声明 `compatibleVersions`。
 

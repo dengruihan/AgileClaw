@@ -15,7 +15,7 @@ description: "Node PTC 默认使用 persistent-in-memory 执行和 scoped REPL�
 
 ## 迁移
 
-1. 如果要继续在新进程中运行函数体，在 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中设置执行方式。patch 会替换该条目的整个 `config`，所以要把条目已有的字段一并写进去：
+1. 如果要继续在新进程中运行函数体，在 `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml` 中设置执行方式。patch 会替换该条目的整个 `config`，所以要把条目已有的字段一并写进去：
 
    ```yaml
    - id: ptc-runtime

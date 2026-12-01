@@ -19,7 +19,7 @@ import { readBundleDocument, readBundleImage, type BundleDetailOptions } from '.
 import { pluginEntryId, readPluginInventory } from '@deepseek-ai/dsh-host-plugin-inventory'
 import {
   readPluginMeta, readProfileManifest, resolveBundleDir, loadOverlayPatches, composeEntries,
-  readProfilePatches, bundlePatchPaths,
+  readProfilePatches, bundlePatchPaths, normalizeManifestBrand,
   evaluatePluginCompatibility, readProfileCompatibility, readProfileVersionExemptions,
   setProfileVersionExemption, validatePluginVersionExemption, PROFILE_COMPATIBILITY_FILENAME,
   getDshRuntimeVersion, ResolutionRestartRequired,
@@ -101,7 +101,7 @@ const REGISTRY_URL = /^https?:\/\/\S+$/
 const RESTORED_FILES = ['package.json', 'pnpm-lock.yaml'] as const
 
 /** The manifest fields an inspection reads for a registry spec. */
-const INSPECT_FIELDS = ['name', 'version', 'description', 'dsh'] as const
+const INSPECT_FIELDS = ['name', 'version', 'description', 'agileclaw', 'dsh'] as const
 
 /** pnpm's colour escapes, which a JSON answer may be wrapped in. */
 const ANSI_SEQUENCE = /\x1b\[[0-9;]*m/g
@@ -667,7 +667,7 @@ export class PluginManager extends TypertRemoteService {
         if (!existsSync(parsed.path)) return refused('not-a-package', 'the path does not exist')
         let read: object
         try {
-          read = JSON.parse(await readFile(join(parsed.path, 'package.json'), 'utf8')) as object
+          read = normalizeManifestBrand(JSON.parse(await readFile(join(parsed.path, 'package.json'), 'utf8')) as object)
         } catch (error) {
           return refused('not-a-package', `no readable package.json at the path: ${messageOf(error)}`)
         }
@@ -685,7 +685,7 @@ export class PluginManager extends TypertRemoteService {
         // pnpm prints a range's highest match as one object; npm's array of every match is read by its last entry.
         const latest: unknown = Array.isArray(asked.answer) ? asked.answer.at(-1) : asked.answer
         if (typeof latest !== 'object' || latest === null) return { status: 'refused', problem: 'unknown', reason: 'pnpm view answered no package', registries }
-        const inspection = inspectionOf('registry', latest, asked.registry)
+        const inspection = inspectionOf('registry', normalizeManifestBrand(latest), asked.registry)
         const named = inspection.name === undefined ? { ...inspection, name: parsed.name } : inspection
         if (!named.bundle) return { status: 'refused', problem: 'not-a-bundle', reason: `${named.name} declares no dsh.bundle`, registries }
         return named

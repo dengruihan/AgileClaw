@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "AgileClaw",
+  "short_name": "AgileClaw",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

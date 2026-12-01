@@ -1,17 +1,18 @@
 {
   "name": "@deepseek-ai/dsh",
-  "description": "dsh CLI: profile launch, plugin management, and configuration inspection",
+  "description": "agc CLI: profile launch, plugin management, and configuration inspection",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "url": "git+https://github.com/dengruihan/AgileClaw.git",
     "directory": "apps/cli"
   },
   "type": "module",
   "bin": {
+    "agc": "lib/bin.js",
     "dsh": "lib/bin.js"
   },
   "files": [

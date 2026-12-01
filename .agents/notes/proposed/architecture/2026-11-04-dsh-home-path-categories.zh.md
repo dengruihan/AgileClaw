@@ -6,11 +6,11 @@ Status: proposed
 
 ## 问题
 
-各个包在 `$DSH_HOME`（默认 `~/.dsh`）下自行构造路径，因此 home 根目录混杂着用户配置、持久记录、日志、索引和下载内容。新的服务或插件没有规则可以确定其文件应放在哪里，部分负责方还会手动解析 home：liveshare 直接读取 `process.env.DSH_HOME`，[migrate-sessions-to-v4](../../../../scripts/migrate-sessions-to-v4.ts) 默认使用 `~/.dsh/sessions`，不读取 `DSH_HOME`。
+各个包在 `$AGILECLAW_HOME`（默认 `~/.agileclaw`）下自行构造路径，因此 home 根目录混杂着用户配置、持久记录、日志、索引和下载内容。新的服务或插件没有规则可以确定其文件应放在哪里，部分负责方还会手动解析 home：liveshare 直接读取 `process.env.AGILECLAW_HOME`，[migrate-sessions-to-v4](../../../../scripts/migrate-sessions-to-v4.ts) 默认使用 `~/.agileclaw/sessions`，不读取 `AGILECLAW_HOME`。
 
 ## 方案
 
-按照 [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/) 使用的类型，对 `$DSH_HOME` 下的路径分组。每个类别都位于 `$DSH_HOME` 内；harness 不读取 `XDG_*` 变量。
+按照 [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir/latest/) 使用的类型，对 `$AGILECLAW_HOME` 下的路径分组。每个类别都位于 `$AGILECLAW_HOME` 内；harness 不读取 `XDG_*` 变量。
 
 | 类别 | 存放内容 | 丢失后果 |
 |---|---|---|
@@ -30,7 +30,7 @@ Status: proposed
 
 用户会直接打开、编辑这些条目并在脚本中引用它们，仓库中的文档也提到它们，因此它们保留当前的顶层位置，不在迁移候选之列：
 
-| `$DSH_HOME` 下的路径 | 负责方 | 类型 |
+| `$AGILECLAW_HOME` 下的路径 | 负责方 | 类型 |
 |---|---|---|
 | `.env` | [app-boot](../../../../packages/boot/app-boot/README.zh.md) 环境层 | config |
 | `cordis.patch.yml` | [app-boot](../../../../packages/boot/app-boot/README.zh.md) home patch 层 | config |
@@ -47,7 +47,7 @@ profile 目录内的文件，例如 `node_modules/`、`pnpm-lock.yaml`、`compat
 
 这些条目没有面向用户的约定。每一行给出该条目所属的类别；迁移它属于单独的变更，需要数据迁移方案：
 
-| `$DSH_HOME` 下的当前路径 | 类别 | 负责方 | 原因 |
+| `$AGILECLAW_HOME` 下的当前路径 | 类别 | 负责方 | 原因 |
 |---|---|---|---|
 | `storages/` | `data` | base bundle 中的 storage-json 根目录 | Workspace、schedule 及其他领域记录；其中 `session_projcache` 单元是可重建的缓存，但 storage-json 只有一个根目录 |
 | `attachments/v1/` | `data` | [attachment-local](../../../../packages/attachment/attachment-local/README.zh.md) | 用户附件；Session 历史记录了它们的绝对路径 |
@@ -62,19 +62,19 @@ profile 目录内的文件，例如 `node_modules/`、`pnpm-lock.yaml`、`compat
 
 ### home 之外
 
-以下位置不在本提案范围内：`~/.agents`（`DSH_AGENTS_HOME`），与其他 agent 工具共享；Electron 的 `userData` 和 `logs`，由 Electron 管理；Python SDK 资源缓存 `~/.cache/deepseek-harness/resources`（`DSH_RESOURCE_CACHE`），在多个 home 之间共享；操作系统临时目录下的 spill 和子进程输出目录；以及开发者或发布脚本的状态，例如 `~/.dsh-desktop-signing`。
+以下位置不在本提案范围内：`~/.agents`（`DSH_AGENTS_HOME`），与其他 agent 工具共享；Electron 的 `userData` 和 `logs`，由 Electron 管理；Python SDK 资源缓存 `~/.cache/agileclaw/resources`（`DSH_RESOURCE_CACHE`），在多个 home 之间共享；操作系统临时目录下的 spill 和子进程输出目录；以及开发者或发布脚本的状态，例如 `~/.dsh-desktop-signing`。
 
 ## 备选方案
 
 **立即迁移所有条目。** 最初的草案把所有条目（包括约定的条目）都移入类别目录，且不提供回退。这样做会使每个现有 home 在升级后看起来为空，使 Session 中记录的附件绝对路径失效，并重命名用户手动编辑的文件。上述约定条目现在保持不动，其余迁移等待迁移方案。
 
-**读取 `XDG_*` 变量。** 把 home 拆分到 `XDG_CONFIG_HOME`、`XDG_DATA_HOME` 等多个根目录，会让一次安装分散到多个目录，并破坏测试、SDK 和 Desktop 所依赖的单一 `DSH_HOME` 覆盖；[单一 harness home 解析器](../../implemented/architecture/2026-07-24-single-harness-home-resolver.zh.md)已经否决了拆分根目录。本提案只借用分类方式，并且仍在这一个根目录之内。
+**读取 `XDG_*` 变量。** 把 home 拆分到 `XDG_CONFIG_HOME`、`XDG_DATA_HOME` 等多个根目录，会让一次安装分散到多个目录，并破坏测试、SDK 和 Desktop 所依赖的单一 `AGILECLAW_HOME` 覆盖；[单一 harness home 解析器](../../implemented/architecture/2026-07-24-single-harness-home-resolver.zh.md)已经否决了拆分根目录。本提案只借用分类方式，并且仍在这一个根目录之内。
 
 **增加 `runtime` 类别。** 当前没有负责方需要它；增加它会发布一个未使用的值。
 
 ## 验收标准
 
-- `$DSH_HOME` 下的新路径使用 `dshPath` 构造，并落在某一个类别目录中。
+- `$AGILECLAW_HOME` 下的新路径使用 `dshPath` 构造，并落在某一个类别目录中。
 - 每次迁移“其他现有条目”中的条目时，都附带一个保留现有用户数据的迁移，以及一份升级指南。
 - 约定的顶层条目保留其位置。
 

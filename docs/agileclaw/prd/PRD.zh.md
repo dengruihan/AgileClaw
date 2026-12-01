@@ -212,7 +212,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | (a) Cordis 服务名 | 与 dsh 完全一致：`agents`、`sessions`、`agentDefaultModel`、`agentPresets`、`credentials`、`workspaceRegistry`、`sessionQuery`、`llm`、`tools`、`systemPrompt`。这些是通用概念而非品牌，保留即兼容 |
 | (b) 清单键 | 启动与插件管理同时读 `dsh.*` 与 `agileclaw.*`，前者作为兼容别名 |
 | (c) 兼容门 | 版本检查同时读 `engines.dsh` 与 `engines.agileclaw` |
-| (d) 命令 | `dsh` 作为主命令 `agileclaw` 的别名保留 |
+| (d) 命令 | 主命令为 `agc`，`dsh` 作为别名保留，两者行为一致 |
 | (e) 主目录 | `DSH_HOME` 作为新主目录环境变量的别名保留 |
 | (f) 运行时模块解析 | 安装侧继续为 `@deepseek-ai/dsh-*` 与 `@deepseek-ai/cordis` 保留解析条目（指向改名后的包）；profile 模板另带 pnpm overrides，作为插件声明了硬依赖时的兜底 |
 
@@ -353,7 +353,7 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 - 在干净 profile 里用我们的 CLI 安装 `@dingtalk-real-ai/dsh-dingtalk`，插件文件不做任何修改；它能加载，注入的服务全部解析成功。
 - 一条钉钉消息完成往返：收到、进入会话、回帖。
 - 未声明 dsh 版本的插件仍被放行，日志里记录“未声明版本”。
-- 用 `dsh` 命令与 `DSH_HOME` 别名启动同一 profile，结果与主命令、新主目录变量一致。
+- 用 `dsh` 命令与 `DSH_HOME` 别名启动同一 profile，结果与主命令 `agc`、新主目录变量 `AGILECLAW_HOME` 一致。
 
 ## 6 非功能需求
 

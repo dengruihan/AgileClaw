@@ -25,7 +25,7 @@ description: "在 Web profile 中启用跨 Session 消息，并理解独立对�
 
 该工具默认关闭。启用后，任何能看到它的 Agent（包括 subagent）都可以向 Web Session 控制器能打开的任意普通 Session 发消息，包括当前 Workspace 或 cwd 之外的 Session。
 
-将以下 patch 追加到某个 Web profile 的 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`，保留已有条目。未设置 `DSH_HOME` 时使用 `~/.dsh`：
+将以下 patch 追加到某个 Web profile 的 `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`，保留已有条目。未设置 `AGILECLAW_HOME` 时使用 `~/.agileclaw`：
 
 ```yaml
 - id: tool-session-control

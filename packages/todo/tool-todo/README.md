@@ -1,5 +1,5 @@
 ---
-description: "The model-facing todo_write tool over the DeepSeek Harness session log: whole-list replacement, per-session ownership, the todos projection, and opt-in stale-list update reminders, for users and maintainers choosing, configuring, or debugging the tool."
+description: "The model-facing todo_write tool over AgileClaw session log: whole-list replacement, per-session ownership, the todos projection, and opt-in stale-list update reminders, for users and maintainers choosing, configuring, or debugging the tool."
 kind: "package-reference"
 ---
 

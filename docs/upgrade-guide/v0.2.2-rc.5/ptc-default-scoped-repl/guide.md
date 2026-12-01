@@ -15,7 +15,7 @@ This affects every `ptc-runtime` entry that omits `executionMode`, including the
 
 ## Migration
 
-1. To keep function bodies in fresh processes, set the mode in `$DSH_HOME/profiles/<profile>/cordis.patch.yml`. The patch replaces the entry's whole `config`, so copy its existing fields into it:
+1. To keep function bodies in fresh processes, set the mode in `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`. The patch replaces the entry's whole `config`, so copy its existing fields into it:
 
    ```yaml
    - id: ptc-runtime

@@ -1,8 +1,9 @@
-/** Evaluate plugin dsh requirements (`engines.dsh`, else dsh peers) without importing plugin code. */
+/** Evaluate plugin runtime requirements (`engines.agileclaw`, legacy `engines.dsh`, else dsh peers) without importing plugin code. */
 
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import semver from 'semver'
+import { LEGACY_MANIFEST_KEY, MANIFEST_KEY } from './manifest-keys.ts'
 
 /** Unmet dsh requirements and the exact plugin/runtime exemption decision. */
 export interface PluginCompatibility {
@@ -54,10 +55,13 @@ function satisfies(runtimeVersion: string, range: string): boolean {
 
 function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
   const engines = Object.hasOwn(fields, 'engines') ? objectOf(fields.engines, 'Plugin manifest engines') : {}
-  if (Object.hasOwn(engines, 'dsh')) {
-    const range = engines.dsh
-    if (typeof range !== 'string') throw new Error('Plugin manifest engines.dsh must be a string')
-    return satisfies(runtimeVersion, range) ? {} : { 'engines.dsh': range }
+  // The current spelling decides alone when present; the pre-rename spelling stays the fallback.
+  const engineKey = Object.hasOwn(engines, MANIFEST_KEY) ? MANIFEST_KEY
+    : Object.hasOwn(engines, LEGACY_MANIFEST_KEY) ? LEGACY_MANIFEST_KEY : undefined
+  if (engineKey !== undefined) {
+    const range = engines[engineKey]
+    if (typeof range !== 'string') throw new Error(`Plugin manifest engines.${engineKey} must be a string`)
+    return satisfies(runtimeVersion, range) ? {} : { [`engines.${engineKey}`]: range }
   }
   if (!Object.hasOwn(fields, 'peerDependencies')) return {}
   const dependencies = objectOf(fields.peerDependencies, 'Plugin manifest peerDependencies')
@@ -74,10 +78,11 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 }
 
 /**
- * Check the plugin's dsh requirements against the runtime. An own `engines.dsh` range decides alone and
- * peerDependencies are ignored; otherwise every @deepseek-ai/dsh or @deepseek-ai/dsh-* peer must match.
+ * Check the plugin's dsh requirements against the runtime. An own `engines.agileclaw`
+ * range, else a legacy `engines.dsh` range, decides alone and peerDependencies are
+ * ignored; otherwise every @deepseek-ai/dsh or @deepseek-ai/dsh-* peer must match.
  * Prereleases participate in ranges. For peers only, workspace:^, workspace:~, and workspace:* refer to
- * the current runtime; other empty or invalid ranges, including any workspace: `engines.dsh`, are unmet.
+ * the current runtime; other empty or invalid ranges, including any workspace: engine range, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.
  * @param exemptions - exact plugin name@version keys mapped to exact runtime versions.
  * @param runtimeVersion - running dsh version, defaulting to this app-boot package.

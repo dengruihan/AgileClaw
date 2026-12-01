@@ -2,7 +2,7 @@
 
 A plugin change is a bundle: author its package in ordinary workspace files, then install it with `plugin_manager` `action: install_bundle` and the absolute package directory as `target`. Changes affect every session in the profile and survive restart. Read `references/compositions.md` for agent preset changes.
 
-Do not write the profile's `package.json` or `cordis.patch.yml`, create packages under `$DSH_HOME`, or run pnpm in the profile directory: `install_bundle` performs those steps, and each hand-made write outside the workspace needs its own approval. Every `plugin_manager` action, including `list_plugins` and `list_bundles`, also needs approval without Full access, so call it only when its result decides the next step. When `plugin_manager` is not among your tools, finish the bundle in the workspace, then tell the user its directory and that **Plugins** > **Add plugin** installs a local directory; do not change a preset to gain the tool.
+Do not write the profile's `package.json` or `cordis.patch.yml`, create packages under `$AGILECLAW_HOME`, or run pnpm in the profile directory: `install_bundle` performs those steps, and each hand-made write outside the workspace needs its own approval. Every `plugin_manager` action, including `list_plugins` and `list_bundles`, also needs approval without Full access, so call it only when its result decides the next step. When `plugin_manager` is not among your tools, finish the bundle in the workspace, then tell the user its directory and that **Plugins** > **Add plugin** installs a local directory; do not change a preset to gain the tool.
 
 ## Design or review
 

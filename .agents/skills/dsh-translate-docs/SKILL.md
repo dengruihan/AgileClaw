@@ -1,11 +1,11 @@
 ---
 name: dsh-translate-docs
-description: Manually run the extended DeepSeek Harness bilingual-document workflow, including generated briefings, delegated prose translation, whole-document translation, and scoped pairing verification.
+description: Manually run the extended AgileClaw bilingual-document workflow, including generated briefings, delegated prose translation, whole-document translation, and scoped pairing verification.
 disable-model-invocation: true
 user-invocable: true
 ---
 
-# Translating DeepSeek-Harness docs
+# Translating AgileClaw docs
 
 ## Invocation boundary
 

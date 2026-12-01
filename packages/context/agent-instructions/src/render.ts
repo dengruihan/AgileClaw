@@ -7,6 +7,7 @@
 import { basename, dirname, sep } from 'node:path'
 import {
   AGENTS_HOME_ENV,
+  AGILECLAW_HOME_ENV,
   DEFAULT_AGENTS_HOME_DISPLAY,
   DEFAULT_DSH_HOME_DISPLAY,
   DSH_HOME_ENV,
@@ -137,6 +138,7 @@ export const USER_GLOBAL_FILE = 'AGENTS.md'
  */
 export function scopeForDisplayPath(displayPath: string): string {
   if (displayPath === `${DEFAULT_DSH_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
+    || displayPath === `$${AGILECLAW_HOME_ENV}/${USER_GLOBAL_FILE}`
     || displayPath === `$${DSH_HOME_ENV}/${USER_GLOBAL_FILE}`) return USER_GLOBAL_DIRECTORY
   if (displayPath === `${DEFAULT_AGENTS_HOME_DISPLAY}/${USER_GLOBAL_FILE}`
     || displayPath === `$${AGENTS_HOME_ENV}/${USER_GLOBAL_FILE}`) return AGENTS_GLOBAL_DIRECTORY

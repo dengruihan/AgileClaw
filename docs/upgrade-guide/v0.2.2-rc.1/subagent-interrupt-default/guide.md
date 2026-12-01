@@ -15,7 +15,7 @@ The base bundle and the Web `standard`, `cordis`, and `ptc` presets now set `con
 
 Keep `interrupt: false` to retain the built-in behavior. To restore interruption:
 
-1. Edit `$DSH_HOME/profiles/<profile>/cordis.patch.yml`. For base-backed profiles such as `headless`, `sdk`, and `acp`, append:
+1. Edit `$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`. For base-backed profiles such as `headless`, `sdk`, and `acp`, append:
 
    ```yaml
    - id: tool-subagent-control

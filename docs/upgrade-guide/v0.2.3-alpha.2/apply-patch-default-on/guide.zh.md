@@ -15,6 +15,6 @@ description: "tool-fs.applyPatch 现在默认取 edit 的值，因此每个保�
 
 ## 迁移
 
-1. 如需不使用 `apply_patch`，在 `tool-fs` 行上设置 `applyPatch: false`：`headless`、`sdk`、`acp` 在 profile 的 `cordis.patch.yml`（`$DSH_HOME/profiles/<profile>/cordis.patch.yml`）中加入 `- {id: tool-fs, config: {applyPatch: false}}`；Web 或 Desktop 预设在 Agent 预设设置页编辑它的 `tool-fs` 行；自定义预设或插件在其 `tool-fs` 声明中加入该键。
+1. 如需不使用 `apply_patch`，在 `tool-fs` 行上设置 `applyPatch: false`：`headless`、`sdk`、`acp` 在 profile 的 `cordis.patch.yml`（`$AGILECLAW_HOME/profiles/<profile>/cordis.patch.yml`）中加入 `- {id: tool-fs, config: {applyPatch: false}}`；Web 或 Desktop 预设在 Agent 预设设置页编辑它的 `tool-fs` 行；自定义预设或插件在其 `tool-fs` 声明中加入该键。
 2. 关闭 `edit` 但需要 `apply_patch` 的行，设置 `applyPatch: true`。
 3. 用 `dsh --profile <profile> --dump-config` 确认每个 `tool-fs` 行显示预期的 `edit` 值和你写出的 `applyPatch`；输出中不含推导出的值，因此再检查模型请求只在预期位置列出 `apply_patch`。

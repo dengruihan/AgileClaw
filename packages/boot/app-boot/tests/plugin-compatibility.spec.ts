@@ -175,6 +175,53 @@ describe('engines.dsh', () => {
   })
 })
 
+describe('engines.agileclaw', () => {
+  const failingPeers = { '@deepseek-ai/dsh': '^0.2.0' }
+  const passingPeers = { '@deepseek-ai/dsh': '*' }
+  function engines(agileclaw: unknown, dsh?: unknown) {
+    return evaluatePluginCompatibility({
+      ...identity,
+      engines: { agileclaw, ...dsh === undefined ? {} : { dsh } },
+      peerDependencies: failingPeers,
+    }, {}, runtime)
+  }
+
+  it.each(['^0.1.0', '>=0.1.7-alpha.0', '0.1.x', runtime])('decides alone when satisfied by %s, ignoring failing peers', (range) => {
+    expect(engines(range)).toBeUndefined()
+  })
+
+  it('decides alone when unsatisfied, ignoring passing peers', () => {
+    expect(evaluatePluginCompatibility({
+      ...identity, engines: { agileclaw: '^0.2.0' }, peerDependencies: passingPeers,
+    }, {}, runtime)).toEqual({
+      ...identity, runtimeVersion: runtime, requirements: { 'engines.agileclaw': '^0.2.0' }, exempted: false,
+    })
+  })
+
+  it('prefers engines.agileclaw over a conflicting legacy engines.dsh range', () => {
+    expect(engines('^0.1.0', '^0.2.0')).toBeUndefined()
+    expect(engines('^0.2.0', '^0.1.0')?.requirements).toEqual({ 'engines.agileclaw': '^0.2.0' })
+  })
+
+  it('falls back to the legacy engines.dsh range when engines.agileclaw is absent', () => {
+    expect(evaluatePluginCompatibility({ ...identity, engines: { dsh: '^0.1.0' }, peerDependencies: failingPeers }, {}, runtime))
+      .toBeUndefined()
+  })
+
+  it.each([null, [], {}, 1, false])('rejects a non-string engines.agileclaw: %j', (value) => {
+    expect(() => engines(value)).toThrow('Plugin manifest engines.agileclaw must be a string')
+  })
+
+  it('falls back to peers when engines names neither spelling', () => {
+    expect(evaluatePluginCompatibility({
+      ...identity, engines: { node: '>=99' }, peerDependencies: passingPeers,
+    }, {}, runtime)).toBeUndefined()
+    expect(evaluatePluginCompatibility({
+      ...identity, engines: { node: '>=99' }, peerDependencies: failingPeers,
+    }, {}, runtime)?.requirements).toEqual(failingPeers)
+  })
+})
+
 describe('exact-version exemptions', () => {
   const exemptions = { '@example/plugin@2.0.0': [runtime] }
 

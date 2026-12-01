@@ -1,20 +1,30 @@
 /**
- * Shared filesystem path helpers for DeepSeek Harness user data.
+ * Shared filesystem path helpers for AgileClaw user data.
  *
  * @module @deepseek-ai/dsh-home-paths
  */
 
+import { existsSync } from 'node:fs'
 import { opendir, realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 
-/** Directory name for the default DeepSeek Harness home under the OS home. */
-export const DSH_HOME_DIR_NAME = '.dsh'
+/** Directory name for the default AgileClaw home under the OS home. */
+export const AGILECLAW_HOME_DIR_NAME = '.agileclaw'
 
-/** Stable user-facing display form for the default DeepSeek Harness home. */
-export const DEFAULT_DSH_HOME_DISPLAY = `~/${DSH_HOME_DIR_NAME}`
+/** Pre-rename home directory name, reachable only by pointing {@link DSH_HOME_ENV} at it. */
+export const LEGACY_DSH_HOME_DIR_NAME = '.dsh'
 
-/** Environment variable that overrides the default DeepSeek Harness home. */
+/** Directory name for the default AgileClaw home under the OS home. */
+export const DSH_HOME_DIR_NAME = AGILECLAW_HOME_DIR_NAME
+
+/** Stable user-facing display form for the default AgileClaw home. */
+export const DEFAULT_DSH_HOME_DISPLAY = `~/${AGILECLAW_HOME_DIR_NAME}`
+
+/** Environment variable that overrides the default AgileClaw home. */
+export const AGILECLAW_HOME_ENV = 'AGILECLAW_HOME'
+
+/** Environment variable honoured as the pre-rename alias for {@link AGILECLAW_HOME_ENV}. */
 export const DSH_HOME_ENV = 'DSH_HOME'
 
 /** Directory name for the default shared agent configuration root under the OS home. */
@@ -64,7 +74,7 @@ export async function canonicalizeWatchPath(path: string): Promise<string> {
 }
 
 /**
- * Resolve the default DeepSeek Harness home using Node's platform path rules.
+ * Resolve the default AgileClaw home using Node's platform path rules.
  * @returns the absolute default harness home path.
  */
 export function defaultDshHome(): string {
@@ -94,18 +104,19 @@ export function expandHomePath(path: string): string {
  * Resolve one user-data root from an explicit path, an environment override, and a default.
  * @param configured - explicit path, which has highest precedence.
  * @param env - environment mapping to read.
- * @param envName - environment variable that overrides the default.
+ * @param envNames - environment variables that override the default, in precedence order.
  * @param fallback - default root, used when neither the explicit path nor the environment provides one.
  * @returns the normalized absolute root.
  */
 function resolveRoot(
   configured: string | undefined,
   env: Record<string, string | undefined>,
-  envName: string,
+  envNames: string | readonly string[],
   fallback: () => string,
 ): string {
-  const fromEnv = env[envName]
-  const selected = configured ?? (fromEnv !== undefined && fromEnv.trim().length > 0 ? fromEnv : fallback())
+  const names = typeof envNames === 'string' ? [envNames] : envNames
+  const fromEnv = names.map(name => env[name]).find(value => value !== undefined && value.trim().length > 0)
+  const selected = configured ?? fromEnv ?? fallback()
   return resolve(expandHomePath(selected))
 }
 
@@ -122,18 +133,43 @@ function rootDisplay(resolvedRoot: string, defaultRoot: string, defaultLabel: st
 }
 
 /**
- * Resolve the single-root DeepSeek Harness home.
+ * Resolve the single-root AgileClaw home.
  *
- * Precedence, highest first: an explicit configured path, `$DSH_HOME`, then
- * `~/.dsh`. The harness keeps all user data under one root. An empty or
- * whitespace-only `$DSH_HOME` is treated as unset, so a blank override never
- * resolves the home to the current working directory.
+ * Precedence, highest first: an explicit configured path, `$AGILECLAW_HOME`,
+ * the pre-rename alias `$DSH_HOME`, then `~/.agileclaw`. The harness keeps all
+ * user data under one root. An empty or whitespace-only variable is treated as
+ * unset, so a blank override never resolves the home to the current working
+ * directory. Only the variable that supplied the value is consulted, so an
+ * existing `~/.dsh` is never read implicitly.
  * @param configured - explicit harness-home override, which has highest precedence.
- * @param env - environment mapping used to read `DSH_HOME`.
+ * @param env - environment mapping used to read `AGILECLAW_HOME` and `DSH_HOME`.
  * @returns the normalized absolute harness home path.
  */
 export function resolveDshHome(configured?: string, env: Record<string, string | undefined> = process.env): string {
-  return resolveRoot(configured, env, DSH_HOME_ENV, defaultDshHome)
+  return resolveRoot(configured, env, [AGILECLAW_HOME_ENV, DSH_HOME_ENV], defaultDshHome)
+}
+
+/**
+ * Describe the one-line hint for a pre-rename home that the default no longer reads.
+ *
+ * The hint appears only when neither home variable is set, the pre-rename
+ * `~/.dsh` directory exists, and the default `~/.agileclaw` directory does not.
+ * Nothing is migrated: the caller decides whether to print the line, and the
+ * old data stays where it is until the person points `AGILECLAW_HOME` at it.
+ * @param env - environment mapping to inspect; defaults to the process environment.
+ * @param home - operating-system home directory; defaults to the current user's.
+ * @returns the hint line, or `undefined` when no pre-rename home is waiting.
+ */
+export function legacyDshHomeHint(
+  env: Record<string, string | undefined> = process.env,
+  home: string = homedir(),
+): string | undefined {
+  const configured = [AGILECLAW_HOME_ENV, DSH_HOME_ENV]
+    .some(name => (env[name] ?? '').trim().length > 0)
+  if (configured) return undefined
+  if (existsSync(join(home, AGILECLAW_HOME_DIR_NAME))) return undefined
+  if (!existsSync(join(home, LEGACY_DSH_HOME_DIR_NAME))) return undefined
+  return `agc: using ${DEFAULT_DSH_HOME_DISPLAY}; your previous data remains in ~/${LEGACY_DSH_HOME_DIR_NAME} (set ${AGILECLAW_HOME_ENV}=~/${LEGACY_DSH_HOME_DIR_NAME} to keep using it)`
 }
 
 /**
@@ -141,7 +177,7 @@ export function resolveDshHome(configured?: string, env: Record<string, string |
  *
  * Precedence, highest first: an explicit configured path, `$DSH_AGENTS_HOME`,
  * then `~/.agents`. The root holds configuration shared with other agent tools,
- * so it stays independent of the DeepSeek Harness home. An empty or
+ * so it stays independent of AgileClaw home. An empty or
  * whitespace-only `$DSH_AGENTS_HOME` is treated as unset, so a blank override
  * never resolves the root to the current working directory.
  * @param configured - explicit shared-root override, which has highest precedence.
@@ -153,7 +189,7 @@ export function resolveAgentsHome(configured?: string, env: Record<string, strin
 }
 
 /**
- * Join path segments onto the resolved DeepSeek Harness home. It addresses the
+ * Join path segments onto the resolved AgileClaw home. It addresses the
  * existing top-level entries; a new path uses {@link dshPath} with its category.
  * @param segments - path segments appended to the Harness home; an empty list returns the home itself.
  * @returns the normalized absolute joined path.
@@ -175,7 +211,7 @@ export function dshCachePath(optionsOrSegment: { dshHome?: string } | string = {
 
 /**
  * Category directory under the Harness home, named after the XDG Base Directory
- * kinds. A new file kept under `$DSH_HOME` belongs to exactly one category, and
+ * kinds. A new file kept under `$AGILECLAW_HOME` belongs to exactly one category, and
  * the category directory name equals the category. Existing top-level entries,
  * such as `sessions/`, `profiles/`, and `.credentials.yaml`, keep their current
  * locations; the [home path categories proposal](../../../../.agents/notes/proposed/architecture/2026-11-04-dsh-home-path-categories.md)
@@ -196,7 +232,10 @@ export type DshHomeCategory = 'config' | 'data' | 'state' | 'cache' | 'backup'
 export interface DshPathLocation {
   /** Category directory to join under. */
   category: DshHomeCategory
-  /** Explicit harness-home override, resolved by {@link resolveDshHome}; omission uses `$DSH_HOME`, then `~/.dsh`. */
+  /**
+   * Explicit harness-home override, resolved by {@link resolveDshHome};
+   * omission uses `$AGILECLAW_HOME`, the `$DSH_HOME` alias, then `~/.agileclaw`.
+   */
   dshHome?: string | undefined
 }
 
@@ -217,12 +256,13 @@ export function dshPath(location: DshHomeCategory | DshPathLocation, ...segments
  * Describe a resolved harness home symbolically for user-facing display.
  *
  * It never returns an absolute machine path: the default home is labelled
- * `~/.dsh`, and any configured home is labelled `$DSH_HOME`.
+ * `~/.agileclaw`, and any configured home is labelled `$AGILECLAW_HOME` whether
+ * it came from that variable or from the `DSH_HOME` alias.
  * @param resolvedHome - the absolute path returned by {@link resolveDshHome}.
- * @returns `~/.dsh` for the default home, otherwise `$DSH_HOME`.
+ * @returns `~/.agileclaw` for the default home, otherwise `$AGILECLAW_HOME`.
  */
 export function dshHomeDisplay(resolvedHome: string): string {
-  return rootDisplay(resolvedHome, defaultDshHome(), DEFAULT_DSH_HOME_DISPLAY, DSH_HOME_ENV)
+  return rootDisplay(resolvedHome, defaultDshHome(), DEFAULT_DSH_HOME_DISPLAY, AGILECLAW_HOME_ENV)
 }
 
 /**
