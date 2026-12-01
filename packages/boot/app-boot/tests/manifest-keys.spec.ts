@@ -62,6 +62,11 @@ describe('manifest brand writes', () => {
       .toEqual({ name: 'profile', agileclaw: bundle, engines: { agileclaw: '^0.2.0', node: '>=24' } })
   })
 
+  it('rewrites a manifest that declares the runtime requirement alone', () => {
+    expect(withCurrentBrandKey({ name: 'plugin', engines: { dsh: '^0.2.0' } }))
+      .toEqual({ name: 'plugin', engines: { agileclaw: '^0.2.0' } })
+  })
+
   it('returns a manifest with neither key unchanged, keeps a current-key manifest as given, and never mutates', () => {
     const manifest = { name: 'plain', engines: { node: '>=24' } }
     expect(withCurrentBrandKey(manifest)).toBe(manifest)
