@@ -18,6 +18,7 @@ import { getEnvironmentData } from 'node:worker_threads'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   installRuntimeInterception,
+  legacyAliasName,
   ResolutionRestartRequired,
   registerWorkerResolution,
   type RuntimeInterception,
@@ -365,6 +366,66 @@ describe('runtime resolution', { concurrent: false }, () => {
     expect(resolveFrom('@agileclaw/dsh-core', parent)).toBe(pathToFileURL(join(f.installed, 'index.js')).href)
     expect(import.meta.resolve('@agileclaw/dsh-core', parent)).toBe(pathToFileURL(join(f.installed, 'index.js')).href)
     expect(await importFrom('@agileclaw/dsh-core', parent)).toMatchObject({ marker: 1 })
+  })
+
+  it('resolves the pre-rename scope onto the same modules (AG-37 f)', async () => {
+    const f = fixture()
+    const registration = installRuntimeInterception(await resolutionOf(f))
+    registrations.push(registration)
+    const require = createRequire(join(f.profile.dir, 'entry.cjs'))
+    expect(require('@deepseek-ai/dsh-core')).toBe(require('@agileclaw/dsh-core'))
+    expect(require.resolve('@deepseek-ai/dsh-core')).toBe(join(f.installed, 'index.cjs'))
+    const parent = pathToFileURL(join(f.profile.dir, 'entry.mjs')).href
+    expect(resolveFrom('@deepseek-ai/dsh-core', parent)).toBe(pathToFileURL(join(f.installed, 'index.js')).href)
+    expect(await importFrom('@deepseek-ai/dsh-core', parent)).toBe(await importFrom('@agileclaw/dsh-core', parent))
+    expect(registration.packageDir('@deepseek-ai/dsh-core', parent)).toBe(f.installed)
+  })
+
+  it('resolves a pre-rename name only for the compatibility packages', async () => {
+    const f = fixture('@agileclaw/cordis')
+    const registration = installRuntimeInterception(await resolutionOf(f))
+    registrations.push(registration)
+    const require = createRequire(join(f.profile.dir, 'entry.cjs'))
+    expect(require('@deepseek-ai/cordis')).toEqual({ marker: 1 })
+    // The alias covers the harness family and the framework core, not every renamed package.
+    expect(() => { require('@deepseek-ai/schemastery') }).toThrow(/Cannot find/)
+  })
+
+  it('keeps a pre-rename name that a profile installs locally', async () => {
+    const f = fixture()
+    const local = join(f.profile.dir, 'node_modules', '@deepseek-ai', 'dsh-core')
+    pkg(local, '@deepseek-ai/dsh-core', 7)
+    const resolution = await resolutionOf(f)
+    expect(resolution.localPackageNames).toEqual([])
+    const registration = installRuntimeInterception(resolution)
+    registrations.push(registration)
+    const require = createRequire(join(f.profile.dir, 'entry.cjs'))
+    // A request the profile resolves itself never reaches the installation's alias.
+    expect(require('@deepseek-ai/dsh-core')).toEqual({ marker: 7 })
+  })
+
+  it('keeps the subpath and the module identity of a compatibility name', async () => {
+    const f = fixture()
+    file(join(f.installed, 'package.json'), JSON.stringify({
+      name: '@agileclaw/dsh-core',
+      version: '1.0.0',
+      type: 'module',
+      exports: { '.': { import: './index.js', require: './index.cjs' }, './sub': { import: './sub.js' } },
+    }))
+    file(join(f.installed, 'sub.js'), 'export const marker = 2\n')
+    const registration = installRuntimeInterception(await resolutionOf(f))
+    registrations.push(registration)
+    const parent = pathToFileURL(join(f.profile.dir, 'entry.mjs')).href
+    expect(resolveFrom('@deepseek-ai/dsh-core/sub', parent)).toBe(pathToFileURL(join(f.installed, 'sub.js')).href)
+    expect(await importFrom('@deepseek-ai/dsh-core/sub', parent))
+      .toBe(await importFrom('@agileclaw/dsh-core/sub', parent))
+  })
+
+  it('names each compatibility alias after the package the resolution carries', () => {
+    expect(legacyAliasName('@agileclaw/dsh-core')).toBe('@deepseek-ai/dsh-core')
+    expect(legacyAliasName('@agileclaw/cordis')).toBe('@deepseek-ai/cordis')
+    expect(legacyAliasName('@agileclaw/schemastery')).toBeUndefined()
+    expect(legacyAliasName('@deepseek-ai/dsh-core')).toBeUndefined()
   })
 
   it('routes a scoped CommonJS package through its containing node_modules directory', async () => {

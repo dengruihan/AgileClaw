@@ -62,6 +62,13 @@ describe('plugin compatibility', () => {
     expect(check({ '@agileclaw/dsh-session': range })).toBeUndefined()
   })
 
+  it('enforces peers a plugin still declares under the pre-rename scope', () => {
+    expect(check({ '@deepseek-ai/dsh': '^0.2.0' })?.requirements).toEqual({ '@deepseek-ai/dsh': '^0.2.0' })
+    expect(check({ '@deepseek-ai/dsh-session': runtime })).toBeUndefined()
+    // Names outside the harness family are not runtime requirements under either scope.
+    expect(check({ '@deepseek-ai/schemastery': '^1.0.0', '@agileclaw/dshx': '^0.2.0' })).toBeUndefined()
+  })
+
   it('checks the intersection of dsh requirements and returns only mismatches', () => {
     expect(check({
       '@agileclaw/dsh': '^0.1.0',

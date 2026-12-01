@@ -53,6 +53,12 @@ function satisfies(runtimeVersion: string, range: string): boolean {
   return range.trim() !== '' && semver.satisfies(runtimeVersion, range, { includePrerelease: true })
 }
 
+/**
+ * Peer names whose ranges this gate enforces: the harness family under the current scope, and the pre-rename scope a
+ * plugin written before the product rename still declares.
+ */
+const HARNESS_PEER = /^@(?:agileclaw|deepseek-ai)\/dsh(?:-|$)/
+
 function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: string): Record<string, string> {
   const engines = Object.hasOwn(fields, 'engines') ? objectOf(fields.engines, 'Plugin manifest engines') : {}
   // The current spelling decides alone when present; the pre-rename spelling stays the fallback.
@@ -70,7 +76,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
     if (typeof range !== 'string') {
       throw new Error(`Plugin manifest peerDependencies[${JSON.stringify(name)}] must be a string`)
     }
-    if (name !== '@agileclaw/dsh' && !name.startsWith('@agileclaw/dsh-')) continue
+    if (!HARNESS_PEER.test(name)) continue
     const requirement = ['workspace:^', 'workspace:~', 'workspace:*'].includes(range) ? runtimeVersion : range
     if (!satisfies(runtimeVersion, requirement)) unmet[name] = range
   }
@@ -80,7 +86,8 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 /**
  * Check the plugin's dsh requirements against the runtime. An own `engines.agileclaw`
  * range, else a legacy `engines.dsh` range, decides alone and peerDependencies are
- * ignored; otherwise every @agileclaw/dsh or @agileclaw/dsh-* peer must match.
+ * ignored; otherwise every @agileclaw/dsh or @agileclaw/dsh-* peer, and the same name under the pre-rename scope,
+ * must match.
  * Prereleases participate in ranges. For peers only, workspace:^, workspace:~, and workspace:* refer to
  * the current runtime; other empty or invalid ranges, including any workspace: engine range, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.
