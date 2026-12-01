@@ -26,5 +26,5 @@ TypeScript code that builds complete Slot props by hand must supply those two ho
    Pass `matches: query => query === '(prefers-reduced-motion: reduce)'` to ask for reduced motion. Replace `window.matchMedia` and `isMobileDevice` stubs that chose these components' answers with these options.
 2. Specs that render through `SlotTestRuntime` already receive `responsiveHooks()` and a `uiResponsive` stand-in service. Call `await runtime.releaseResponsiveSource()` before mounting the production service.
 3. In a plugin whose components read `useMediaQuery` or `useMobile`, add `'uiResponsive'` to its `inject` list so it starts after both props exist and unloads with them.
-4. In a custom Web roster, add a `dsh.client` row named `@agileclaw/dsh-client-ui-responsive`, and its package dependency, wherever one of the plugins above is enabled.
+4. In a custom Web roster, add a `agileclaw.client` row named `@agileclaw/dsh-client-ui-responsive`, and its package dependency, wherever one of the plugins above is enabled.
 5. Confirm the migration: the client test typecheck and the tests pass, and the page renders the composer, the model selector, and the Session panel.

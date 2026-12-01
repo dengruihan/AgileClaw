@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This group maps the installable patch layers used by `dsh --profile`. Each package declares `dsh.bundle.patch`; the launcher stacks those patch documents to assemble a named profile. The `web` and `headless` profiles build on `dsh-base`. Domain packages can declare additional layers outside this directory.
+This group maps the installable patch layers used by `dsh --profile`. Each package declares `agileclaw.bundle.patch`; the launcher stacks those patch documents to assemble a named profile. The `web` and `headless` profiles build on `dsh-base`. Domain packages can declare additional layers outside this directory.
 
 ## Table of Contents
 

@@ -18,7 +18,7 @@
 
 **组合包**是 Cordis 配置项及其挂载代码的分发格式，因此它插入的内容始终可被其上各层 patch。
 
-两者都在各自的 `package.json` 中通过 `dsh` 字段声明自己：`dsh.profile` 列出一个 profile 的组合包，`dsh.bundle` 指向一个组合包的 patch 文件。
+两者都在各自的 `package.json` 中通过 `agileclaw` 字段声明自己：`agileclaw.profile` 列出一个 profile 的组合包，`agileclaw.bundle` 指向一个组合包的 patch 文件；改名前的 `dsh` 拼写仍然会被读取。
 
 [`dsh-base`](../packages/bundle/base/README.zh.md) 是 `web` 与 `headless` profile 的共享第一层：模型适配器、工具、持久化、沙箱与审批策略、设置、凭据、遥测。[`dsh-web-app`](../packages/bundle/web-app/README.zh.md) 增加浏览器应用，[`dsh-headless`](../packages/bundle/headless/README.zh.md) 增加不带服务器的一次性运行器。
 

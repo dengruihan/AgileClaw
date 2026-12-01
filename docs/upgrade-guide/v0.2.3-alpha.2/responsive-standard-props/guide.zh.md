@@ -26,5 +26,5 @@ description: "手工构造 Web Client Slot props 时必须提供响应式钩子�
    传入 `matches: query => query === '(prefers-reduced-motion: reduce)'` 表示要求减少动效。原先用来决定这些组件答案的 `window.matchMedia` 与 `isMobileDevice` 桩，改用这些选项。
 2. 通过 `SlotTestRuntime` 渲染的 spec 已经收到 `responsiveHooks()` 和一个 `uiResponsive` 替身服务。挂载生产服务之前，先调用 `await runtime.releaseResponsiveSource()`。
 3. 组件读取 `useMediaQuery` 或 `useMobile` 的插件，把 `'uiResponsive'` 加入其 `inject` 列表，使它在两个 props 都存在之后启动，并随它们一起卸载。
-4. 在自定义 Web roster 中，只要启用了上述任一插件，就添加名为 `@agileclaw/dsh-client-ui-responsive` 的 `dsh.client` 行及其包依赖。
+4. 在自定义 Web roster 中，只要启用了上述任一插件，就添加名为 `@agileclaw/dsh-client-ui-responsive` 的 `agileclaw.client` 行及其包依赖。
 5. 确认迁移结果：客户端测试的类型检查与测试通过，页面能渲染输入框、模型选择器和会话面板。

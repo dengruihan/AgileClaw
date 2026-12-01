@@ -16,7 +16,7 @@ Existing profiles are not migrated automatically. A selected `@agileclaw/dsh-exp
 ## Migration
 
 1. Stop Web or quit Desktop. Back up `$AGILECLAW_HOME/profiles/<name>/package.json` and its sibling `cordis.patch.yml`. Use `~/.agileclaw` when `AGILECLAW_HOME` is unset; the standard profile names are `web` and `desktop`. For a custom profile, use its name.
-2. Edit `dsh.profile.bundles` in that `package.json`. Remove every `@agileclaw/dsh-experimental-tool-worktree` entry. To keep worktree support through the unified switch, add `@agileclaw/dsh-experimental-forge-bundle` once; if it is already selected, keep that entry. To disable both features, remove both bundle names. Preserve all other entries and fields.
+2. Edit `agileclaw.profile.bundles` in that `package.json`. Remove every `@agileclaw/dsh-experimental-tool-worktree` entry. To keep worktree support through the unified switch, add `@agileclaw/dsh-experimental-forge-bundle` once; if it is already selected, keep that entry. To disable both features, remove both bundle names. Preserve all other entries and fields.
 3. Keep existing `cordis.patch.yml` overrides: the `worktree`, `tool-worktree`, and `optional-forge-panel` ids are unchanged. To use the Forge panel without exposing the model tool, add or update this entry in the existing patch list:
 
    ```yaml

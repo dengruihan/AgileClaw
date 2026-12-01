@@ -16,4 +16,4 @@ description: "实验终端 bundle 改为在 Web 侧栏打开 Agent 终端，并�
 
 1. 在 profile patch（`cordis.patch.yml`）中删除针对 id `optional-terminal-bash` 和 `optional-terminal-pwsh` 的条目。如需调整新后端，请以 `optional-terminal-panel` 为目标，使用它的配置字段，例如 `config: { timeoutMs: 60000 }` 或 `config: { readUserTerminals: false }`。
 2. 在 headless 中使用时，不要启用该 bundle，而是在自己的 patch 中挂载 `@agileclaw/dsh-terminal`、`@agileclaw/dsh-terminal-bash` 和 `@agileclaw/dsh-tool-terminal`。
-3. 确认 `$AGILECLAW_HOME/profiles/<name>/package.json` 的 `dsh.profile.bundles` 中保留 `@agileclaw/dsh-experimental-terminal-bundle`，重启该 profile，再让 Agent 打开一个终端，侧栏中出现带 **Agent** 徽标的标签页，即说明迁移完成。
+3. 确认 `$AGILECLAW_HOME/profiles/<name>/package.json` 的 `agileclaw.profile.bundles` 中保留 `@agileclaw/dsh-experimental-terminal-bundle`，重启该 profile，再让 Agent 打开一个终端，侧栏中出现带 **Agent** 徽标的标签页，即说明迁移完成。

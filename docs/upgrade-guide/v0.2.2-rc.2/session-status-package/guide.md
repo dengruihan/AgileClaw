@@ -22,7 +22,7 @@ This affects Client plugins and tests that import the three status types, constr
 ## Migration
 
 1. Import `SessionStatus`, `SessionStatusSnapshot`, and `UseSessionStatus` from `@agileclaw/dsh-client-ui-session-status/client`. A package that only imports these types, for example in tests, declares `@agileclaw/dsh-client-ui-session-status` in `devDependencies` and its TypeScript project references.
-2. A package whose components call `useSessionStatus` also lists the package in `dsh.client.inject`, adds `import type {} from '@agileclaw/dsh-client-ui-session-status/client'` when it imports none of the types, and adds `'uiSession.sessionStatus'` to the Cordis `inject` of the plugin that registers them.
+2. A package whose components call `useSessionStatus` also lists the package in `agileclaw.client.inject`, adds `import type {} from '@agileclaw/dsh-client-ui-session-status/client'` when it imports none of the types, and adds `'uiSession.sessionStatus'` to the Cordis `inject` of the plugin that registers them.
 3. Each plugin that reads `ctx.uiSession.sessionStatus` adds `'uiSession.sessionStatus'` to `inject`; one that needs only the effective pending request may subscribe to `ctx.uiSession.pendingInteractions` instead.
 4. Where code passes `ctx.uiSession` through a parameter or field annotated as `UiSession` and then reads `sessionStatus`, annotate it as `UiSessionService` from `@agileclaw/dsh-client-ui-session/client`.
 5. Leave `registerPendingInteraction` calls and `declare module '@agileclaw/dsh-client-ui-session/client'` augmentations of `SessionPendingInteractionMap` unchanged.

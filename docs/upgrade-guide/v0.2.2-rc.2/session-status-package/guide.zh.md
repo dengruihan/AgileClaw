@@ -22,7 +22,7 @@ description: "会话状态类型与 useSessionStatus hook 移到 @agileclaw/dsh-
 ## 迁移
 
 1. 从 `@agileclaw/dsh-client-ui-session-status/client` 导入 `SessionStatus`、`SessionStatusSnapshot` 和 `UseSessionStatus`。只导入这些类型（例如只在测试中导入）的包，在 `devDependencies` 和 TypeScript 项目引用中声明 `@agileclaw/dsh-client-ui-session-status`。
-2. 组件调用 `useSessionStatus` 的包，另外在 `dsh.client.inject` 中列出该包；不导入任何上述类型时加入 `import type {} from '@agileclaw/dsh-client-ui-session-status/client'`；并在注册这些组件的插件的 Cordis `inject` 中加入 `'uiSession.sessionStatus'`。
+2. 组件调用 `useSessionStatus` 的包，另外在 `agileclaw.client.inject` 中列出该包；不导入任何上述类型时加入 `import type {} from '@agileclaw/dsh-client-ui-session-status/client'`；并在注册这些组件的插件的 Cordis `inject` 中加入 `'uiSession.sessionStatus'`。
 3. 每个读取 `ctx.uiSession.sessionStatus` 的插件把 `'uiSession.sessionStatus'` 加入 `inject`；只需要生效待交互请求的插件，可以改为订阅 `ctx.uiSession.pendingInteractions`。
 4. 代码把 `ctx.uiSession` 传给标注为 `UiSession` 的参数或字段、之后又读取 `sessionStatus` 时，把标注改为 `@agileclaw/dsh-client-ui-session/client` 的 `UiSessionService`。
 5. `registerPendingInteraction` 调用和对 `SessionPendingInteractionMap` 的 `declare module '@agileclaw/dsh-client-ui-session/client'` 扩展保持不变。

@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-本组列出 `dsh --profile` 使用的可安装 patch 层。每个包都声明 `dsh.bundle.patch`；启动器会叠放这些 patch 文档来组装具名 profile。`web` 与 `headless` profile 以 `dsh-base` 为基础。领域包也可以在本目录之外声明附加层。
+本组列出 `dsh --profile` 使用的可安装 patch 层。每个包都声明 `agileclaw.bundle.patch`；启动器会叠放这些 patch 文档来组装具名 profile。`web` 与 `headless` profile 以 `dsh-base` 为基础。领域包也可以在本目录之外声明附加层。
 
 ## 目录
 
