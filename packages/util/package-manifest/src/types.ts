@@ -24,7 +24,9 @@ export interface DshPackageManifest {
   peerDependencies?: Record<string, string>
   /** Runtime requirements; DSH compatibility is declarative until a reader enforces it. */
   engines?: DshEnginesManifest
-  /** DSH-specific author declarations. */
+  /** Author declarations under the current product name; takes precedence over {@link dsh}. */
+  agileclaw?: DshManifest
+  /** DSH-specific author declarations, the pre-rename spelling kept readable for existing packages. */
   dsh?: DshManifest
 }
 

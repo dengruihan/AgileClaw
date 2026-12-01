@@ -136,11 +136,11 @@ function rootDisplay(resolvedRoot: string, defaultRoot: string, defaultLabel: st
  * Resolve the single-root AgileClaw home.
  *
  * Precedence, highest first: an explicit configured path, `$AGILECLAW_HOME`,
- * the pre-rename alias `$AGILECLAW_HOME`, then `~/.agileclaw`. The harness keeps all
+ * the pre-rename alias `$DSH_HOME`, then `~/.agileclaw`. The harness keeps all
  * user data under one root. An empty or whitespace-only variable is treated as
  * unset, so a blank override never resolves the home to the current working
  * directory. Only the variable that supplied the value is consulted, so an
- * existing `~/.agileclaw` is never read implicitly.
+ * existing `~/.dsh` is never read implicitly.
  * @param configured - explicit harness-home override, which has highest precedence.
  * @param env - environment mapping used to read `AGILECLAW_HOME` and `DSH_HOME`.
  * @returns the normalized absolute harness home path.
@@ -153,7 +153,7 @@ export function resolveDshHome(configured?: string, env: Record<string, string |
  * Describe the one-line hint for a pre-rename home that the default no longer reads.
  *
  * The hint appears only when neither home variable is set, the pre-rename
- * `~/.agileclaw` directory exists, and the default `~/.agileclaw` directory does not.
+ * `~/.dsh` directory exists, and the default `~/.agileclaw` directory does not.
  * Nothing is migrated: the caller decides whether to print the line, and the
  * old data stays where it is until the person points `AGILECLAW_HOME` at it.
  * @param env - environment mapping to inspect; defaults to the process environment.

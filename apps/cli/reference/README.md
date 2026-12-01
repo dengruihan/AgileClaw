@@ -1,8 +1,8 @@
-# `dsh` CLI behavior reference
+# `agc` CLI behavior reference
 
 English | [中文](README.zh.md)
 
-This reference defines the profile, plugin-management, and config-dump command modes. Argv is parsed once through [`src/args.ts`](../src/args.ts), and [`src/bin.ts`](../src/bin.ts) dynamically imports only the selected runner.
+This reference defines the profile, plugin-management, and config-dump command modes. The primary command is `agc`; `dsh` is installed as an alias of the same entry point and behaves identically. Argv is parsed once through [`src/args.ts`](../src/args.ts), and [`src/bin.ts`](../src/bin.ts) dynamically imports only the selected runner.
 
 The [generated command help](../../../docs/cli-help.md) contains complete launcher, plugin-management, and shipped-profile help. Run `pnpm run gen-cli-help` to refresh it; `pnpm run verify-cli-help` checks it against the current CLI.
 
@@ -86,7 +86,7 @@ New directories and files request modes `0700` and `0600` on POSIX. The CLI prin
 Bundles install through the same forwarding command, whether they come from a registry or a git spec:
 
 ```sh
-dsh plugin --profile tui add github:agileclaw/turtle-ui
+dsh plugin --profile tui add github:dengruihan/turtle-ui
 dsh plugin --profile tui remove turtle-ui
 dsh --profile tui
 ```

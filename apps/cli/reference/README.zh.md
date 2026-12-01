@@ -1,8 +1,8 @@
-# `dsh` CLI（命令行界面）行为参考
+# `agc` CLI（命令行界面）行为参考
 
 [English](README.md) | 中文
 
-本参考定义 profile 启动、插件管理和配置 dump 等命令模式。argv 由 [`src/args.ts`](../src/args.ts) 统一解析一次，[`src/bin.ts`](../src/bin.ts) 只会动态导入选中的运行器。
+本参考定义 profile 启动、插件管理和配置 dump 等命令模式。主命令是 `agc`，`dsh` 作为同一入口点的别名安装，行为完全一致。argv 由 [`src/args.ts`](../src/args.ts) 统一解析一次，[`src/bin.ts`](../src/bin.ts) 只会动态导入选中的运行器。
 
 [生成的命令帮助](../../../docs/cli-help.zh.md)包含启动器、插件管理和随附 profile 的完整帮助。运行 `pnpm run gen-cli-help` 刷新，运行 `pnpm run verify-cli-help` 检查它是否与当前 CLI 一致。
 
@@ -86,7 +86,7 @@ dsh --profile web --patch ./extra.yml --dump-config
 组合包都通过同一条转发命令安装，无论来自注册表还是 git spec：
 
 ```sh
-dsh plugin --profile tui add github:agileclaw/turtle-ui
+dsh plugin --profile tui add github:dengruihan/turtle-ui
 dsh plugin --profile tui remove turtle-ui
 dsh --profile tui
 ```

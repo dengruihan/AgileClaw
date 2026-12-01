@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-使用 `DshPackageManifest` 描述包元数据、`DshManifest` 描述 `dsh` 下的公共字段，以及 `DshClientManifest` 等成员类型描述单个领域。各读取方负责 JSON 解析、校验和默认值解析。
+使用 `DshPackageManifest` 描述包元数据、`DshManifest` 描述公共作者字段，以及 `DshClientManifest` 等成员类型描述单个领域。`agileclaw` 是主作者声明键，`dsh` 是改名前的兼容别名；同时声明两者时以 `agileclaw` 为准，`engines.agileclaw` 相对 `engines.dsh` 遵循同样的优先级。读取方会归一化旧拼写，因此所有消费方仍读取规范的 `dsh` 成员。各读取方负责 JSON 解析、校验和默认值解析。
 
 ## 目录
 

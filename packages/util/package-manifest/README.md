@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use `DshPackageManifest` for package metadata, `DshManifest` for the public fields under `dsh`, and member types such as `DshClientManifest` for one domain. Each reader owns JSON parsing, validation, and default resolution.
+Use `DshPackageManifest` for package metadata, `DshManifest` for the public author fields, and member types such as `DshClientManifest` for one domain. `agileclaw` is the primary author-declaration key and `dsh` is the pre-rename legacy alias; a manifest that declares both resolves `agileclaw`, and the same precedence applies to `engines.agileclaw` over `engines.dsh`. Readers normalize the legacy spelling, so every consumer keeps reading the canonical `dsh` member. Each reader owns JSON parsing, validation, and default resolution.
 
 ## Table of Contents
 

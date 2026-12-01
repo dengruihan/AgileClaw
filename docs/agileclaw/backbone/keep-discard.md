@@ -12,7 +12,7 @@ The inventory covers every separable unit: 421 packages under `packages/**`, 17 
 
 | Verdict | Units | Production LOC | Meaning |
 |---|---|---|---|
-| KEEP | 295 | 484,823 | Enters AgileClaw backbone |
+| KEEP | 295 | 484,823 | Enters the AgileClaw backbone |
 | DISCARD | 134 | 267,781 | Deleted from the new repository; restored from git history if ever needed |
 | UNSURE | 15 | 9,589 | The owner decides; each row carries a recommended default |
 
