@@ -25,7 +25,7 @@ async function pixels(page: Page, url: string, size: number) {
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
         const at = (y * size + x) * 4
-        // Measure contrast over white so transparent corners cannot count as whale ink.
+        // Measure contrast over white so transparent corners cannot count as mark ink.
         const opacity = data[at + 3]! / 255
         const brightness = (data[at]! + data[at + 1]! + data[at + 2]!) * opacity + 765 * (1 - opacity)
         if (brightness >= 384) continue
@@ -119,10 +119,9 @@ it('decodes every generated and shipped icon with full artwork and its intended 
         expect(image.insideCurve, variant.file).toEqual(Array.from({ length: 8 }, () => 255))
         expect(image.edgeCenters, variant.file).toEqual([255, 255, 255, 255])
         expect(image.ink, variant.file).toBeGreaterThan(0)
-        // Four pixels allow rasterizer and downsampling differences around the
-        // pointed ear tips without accepting missing or undersized artwork in
-        // the published PNG.
-        expect(Math.abs(image.radius - reference.radius * scale), variant.file).toBeLessThan(4)
+        // Two pixels allow rasterizer and downsampling differences without
+        // accepting missing or undersized artwork in the published PNG.
+        expect(Math.abs(image.radius - reference.radius * scale), variant.file).toBeLessThan(2)
       }
     }
   } finally { await browser.close() }

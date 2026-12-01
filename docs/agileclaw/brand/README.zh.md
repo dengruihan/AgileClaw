@@ -52,7 +52,7 @@ description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产
 | 矢量母版 | `docs/agileclaw/brand/linglong.svg` | 24 单位网格上的完整形象，按 1024 px 渲染 |
 | 紧凑标记 | `docs/agileclaw/brand/linglong-mark.svg` | 浏览器图标与 React 组件使用的 24 单位标记 |
 
-有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非绘制的品牌标记，重绘它们是独立的图形任务。各插件的字形图标是功能界面符号，不属于品牌图形。
+有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非绘制的品牌标记，重绘它们是独立的图形任务。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 只提供图标生成器读取的 230/1024 圆角半径。各插件的字形图标是功能界面符号，不属于品牌图形。
 
 <a id="toolchain"></a>
 ## 工具链

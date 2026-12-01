@@ -52,7 +52,7 @@ The palette is fixed to the reference photograph.
 | Vector master | `docs/agileclaw/brand/linglong.svg` | Full character on a 24-unit grid, rendered at 1024 px |
 | Compact mark | `docs/agileclaw/brand/linglong-mark.svg` | The 24-unit mark that the favicon and the React components ship |
 
-Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than drawn brand marks, so redrawing them is a separate art task. The per-plugin glyph icons are functional interface symbols, not brand artwork.
+Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than drawn brand marks, so redrawing them is a separate art task. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` only supplies the 230/1024 corner radius that the icon generator reads. The per-plugin glyph icons are functional interface symbols, not brand artwork.
 
 <a id="toolchain"></a>
 ## Toolchain
