@@ -54,7 +54,7 @@ The database lives at `<root>/.segments/sessions.sqlite`. Application callers co
 | `recovery` | `replace` | What an open does when the database is damaged. `replace` moves the damaged file aside and starts an empty database, so Sessions stay available and the bytes remain readable; `report` refuses and leaves the storage root for repair. A lock is never damage and is always reported. |
 | `coldAfterDays` | `30` | Archive Sessions idle for this many whole days, or `0` to disable archiving. Disabling stops new archives and does not prevent reopening existing archives. |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-session-persistence-sqlite) documents all accepted fields.
+The generated [configuration catalog](../../../docs/config-catalog.md#agileclawdsh-session-persistence-sqlite) documents all accepted fields.
 
 ### Query the database
 

@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-profile 把多个 bundle 层组合成一棵根配置树，Loader 按名字从这棵树唯一的基地址（profile 目录）导入每一行。对 profile 内发出的请求，runtime resolution 先读 profile 目录里的物理副本，再读拦截层上的条目（[查找顺序](2026-09-19-profile-resolution-lookup-order.zh.md)）。profile 用平铺布局安装，三方插件在 `dependencies` 里写死某个 DSH 包的旧版本时，旧副本落在 `<profile>/node_modules`，`@deepseek-ai/dsh-base` 插入的同名行就加载这份旧副本。兼容性准入随后禁用该行，依赖它的服务一直等待，DSH 仍然照常启动（#8476）。
+profile 把多个 bundle 层组合成一棵根配置树，Loader 按名字从这棵树唯一的基地址（profile 目录）导入每一行。对 profile 内发出的请求，runtime resolution 先读 profile 目录里的物理副本，再读拦截层上的条目（[查找顺序](2026-09-19-profile-resolution-lookup-order.zh.md)）。profile 用平铺布局安装，三方插件在 `dependencies` 里写死某个 DSH 包的旧版本时，旧副本落在 `<profile>/node_modules`，`@agileclaw/dsh-base` 插入的同名行就加载这份旧副本。兼容性准入随后禁用该行，依赖它的服务一直等待，DSH 仍然照常启动（#8476）。
 
 请求到达拦截时只带行名和 importer，不带插入这一行的 bundle。计算 resolution 时这项信息是齐的：`profile.layers` 里每个 bundle 层都带着解析好的 patch 和它自己的包目录，层与层之间有先后。
 
@@ -24,7 +24,7 @@ bundle 为自己声明为依赖的包插入的行，加载的是该 bundle 自�
 
 - resolution 读层上已经解析好的 patch 列表，不读 patch 文件，不应用 patch。
 - agent preset 把它的行列在 `config.plugins` 下，所以这些行属于插入该 preset 的 bundle。`plugins` 列表里不是行的成员不计入，其他配置键不读。
-- 带 `group` 标记的行，以及名为 `cordis:group` 或 `@deepseek-ai/cordis-plugin-group` 的行都是 group；无论有没有标记，group 插件都把它的数组配置当作行挂载。
+- 带 `group` 标记的行，以及名为 `cordis:group` 或 `@agileclaw/cordis-plugin-group` 的行都是 group；无论有没有标记，group 插件都把它的数组配置当作行挂载。
 - 按 id 定位的 patch 不插入行。它的 `name` 是对目标行名字的断言，它的 `config` 不读。
 - 行名不是裸包名时不绑定：路径、URL、内建名，或者不是字符串的值。
 - profile 自己的 patch 文件不是 bundle 层，不绑定。

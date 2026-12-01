@@ -50,7 +50,7 @@ kind: "package-reference"
 
 调用方拥有固定的 `runtime`，必须使其可用至注册表的上下文完成销毁；未提供 `runtime` 时，每个程序使用该上下文的 `ptcRuntime` 服务。对于保留状态或实施沙箱的运行时，销毁该上下文会取消活动的 Agent 程序并等待嵌套调用；Agent 销毁时释放其保留环境。环境初始化由传入[运行时的注册 API](../../ptc-runtime/ptc-runtime/README.zh.md#choose-a-backend)负责；应在引入程序工具前完成注册。`description` 替换运行时默认的条目描述，注册表再把运行时语法和执行说明追加到其后；其绑定的说明由调用方提供。
 
-[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-tool-registry-ptc)
+[配置目录](../../../docs/config-catalog.zh.md#agileclawdsh-tool-registry-ptc)
 
 -----
 
@@ -105,7 +105,7 @@ TypeScript 中的 `read_image` 绑定返回 `Image`，其中包含可读取的 `
 
 #### 模型看到什么
 
-PTC mode 会公开生成的 [`run_code` schema](../../../docs/tool-catalog.zh.md#deepseek-aidsh-tool-registry-ptc)、下方 SDK 说明，以及生成的精确 TypeScript SDK 块。schema 将 `code` 列在 `description` 前；这是呈现顺序，不强制 JSON 成员顺序。REPL 与 Script 运行时共用通用工具描述和 SDK 说明；语法与状态规则由各自的 `executionInstructions` 提供。TypeScript SDK 声明 `inspect(...values)`，并在所有执行模式的 bash 示例中使用它。说明将生成声明明确标为只能在程序内使用的绑定。当当前 `bash` 参数 schema 接受示例参数时，说明还会给出以 `run_code` 包住 `tools.bash(...)` 的完整调用。`tools:sdk` 段使用 first-party 顺序 5000，并关闭提示词变量插值，使 TypeScript 程序原样保留工具描述和 schema 中的 `{{…}}` 文本。当某个步骤声明 PTC 根注册表的 `run_code` 条目时，提示词还会带上处于更早 first-party 顺序的 `tools:ptc-only` 规则，让模型先读到「可以调用哪些工具」再读「每个工具做什么」。 工具调用额度耗尽时，`run_code` 返回失败结果，说明额度、被拒绝的调用序号、程序已终止，以及可能存在死循环。运行时清理诊断和已捕获的输出仍然可见。 TypeScript 程序通过 `inspect(...values)` 展示选定的值。每个参数独立渲染。注册表省略函数返回值和末尾表达式的值。Node 提供方保留完整的原生 console，并捕获其 stdout 和 stderr 写入；模型指引要求程序使用 `inspect`。
+PTC mode 会公开生成的 [`run_code` schema](../../../docs/tool-catalog.zh.md#agileclawdsh-tool-registry-ptc)、下方 SDK 说明，以及生成的精确 TypeScript SDK 块。schema 将 `code` 列在 `description` 前；这是呈现顺序，不强制 JSON 成员顺序。REPL 与 Script 运行时共用通用工具描述和 SDK 说明；语法与状态规则由各自的 `executionInstructions` 提供。TypeScript SDK 声明 `inspect(...values)`，并在所有执行模式的 bash 示例中使用它。说明将生成声明明确标为只能在程序内使用的绑定。当当前 `bash` 参数 schema 接受示例参数时，说明还会给出以 `run_code` 包住 `tools.bash(...)` 的完整调用。`tools:sdk` 段使用 first-party 顺序 5000，并关闭提示词变量插值，使 TypeScript 程序原样保留工具描述和 schema 中的 `{{…}}` 文本。当某个步骤声明 PTC 根注册表的 `run_code` 条目时，提示词还会带上处于更早 first-party 顺序的 `tools:ptc-only` 规则，让模型先读到「可以调用哪些工具」再读「每个工具做什么」。 工具调用额度耗尽时，`run_code` 返回失败结果，说明额度、被拒绝的调用序号、程序已终止，以及可能存在死循环。运行时清理诊断和已捕获的输出仍然可见。 TypeScript 程序通过 `inspect(...values)` 展示选定的值。每个参数独立渲染。注册表省略函数返回值和末尾表达式的值。Node 提供方保留完整的原生 console，并捕获其 stdout 和 stderr 写入；模型指引要求程序使用 `inspect`。
 
 ##### 带 bash 的 TypeScript PTC mode SDK 说明
 

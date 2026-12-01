@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-`@deepseek-ai/dsh-experimental-im` 会给已存消息的每个媒体元素打上稳定 id 标签（`[图片 #12.1]`、`[文件 #12.2 report.pdf]`、`[语音 #12.3 语音.opus]`），但只能准入图片这一种：`ImMediaStore.admit` 对 `file`、`audio`、`video` 一律返回 `skipped: 'unsupported'`，唯一的读取工具 `im_read_image` 同样拒绝它们。于是在聊天里发出文档、语音或视频的人，交给模型的只是一个打不开的标签——传输层、飞书解码器和 core 的资源抓取其实都已经带上字节（`<file src="satori:…/resources/<file_key>?type=file">`），只是没有人去消费。`media` 字段自己的契约本来就写着图片与文件都会下载，实现落后于它写下的行为。
+`@agileclaw/dsh-experimental-im` 会给已存消息的每个媒体元素打上稳定 id 标签（`[图片 #12.1]`、`[文件 #12.2 report.pdf]`、`[语音 #12.3 语音.opus]`），但只能准入图片这一种：`ImMediaStore.admit` 对 `file`、`audio`、`video` 一律返回 `skipped: 'unsupported'`，唯一的读取工具 `im_read_image` 同样拒绝它们。于是在聊天里发出文档、语音或视频的人，交给模型的只是一个打不开的标签——传输层、飞书解码器和 core 的资源抓取其实都已经带上字节（`<file src="satori:…/resources/<file_key>?type=file">`），只是没有人去消费。`media` 字段自己的契约本来就写着图片与文件都会下载，实现落后于它写下的行为。
 
 ## Decision
 

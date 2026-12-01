@@ -8,7 +8,7 @@ English | [中文](2026-11-27-client-packages-as-immediately-dynamic-plugins.zh.
 
 ## Problem
 
-`@deepseek-ai/dsh-client-ui-slots`, `@deepseek-ai/dsh-client-ui-primitives`, and `@deepseek-ai/dsh-client-ui-dockkit` supply synchronous values, such as slot registry types, shared controls, and the dock layout engine, to most Client bundles. The Web shell linked them statically, so the shell bundle carried them together with KaTeX, Shiki, and the Markdown parser, and the shell seeded their module-table identities.
+`@agileclaw/dsh-client-ui-slots`, `@agileclaw/dsh-client-ui-primitives`, and `@agileclaw/dsh-client-ui-dockkit` supply synchronous values, such as slot registry types, shared controls, and the dock layout engine, to most Client bundles. The Web shell linked them statically, so the shell bundle carried them together with KaTeX, Shiki, and the Markdown parser, and the shell seeded their module-table identities.
 
 A dynamic plugin package is a Loader row, and the Host Loader imports every row's package root in Node, where these packages' stylesheet imports cannot load. Published package `exports` can send the types and the runtime of the root to different files. In the repository, one tsconfig `paths` entry per name serves tsc, Vitest, and the tsx source launch alike, and it cannot.
 
@@ -22,7 +22,7 @@ They differ from the other `immediately` packages in two ways. Their package roo
 
 ### `client-store` is a statically linked library
 
-`@deepseek-ai/dsh-client-store` is a `staticLinked` library that the Web shell bundles with Zustand and Immer and seeds into the module table; repository code imports it by package root, and it imports no DSH package. `ui-slots` and `ui-primitives` import it by package root, and their dynamic bundles leave it to the module table like every other baseline module. A store service, if one is needed, is a new package, not a conversion of this one.
+`@agileclaw/dsh-client-store` is a `staticLinked` library that the Web shell bundles with Zustand and Immer and seeds into the module table; repository code imports it by package root, and it imports no DSH package. `ui-slots` and `ui-primitives` import it by package root, and their dynamic bundles leave it to the module table like every other baseline module. A store service, if one is needed, is a new package, not a conversion of this one.
 
 ### The package root: a Host entry with the `./client` types
 

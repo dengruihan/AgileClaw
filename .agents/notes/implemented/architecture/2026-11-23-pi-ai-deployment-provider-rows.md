@@ -17,7 +17,7 @@ The same holds for a `--patch` overlay and for any layer that adds a provider af
 
 A layer that adds a provider writes a row of its own, and the dict stays as it is.
 
-- [`@deepseek-ai/dsh-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) is a second plugin of the adapter package. Its config is the route key in `provider` and the profile fields of a dict entry beside it, built from the same field schemas, each one live.
+- [`@agileclaw/dsh-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) is a second plugin of the adapter package. Its config is the route key in `provider` and the profile fields of a dict entry beside it, built from the same field schemas, each one live.
 - The row registers its route through [`ctx.piAiProviders`](../../../../packages/llm/llm-pi-ai/src/registry.ts), which the adapter row provides. The adapter serves the registered routes together with its dict's.
 - Of the declarations that name one route, the one that comes last in the composed entry list is in effect. The dict takes the position of the adapter's row, so a row that a home patch or an overlay adds replaces the dict entry of the same route, and that entry serves again when the row leaves. This is the precedence patches already have: the later layer decides.
 - The configurable-provider directory addresses a route that a row serves by that row (`settingsNs` is the row id, `settingsPath` is empty) and every other route by its dict entry.

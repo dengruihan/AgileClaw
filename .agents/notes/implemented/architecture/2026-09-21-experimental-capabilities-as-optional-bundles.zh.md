@@ -18,7 +18,7 @@ Bundle 插入普通 Host 行；可选模型工具注册到全局工具层，因�
 
 Claude Code 与 Codex 通过独立的 `ON_DEMAND_BUNDLES` 目录按需安装，其成本、版本与离线发现取舍由[按需原生 bundle 决策](2026-10-05-official-on-demand-bundles.zh.md)管理。
 
-自定义插件索引是 experimental 包组内随安装提供的可选组合包，并保留显式命名例外 `@deepseek-ai/dsh-experimental-plugin-market-bundle`：这些名称在能力移动分组时保留配置引用，依赖隔离和晋升仍由实验性分类约束。
+自定义插件索引是 experimental 包组内随安装提供的可选组合包，并保留显式命名例外 `@agileclaw/dsh-experimental-plugin-market-bundle`：这些名称在能力移动分组时保留配置引用，依赖隔离和晋升仍由实验性分类约束。
 
 ## 考虑过的替代方案
 

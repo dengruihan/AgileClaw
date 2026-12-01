@@ -54,7 +54,7 @@ fork 创建先排空本进程中的父写者，再在一个事务内引用已持
 | `recovery` | `replace` | 数据库已损坏时的打开行为。`replace` 把损坏的文件移到一旁并开始一个空数据库，Session 仍然可用，字节仍可读回；`report` 拒绝打开，把存储根留给人工修复。锁定永远不算损坏，始终直接报告。 |
 | `coldAfterDays` | `30` | 将闲置满指定天数的 Session 归档，设为 `0` 则禁用归档。禁用会停止新增归档，但仍可打开现有归档。 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-session-persistence-sqlite)记录了所有可用字段。
+生成的[配置目录](../../../docs/config-catalog.zh.md#agileclawdsh-session-persistence-sqlite)记录了所有可用字段。
 
 ### 查询数据库
 

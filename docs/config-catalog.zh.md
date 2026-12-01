@@ -12,7 +12,7 @@
 每个包的条目用三个标识符标注：`inject` 列出插件注入的服务键，其 `cordis.yml` 树还必须加载这些服务的提供者；`refs` 列出声明引用、但未粘贴在此处的类型；`source` 链接到声明配置的源文件。范围限定为 harness 层级（`packages/`）；配置树还可能加载的 vendored cordis 插件（控制台日志记录器等）固定为上游源代码（参见 [vendoring policy](../vendor/README.md)），未收录于此目录。
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-action-cards -->
-<a id="deepseek-aidsh-action-cards"></a>
+<a id="agileclawdsh-action-cards"></a>
 
 ## `@agileclaw/dsh-action-cards`
 
@@ -34,7 +34,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-action-cards -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-default-model -->
-<a id="deepseek-aidsh-agent-default-model"></a>
+<a id="agileclawdsh-agent-default-model"></a>
 
 ## `@agileclaw/dsh-agent-default-model`
 
@@ -55,7 +55,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-default-model -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-instructions -->
-<a id="deepseek-aidsh-agent-instructions"></a>
+<a id="agileclawdsh-agent-instructions"></a>
 
 ## `@agileclaw/dsh-agent-instructions`
 
@@ -90,7 +90,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-instructions -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-loop -->
-<a id="deepseek-aidsh-agent-loop"></a>
+<a id="agileclawdsh-agent-loop"></a>
 
 ## `@agileclaw/dsh-agent-loop`
 
@@ -122,7 +122,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-loop -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-preset -->
-<a id="deepseek-aidsh-agent-preset"></a>
+<a id="agileclawdsh-agent-preset"></a>
 
 ## `@agileclaw/dsh-agent-preset`
 
@@ -137,7 +137,7 @@ export type Config = PresetDefinition
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-preset -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-preset-registry -->
-<a id="deepseek-aidsh-agent-preset-registry"></a>
+<a id="agileclawdsh-agent-preset-registry"></a>
 
 ## `@agileclaw/dsh-agent-preset-registry`
 
@@ -157,7 +157,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-preset-registry -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-team -->
-<a id="deepseek-aidsh-agent-team"></a>
+<a id="agileclawdsh-agent-team"></a>
 
 ## `@agileclaw/dsh-agent-team`
 
@@ -176,7 +176,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-agent-tool-presentation -->
-<a id="deepseek-aidsh-agent-tool-presentation"></a>
+<a id="agileclawdsh-agent-tool-presentation"></a>
 
 ## `@agileclaw/dsh-agent-tool-presentation`
 
@@ -202,7 +202,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-agent-tool-presentation -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-gateway -->
-<a id="deepseek-aidsh-api-gateway"></a>
+<a id="agileclawdsh-api-gateway"></a>
 
 ## `@agileclaw/dsh-api-gateway`
 
@@ -228,7 +228,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-gateway -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-job-controller -->
-<a id="deepseek-aidsh-api-job-controller"></a>
+<a id="agileclawdsh-api-job-controller"></a>
 
 ## `@agileclaw/dsh-api-job-controller`
 
@@ -247,7 +247,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-job-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-session-controller -->
-<a id="deepseek-aidsh-api-session-controller"></a>
+<a id="agileclawdsh-api-session-controller"></a>
 
 ## `@agileclaw/dsh-api-session-controller`
 
@@ -266,7 +266,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-session-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-settings-controller -->
-<a id="deepseek-aidsh-api-settings-controller"></a>
+<a id="agileclawdsh-api-settings-controller"></a>
 
 ## `@agileclaw/dsh-api-settings-controller`
 
@@ -282,7 +282,7 @@ export interface SettingsControllerInternals {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-settings-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-workspace-controller -->
-<a id="deepseek-aidsh-api-workspace-controller"></a>
+<a id="agileclawdsh-api-workspace-controller"></a>
 
 ## `@agileclaw/dsh-api-workspace-controller`
 
@@ -301,7 +301,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-workspace-controller -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-api-workspace-files -->
-<a id="deepseek-aidsh-api-workspace-files"></a>
+<a id="agileclawdsh-api-workspace-files"></a>
 
 ## `@agileclaw/dsh-api-workspace-files`
 
@@ -346,7 +346,7 @@ export interface SearchLimits {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-api-workspace-files -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-attachment-local -->
-<a id="deepseek-aidsh-attachment-local"></a>
+<a id="agileclawdsh-attachment-local"></a>
 
 ## `@agileclaw/dsh-attachment-local`
 
@@ -387,7 +387,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-attachment-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-bash-local -->
-<a id="deepseek-aidsh-bash-local"></a>
+<a id="agileclawdsh-bash-local"></a>
 
 ## `@agileclaw/dsh-bash-local`
 
@@ -415,12 +415,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-bash-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-bash-sandbox -->
-<a id="deepseek-aidsh-bash-sandbox"></a>
+<a id="agileclawdsh-bash-sandbox"></a>
 
 ## `@agileclaw/dsh-bash-sandbox`
 
 - `inject`: `subprocess` · `sandbox` · `sandboxPolicy`
-- `refs`: [`LocalConfig`](#deepseek-aidsh-bash-local)
+- `refs`: [`LocalConfig`](#agileclawdsh-bash-local)
 - `source`: [`packages/shell/bash-sandbox/src/index.ts:36`](../packages/shell/bash-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -436,7 +436,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@agileclaw/dsh-bash-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-connection -->
-<a id="deepseek-aidsh-client-connection"></a>
+<a id="agileclawdsh-client-connection"></a>
 
 ## `@agileclaw/dsh-client-connection`
 
@@ -479,7 +479,7 @@ export interface ConnectionRecoveryConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-hmr -->
-<a id="deepseek-aidsh-client-hmr"></a>
+<a id="agileclawdsh-client-hmr"></a>
 
 ## `@agileclaw/dsh-client-hmr`
 
@@ -496,7 +496,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-product-analytics -->
-<a id="deepseek-aidsh-client-product-analytics"></a>
+<a id="agileclawdsh-client-product-analytics"></a>
 
 ## `@agileclaw/dsh-client-product-analytics`
 
@@ -520,7 +520,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-product-analytics -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-remote-connection -->
-<a id="deepseek-aidsh-client-remote-connection"></a>
+<a id="agileclawdsh-client-remote-connection"></a>
 
 ## `@agileclaw/dsh-client-remote-connection`
 
@@ -558,7 +558,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-remote-connection -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-shortcuts -->
-<a id="deepseek-aidsh-client-shortcuts"></a>
+<a id="agileclawdsh-client-shortcuts"></a>
 
 ## `@agileclaw/dsh-client-shortcuts`
 
@@ -578,7 +578,7 @@ export interface ShortcutsConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-shortcuts -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-context-menu -->
-<a id="deepseek-aidsh-client-ui-context-menu"></a>
+<a id="agileclawdsh-client-ui-context-menu"></a>
 
 ## `@agileclaw/dsh-client-ui-context-menu`
 
@@ -598,7 +598,7 @@ export interface ContextMenuConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-context-menu -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-plugin-manager -->
-<a id="deepseek-aidsh-client-ui-plugin-manager"></a>
+<a id="agileclawdsh-client-ui-plugin-manager"></a>
 
 ## `@agileclaw/dsh-client-ui-plugin-manager`
 
@@ -618,7 +618,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-settings-account -->
-<a id="deepseek-aidsh-client-ui-settings-account"></a>
+<a id="agileclawdsh-client-ui-settings-account"></a>
 
 ## `@agileclaw/dsh-client-ui-settings-account`
 
@@ -664,7 +664,7 @@ export type OnboardingProcess = 'compact' | 'standard' | 'detailed'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-settings-account -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-settings-models -->
-<a id="deepseek-aidsh-client-ui-settings-models"></a>
+<a id="agileclawdsh-client-ui-settings-models"></a>
 
 ## `@agileclaw/dsh-client-ui-settings-models`
 
@@ -684,7 +684,7 @@ export interface ModelsConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-settings-models -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-sidebar-documentpreview -->
-<a id="deepseek-aidsh-client-ui-sidebar-documentpreview"></a>
+<a id="agileclawdsh-client-ui-sidebar-documentpreview"></a>
 
 ## `@agileclaw/dsh-client-ui-sidebar-documentpreview`
 
@@ -728,7 +728,7 @@ export interface ExcelLimits {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-sidebar-documentpreview -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-theme -->
-<a id="deepseek-aidsh-client-ui-theme"></a>
+<a id="agileclawdsh-client-ui-theme"></a>
 
 ## `@agileclaw/dsh-client-ui-theme`
 
@@ -760,7 +760,7 @@ export type ThemePreference = typeof THEME_PREFERENCES[number]
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-theme -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-client-ui-trajectory -->
-<a id="deepseek-aidsh-client-ui-trajectory"></a>
+<a id="agileclawdsh-client-ui-trajectory"></a>
 
 ## `@agileclaw/dsh-client-ui-trajectory`
 
@@ -777,7 +777,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-client-ui-trajectory -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-compaction-basic -->
-<a id="deepseek-aidsh-compaction-basic"></a>
+<a id="agileclawdsh-compaction-basic"></a>
 
 ## `@agileclaw/dsh-compaction-basic`
 
@@ -826,7 +826,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-compaction-basic -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-compaction-tool-result-pruner -->
-<a id="deepseek-aidsh-compaction-tool-result-pruner"></a>
+<a id="agileclawdsh-compaction-tool-result-pruner"></a>
 
 ## `@agileclaw/dsh-compaction-tool-result-pruner`
 
@@ -847,7 +847,7 @@ export interface ToolResultPruneConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-compaction-tool-result-pruner -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-cordis-host-runner -->
-<a id="deepseek-aidsh-cordis-host-runner"></a>
+<a id="agileclawdsh-cordis-host-runner"></a>
 
 ## `@agileclaw/dsh-cordis-host-runner`
 
@@ -866,7 +866,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-cordis-host-runner -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-credentials-local -->
-<a id="deepseek-aidsh-credentials-local"></a>
+<a id="agileclawdsh-credentials-local"></a>
 
 ## `@agileclaw/dsh-credentials-local`
 
@@ -888,7 +888,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-credentials-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-deepseek-account -->
-<a id="deepseek-aidsh-deepseek-account"></a>
+<a id="agileclawdsh-deepseek-account"></a>
 
 ## `@agileclaw/dsh-deepseek-account`
 
@@ -933,7 +933,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-deepseek-account -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-experimental-browser-use-playwright-mcp -->
-<a id="deepseek-aidsh-experimental-browser-use-playwright-mcp"></a>
+<a id="agileclawdsh-experimental-browser-use-playwright-mcp"></a>
 
 ## `@agileclaw/dsh-experimental-browser-use-playwright-mcp`
 
@@ -948,7 +948,7 @@ export type Config = BrowserMcpConfig
 <!-- END GENERATED config-catalog:@agileclaw/dsh-experimental-browser-use-playwright-mcp -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-file-reference-local -->
-<a id="deepseek-aidsh-file-reference-local"></a>
+<a id="agileclawdsh-file-reference-local"></a>
 
 ## `@agileclaw/dsh-file-reference-local`
 
@@ -969,7 +969,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-file-reference-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-fs-local -->
-<a id="deepseek-aidsh-fs-local"></a>
+<a id="agileclawdsh-fs-local"></a>
 
 ## `@agileclaw/dsh-fs-local`
 
@@ -990,12 +990,12 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-fs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-fs-sandbox -->
-<a id="deepseek-aidsh-fs-sandbox"></a>
+<a id="agileclawdsh-fs-sandbox"></a>
 
 ## `@agileclaw/dsh-fs-sandbox`
 
 - `inject`: `sandboxPolicy`
-- `refs`: [`LocalConfig`](#deepseek-aidsh-fs-local)
+- `refs`: [`LocalConfig`](#agileclawdsh-fs-local)
 - `source`: [`packages/fs/fs-sandbox/src/index.ts:45`](../packages/fs/fs-sandbox/src/index.ts)
 
 ```ts config-catalog
@@ -1010,7 +1010,7 @@ export type Config = LocalConfig
 <!-- END GENERATED config-catalog:@agileclaw/dsh-fs-sandbox -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-goal -->
-<a id="deepseek-aidsh-goal"></a>
+<a id="agileclawdsh-goal"></a>
 
 ## `@agileclaw/dsh-goal`
 
@@ -1027,7 +1027,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-goal -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-headless -->
-<a id="deepseek-aidsh-headless"></a>
+<a id="agileclawdsh-headless"></a>
 
 ## `@agileclaw/dsh-headless`
 
@@ -1053,7 +1053,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-headless -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-hmr -->
-<a id="deepseek-aidsh-hmr"></a>
+<a id="agileclawdsh-hmr"></a>
 
 ## `@agileclaw/dsh-hmr`
 
@@ -1076,7 +1076,7 @@ export interface HmrConfig extends ChokidarOptions {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-hmr -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-host-authentication-token -->
-<a id="deepseek-aidsh-host-authentication-token"></a>
+<a id="agileclawdsh-host-authentication-token"></a>
 
 ## `@agileclaw/dsh-host-authentication-token`
 
@@ -1093,7 +1093,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-host-authentication-token -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-host-directory-picker-browse -->
-<a id="deepseek-aidsh-host-directory-picker-browse"></a>
+<a id="agileclawdsh-host-directory-picker-browse"></a>
 
 ## `@agileclaw/dsh-host-directory-picker-browse`
 
@@ -1109,7 +1109,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-host-directory-picker-browse -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-host-frontend-static -->
-<a id="deepseek-aidsh-host-frontend-static"></a>
+<a id="agileclawdsh-host-frontend-static"></a>
 
 ## `@agileclaw/dsh-host-frontend-static`
 
@@ -1126,7 +1126,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-host-frontend-static -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-host-product-telemetry-otel -->
-<a id="deepseek-aidsh-host-product-telemetry-otel"></a>
+<a id="agileclawdsh-host-product-telemetry-otel"></a>
 
 ## `@agileclaw/dsh-host-product-telemetry-otel`
 
@@ -1163,7 +1163,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-host-product-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-host-webserver -->
-<a id="deepseek-aidsh-host-webserver"></a>
+<a id="agileclawdsh-host-webserver"></a>
 
 ## `@agileclaw/dsh-host-webserver`
 
@@ -1216,7 +1216,7 @@ export interface TlsConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-host-webserver -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-jobs-local -->
-<a id="deepseek-aidsh-jobs-local"></a>
+<a id="agileclawdsh-jobs-local"></a>
 
 ## `@agileclaw/dsh-jobs-local`
 
@@ -1245,7 +1245,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-jobs-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-llm-deepseek-account -->
-<a id="deepseek-aidsh-llm-deepseek-account"></a>
+<a id="agileclawdsh-llm-deepseek-account"></a>
 
 ## `@agileclaw/dsh-llm-deepseek-account`
 
@@ -1263,7 +1263,7 @@ export interface Config extends Omit<ProtocolConfig, 'models'>, ModelListingConf
 <!-- END GENERATED config-catalog:@agileclaw/dsh-llm-deepseek-account -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-llm-deepseek-api-key -->
-<a id="deepseek-aidsh-llm-deepseek-api-key"></a>
+<a id="agileclawdsh-llm-deepseek-api-key"></a>
 
 ## `@agileclaw/dsh-llm-deepseek-api-key`
 
@@ -1281,7 +1281,7 @@ export interface Config extends ProtocolConfig, ModelListingConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-llm-deepseek-api-key -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-llm-pi-ai -->
-<a id="deepseek-aidsh-llm-pi-ai"></a>
+<a id="agileclawdsh-llm-pi-ai"></a>
 
 ## `@agileclaw/dsh-llm-pi-ai`
 
@@ -1573,7 +1573,7 @@ export type PiAiThinkingTokenBudgetField = NonNullable<OpenAICompletionsCompat['
 <!-- END GENERATED config-catalog:@agileclaw/dsh-llm-pi-ai -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-llm-replay -->
-<a id="deepseek-aidsh-llm-replay"></a>
+<a id="agileclawdsh-llm-replay"></a>
 
 ## `@agileclaw/dsh-llm-replay`
 
@@ -1656,7 +1656,7 @@ export interface ReplayModelConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-llm-replay -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-llm-retry -->
-<a id="deepseek-aidsh-llm-retry"></a>
+<a id="agileclawdsh-llm-retry"></a>
 
 ## `@agileclaw/dsh-llm-retry`
 
@@ -1670,7 +1670,7 @@ export type Config = Readonly<Record<string, never>>
 <!-- END GENERATED config-catalog:@agileclaw/dsh-llm-retry -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-mcp-client -->
-<a id="deepseek-aidsh-mcp-client"></a>
+<a id="agileclawdsh-mcp-client"></a>
 
 ## `@agileclaw/dsh-mcp-client`
 
@@ -1784,7 +1784,7 @@ export interface McpOAuthConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-mcp-client -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-mcp-manager -->
-<a id="deepseek-aidsh-mcp-manager"></a>
+<a id="agileclawdsh-mcp-manager"></a>
 
 ## `@agileclaw/dsh-mcp-manager`
 
@@ -1839,7 +1839,7 @@ export interface McpManagedServerEntry {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-mcp-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-message-feedback -->
-<a id="deepseek-aidsh-message-feedback"></a>
+<a id="agileclawdsh-message-feedback"></a>
 
 ## `@agileclaw/dsh-message-feedback`
 
@@ -1856,7 +1856,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-message-feedback -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-office-kit -->
-<a id="deepseek-aidsh-office-kit"></a>
+<a id="agileclawdsh-office-kit"></a>
 
 ## `@agileclaw/dsh-office-kit`
 
@@ -1937,7 +1937,7 @@ export type DocumentRenderer = 'libreoffice' | 'poppler'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-office-kit -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-permission-presets -->
-<a id="deepseek-aidsh-permission-presets"></a>
+<a id="agileclawdsh-permission-presets"></a>
 
 ## `@agileclaw/dsh-permission-presets`
 
@@ -1977,7 +1977,7 @@ export interface PresetSpec {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-permission-presets -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-persona -->
-<a id="deepseek-aidsh-persona"></a>
+<a id="agileclawdsh-persona"></a>
 
 ## `@agileclaw/dsh-persona`
 
@@ -2007,7 +2007,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-persona -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-plan-mode -->
-<a id="deepseek-aidsh-plan-mode"></a>
+<a id="agileclawdsh-plan-mode"></a>
 
 ## `@agileclaw/dsh-plan-mode`
 
@@ -2024,7 +2024,7 @@ export interface PlanModeConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-plan-mode -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-plugin-manager -->
-<a id="deepseek-aidsh-plugin-manager"></a>
+<a id="agileclawdsh-plugin-manager"></a>
 
 ## `@agileclaw/dsh-plugin-manager`
 
@@ -2074,7 +2074,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-plugin-manager -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-plugin-market -->
-<a id="deepseek-aidsh-plugin-market"></a>
+<a id="agileclawdsh-plugin-market"></a>
 
 ## `@agileclaw/dsh-plugin-market`
 
@@ -2114,7 +2114,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-plugin-market -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-ptc-runtime-node -->
-<a id="deepseek-aidsh-ptc-runtime-node"></a>
+<a id="agileclawdsh-ptc-runtime-node"></a>
 
 ## `@agileclaw/dsh-ptc-runtime-node`
 
@@ -2171,7 +2171,7 @@ export type LaunchConfig = {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-ptc-runtime-node -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-repeat-tool-reminder -->
-<a id="deepseek-aidsh-repeat-tool-reminder"></a>
+<a id="agileclawdsh-repeat-tool-reminder"></a>
 
 ## `@agileclaw/dsh-repeat-tool-reminder`
 
@@ -2214,7 +2214,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-repeat-tool-reminder -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-sandbox-local -->
-<a id="deepseek-aidsh-sandbox-local"></a>
+<a id="agileclawdsh-sandbox-local"></a>
 
 ## `@agileclaw/dsh-sandbox-local`
 
@@ -2248,7 +2248,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-sandbox-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-sandbox-policy -->
-<a id="deepseek-aidsh-sandbox-policy"></a>
+<a id="agileclawdsh-sandbox-policy"></a>
 
 ## `@agileclaw/dsh-sandbox-policy`
 
@@ -2287,7 +2287,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-sandbox-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-schedule -->
-<a id="deepseek-aidsh-schedule"></a>
+<a id="agileclawdsh-schedule"></a>
 
 ## `@agileclaw/dsh-schedule`
 
@@ -2317,7 +2317,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-schedule -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-log-deepseek -->
-<a id="deepseek-aidsh-session-log-deepseek"></a>
+<a id="agileclawdsh-session-log-deepseek"></a>
 
 ## `@agileclaw/dsh-session-log-deepseek`
 
@@ -2341,7 +2341,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-log-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-log-export -->
-<a id="deepseek-aidsh-session-log-export"></a>
+<a id="agileclawdsh-session-log-export"></a>
 
 ## `@agileclaw/dsh-session-log-export`
 
@@ -2361,7 +2361,7 @@ export type SessionLogCompressionLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-log-export -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-persistence-jsonl -->
-<a id="deepseek-aidsh-session-persistence-jsonl"></a>
+<a id="agileclawdsh-session-persistence-jsonl"></a>
 
 ## `@agileclaw/dsh-session-persistence-jsonl`
 
@@ -2394,11 +2394,11 @@ export type JsonlCompression = 'zstd' | 'none'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-persistence-jsonl -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-persistence-sqlite -->
-<a id="deepseek-aidsh-session-persistence-sqlite"></a>
+<a id="agileclawdsh-session-persistence-sqlite"></a>
 
 ## `@agileclaw/dsh-session-persistence-sqlite`
 
-- `refs`: [`JsonlConfigOptions`](#deepseek-aidsh-session-persistence-jsonl)
+- `refs`: [`JsonlConfigOptions`](#agileclawdsh-session-persistence-jsonl)
 - `source`: [`packages/session/session-persistence-sqlite/src/index.ts:13`](../packages/session/session-persistence-sqlite/src/index.ts)
 
 ```ts config-catalog
@@ -2416,7 +2416,7 @@ export type Recovery = 'replace' | 'report'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-persistence-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-projection-cache -->
-<a id="deepseek-aidsh-session-projection-cache"></a>
+<a id="agileclawdsh-session-projection-cache"></a>
 
 ## `@agileclaw/dsh-session-projection-cache`
 
@@ -2441,7 +2441,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-projection-cache -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-query-sqlite -->
-<a id="deepseek-aidsh-session-query-sqlite"></a>
+<a id="agileclawdsh-session-query-sqlite"></a>
 
 ## `@agileclaw/dsh-session-query-sqlite`
 
@@ -2489,7 +2489,7 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-query-sqlite -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-reference -->
-<a id="deepseek-aidsh-session-reference"></a>
+<a id="agileclawdsh-session-reference"></a>
 
 ## `@agileclaw/dsh-session-reference`
 
@@ -2512,7 +2512,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-reference -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-telemetry-otel -->
-<a id="deepseek-aidsh-session-telemetry-otel"></a>
+<a id="agileclawdsh-session-telemetry-otel"></a>
 
 ## `@agileclaw/dsh-session-telemetry-otel`
 
@@ -2575,7 +2575,7 @@ export type SessionLogRecordFormat = 'per-event' | 'per-batch'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-telemetry-otel -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-title -->
-<a id="deepseek-aidsh-session-title"></a>
+<a id="agileclawdsh-session-title"></a>
 
 ## `@agileclaw/dsh-session-title`
 
@@ -2596,7 +2596,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-title -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-session-title-first-prompt-llm -->
-<a id="deepseek-aidsh-session-title-first-prompt-llm"></a>
+<a id="agileclawdsh-session-title-first-prompt-llm"></a>
 
 ## `@agileclaw/dsh-session-title-first-prompt-llm`
 
@@ -2616,7 +2616,7 @@ export interface Config extends SessionTitleLlmConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-session-title-first-prompt-llm -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-shell-env -->
-<a id="deepseek-aidsh-shell-env"></a>
+<a id="agileclawdsh-shell-env"></a>
 
 ## `@agileclaw/dsh-shell-env`
 
@@ -2632,7 +2632,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-shell-env -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-skill -->
-<a id="deepseek-aidsh-skill"></a>
+<a id="agileclawdsh-skill"></a>
 
 ## `@agileclaw/dsh-skill`
 
@@ -2648,7 +2648,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-skill -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-skill-filesystem -->
-<a id="deepseek-aidsh-skill-filesystem"></a>
+<a id="agileclawdsh-skill-filesystem"></a>
 
 ## `@agileclaw/dsh-skill-filesystem`
 
@@ -2687,7 +2687,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-skill-filesystem -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-skill-office -->
-<a id="deepseek-aidsh-skill-office"></a>
+<a id="agileclawdsh-skill-office"></a>
 
 ## `@agileclaw/dsh-skill-office`
 
@@ -2718,7 +2718,7 @@ export type PythonEnvironment = 'workspace-dependencies' | 'user'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-skill-office -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-spill-local -->
-<a id="deepseek-aidsh-spill-local"></a>
+<a id="agileclawdsh-spill-local"></a>
 
 ## `@agileclaw/dsh-spill-local`
 
@@ -2749,7 +2749,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-spill-local -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-spill-policy -->
-<a id="deepseek-aidsh-spill-policy"></a>
+<a id="agileclawdsh-spill-policy"></a>
 
 ## `@agileclaw/dsh-spill-policy`
 
@@ -2766,7 +2766,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-spill-policy -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-storage-domain -->
-<a id="deepseek-aidsh-storage-domain"></a>
+<a id="agileclawdsh-storage-domain"></a>
 
 ## `@agileclaw/dsh-storage-domain`
 
@@ -2790,7 +2790,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-storage-domain -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-storage-json -->
-<a id="deepseek-aidsh-storage-json"></a>
+<a id="agileclawdsh-storage-json"></a>
 
 ## `@agileclaw/dsh-storage-json`
 
@@ -2812,7 +2812,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-storage-json -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-subagent -->
-<a id="deepseek-aidsh-subagent"></a>
+<a id="agileclawdsh-subagent"></a>
 
 ## `@agileclaw/dsh-subagent`
 
@@ -2832,7 +2832,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-subagent-fork-in-process -->
-<a id="deepseek-aidsh-subagent-fork-in-process"></a>
+<a id="agileclawdsh-subagent-fork-in-process"></a>
 
 ## `@agileclaw/dsh-subagent-fork-in-process`
 
@@ -2849,7 +2849,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-subagent-fork-in-process -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-subagent-spawn-in-process -->
-<a id="deepseek-aidsh-subagent-spawn-in-process"></a>
+<a id="agileclawdsh-subagent-spawn-in-process"></a>
 
 ## `@agileclaw/dsh-subagent-spawn-in-process`
 
@@ -2866,7 +2866,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-subagent-spawn-in-process -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-system-prompt -->
-<a id="deepseek-aidsh-system-prompt"></a>
+<a id="agileclawdsh-system-prompt"></a>
 
 ## `@agileclaw/dsh-system-prompt`
 
@@ -2903,7 +2903,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-system-prompt -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-time-context -->
-<a id="deepseek-aidsh-time-context"></a>
+<a id="agileclawdsh-time-context"></a>
 
 ## `@agileclaw/dsh-time-context`
 
@@ -2922,7 +2922,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-time-context -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-token-meter -->
-<a id="deepseek-aidsh-token-meter"></a>
+<a id="agileclawdsh-token-meter"></a>
 
 ## `@agileclaw/dsh-token-meter`
 
@@ -2936,7 +2936,7 @@ export type TokenMeterConfig = Record<string, never>
 <!-- END GENERATED config-catalog:@agileclaw/dsh-token-meter -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-agent-team -->
-<a id="deepseek-aidsh-tool-agent-team"></a>
+<a id="agileclawdsh-tool-agent-team"></a>
 
 ## `@agileclaw/dsh-tool-agent-team`
 
@@ -2950,7 +2950,7 @@ export type Config = Record<never, never>
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-agent-team -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-ask-user -->
-<a id="deepseek-aidsh-tool-ask-user"></a>
+<a id="agileclawdsh-tool-ask-user"></a>
 
 ## `@agileclaw/dsh-tool-ask-user`
 
@@ -2969,7 +2969,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-ask-user -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-bash -->
-<a id="deepseek-aidsh-tool-bash"></a>
+<a id="agileclawdsh-tool-bash"></a>
 
 ## `@agileclaw/dsh-tool-bash`
 
@@ -2999,7 +2999,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-bash -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-document -->
-<a id="deepseek-aidsh-tool-document"></a>
+<a id="agileclawdsh-tool-document"></a>
 
 ## `@agileclaw/dsh-tool-document`
 
@@ -3024,7 +3024,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-document -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-fs -->
-<a id="deepseek-aidsh-tool-fs"></a>
+<a id="agileclawdsh-tool-fs"></a>
 
 ## `@agileclaw/dsh-tool-fs`
 
@@ -3057,7 +3057,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-fs -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-fs-search -->
-<a id="deepseek-aidsh-tool-fs-search"></a>
+<a id="agileclawdsh-tool-fs-search"></a>
 
 ## `@agileclaw/dsh-tool-fs-search`
 
@@ -3093,7 +3093,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-fs-search -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-goal -->
-<a id="deepseek-aidsh-tool-goal"></a>
+<a id="agileclawdsh-tool-goal"></a>
 
 ## `@agileclaw/dsh-tool-goal`
 
@@ -3110,7 +3110,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-goal -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-jobs -->
-<a id="deepseek-aidsh-tool-jobs"></a>
+<a id="agileclawdsh-tool-jobs"></a>
 
 ## `@agileclaw/dsh-tool-jobs`
 
@@ -3154,7 +3154,7 @@ export type CompletionDelivery = 'quiet' | 'wakeup'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-jobs -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-present -->
-<a id="deepseek-aidsh-tool-present"></a>
+<a id="agileclawdsh-tool-present"></a>
 
 ## `@agileclaw/dsh-tool-present`
 
@@ -3171,7 +3171,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-present -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-registry-ptc -->
-<a id="deepseek-aidsh-tool-registry-ptc"></a>
+<a id="agileclawdsh-tool-registry-ptc"></a>
 
 ## `@agileclaw/dsh-tool-registry-ptc`
 
@@ -3190,7 +3190,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-registry-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-session-query -->
-<a id="deepseek-aidsh-tool-session-query"></a>
+<a id="agileclawdsh-tool-session-query"></a>
 
 ## `@agileclaw/dsh-tool-session-query`
 
@@ -3209,7 +3209,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-session-query -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-skill -->
-<a id="deepseek-aidsh-tool-skill"></a>
+<a id="agileclawdsh-tool-skill"></a>
 
 ## `@agileclaw/dsh-tool-skill`
 
@@ -3228,7 +3228,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-skill -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-str-replace-editor -->
-<a id="deepseek-aidsh-tool-str-replace-editor"></a>
+<a id="agileclawdsh-tool-str-replace-editor"></a>
 
 ## `@agileclaw/dsh-tool-str-replace-editor`
 
@@ -3247,7 +3247,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-str-replace-editor -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-subagent -->
-<a id="deepseek-aidsh-tool-subagent"></a>
+<a id="agileclawdsh-tool-subagent"></a>
 
 ## `@agileclaw/dsh-tool-subagent`
 
@@ -3305,7 +3305,7 @@ export interface PresetSelectionConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-subagent -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-subagent-control -->
-<a id="deepseek-aidsh-tool-subagent-control"></a>
+<a id="agileclawdsh-tool-subagent-control"></a>
 
 ## `@agileclaw/dsh-tool-subagent-control`
 
@@ -3322,7 +3322,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-subagent-control -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-todo -->
-<a id="deepseek-aidsh-tool-todo"></a>
+<a id="agileclawdsh-tool-todo"></a>
 
 ## `@agileclaw/dsh-tool-todo`
 
@@ -3357,7 +3357,7 @@ export interface ReminderConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-todo -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-web -->
-<a id="deepseek-aidsh-tool-web"></a>
+<a id="agileclawdsh-tool-web"></a>
 
 ## `@agileclaw/dsh-tool-web`
 
@@ -3388,7 +3388,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-web -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-workflow -->
-<a id="deepseek-aidsh-tool-workflow"></a>
+<a id="agileclawdsh-tool-workflow"></a>
 
 ## `@agileclaw/dsh-tool-workflow`
 
@@ -3415,7 +3415,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-workflow -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-tool-workspace-dependencies -->
-<a id="deepseek-aidsh-tool-workspace-dependencies"></a>
+<a id="agileclawdsh-tool-workspace-dependencies"></a>
 
 ## `@agileclaw/dsh-tool-workspace-dependencies`
 
@@ -3438,7 +3438,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-tool-workspace-dependencies -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-typert-loader -->
-<a id="deepseek-aidsh-typert-loader"></a>
+<a id="agileclawdsh-typert-loader"></a>
 
 ## `@agileclaw/dsh-typert-loader`
 
@@ -3455,7 +3455,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-typert-loader -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-user-approval -->
-<a id="deepseek-aidsh-user-approval"></a>
+<a id="agileclawdsh-user-approval"></a>
 
 ## `@agileclaw/dsh-user-approval`
 
@@ -3489,7 +3489,7 @@ export type ApprovalPolicy = 'ask' | 'never'
 <!-- END GENERATED config-catalog:@agileclaw/dsh-user-approval -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-web -->
-<a id="deepseek-aidsh-web"></a>
+<a id="agileclawdsh-web"></a>
 
 ## `@agileclaw/dsh-web`
 
@@ -3518,7 +3518,7 @@ export interface WebRuntimeConfig {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-web -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-web-app -->
-<a id="deepseek-aidsh-web-app"></a>
+<a id="agileclawdsh-web-app"></a>
 
 ## `@agileclaw/dsh-web-app`
 
@@ -3549,7 +3549,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-web-app -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-web-deepseek-api -->
-<a id="deepseek-aidsh-web-deepseek-api"></a>
+<a id="agileclawdsh-web-deepseek-api"></a>
 
 ## `@agileclaw/dsh-web-deepseek-api`
 
@@ -3602,7 +3602,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-web-deepseek-api -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-web-fetch-http -->
-<a id="deepseek-aidsh-web-fetch-http"></a>
+<a id="agileclawdsh-web-fetch-http"></a>
 
 ## `@agileclaw/dsh-web-fetch-http`
 
@@ -3627,7 +3627,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-web-fetch-http -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-web-search-deepseek -->
-<a id="deepseek-aidsh-web-search-deepseek"></a>
+<a id="agileclawdsh-web-search-deepseek"></a>
 
 ## `@agileclaw/dsh-web-search-deepseek`
 
@@ -3657,7 +3657,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-web-search-deepseek -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-workflow-ptc -->
-<a id="deepseek-aidsh-workflow-ptc"></a>
+<a id="agileclawdsh-workflow-ptc"></a>
 
 ## `@agileclaw/dsh-workflow-ptc`
 
@@ -3682,7 +3682,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-workflow-ptc -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-working-directory -->
-<a id="deepseek-aidsh-working-directory"></a>
+<a id="agileclawdsh-working-directory"></a>
 
 ## `@agileclaw/dsh-working-directory`
 
@@ -3699,7 +3699,7 @@ export interface Config {
 <!-- END GENERATED config-catalog:@agileclaw/dsh-working-directory -->
 
 <!-- BEGIN GENERATED config-catalog:@agileclaw/dsh-workspace-changes -->
-<a id="deepseek-aidsh-workspace-changes"></a>
+<a id="agileclawdsh-workspace-changes"></a>
 
 ## `@agileclaw/dsh-workspace-changes`
 

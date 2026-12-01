@@ -24,7 +24,7 @@ Status: proposed
 
 ### 路径辅助函数
 
-`@deepseek-ai/dsh-home-paths` 中的 [`dshPath(category, ...segments)`](../../../../packages/util/home-paths/src/index.ts) 返回 `<home>/<category>/<segments>`，不创建目录；`dshPath({ category, dshHome }, ...segments)` 基于显式配置的 home 解析路径。Loader `!!js` 配置表达式在 `dshHomePath` 之外也可以使用同一个函数。home 下的新路径使用 `dshPath`，并把负责方的目录名作为第一个路径段传入，该目录名通常是去掉 `@deepseek-ai/dsh-` 前缀的包名。`dshHomePath` 继续用于现有的顶层条目，`dshCachePath` 等同于 `dshPath('cache', ...)`。
+`@agileclaw/dsh-home-paths` 中的 [`dshPath(category, ...segments)`](../../../../packages/util/home-paths/src/index.ts) 返回 `<home>/<category>/<segments>`，不创建目录；`dshPath({ category, dshHome }, ...segments)` 基于显式配置的 home 解析路径。Loader `!!js` 配置表达式在 `dshHomePath` 之外也可以使用同一个函数。home 下的新路径使用 `dshPath`，并把负责方的目录名作为第一个路径段传入，该目录名通常是去掉 `@agileclaw/dsh-` 前缀的包名。`dshHomePath` 继续用于现有的顶层条目，`dshCachePath` 等同于 `dshPath('cache', ...)`。
 
 ### 约定的顶层条目
 

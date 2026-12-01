@@ -18,7 +18,7 @@ Bundles insert ordinary Host rows; optional model tools register in the global t
 
 Claude Code and Codex install on demand through the separate `ON_DEMAND_BUNDLES` catalog; the [on-demand native-bundle decision](2026-10-05-official-on-demand-bundles.md) owns the cost, version, and offline-discovery trade-offs.
 
-The custom plugin index is a shipped optional bundle in the experimental group. It keeps the explicit naming exception `@deepseek-ai/dsh-experimental-plugin-market-bundle`: those names preserve profile references when a capability moves package groups, and the experimental classification still controls isolation and promotion.
+The custom plugin index is a shipped optional bundle in the experimental group. It keeps the explicit naming exception `@agileclaw/dsh-experimental-plugin-market-bundle`: those names preserve profile references when a capability moves package groups, and the experimental classification still controls isolation and promotion.
 
 ## Alternatives considered
 

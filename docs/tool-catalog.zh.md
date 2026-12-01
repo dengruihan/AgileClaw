@@ -77,7 +77,7 @@
 
 dsh-web-app bundle 以禁用行挂载本包；Web Session controller 负责激活每个目标。
 
-<a id="deepseek-aidsh-plugin-manager"></a>
+<a id="agileclawdsh-plugin-manager"></a>
 
 ## `@agileclaw/dsh-plugin-manager`
 
@@ -147,7 +147,7 @@ dsh-web-app bundle 以禁用行挂载本包；Web Session controller 负责激�
 
 来源： [`packages/boot/plugin-manager/src/tools.ts`](../packages/boot/plugin-manager/src/tools.ts)
 
-<a id="deepseek-aidsh-plugin-market"></a>
+<a id="agileclawdsh-plugin-market"></a>
 
 ## `@agileclaw/dsh-plugin-market`
 
@@ -197,7 +197,7 @@ dsh-web-app bundle 以禁用行挂载本包；Web Session controller 负责激�
 
 来源： [`packages/boot/plugin-market/src/tools.ts`](../packages/boot/plugin-market/src/tools.ts)
 
-<a id="deepseek-aidsh-mcp-resources"></a>
+<a id="agileclawdsh-mcp-resources"></a>
 
 ## `@agileclaw/dsh-mcp-resources`
 
@@ -350,7 +350,7 @@ dsh-web-app bundle 以禁用行挂载本包；Web Session controller 负责激�
 
 ask_user_question 默认保持原有阻塞行为；设置 `mode: timed` 后才启用前台超时与 pending 结果，同时问题仍可回答；timed 模式内 `timeout: -1` 让本次调用无限期阻塞。
 
-<a id="deepseek-aidsh-tool-registry-ptc"></a>
+<a id="agileclawdsh-tool-registry-ptc"></a>
 
 ## `@agileclaw/dsh-tool-registry-ptc`
 
@@ -398,7 +398,7 @@ ask_user_question 默认保持原有阻塞行为；设置 `mode: timed` 后才�
 
 PTC 根注册表只向模型公开 run_code，并在生成的 TypeScript SDK 中声明其作用域提供的其他工具。程序绑定按提交顺序进入共享的受守卫工具流水线；并行安全的函数体最多重叠 maxParallelSubCalls 个，嵌套结果保持与外层程序关联。最终超时时间与 maxSubCallsPerMinute 决定调用总额度；超限会终止程序。
 
-<a id="deepseek-aidsh-plan-mode"></a>
+<a id="agileclawdsh-plan-mode"></a>
 
 ## `@agileclaw/dsh-plan-mode`
 
@@ -425,7 +425,7 @@ PTC 根注册表只向模型公开 run_code，并在生成的 TypeScript SDK 中
 
 规划未激活时，exit_plan_mode 仍保留在面向模型的 schema 中，这样状态转换不会在规划策略变更之外额外造成工具目录变动。其执行路径会拒绝规划模式之外的调用；在规划模式下，它通过用户交互 seam 提交计划（批准／根据反馈继续规划），批准后会在步骤边界记录规划模式已停用。
 
-<a id="deepseek-aidsh-tool-bash"></a>
+<a id="agileclawdsh-tool-bash"></a>
 
 ## `@agileclaw/dsh-tool-bash`
 
@@ -469,7 +469,7 @@ PTC 根注册表只向模型公开 run_code，并在生成的 TypeScript SDK 中
 
 bash 工具是 bash 执行器 seam 面向模型的消费方。组合中有 job 注册表时，每次调用一启动就注册到通用 `ctx.jobs` 运行时，并通过 `job_*` 工具（来自 `@agileclaw/dsh-tool-jobs`）收集／停止；没有注册表或 `enableRunInBackground: false` 时，工具注册不带 `run_in_background` 参数的纯前台 schema。
 
-<a id="deepseek-aidsh-tool-document"></a>
+<a id="agileclawdsh-tool-document"></a>
 
 ## `@agileclaw/dsh-tool-document`
 
@@ -594,7 +594,7 @@ bash 工具是 bash 执行器 seam 面向模型的消费方。组合中有 job �
 
 Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；上一次请求头已声明 Office 工具时继续保留。未安装 LibreOffice Kit 时，已声明工具的调用以 Office 服务的 unavailable 错误失败。
 
-<a id="deepseek-aidsh-tool-present"></a>
+<a id="agileclawdsh-tool-present"></a>
 
 ## `@agileclaw/dsh-tool-present`
 
@@ -744,7 +744,7 @@ Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；
 
 基于文件系统 seam 的独立查看／创建／唯一字面量替换／按行插入工具；可与任何 shell 或终端接口组合。
 
-<a id="deepseek-aidsh-tool-fs"></a>
+<a id="agileclawdsh-tool-fs"></a>
 
 ## `@agileclaw/dsh-tool-fs`
 
@@ -882,7 +882,7 @@ Agent 成功加载 Office 技能后，从下一步起向其声明这些工具；
 
 先读后写／编辑策略由 `@agileclaw/dsh-fs-observation-policy` 添加；它是一个 `fs/*` 事件门禁插件，不会改变 schema。随发行版交付的组合保持该行禁用，因此除非部署启用它，修改都是无条件的。没有 `ctx.attachments` 时图片工具不会注册；其 schema 与路由无关，执行时除非确切路由的模型声明图片输入，否则拒绝。`applyPatch` 解析为 true 时注册 `apply_patch`；未设置时它跟随 `edit`，因此每个保留 `edit` 的内置组合都提供它，包括 Web 的 `standard`、`ptc`、`cordis` preset。
 
-<a id="deepseek-aidsh-tool-fs-search"></a>
+<a id="agileclawdsh-tool-fs-search"></a>
 
 ## `@agileclaw/dsh-tool-fs-search`
 
@@ -1034,7 +1034,7 @@ glob 和 grep 是无条件可用的发现工具，通过 ctx.subprocess spawn �
 
 create、edit、pause 和 resume 要求直接来自人类的根权限；complete 和 blocked 也接受确切的当前 Goal Round。blocked 的默认下限是 3 个获准的 Round。
 
-<a id="deepseek-aidsh-tool-schedule"></a>
+<a id="agileclawdsh-tool-schedule"></a>
 
 ## `@agileclaw/dsh-tool-schedule`
 
@@ -1187,7 +1187,7 @@ create、edit、pause 和 resume 要求直接来自人类的根权限；complete
 
 preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管理工具按 id 跨会话读写 Host 的任务。任务保存 RFC 5545 重复规则，执行位置可选已有会话、首次创建后复用的会话或每次运行新建的会话。委派子 Agent 不能调用这些工具。
 
-<a id="deepseek-aidsh-tool-lsp"></a>
+<a id="agileclawdsh-tool-lsp"></a>
 
 ## `@agileclaw/dsh-tool-skill`
 
@@ -1212,7 +1212,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 来源：[`packages/skill/tool-skill/src/index.ts`](../packages/skill/tool-skill/src/index.ts)
 
-<a id="deepseek-aidsh-tool-session-list"></a>
+<a id="agileclawdsh-tool-session-list"></a>
 
 ## `@agileclaw/dsh-tool-session-list`
 
@@ -1270,7 +1270,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 选择启用后，可读取已挂载运行时中全部 Workspace 和 Session 的列表元数据。冷会话的标题和活动时间使用可选的投影缓存；值缺失时，标题为 null，最近活动时间取创建时间。不会激活 Agent。
 
-<a id="deepseek-aidsh-tool-session-query"></a>
+<a id="agileclawdsh-tool-session-query"></a>
 
 ## `@agileclaw/dsh-tool-session-query`
 
@@ -1562,7 +1562,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 加载时的 `toolName` 选择委派名称（默认为 `subagent`）；`modelSelection` 增加可选路由字段。`modelDiscovery` 默认关闭，每个作用域由一个实例注册共享发现工具。Web 与 Desktop preset 启用 spawn 发现和路由字段，并为 `subagent_fork` 保持路由字段关闭。Host 设置服务为每个新顶层 Session 记录授权；子 Session 继承该授权。没有已记录策略时，发现和显式选择只允许当前父级路由。每次委派都会立即返回子代理的名称；本地子代理接受后续消息，外部后端自动汇报单次执行结果。
 
-<a id="deepseek-aidsh-tool-subagent-control"></a>
+<a id="agileclawdsh-tool-subagent-control"></a>
 
 ## `@agileclaw/dsh-tool-subagent-control`
 
@@ -1646,7 +1646,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 共享控制工具发现并联系 subagent 树中的 Agent，中断有权控制的后代，并等待调用者收件箱中的输入。绑定提供方的 `tool-subagent` 实例提供委派工具。
 
-<a id="deepseek-aidsh-tool-jobs"></a>
+<a id="agileclawdsh-tool-jobs"></a>
 
 ## `@agileclaw/dsh-tool-jobs`
 
@@ -1719,7 +1719,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 与任务种类无关的后台任务控制器：后台 bash 命令与 PTY 发送 都通过相同的 3 个工具读取、列出和终止。加载该插件会挂接控制器，从而启用生产方的 `ctx.jobs.start()`。
 
-<a id="deepseek-aidsh-tool-agent-team"></a>
+<a id="agileclawdsh-tool-agent-team"></a>
 
 ## `@agileclaw/dsh-tool-agent-team`
 
@@ -1896,7 +1896,7 @@ preset 或 Agent scope 挂载本包，并决定哪些 Agent 获得工具。管�
 
 四个任务板工具共享 subagent 树的根 Session。在根 Session 开启 Team 模式，会在标准子代理委派和控制工具之外增加任务板指导。标准子代理控制工具提供必需身份，不受 Team 模式影响；其结果汇报要求仅在 Team 模式关闭时出现。
 
-<a id="deepseek-aidsh-tool-todo"></a>
+<a id="agileclawdsh-tool-todo"></a>
 
 ## `@agileclaw/dsh-tool-todo`
 
@@ -2041,7 +2041,7 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 
 来源：[`packages/workflow/tool-workflow/src/index.ts`](../packages/workflow/tool-workflow/src/index.ts)
 
-<a id="deepseek-aidsh-tool-workspace-dependencies"></a>
+<a id="agileclawdsh-tool-workspace-dependencies"></a>
 
 ## `@agileclaw/dsh-tool-workspace-dependencies`
 
@@ -2058,7 +2058,7 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 
 来源：[`packages/skill/tool-workspace-dependencies/src/index.ts`](../packages/skill/tool-workspace-dependencies/src/index.ts)
 
-<a id="deepseek-aidsh-tool-web"></a>
+<a id="agileclawdsh-tool-web"></a>
 
 ## `@agileclaw/dsh-tool-web`
 

@@ -21,7 +21,7 @@ Client 代码用 import 引用图片（`import art from './assets/a.webp'`），
 ```text
 src/client/assets/running-whale@2x.png
 lib/assets/running-whale@2x-06738fa29b2f.png
-plugins/@deepseek-ai/dsh-client-ui-chat/assets/running-whale%402x-06738fa29b2f.png
+plugins/@agileclaw/dsh-client-ui-chat/assets/running-whale%402x-06738fa29b2f.png
 ```
 
 路径逐段先用 `encodeURIComponent` 编码，再编码 `!`、`'`、`(`、`)` 和 `*`，因此引用本身也是合法的无引号 CSS `url()`；包名原样输出。URL 和其他应用自有路由一样相对外壳文档，在任意挂载下、以及在注入的 `<style>` 文本中都能正确解析。组件不需要 hook、注入值或 service：URL 就是模块首次运行时算出的常量。

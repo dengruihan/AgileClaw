@@ -17,7 +17,7 @@ Status: implemented
 
 添加提供方的层写一个独立的条目，字典保持不变。
 
-- [`@deepseek-ai/dsh-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) 是适配器包的第二个插件。它的配置是 `provider` 中的路由键，以及与之并列的字典条目的各 profile 字段；这些字段由同一组字段 schema 构建，每个字段都可实时生效。
+- [`@agileclaw/dsh-llm-pi-ai/provider`](../../../../packages/llm/llm-pi-ai/src/provider-row.ts) 是适配器包的第二个插件。它的配置是 `provider` 中的路由键，以及与之并列的字典条目的各 profile 字段；这些字段由同一组字段 schema 构建，每个字段都可实时生效。
 - 该条目通过适配器条目提供的 [`ctx.piAiProviders`](../../../../packages/llm/llm-pi-ai/src/registry.ts) 注册自己的路由。适配器把已注册的路由与字典的路由一并提供。
 - 多处声明同一条路由时，组合后条目列表中位置最靠后的那处生效。字典按适配器条目所在的位置计，因此 home patch 或 overlay 添加的条目会替换字典中同一路由的条目，该条目离开后字典条目重新提供服务。这与 patch 既有的优先级一致：由靠后的层决定。
 - 可配置提供方目录对条目所服务的路由以该条目寻址（`settingsNs` 为条目 id，`settingsPath` 为空），其余路由以字典条目寻址。

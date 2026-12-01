@@ -57,7 +57,7 @@ The `dsh-headless` bundle enables the [agent preset registry](../../../../packag
 
 **Copy the turn-number sets for each event.** A fully immutable state would copy both sets on every event of every resident child, and `claimed` grows with the number of turns. The one consumer owns its state privately and uses only the returned value, so a later immutable implementation needs no caller change.
 
-**Replace `foldConsumedWork(events)` with the per-event function.** The array form is a published export of `@deepseek-ai/dsh-agent`. Keeping it leaves its callers and its existing specs unchanged, at the cost of one more value export from that plugin entry.
+**Replace `foldConsumedWork(events)` with the per-event function.** The array form is a published export of `@agileclaw/dsh-agent`. Keeping it leaves its callers and its existing specs unchanged, at the cost of one more value export from that plugin entry.
 
 **Replace the two turn-number sets in `foldConsumedWork` with scalars for the open turn.** The state becomes constant-size, but `step/start` and `turn/end` are keyed by their own turn number and not by the open turn, so equivalence needs a separate argument. Both sets release the turn number when that turn closes.
 

@@ -9,26 +9,26 @@
   en: 066f9812e4654a0e
   zh: 856d14e1884d4efe
 /tool-schema-catalog/tool-package-map:
-  en: caca4e69b3567dc3
+  en: 35007a21d46fcace
   zh: d7e844820dffb3c9
 /tool-schema-catalog/agileclaw-dsh-tool-session-control:
   en: fa0bb899d1935db2
   zh: fa0bb899d1935db2
 /tool-schema-catalog/agileclaw-dsh-tool-session-control/session-send-message:
-  en: 63bd86a58eed2cb6
-  zh: e0b6fcdcfb5487e1
+  en: f6b2b4656d192af8
+  zh: 580d374ee7711530
 /tool-schema-catalog/agileclaw-dsh-plugin-manager:
   en: 4d4ee3bf919343ed
   zh: 4d4ee3bf919343ed
 /tool-schema-catalog/agileclaw-dsh-plugin-manager/plugin-manager:
-  en: c7bfafd827d0d5e1
-  zh: 67eb5c02a821643a
+  en: fd25cf2992bcef57
+  zh: 0f5c8bdf0cf3882b
 /tool-schema-catalog/agileclaw-dsh-plugin-market:
   en: 674eb20234ddf1f7
   zh: 674eb20234ddf1f7
 /tool-schema-catalog/agileclaw-dsh-plugin-market/plugin-market:
-  en: ecb8ee73c7bc68b8
-  zh: 59af75c81d7d529d
+  en: be2e1fee887f3c2e
+  zh: 89ca97aa552a5181
 /tool-schema-catalog/agileclaw-dsh-mcp-resources:
   en: 12902c1e81d437df
   zh: 12902c1e81d437df
@@ -39,32 +39,32 @@
   en: bf4236607199d61e
   zh: 82f4f749dcabc89f
 /tool-schema-catalog/agileclaw-dsh-mcp-resources/read-mcp-resource:
-  en: a595ba3e86a3ac58
+  en: 3cb333ce2ab18749
   zh: fa0c4e66363a8477
 /tool-schema-catalog/agileclaw-dsh-tool-ask-user:
   en: da4b6ba7626e45af
   zh: da4b6ba7626e45af
 /tool-schema-catalog/agileclaw-dsh-tool-ask-user/ask-user-question:
-  en: 8e1a1f016795fc7f
-  zh: c3a5a0602086d52e
+  en: 688fe8113879d9a2
+  zh: 8cc4205b7413a617
 /tool-schema-catalog/agileclaw-dsh-tool-registry-ptc:
   en: 4700af51bd9df36f
   zh: 4700af51bd9df36f
 /tool-schema-catalog/agileclaw-dsh-tool-registry-ptc/run-code:
-  en: b11be89a049e0042
-  zh: 0b4ee4ba8d1646a5
+  en: 486ce8df8809deb2
+  zh: 4bd6be0d0abca447
 /tool-schema-catalog/agileclaw-dsh-plan-mode:
   en: 8a6d8668a69b88c8
   zh: 8a6d8668a69b88c8
 /tool-schema-catalog/agileclaw-dsh-plan-mode/exit-plan-mode:
-  en: b410483c2bd0c1a1
-  zh: a07ceea6abf1dda3
+  en: 7229f63e31f0c516
+  zh: 9170a9fc345fb001
 /tool-schema-catalog/agileclaw-dsh-tool-bash:
   en: 6d3fa5a4228d6cce
   zh: 6d3fa5a4228d6cce
 /tool-schema-catalog/agileclaw-dsh-tool-bash/bash:
-  en: e6d7502eb64aedfc
-  zh: 866a9b230b514ff1
+  en: 6338b883d10bc5e7
+  zh: 808754fdfbae52a8
 /tool-schema-catalog/agileclaw-dsh-tool-document:
   en: 42175beff4d9819f
   zh: 42175beff4d9819f
@@ -75,20 +75,20 @@
   en: ef9a10084bff2772
   zh: 44fca9e64208a120
 /tool-schema-catalog/agileclaw-dsh-tool-document/document-render:
-  en: 277fa2f93bc161c9
-  zh: c295989ef693bf80
+  en: 8c2198b434bb27c8
+  zh: 875ac1301bc61330
 /tool-schema-catalog/agileclaw-dsh-tool-present:
   en: 47cecb76a364ba45
   zh: 47cecb76a364ba45
 /tool-schema-catalog/agileclaw-dsh-tool-present/present:
-  en: f2253a165fa660fa
+  en: df0359a64fb3e1db
   zh: 5cd956cdbc52e81d
 /tool-schema-catalog/agileclaw-dsh-tool-str-replace-editor:
   en: e37b2cfeeaeacdaf
   zh: e37b2cfeeaeacdaf
 /tool-schema-catalog/agileclaw-dsh-tool-str-replace-editor/str-replace-editor:
-  en: 3d11196a13e69228
-  zh: 56019c74cf0633cd
+  en: 3d973b1248c5578a
+  zh: 2a47806d8e473062
 /tool-schema-catalog/agileclaw-dsh-tool-fs:
   en: b38ee89de8a375cd
   zh: b38ee89de8a375cd
@@ -105,8 +105,8 @@
   en: f6f7a1140066ce04
   zh: d528e01a0939795a
 /tool-schema-catalog/agileclaw-dsh-tool-fs/write:
-  en: 044aafe4ddc6cede
-  zh: eefb0bb82d2c9bec
+  en: eea4cab0dbfa7522
+  zh: 11fec8c4fc26a1be
 /tool-schema-catalog/agileclaw-dsh-tool-fs-search:
   en: 06197e251ae95e5b
   zh: 06197e251ae95e5b
@@ -114,7 +114,7 @@
   en: 3ba734ba7852cdd5
   zh: c6ce31ff2c195520
 /tool-schema-catalog/agileclaw-dsh-tool-fs-search/grep:
-  en: 5c107cfb45e55674
+  en: 0cbfb5addae7e796
   zh: 678f06febb5c45ad
 /tool-schema-catalog/agileclaw-dsh-tool-goal:
   en: 58c748a77a92601d
@@ -126,8 +126,8 @@
   en: 0b517f13dfde11fe
   zh: b7ee7482e8ecde56
 /tool-schema-catalog/agileclaw-dsh-tool-goal/update-goal:
-  en: 5f8a1d6e44e57d09
-  zh: d757489fdacde22d
+  en: cb7ade34fad31e29
+  zh: f817d497d987e722
 /tool-schema-catalog/agileclaw-dsh-tool-schedule:
   en: c11032f65cbfbdc2
   zh: c11032f65cbfbdc2
@@ -141,14 +141,14 @@
   en: e2c657d431fd02a8
   zh: 7651bf05938eff69
 /tool-schema-catalog/agileclaw-dsh-tool-schedule/schedule-view:
-  en: ba8edd452ed97838
-  zh: 8ef5a0f40640013e
+  en: 57fe9f6e4705d1f6
+  zh: dd5cf2da5f2a0fb6
 /tool-schema-catalog/agileclaw-dsh-tool-skill:
   en: 3da6d8932ddf4d19
   zh: 3da6d8932ddf4d19
 /tool-schema-catalog/agileclaw-dsh-tool-skill/skill:
-  en: c1124b6642c57712
-  zh: ede0a9f1479b4ecd
+  en: 3614b2615a8b3891
+  zh: 2df336d098eddcbf
 /tool-schema-catalog/agileclaw-dsh-tool-session-list:
   en: dd8dc1faa838d248
   zh: dd8dc1faa838d248
@@ -156,8 +156,8 @@
   en: 8a04c79a2d8ef256
   zh: 06e93b69aa95c6e9
 /tool-schema-catalog/agileclaw-dsh-tool-session-list/list-workspace:
-  en: 7b1f0bed364dfcd2
-  zh: c907d8ff78f54268
+  en: f9cd9d0333a9a0a2
+  zh: 314b615da7f1b33b
 /tool-schema-catalog/agileclaw-dsh-tool-session-query:
   en: 40bced9da69a6579
   zh: 40bced9da69a6579
@@ -174,7 +174,7 @@
   en: c7bc2ee2892bf0e9
   zh: 1cd6a5d6f7494ca1
 /tool-schema-catalog/agileclaw-dsh-tool-session-query/session-trace:
-  en: 394175dfcf2bf489
+  en: 50457774e1fad70c
   zh: 2c2ee594e2bc2053
 /tool-schema-catalog/agileclaw-dsh-tool-subagent:
   en: 01280fe2dec0164c
@@ -183,8 +183,8 @@
   en: 1fa8a23ffccd029f
   zh: 5d1b9d618976d580
 /tool-schema-catalog/agileclaw-dsh-tool-subagent/subagent:
-  en: 9912eeda5bc40b43
-  zh: 0cb70f9a0d923bee
+  en: 4c55a8535e565e2a
+  zh: e17649a11f717bb0
 /tool-schema-catalog/agileclaw-dsh-tool-subagent-control:
   en: 8614dc9dff225575
   zh: 8614dc9dff225575
@@ -198,8 +198,8 @@
   en: b53326fedeab850d
   zh: ecb75b6ce31da009
 /tool-schema-catalog/agileclaw-dsh-tool-subagent-control/wait-agent:
-  en: 4b95d11b610d34ca
-  zh: 9b0d9b6012be30d8
+  en: 14db2902797ff16f
+  zh: eb9613de9e3cefab
 /tool-schema-catalog/agileclaw-dsh-tool-jobs:
   en: 1c253de0b84ec7d2
   zh: 1c253de0b84ec7d2
@@ -210,8 +210,8 @@
   en: 0c37fb1fed979d72
   zh: 5ea9d07f5a4a8a6c
 /tool-schema-catalog/agileclaw-dsh-tool-jobs/job-output:
-  en: 2977f731fb90d147
-  zh: 4f422613ff720055
+  en: f4230ccdc9db1907
+  zh: ad3f8e4184335d4b
 /tool-schema-catalog/agileclaw-dsh-tool-agent-team:
   en: 0f213ce349a9510f
   zh: 0f213ce349a9510f
@@ -225,26 +225,26 @@
   en: 8001eda7e9ff6a25
   zh: 2414761029f21404
 /tool-schema-catalog/agileclaw-dsh-tool-agent-team/team-task-update:
-  en: 3c25013abbe19446
-  zh: 9552eaab1a25adb2
+  en: 2093001466c8898f
+  zh: 1f3407167203389b
 /tool-schema-catalog/agileclaw-dsh-tool-todo:
   en: dc831ff42eef288a
   zh: dc831ff42eef288a
 /tool-schema-catalog/agileclaw-dsh-tool-todo/todo-write:
-  en: 8c64fe5f2e58a890
+  en: 45cc4d6397dabf8e
   zh: aa24e34d73ccc1fc
 /tool-schema-catalog/agileclaw-dsh-tool-workflow:
   en: 607d0fc4b5b19d89
   zh: 607d0fc4b5b19d89
 /tool-schema-catalog/agileclaw-dsh-tool-workflow/workflow:
-  en: fdd667cfe21481e8
-  zh: 88864d3b958398a4
+  en: bdd5658748a43196
+  zh: bfad28bb5ce6df8d
 /tool-schema-catalog/agileclaw-dsh-tool-workspace-dependencies:
   en: 549ce045f3a464e6
   zh: 549ce045f3a464e6
 /tool-schema-catalog/agileclaw-dsh-tool-workspace-dependencies/load-workspace-dependencies:
-  en: 77b88764ff3464e9
-  zh: a9ca7eeb15ada747
+  en: 626a5aa51d754860
+  zh: e8357544c3dff8f6
 /tool-schema-catalog/agileclaw-dsh-tool-web:
   en: 1905c8266f36f321
   zh: 1905c8266f36f321
