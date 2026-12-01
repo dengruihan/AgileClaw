@@ -5,66 +5,66 @@
 /:
   en: 6569fcd132144a11
   zh: 2f632189747feb07
-/deepseek-ai-dsh-subprocess-local:
-  en: 5b4986ccda3a5135
-  zh: 3aac611780972806
-/deepseek-ai-dsh-subprocess-local/summary:
+/agileclaw-dsh-subprocess-local:
+  en: d40cc26402641bc8
+  zh: cde63393458f9d0c
+/agileclaw-dsh-subprocess-local/summary:
   en: 01bc390e70bc4b63
   zh: bb2180b263a6d7e3
-/deepseek-ai-dsh-subprocess-local/table-of-contents:
+/agileclaw-dsh-subprocess-local/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-subprocess-local/use-this-package:
+/agileclaw-dsh-subprocess-local/use-this-package:
   en: 509deaf66f2a0fb6
   zh: cfbe0e4ad13d14d6
-/deepseek-ai-dsh-subprocess-local/use-this-package/mounting-the-provider:
+/agileclaw-dsh-subprocess-local/use-this-package/mounting-the-provider:
   en: 4c9e9e71c674737b
   zh: bd1e90ed8920bfe4
-/deepseek-ai-dsh-subprocess-local/use-this-package/resolving-executables:
+/agileclaw-dsh-subprocess-local/use-this-package/resolving-executables:
   en: 36c0a5a1d43947d3
   zh: 44f2955665fc326b
-/deepseek-ai-dsh-subprocess-local/use-this-package/collecting-output:
+/agileclaw-dsh-subprocess-local/use-this-package/collecting-output:
   en: 8dc283e0b25399c9
   zh: 9c129dce09e36c91
-/deepseek-ai-dsh-subprocess-local/use-this-package/control-transport:
+/agileclaw-dsh-subprocess-local/use-this-package/control-transport:
   en: e5817c84fe3d2057
   zh: 058b1a0f84b94161
-/deepseek-ai-dsh-subprocess-local/use-this-package/running-terminal-sessions:
+/agileclaw-dsh-subprocess-local/use-this-package/running-terminal-sessions:
   en: f5471730e3d5b321
   zh: f1ac1ffff1c02b99
-/deepseek-ai-dsh-subprocess-local/use-this-package/shutdown-behavior:
+/agileclaw-dsh-subprocess-local/use-this-package/shutdown-behavior:
   en: 1da9b333975ebfd4
   zh: b99c246dee2bbebc
-/deepseek-ai-dsh-subprocess-local/use-this-package/what-can-go-wrong:
+/agileclaw-dsh-subprocess-local/use-this-package/what-can-go-wrong:
   en: 9c2e88e9a4d0587d
   zh: f06cc44b9203c720
-/deepseek-ai-dsh-subprocess-local/understand-the-implementation:
+/agileclaw-dsh-subprocess-local/understand-the-implementation:
   en: 531a48766c666ea0
   zh: b40df533a2fd7244
-/deepseek-ai-dsh-subprocess-local/understand-the-implementation/design-concept:
+/agileclaw-dsh-subprocess-local/understand-the-implementation/design-concept:
   en: b3f31b6d8b3d0ee9
   zh: ef8e9edcd121481d
-/deepseek-ai-dsh-subprocess-local/understand-the-implementation/source-map:
+/agileclaw-dsh-subprocess-local/understand-the-implementation/source-map:
   en: a8cb2c9e1f0a5d6a
   zh: fe515c5a6c0feb24
-/deepseek-ai-dsh-subprocess-local/understand-the-implementation/main-flow:
+/agileclaw-dsh-subprocess-local/understand-the-implementation/main-flow:
   en: 28b735a539dd07e9
   zh: 84b5306b53060206
-/deepseek-ai-dsh-subprocess-local/understand-the-implementation/safety-invariants:
+/agileclaw-dsh-subprocess-local/understand-the-implementation/safety-invariants:
   en: 8a1c2f5be5ac659c
   zh: 5c108bd23a7eee85
-/deepseek-ai-dsh-subprocess-local/further-exploration:
+/agileclaw-dsh-subprocess-local/further-exploration:
   en: b15c86ee670899d9
   zh: a18f23e9f3e36727
-/deepseek-ai-dsh-subprocess-local/model-experience:
+/agileclaw-dsh-subprocess-local/model-experience:
   en: a39b4c2a8755aff2
   zh: 1c13e5e0f7db3dab
-/deepseek-ai-dsh-subprocess-local/model-experience/kv-cache-effect:
+/agileclaw-dsh-subprocess-local/model-experience/kv-cache-effect:
   en: e290ccc9b3c92c08
   zh: d75d48f485447a74
-/deepseek-ai-dsh-subprocess-local/known-limitations-and-deferred-work:
+/agileclaw-dsh-subprocess-local/known-limitations-and-deferred-work:
   en: 27599f2f85fb7902
   zh: d42e00883d45e7ef
-/deepseek-ai-dsh-subprocess-local/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-subprocess-local/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

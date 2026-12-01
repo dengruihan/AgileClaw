@@ -1,5 +1,5 @@
 /** Batched Session-log records: one OTLP record per contiguous per-Session delivery batch. */
-import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
+import type { SessionEvent, SessionId } from '@agileclaw/dsh-session'
 import type { SeverityNumber } from '@opentelemetry/api-logs'
 
 /** One canonical event envelope with its separately redacted payload. */

@@ -1,5 +1,5 @@
 /** Include's YAML dialect exports used by DSH configuration tools. */
-import { entryYamlErrorPosition, parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { entryYamlErrorPosition, parseEntryYaml, stringifyEntryYaml } from '@agileclaw/cordis-plugin-include'
 import { describe, expect, it } from 'vitest'
 
 describe('Include YAML dialect', () => {

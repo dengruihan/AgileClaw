@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
-import { resolveConfigPath } from '@deepseek-ai/dsh-app-boot'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import { runFixtureTurn } from '@deepseek-ai/dsh-loader-smoke'
+import { resolveConfigPath } from '@agileclaw/dsh-app-boot'
+import { SessionId } from '@agileclaw/dsh-session'
+import { runFixtureTurn } from '@agileclaw/dsh-loader-smoke'
 import { bootProductionProfile } from '../../../../../test-support/loader-smoke/tests/fixtures/production-profile.ts'
 
 function hasCompactStorage(value: object): value is { compactStorage(): Promise<unknown> } {

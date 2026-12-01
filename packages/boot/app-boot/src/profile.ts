@@ -18,18 +18,18 @@
  * profile directory. Pnpm-managed entries in the profile's `node_modules`
  * resolve first. The runtime resolution supplies packages carried by the
  * installation and selected bundles to Node's ESM and CommonJS resolvers.
- * @module @deepseek-ai/dsh-app-boot/profile
+ * @module @agileclaw/dsh-app-boot/profile
  */
 
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
-import { applyEntryPatches, type PatchOptions } from '@deepseek-ai/cordis-plugin-include'
-import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import { type DshBundleManifest, type DshPackageManifest } from '@deepseek-ai/dsh-package-manifest'
-import { normalizeManifestBrand } from './manifest-keys.ts'
-import { INSTALLATION_OWNED_PROFILE_TUPLES, PROFILE_TEMPLATES, RETIRED_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import type { EntryOptions } from '@agileclaw/cordis-plugin-loader'
+import { applyEntryPatches, type PatchOptions } from '@agileclaw/cordis-plugin-include'
+import { resolveDshHome } from '@agileclaw/dsh-home-paths'
+import { type DshBundleManifest, type DshPackageManifest } from '@agileclaw/dsh-package-manifest'
+import { MANIFEST_KEY, normalizeManifestBrand, withCurrentBrandKey } from './manifest-keys.ts'
+import { INSTALLATION_OWNED_PROFILE_TUPLES, PROFILE_TEMPLATES, RETIRED_BUNDLES } from '@agileclaw/dsh-official-bundles'
 import { assertBundlePlatform } from './bundle-platform.ts'
 import { evaluatePluginCompatibility, pluginCompatibilityWarning } from './plugin-compatibility.ts'
 import { readProfileVersionExemptions } from './profile-compatibility.ts'
@@ -236,7 +236,7 @@ export function initProfile(
       name: `dsh-profile-${basename(dir)}`,
       private: true,
       dependencies: {},
-      dsh: { profile: { bundles: [...bundles] } },
+      [MANIFEST_KEY]: { profile: { bundles: [...bundles] } },
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, undefined, 2) + '\n')
   }
@@ -463,7 +463,7 @@ function insertedPackageNames(patches: readonly PatchOptions[]): Set<string> {
     if (name !== undefined) names.add(name)
     const config: unknown = entry?.config
     // The group plugin mounts its configuration as rows with or without the `group` marker.
-    const group = entry?.group || entry?.name === 'cordis:group' || entry?.name === '@deepseek-ai/cordis-plugin-group'
+    const group = entry?.group || entry?.name === 'cordis:group' || entry?.name === '@agileclaw/cordis-plugin-group'
     const rows = group ? config : (config as { plugins?: unknown } | null | undefined)?.plugins
     if (Array.isArray(rows)) rows.forEach(visit)
   }
@@ -667,10 +667,10 @@ export function readProfileManifest(binName: string, dir: string): ProfileManife
 /**
  * Write a profile's manifest back (2-space JSON, trailing newline).
  * @param dir - the profile directory.
- * @param manifest - the manifest value to persist.
+ * @param manifest - the manifest value to persist, whose author declarations are written under the current key.
  */
 export function writeProfileManifest(dir: string, manifest: ProfileManifest): void {
-  writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest, undefined, 2) + '\n')
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(withCurrentBrandKey(manifest), undefined, 2) + '\n')
 }
 
 /** Return whether two bundle lists have the same values in the same order. */
@@ -742,7 +742,7 @@ function packageDirFromAnchor(anchor: string, packageName: string): string | und
 /**
  * Resolve one bundle package's directory: installation anchor first, then the
  * profile directory. The installation-first order is the contract that
- * `@deepseek-ai/dsh-base` (and every other in-box bundle) always comes from
+ * `@agileclaw/dsh-base` (and every other in-box bundle) always comes from
  * the same installation as the running dsh, never from a profile-local copy.
  * Resolution does not require the package to export `./package.json`.
  * @param binName - the diagnostic prefix on the thrown error.

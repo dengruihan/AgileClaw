@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-compaction",
+  "name": "@agileclaw/dsh-compaction",
   "description": "Abstract compaction service seam (ctx.compaction) for AgileClaw",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -39,16 +39,16 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-commands": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-commands": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-commands": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   }
 }

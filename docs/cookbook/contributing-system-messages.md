@@ -23,8 +23,8 @@ Register named instructions with `ctx.systemPrompt.section()` so accepted agent 
 Declare the service dependency and register through your plugin's `ctx`. Cordis owns the returned disposer and cleans up the registration when the plugin unloads.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@agileclaw/cordis'
+import '@agileclaw/dsh-system-prompt'
 
 export const name = 'example-response-style'
 export const inject = ['systemPrompt']
@@ -49,8 +49,8 @@ Use a stable, namespaced `name`: it identifies the same instructions across upda
 For changing instructions, keep one registration and let its synchronous `text` callback read current state. Call this helper from your plugin's `apply(ctx)`, then call the returned `update()` from the state-change handler you own.
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@agileclaw/cordis'
+import '@agileclaw/dsh-system-prompt'
 
 export function registerInstructions(ctx: Context, initialText: string) {
   let currentText = initialText

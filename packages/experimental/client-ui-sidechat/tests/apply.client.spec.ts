@@ -1,9 +1,9 @@
 /** Plugin removal releases every contribution, the `/side` command runs the control, and the Host entry stays inert. */
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import type { ResourceProvider } from '@deepseek-ai/dsh-client-resources/client'
-import type { CommandContribution } from '@deepseek-ai/dsh-client-ui-commands/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ResourceProvider } from '@agileclaw/dsh-client-resources/client'
+import type { CommandContribution } from '@agileclaw/dsh-client-ui-commands/client'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 import { apply, inject } from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
 import { sidechatAddress } from '../src/client/resource.ts'

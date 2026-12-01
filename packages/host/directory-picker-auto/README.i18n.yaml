@@ -5,45 +5,45 @@
 /:
   en: 88bf7278ff13f98f
   zh: e1f6c7719d217c0b
-/deepseek-ai-dsh-host-directory-picker-auto:
-  en: 919d44a5781ac8be
-  zh: 0e7a812a5af49125
-/deepseek-ai-dsh-host-directory-picker-auto/summary:
+/agileclaw-dsh-host-directory-picker-auto:
+  en: ec8e9166698e11d3
+  zh: 1e10bc19c120a75d
+/agileclaw-dsh-host-directory-picker-auto/summary:
   en: 3f3cf13d2426adef
   zh: 20fa7f86508042dd
-/deepseek-ai-dsh-host-directory-picker-auto/table-of-contents:
+/agileclaw-dsh-host-directory-picker-auto/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-host-directory-picker-auto/use-this-package:
+/agileclaw-dsh-host-directory-picker-auto/use-this-package:
   en: 7cab9a76172d81c7
   zh: 9751b3f262aa8b79
-/deepseek-ai-dsh-host-directory-picker-auto/use-this-package/what-you-get:
+/agileclaw-dsh-host-directory-picker-auto/use-this-package/what-you-get:
   en: 95565371de97c866
   zh: d0a015b32907cba6
-/deepseek-ai-dsh-host-directory-picker-auto/use-this-package/pinning-an-interaction:
+/agileclaw-dsh-host-directory-picker-auto/use-this-package/pinning-an-interaction:
   en: 60a5c1b649590ad9
   zh: 6581304aabf71f6c
-/deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation:
+/agileclaw-dsh-host-directory-picker-auto/understand-the-implementation:
   en: 42b15ac6321706aa
   zh: 7ae097f3abcc5d9c
-/deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation/design-concept:
+/agileclaw-dsh-host-directory-picker-auto/understand-the-implementation/design-concept:
   en: cefd035595cf144e
   zh: 2049de0c8b8edfcc
-/deepseek-ai-dsh-host-directory-picker-auto/understand-the-implementation/source-map:
+/agileclaw-dsh-host-directory-picker-auto/understand-the-implementation/source-map:
   en: 13af87366b1a60a8
   zh: dbfb9182c5532d6a
-/deepseek-ai-dsh-host-directory-picker-auto/further-exploration:
+/agileclaw-dsh-host-directory-picker-auto/further-exploration:
   en: c8d50dc9111fbb28
   zh: 5ce0877ce7c9f3cb
-/deepseek-ai-dsh-host-directory-picker-auto/model-experience:
+/agileclaw-dsh-host-directory-picker-auto/model-experience:
   en: 4cf1e8312ed3f5e6
   zh: 954474654596f6b2
-/deepseek-ai-dsh-host-directory-picker-auto/model-experience/kv-cache-effect:
+/agileclaw-dsh-host-directory-picker-auto/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: f57cc48a1b5cbfa9
-/deepseek-ai-dsh-host-directory-picker-auto/known-limitations-and-deferred-work:
+/agileclaw-dsh-host-directory-picker-auto/known-limitations-and-deferred-work:
   en: eb80e6429378a3be
   zh: b5993e436b20851d
-/deepseek-ai-dsh-host-directory-picker-auto/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-host-directory-picker-auto/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

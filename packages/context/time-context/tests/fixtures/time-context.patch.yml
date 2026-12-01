@@ -24,7 +24,7 @@
       name: './mock-llm.ts'
 
     - id: time-context
-      name: '@deepseek-ai/dsh-time-context'
+      name: '@agileclaw/dsh-time-context'
 
 - id: sandbox-policy
   inject: []

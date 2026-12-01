@@ -1,11 +1,11 @@
 /** Tool definitions and invocation data shared by tool registries. @module */
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import { HarnessError } from '@agileclaw/dsh-llm'
 import { TOOL_CONTEXT_UNAVAILABLE } from './error-codes.ts'
-import type { ToolCallId, ContentBlock, ToolSchema } from '@deepseek-ai/dsh-llm'
-import type { PromptSectionOrderName } from '@deepseek-ai/dsh-system-prompt'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { UserMessage } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { ToolCallId, ContentBlock, ToolSchema } from '@agileclaw/dsh-llm'
+import type { PromptSectionOrderName } from '@agileclaw/dsh-system-prompt'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { UserMessage } from '@agileclaw/dsh-session'
+import type { JsonValue } from '@agileclaw/dsh-util-values'
 import type { JsonSchemaNode } from './json-schema.ts'
 import type { ToolCallView, ToolResultView } from './presentation.ts'
 import type { ToolStep } from './step.ts'
@@ -91,7 +91,7 @@ export interface ToolDefinition extends ToolSchema {
   finalizeContent?(exec: Readonly<ToolExecution>, result: Readonly<ToolExecutionResult>): ContentBlock[] | undefined
   /**
    * Cooperative tool-call timeout budget in milliseconds. Omit for no deadline.
-   * Enforced by `@deepseek-ai/dsh-tool-call-timeout-policy` (a `tools/execute` wrapper); it
+   * Enforced by `@agileclaw/dsh-tool-call-timeout-policy` (a `tools/execute` wrapper); it
    * is NEVER sent to the model — `projectToolSchema()` keeps only name/description/
    * parameters. Declaring it asserts this tool forwards `exec.signal` to a
    * cooperative implementation that can reach quiescence when the signal aborts.

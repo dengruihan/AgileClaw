@@ -3,7 +3,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { WebBootGraph } from '@deepseek-ai/dsh-client-modules'
+import type { WebBootGraph } from '@agileclaw/dsh-client-modules'
 import { chromium } from 'playwright'
 import { expect, it, onTestFailed, onTestFinished } from 'vitest'
 import { launchWebScaffold, watchConsole } from './scaffold.ts'
@@ -12,9 +12,9 @@ import { newEnglishPage, saveFailureShot } from './support.ts'
 const OVERLAY = fileURLToPath(new URL('./client-isolation.overlay.yml', import.meta.url))
 const FIXTURE = fileURLToPath(new URL('./fixtures/plugins/fixture-live-client', import.meta.url))
 const LIVE = '@fixture/live-client'
-const SCHEDULE = '@deepseek-ai/dsh-client-ui-schedule'
-const GOAL = '@deepseek-ai/dsh-client-ui-goal'
-const SIDEBAR = '@deepseek-ai/dsh-client-ui-sidebar'
+const SCHEDULE = '@agileclaw/dsh-client-ui-schedule'
+const GOAL = '@agileclaw/dsh-client-ui-goal'
+const SIDEBAR = '@agileclaw/dsh-client-ui-sidebar'
 
 it('keeps each opted-in package in its own iframe across rebuilds until the package is removed', async () => {
   const fixture = await mkdtemp(join(tmpdir(), 'dsh-client-isolation-'))

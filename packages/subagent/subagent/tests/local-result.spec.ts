@@ -1,7 +1,7 @@
 /** Errors thrown while folding a local child's events reach the result capture. */
 
 import { describe, expect, it } from 'vitest'
-import { SessionLogOffset, type SessionEvent } from '@deepseek-ai/dsh-session'
+import { SessionLogOffset, type SessionEvent } from '@agileclaw/dsh-session'
 import { captureLocalResult, foldLocalResult, type LocalActivation } from '../src/activation.ts'
 import { AssistantOutputFold, finalAssistantOutput } from '../src/assistant-output.ts'
 

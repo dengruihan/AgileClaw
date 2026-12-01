@@ -3,7 +3,7 @@ description: "可选操作卡片的共享 Host 服务：从回答里的 action-c
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-action-cards
+# @agileclaw/dsh-action-cards
 
 [English](README.md) | 中文
 
@@ -31,7 +31,7 @@ Web 组合（[`dsh-web-app`](../../bundle/web-app/README.zh.md)）在每个 Web 
 |---|---|---|
 | `enabled` | `true` | 在之后的 Skill 目录中列出各卡片种类通过 `skillProvider` 注册的 Skill，对所有种类生效，不只是两个推荐种类。“设置 → 通用设置 → 个性化推荐”无需重启即可修改。关闭后，这些 Skill 既不列出也不能加载；模型仍写出的代码块（例如本会话早先已加载过 Skill）照常成为卡片，已经显示的卡片也仍可操作。 |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-action-cards)是可接受字段的完整来源。
+生成的[配置目录](../../../docs/config-catalog.zh.md#agileclawdsh-action-cards)是可接受字段的完整来源。
 
 ### 注册卡片种类
 

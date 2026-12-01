@@ -3,22 +3,22 @@ import { mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
-import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include, { applyEntryPatches } from '@deepseek-ai/cordis-plugin-include'
-import { loadOverlayPatches } from '@deepseek-ai/dsh-app-boot'
-import WorkspaceFiles, { type WorkspaceFileScope } from '@deepseek-ai/dsh-api-workspace-files'
-import OfficeKit from '@deepseek-ai/dsh-office-kit'
-import * as DocumentPreview from '@deepseek-ai/dsh-client-ui-sidebar-documentpreview'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SandboxPolicyService from '@deepseek-ai/dsh-sandbox-policy'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import { FsError } from '@deepseek-ai/dsh-fs'
-import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { Context } from '@agileclaw/cordis'
+import Loader from '@agileclaw/cordis-plugin-loader'
+import Include, { applyEntryPatches } from '@agileclaw/cordis-plugin-include'
+import { loadOverlayPatches } from '@agileclaw/dsh-app-boot'
+import WorkspaceFiles, { type WorkspaceFileScope } from '@agileclaw/dsh-api-workspace-files'
+import OfficeKit from '@agileclaw/dsh-office-kit'
+import * as DocumentPreview from '@agileclaw/dsh-client-ui-sidebar-documentpreview'
+import SessionStore, { type SessionId } from '@agileclaw/dsh-session'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import SandboxPolicyService from '@agileclaw/dsh-sandbox-policy'
+import LocalFileSystem from '@agileclaw/dsh-fs-local'
+import { FsError } from '@agileclaw/dsh-fs'
+import TypertRegistry from '@agileclaw/dsh-typert-registry'
 import type { Converter, ConverterOptions } from '@deepseek-ai/libreoffice-kit'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 const kit = vi.hoisted(() => ({ create: vi.fn<(options?: ConverterOptions) => Promise<Converter>>() }))
 vi.mock('@deepseek-ai/libreoffice-kit', () => ({ createConverter: kit.create }))
@@ -37,8 +37,8 @@ it('loads the shipped Office rows with separately patched settings and authorize
   })
   const configPath = join(directory, 'cordis.yml')
   const expectedRows = {
-    'office-kit': '@deepseek-ai/dsh-office-kit',
-    'ui-sidebar-documentpreview': '@deepseek-ai/dsh-client-ui-sidebar-documentpreview',
+    'office-kit': '@agileclaw/dsh-office-kit',
+    'ui-sidebar-documentpreview': '@agileclaw/dsh-client-ui-sidebar-documentpreview',
   }
   const rows = loadOverlayPatches('web-office-test', fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)))
     .flatMap(patch => patch.insert ?? []).filter(row => row.id !== undefined && Object.hasOwn(expectedRows, row.id))
@@ -51,12 +51,12 @@ it('loads the shipped Office rows with separately patched settings and authorize
   ], (message) => { throw new Error(message) }).data
   expect(configured.find(row => row.id === 'ui-sidebar-documentpreview')!.config).toEqual(clientConfig)
   await writeFile(configPath, JSON.stringify([
-    { name: '@deepseek-ai/dsh-session' },
-    { name: '@deepseek-ai/dsh-session-projection' },
-    { name: '@deepseek-ai/dsh-sandbox-policy', config: { workspaceRoot: directory } },
-    { name: '@deepseek-ai/dsh-fs-local', config: { cwd: directory } },
-    { name: '@deepseek-ai/dsh-typert-registry' },
-    { name: '@deepseek-ai/dsh-api-workspace-files', config: { maxFileBytes: 1 } },
+    { name: '@agileclaw/dsh-session' },
+    { name: '@agileclaw/dsh-session-projection' },
+    { name: '@agileclaw/dsh-sandbox-policy', config: { workspaceRoot: directory } },
+    { name: '@agileclaw/dsh-fs-local', config: { cwd: directory } },
+    { name: '@agileclaw/dsh-typert-registry' },
+    { name: '@agileclaw/dsh-api-workspace-files', config: { maxFileBytes: 1 } },
     ...configured,
   ]))
   const pdf = Buffer.from('%PDF-1.7\nLoader preview\n%%EOF\n')
@@ -76,14 +76,14 @@ it('loads the shipped Office rows with separately patched settings and authorize
   ctx.loader.builtins.include = Include
   // Loader's native imports must share the test's source-plane Service classes.
   const modules = new Map<string, unknown>([
-    ['@deepseek-ai/dsh-session', SessionStore],
-    ['@deepseek-ai/dsh-session-projection', SessionProjectionRegistry],
-    ['@deepseek-ai/dsh-sandbox-policy', SandboxPolicyService],
-    ['@deepseek-ai/dsh-fs-local', LocalFileSystem],
-    ['@deepseek-ai/dsh-typert-registry', TypertRegistry],
-    ['@deepseek-ai/dsh-api-workspace-files', WorkspaceFiles],
-    ['@deepseek-ai/dsh-office-kit', OfficeKit],
-    ['@deepseek-ai/dsh-client-ui-sidebar-documentpreview', DocumentPreview],
+    ['@agileclaw/dsh-session', SessionStore],
+    ['@agileclaw/dsh-session-projection', SessionProjectionRegistry],
+    ['@agileclaw/dsh-sandbox-policy', SandboxPolicyService],
+    ['@agileclaw/dsh-fs-local', LocalFileSystem],
+    ['@agileclaw/dsh-typert-registry', TypertRegistry],
+    ['@agileclaw/dsh-api-workspace-files', WorkspaceFiles],
+    ['@agileclaw/dsh-office-kit', OfficeKit],
+    ['@agileclaw/dsh-client-ui-sidebar-documentpreview', DocumentPreview],
   ])
   ctx.loader.internal = {
     version: 'v2',

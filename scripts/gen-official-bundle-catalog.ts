@@ -7,6 +7,7 @@ import ts from 'typescript'
 import type { DshBundleManifest, LocalizedText } from '../packages/util/package-manifest/src/types.ts'
 import { CONNECTOR_BUNDLES, ON_DEMAND_BUNDLES } from '../packages/util/official-bundles/src/bundles.ts'
 import type { OfficialBundleCatalogEntry } from '../packages/util/official-bundles/src/index.ts'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import { readPluginMeta, resolvePluginResource } from '../packages/boot/app-boot/src/package-meta.ts'
 import { assertBundlePlatform, UnsupportedBundlePlatformError } from '../packages/boot/app-boot/src/bundle-platform.ts'
 
@@ -24,14 +25,14 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
   if (new Set(names).size !== names.length) throw new Error('An Official catalog must contain distinct package names')
   const manifests = new Map<string, { path: string; private: boolean; bundle: boolean; platforms?: DshBundleManifest['platforms']; runtime: string[] }>()
   for (const path of globSync(['packages/*/*/package.json', 'apps/*/package.json', 'vendor/*/package.json'], { cwd: root }).map(path => path.replaceAll('\\', '/')).sort()) {
-    const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
       name: string
       private?: boolean
       dependencies?: Record<string, string>
       optionalDependencies?: Record<string, string>
       peerDependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: unknown; platforms?: DshBundleManifest['platforms'] } }
-    }
+    })
     if (manifests.has(manifest.name)) throw new Error(`duplicate workspace package ${manifest.name}`)
     const runtime = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
     manifests.set(manifest.name, { path, private: manifest.private === true, bundle: manifest.dsh?.bundle?.patch !== undefined,
@@ -45,11 +46,11 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
     if (names.includes(name)) throw new Error(`${name}: Official catalog packages must not be installed by the DSH distribution`)
     for (const dependency of manifests.get(name)?.runtime ?? []) checkInstallation(dependency)
   }
-  if (!manifests.has('@deepseek-ai/dsh')) throw new Error('Official catalog requires the DSH installation manifest')
-  checkInstallation('@deepseek-ai/dsh')
+  if (!manifests.has('@agileclaw/dsh')) throw new Error('Official catalog requires the DSH installation manifest')
+  checkInstallation('@agileclaw/dsh')
   return names.map((packageName) => {
     const entry = manifests.get(packageName)
-    if (entry === undefined || !entry.path.startsWith('packages/') || !packageName.startsWith('@deepseek-ai/dsh-') || entry.private || !entry.bundle) {
+    if (entry === undefined || !entry.path.startsWith('packages/') || !packageName.startsWith('@agileclaw/dsh-') || entry.private || !entry.bundle) {
       throw new Error(`${packageName}: Official catalog entries must be public DSH bundle packages`)
     }
     try { assertBundlePlatform(entry.platforms, process.platform) } catch (error) {

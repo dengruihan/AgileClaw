@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import { createDocumentPortal } from '@deepseek-ai/dsh-client-ui-renderer/src/client/document-portal.tsx'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@agileclaw/dsh-client-test-runtime'
+import { createDocumentPortal } from '@agileclaw/dsh-client-ui-renderer/src/client/document-portal.tsx'
 import type { ConfigPageForm } from '../src/client/slot-contract.ts'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import type { ChangeResult, PluginEntryId, PluginInstallRequestId, PluginUpdateResult, PluginVersion, RegistryAttempt } from '@deepseek-ai/dsh-api-remotes/client'
-import { allowAllAccess, bindSnapshotSelector, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
-import type { ConfigForm, ConfigFormSnapshot, SettingsMirrorSnapshot, SettingsSectionOwnerProps, SettingsSectionViewProps } from '@deepseek-ai/dsh-client-ui-settings/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ClientEntryState } from '@deepseek-ai/dsh-client-modules/client'
-import { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Context } from '@agileclaw/cordis'
+import { LocaleRuntime } from '@agileclaw/dsh-client-locale/client'
+import type { ChangeResult, PluginEntryId, PluginInstallRequestId, PluginUpdateResult, PluginVersion, RegistryAttempt } from '@agileclaw/dsh-api-remotes/client'
+import { allowAllAccess, bindSnapshotSelector, stubConfigForm } from '@agileclaw/dsh-client-test-runtime'
+import type { ConfigForm, ConfigFormSnapshot, SettingsMirrorSnapshot, SettingsSectionOwnerProps, SettingsSectionViewProps } from '@agileclaw/dsh-client-ui-settings/client'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import type { ClientEntryState } from '@agileclaw/dsh-client-modules/client'
+import { MenuItemButton } from '@agileclaw/dsh-client-ui-primitives/client'
 import { StrictMode, type ReactNode } from 'react'
-import type { LocaleSnapshot } from '@deepseek-ai/dsh-client-locale/client'
+import type { LocaleSnapshot } from '@agileclaw/dsh-client-locale/client'
 import { bundleDetailKey, type BundleDetailsState } from '../src/client/detail-store.ts'
 import { createNavigationStore } from '../src/client/navigation-store.ts'
 import { PluginManagerPage } from '../src/client/PluginManagerPage.tsx'
@@ -58,10 +58,10 @@ function row(overrides: Partial<PackageRow> = {}): PackageRow {
   return { entryId: 'include:sidebar' as PluginEntryId, rowId: 'sidebar', moduleName: 'dsh-better-sidebar', enabled: true, phase: 'active', ...overrides }
 }
 
-const INCOMPATIBLE = { name: 'dsh-late', version: '2.0.0', runtimeVersion: '0.1.0', requirements: { '@deepseek-ai/dsh': '^0.2.0', '@deepseek-ai/dsh-core': '^0.2.0' } }
+const INCOMPATIBLE = { name: 'dsh-late', version: '2.0.0', runtimeVersion: '0.1.0', requirements: { '@agileclaw/dsh': '^0.2.0', '@agileclaw/dsh-core': '^0.2.0' } }
 /** The English sentence an incompatibility of {@link INCOMPATIBLE}, optionally renamed, reads as. */
 const incompatibleText = (name = INCOMPATIBLE.name): string => en.reasonIncompatibleVersion
-  .replace('{plugin}', `${name}@2.0.0`).replace('{runtime}', '0.1.0').replace('{requirements}', '@deepseek-ai/dsh ^0.2.0, @deepseek-ai/dsh-core ^0.2.0')
+  .replace('{plugin}', `${name}@2.0.0`).replace('{runtime}', '0.1.0').replace('{requirements}', '@agileclaw/dsh ^0.2.0, @agileclaw/dsh-core ^0.2.0')
 const MIRROR = 'https://registry.npmmirror.com/'
 const OFFICIAL = 'https://registry.npmjs.org/'
 
@@ -833,19 +833,19 @@ describe('PluginManagerPage', () => {
       packages: [
         pkg({ meta: { description: { en: 'A sidebar.' } } }),
         pkg({ name: 'dsh-broken', enabled: false, error: { code: 'not-bundle' } }),
-        pkg({ name: '@deepseek-ai/dsh-web-app', installed: false, removable: false }),
+        pkg({ name: '@agileclaw/dsh-web-app', installed: false, removable: false }),
         pkg({ name: 'dsh-protected', readOnlyReason: 'management-required' }),
         pkg({ name: '@acme/dsh-tool', enabled: false }),
         // Selected by the profile but not a bundle: its layer is skipped, so it reads as not running.
         pkg({ name: 'dsh-selected', installed: false, error: { code: 'not-bundle' } }),
-        pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false, enabled: false }),
+        pkg({ name: '@agileclaw/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false, enabled: false }),
       ],
       busy: ['dsh-protected'],
     })
     const cards = screen.getAllByRole('listitem')
     // Offered extensions precede installed bundles.
     expect(cards.map(card => card.getAttribute('data-plugin-package'))).toEqual([
-      '@deepseek-ai/dsh-experimental-plugin-market-bundle', 'dsh-better-sidebar', 'dsh-broken', 'dsh-protected', '@acme/dsh-tool', 'dsh-selected',
+      '@agileclaw/dsh-experimental-plugin-market-bundle', 'dsh-better-sidebar', 'dsh-broken', 'dsh-protected', '@acme/dsh-tool', 'dsh-selected',
     ])
     expect(cards.map(card => card.getAttribute('data-plugin-status'))).toEqual(['disabled', 'running', 'problem', 'running', 'disabled', 'not-running'])
     // Group titles have no counts; the official bundle retains its experimental marker.
@@ -870,32 +870,32 @@ describe('PluginManagerPage', () => {
     renderTab({
       packages: [
         ...[
-          '@deepseek-ai/dsh-base',
-          '@deepseek-ai/dsh-web-app',
-          '@deepseek-ai/dsh-headless',
+          '@agileclaw/dsh-base',
+          '@agileclaw/dsh-web-app',
+          '@agileclaw/dsh-headless',
         ].map(name => pkg({ name })),
         pkg({ name: '@acme/dsh-base', readOnlyReason: 'management-required' }),
         pkg({ name: 'dsh-better-sidebar' }),
-        pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false }),
+        pkg({ name: '@agileclaw/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false }),
       ],
     })
     expect(screen.getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package'))).toEqual([
-      '@deepseek-ai/dsh-experimental-plugin-market-bundle', '@acme/dsh-base', 'dsh-better-sidebar',
+      '@agileclaw/dsh-experimental-plugin-market-bundle', '@acme/dsh-base', 'dsh-better-sidebar',
     ])
     expect(document.querySelector('[data-plugin-count]')).toBeNull()
   })
 
   it.each([false, true])('offers the session search bundle on the More list with enabled=%s', (enabled) => {
-    const name = '@deepseek-ai/dsh-experimental-session-search'
+    const name = '@agileclaw/dsh-experimental-session-search'
     const b = renderTab({ packages: [
       pkg({ name, optional: true, installed: false, removable: false, enabled, rows: [row()] }),
-      pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', official: true }),
+      pkg({ name: '@agileclaw/dsh-experimental-plugin-market-bundle', official: true }),
     ] })
     expect(document.querySelector(`[data-plugin-package="${name}"]`) !== null).toBe(enabled)
     fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
     expect(screen.getByRole('heading', { name: en.moreTitle, level: 1 })).toBeTruthy()
     expect(Array.from(document.querySelectorAll('[data-plugin-package]'), card => card.getAttribute('data-plugin-package'))).toEqual([
-      '@deepseek-ai/dsh-experimental-plugin-market-bundle', name,
+      '@agileclaw/dsh-experimental-plugin-market-bundle', name,
     ])
     const card = document.querySelector(`[data-plugin-package="${name}"]`) as HTMLElement
     expect(within(card).getByText(en.statusBeta)).toBeTruthy()
@@ -955,7 +955,7 @@ describe('PluginManagerPage', () => {
   })
 
   it('does not open a default-hidden bundle by id while its card is hidden', () => {
-    const hidden = '@deepseek-ai/dsh-experimental-session-search'
+    const hidden = '@agileclaw/dsh-experimental-session-search'
     const b = renderTab({
       packages: [pkg({
         name: hidden, official: true, installed: false, optional: true, removable: false, enabled: false,
@@ -969,7 +969,7 @@ describe('PluginManagerPage', () => {
 
   it.each([false, true])('shows an empty list for hidden bundles with errors and installed=%s', (installed) => {
     renderTab({
-      packages: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-headless'].map(name => pkg({
+      packages: ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app', '@agileclaw/dsh-headless'].map(name => pkg({
         name, installed, error: { code: 'operation-error', diagnostic: 'Unreadable bundle' },
       })),
     })
@@ -991,14 +991,14 @@ describe('PluginManagerPage', () => {
   it('opens an official bundle\'s page with its beta tag and no uninstall, and switches it on', () => {
     const title = 'Voice input'
     const { actions } = renderTab({
-      packages: [pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', meta: { title }, installed: false, optional: true, removable: false, enabled: false })],
+      packages: [pkg({ name: '@agileclaw/dsh-experimental-plugin-market-bundle', meta: { title }, installed: false, optional: true, removable: false, enabled: false })],
     })
     fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', title) }))
     const detail = document.querySelector('[data-plugin-detail]') as HTMLElement
     expect(within(detail).getByText(en.statusBeta)).toBeTruthy()
     expect(within(detail).queryByRole('button', { name: en.uninstallLabel.replace('{name}', title) })).toBeNull()
     fireEvent.click(within(detail).getByRole('switch', { name: en.enableToggle.replace('{name}', title) }))
-    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('@deepseek-ai/dsh-experimental-plugin-market-bundle', true)
+    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('@agileclaw/dsh-experimental-plugin-market-bundle', true)
   })
 
   it('keeps the persisted selection while marking a failed component as a problem', () => {
@@ -1057,21 +1057,21 @@ describe('PluginManagerPage', () => {
   it('shows Computer Use permission guidance on the experimental plugins page', () => {
     const description = 'Review application access before use.'
     const { actions } = renderTab({ packages: [pkg({
-      name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', enabled: false, optional: true, installed: false,
+      name: '@agileclaw/dsh-experimental-plugin-market-bundle', enabled: false, optional: true, installed: false,
       meta: { title: 'Computer Use', description },
     })] })
     fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
     expect(screen.getByText(en.statusBeta)).toBeTruthy()
     expect(screen.getByText(description)).toBeTruthy()
     fireEvent.click(screen.getByRole('switch', { name: en.enableToggle.replace('{name}', 'Computer Use') }))
-    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('@deepseek-ai/dsh-experimental-plugin-market-bundle', true)
+    expect(actions.setEnabled).toHaveBeenCalledExactlyOnceWith('@agileclaw/dsh-experimental-plugin-market-bundle', true)
   })
 
   it.each([
-    ['@deepseek-ai/dsh-experimental-plugin-market-bundle', true],
-    ['@deepseek-ai/dsh-experimental-session-search', true],
-    ['@deepseek-ai/dsh-experimental-fixture-input', false],
-    ['@deepseek-ai/dsh-experimental-plugin-market-bundle', true],
+    ['@agileclaw/dsh-experimental-plugin-market-bundle', true],
+    ['@agileclaw/dsh-experimental-session-search', true],
+    ['@agileclaw/dsh-experimental-fixture-input', false],
+    ['@agileclaw/dsh-experimental-plugin-market-bundle', true],
     ['@acme/dsh-local-tools', false],
   ] as const)('localizes Host metadata for %s across cards, details, switches, and uninstall confirmation', (name, experimental) => {
     const meta = {
@@ -1438,13 +1438,13 @@ describe('PluginManagerPage', () => {
     }
 
     it('keeps configuration and installed plugins on the main list and shows eligible official plugins on the secondary page', () => {
-      const team = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+      const team = '@agileclaw/dsh-experimental-plugin-market-bundle'
       renderTab(
         { packages: [
-          pkg({ name: '@deepseek-ai/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false, enabled: false }),
+          pkg({ name: '@agileclaw/dsh-experimental-plugin-market-bundle', installed: false, optional: true, removable: false, enabled: false }),
           pkg({ name: '@acme/other-official', official: true, availability: 'missing', installed: false, enabled: false }),
-          pkg({ name: '@deepseek-ai/dsh-experimental-session-search', official: true, enabled: false }),
-          pkg({ name: '@deepseek-ai/dsh-experimental-session-search', installed: false, optional: true, enabled: false, listedByDefault: false }),
+          pkg({ name: '@agileclaw/dsh-experimental-session-search', official: true, enabled: false }),
+          pkg({ name: '@agileclaw/dsh-experimental-session-search', installed: false, optional: true, enabled: false, listedByDefault: false }),
           pkg({ name: 'dsh-shipped-titles', installed: false, optional: true, enabled: false, listedByDefault: false }),
           pkg({ name: '@acme/new-official', official: true }),
           pkg(),
@@ -1461,7 +1461,7 @@ describe('PluginManagerPage', () => {
       expect(within(extensions).getByRole('heading', { name: en.extensionsTitle })).toBeTruthy()
       expect(within(extensions).getByRole('button', { name: en.moreAction }).textContent).toBe(en.moreAction)
       expect(within(extensions).getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package')))
-        .toEqual(['@deepseek-ai/dsh-experimental-plugin-market-bundle', '@acme/other-official', '@acme/new-official'])
+        .toEqual(['@agileclaw/dsh-experimental-plugin-market-bundle', '@acme/other-official', '@acme/new-official'])
       expect(document.querySelector('[data-plugin-count]')).toBeNull()
       expect(within(basic).getByText('Limits every command.')).toBeTruthy()
       expect(within(basic).queryByRole('switch', { name: en.enableToggle.replace('{name}', 'Shell') })).toBeNull()
@@ -1475,7 +1475,7 @@ describe('PluginManagerPage', () => {
         .toEqual(['more'])
       const more = document.querySelector('[data-plugin-group="more"]') as HTMLElement
       expect(within(more).getAllByRole('listitem').map(card => card.getAttribute('data-plugin-package')))
-        .toEqual([team, '@acme/other-official', '@acme/new-official', '@deepseek-ai/dsh-experimental-session-search'])
+        .toEqual([team, '@acme/other-official', '@acme/new-official', '@agileclaw/dsh-experimental-session-search'])
       expect(document.querySelector('[data-plugin-package="dsh-better-sidebar"]')).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: en.openDetail.replace('{name}', team) }))
       fireEvent.click(screen.getByRole('button', { name: en.backToPackage.replace('{name}', en.moreTitle) }))
@@ -1494,7 +1494,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each([
-      '@deepseek-ai/dsh-experimental-session-search',
+      '@agileclaw/dsh-experimental-session-search',
       '@acme/shipped-exploration',
     ])('omits %s from default lists while retaining explicit profile selections and installations', (name) => {
       const entry = pkg({ name, installed: false, optional: true, removable: false, enabled: false, listedByDefault: false })
@@ -1524,7 +1524,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each([en, zh])('hides unsupported CUA by default and retains installed or selected entries for management', (dict) => {
-      const name = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+      const name = '@agileclaw/dsh-experimental-plugin-market-bundle'
       const entry = pkg({ name, installed: false, enabled: false, optional: true, listedByDefault: false,
         error: { code: 'unsupported-platform' } })
       const other = pkg({ name: 'dsh-shipped-visible', installed: false, optional: true, enabled: false })
@@ -1551,7 +1551,7 @@ describe('PluginManagerPage', () => {
     })
 
     it.each([
-      '@deepseek-ai/dsh-experimental-session-search',
+      '@agileclaw/dsh-experimental-session-search',
     ])('returns %s details to the secondary page and retains it across React remounts', (name) => {
       const b = renderTab({ packages: [pkg({ name, official: true, enabled: false })] })
       fireEvent.click(screen.getByRole('button', { name: en.moreAction }))
@@ -1568,9 +1568,9 @@ describe('PluginManagerPage', () => {
     })
 
     it.each([
-      '@deepseek-ai/dsh-experimental-session-search',
+      '@agileclaw/dsh-experimental-session-search',
     ])('pins enabled %s onto the main list and removes it when disabled', (first) => {
-      const team = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+      const team = '@agileclaw/dsh-experimental-plugin-market-bundle'
       const second = 'dsh-shipped-second'
       const entry = (name: string, enabled: boolean): PackageView => pkg({ name, official: true, enabled })
       const b = renderTab({ packages: [entry(second, true), entry(team, true), entry(first, false)] })
@@ -1596,7 +1596,7 @@ describe('PluginManagerPage', () => {
     })
 
     it('returns a held-back bundle opened outside the lists to the list that shows it', () => {
-      const name = '@deepseek-ai/dsh-experimental-session-search'
+      const name = '@agileclaw/dsh-experimental-session-search'
       const b = renderTab({ packages: [pkg({ name, official: true, enabled: false })] })
       act(() => { b.navigation.actions.setView({ kind: 'package', name }) })
       expect(document.querySelector(`[data-plugin-detail="${name}"]`)).toBeTruthy()
@@ -2608,7 +2608,7 @@ describe('PluginManagerPage', () => {
     const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
     Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrollIntoView, configurable: true })
     try {
-      const { actions, set } = renderTab({ packages: [pkg(), pkg({ name: '@deepseek-ai/dsh-experimental-session-search', official: true })] })
+      const { actions, set } = renderTab({ packages: [pkg(), pkg({ name: '@agileclaw/dsh-experimental-session-search', official: true })] })
       // A package the list does not show has nothing to scroll to; the mark still times out.
       set({ highlight: 'missing' })
       expect(scrollIntoView).not.toHaveBeenCalled()
@@ -2631,14 +2631,14 @@ describe('PluginManagerPage', () => {
 
   it('highlights only the visible list and does not extend the mark when navigating or refreshing', () => {
     vi.useFakeTimers()
-    const name = '@deepseek-ai/dsh-experimental-session-search'
+    const name = '@agileclaw/dsh-experimental-session-search'
     const scrollIntoView = vi.fn()
     const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
     Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrollIntoView, configurable: true })
     try {
       const { actions, set } = renderTab({ packages: [
         pkg({ name, official: true, enabled: false }),
-        pkg({ name: '@deepseek-ai/dsh-experimental-session-search', official: true, enabled: false }),
+        pkg({ name: '@agileclaw/dsh-experimental-session-search', official: true, enabled: false }),
       ] })
       expect(document.querySelector(`[data-plugin-package="${name}"]`)).toBeNull()
       set({ highlight: name })
@@ -2822,7 +2822,7 @@ it.each([false, true])('shows progress only for the changing bundle and clears i
 })
 
 it.each([false, true])('opens activation guidance details and returns to the originating list (experimental: %s)', (fromMore) => {
-  const name = fromMore ? '@deepseek-ai/dsh-experimental-session-search' : 'dsh-better-sidebar'
+  const name = fromMore ? '@agileclaw/dsh-experimental-session-search' : 'dsh-better-sidebar'
   const bundle = pkg({ name, official: fromMore })
   const { set, actions } = renderTab({ packages: [{ ...bundle, enabled: false }] }, { bundles: new Set([name]) }, {
     [`plugins.bundle.activation:${name}`]: (_view, owner) => <button onClick={(owner as PluginActivationOwnerProps).onOpenDetails}>Go to setup</button>,
@@ -2896,7 +2896,7 @@ it('supplies the accepted entry values and atomic mutation action to a custom pl
 })
 
 describe('on-demand Official bundles', () => {
-  const name = '@deepseek-ai/dsh-experimental-session-search'
+  const name = '@agileclaw/dsh-experimental-session-search'
   const title = 'Codex subagent'
   const catalog = (): PackageView => ({ name, meta: { title }, official: true, availability: 'missing', installed: false,
     optional: false, removable: false, enabled: false, rows: [],
@@ -3050,7 +3050,7 @@ describe('registry versions and updates', () => {
   const v = (version: string, more: Partial<PluginVersion> = {}): PluginVersion => ({
     version, tags: [], prerelease: false, bundle: true, ...more,
   })
-  const incompatible = (version: string) => ({ name: 'dsh-better-sidebar', version, runtimeVersion: runtime, requirements: { '@deepseek-ai/dsh': '>=0.9.0' } })
+  const incompatible = (version: string) => ({ name: 'dsh-better-sidebar', version, runtimeVersion: runtime, requirements: { '@agileclaw/dsh': '>=0.9.0' } })
   const detail = (): HTMLElement => document.querySelector('[data-plugin-detail]') as HTMLElement
   const section = (): HTMLElement => document.querySelector('[data-plugin-versions]') as HTMLElement
   const open = (navigation: ReturnType<typeof renderTab>['navigation']) => {
@@ -3082,7 +3082,7 @@ describe('registry versions and updates', () => {
     const rows = [...section().querySelectorAll('[data-plugin-version]')].map(row => row.getAttribute('data-plugin-version'))
     expect(rows).toEqual(['2.0.0', '1.4.0', '1.3.2', '1.3.1', '0.16.0'])
     const row = (version: string) => section().querySelector(`[data-plugin-version="${version}"]`) as HTMLElement
-    expect(within(row('2.0.0')).getByText('Needs @deepseek-ai/dsh >=0.9.0')).toBeTruthy()
+    expect(within(row('2.0.0')).getByText('Needs @agileclaw/dsh >=0.9.0')).toBeTruthy()
     expect(within(row('2.0.0')).queryByRole('button')).toBeNull()
     expect(within(row('1.3.1')).getByText(en.versionsNotBundle)).toBeTruthy()
     expect(within(row('1.3.2')).getByText('use 1.4.0')).toBeTruthy()
@@ -3110,7 +3110,7 @@ describe('registry versions and updates', () => {
     open(navigation)
     expect(within(section()).getByText(title)).toBeTruthy()
     expect(within(detail()).queryByRole('button', { name: /^Update to / })).toBeNull()
-    if (title === en.versionsBlocked) expect(within(section()).getByText(`2.0.0 needs @deepseek-ai/dsh >=0.9.0; this AgileClaw is ${runtime}`)).toBeTruthy()
+    if (title === en.versionsBlocked) expect(within(section()).getByText(`2.0.0 needs @agileclaw/dsh >=0.9.0; this AgileClaw is ${runtime}`)).toBeTruthy()
   })
 
   it('reports a refused check with the registries asked and a retry', () => {

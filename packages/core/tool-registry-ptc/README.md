@@ -3,7 +3,7 @@ description: "Program-based tool execution, generated SDKs, and nested-call limi
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-tool-registry-ptc
+# @agileclaw/dsh-tool-registry-ptc
 
 English | [中文](README.zh.md)
 
@@ -28,7 +28,7 @@ Use this root registry when models should call tools through `run_code` programs
 Add this row to a composition with `dsh-tools` mounted. The plugin installs a PTC root in the mounting scope: its only entry, `run_code`, runs programs that call every tool the scope's Agents see, and the system prompt declares those tools as a generated SDK. Agents use the nearest root, and each scope allows one; the [tools package](../tools/README.md#compose-registries) owns root selection and unavailable roots.
 
 ```yaml
-- name: '@deepseek-ai/dsh-tool-registry-ptc'
+- name: '@agileclaw/dsh-tool-registry-ptc'
   config:
     maxSubCallsPerMinute: 1024
     maxParallelSubCalls: 10
@@ -44,13 +44,13 @@ Tool calls retain their declared JSON return values. Passing an unchanged object
 
 This package declares `ctx.ptcRuntime` and `ctx.systemPrompt` as required injections; Agent-owned programs need `ctx.workingDirectory`. The plugin installs its root only after its runtime is available; when that runtime unloads, the root selection stays unavailable, and new batches and prompt assemblies fail with `TOOL_REGISTRY_UNAVAILABLE` until the runtime returns. An enabled PTC root without a runtime stops application startup. An unavailable PTC root never falls back to native execution.
 
-Shared dispatch events and the `ptc-mode` message-source declaration live in `@deepseek-ai/dsh-tool-registry-ptc/types`; Client code imports the same declarations through `@deepseek-ai/dsh-tool-registry-ptc/client`. Both entries exclude Host service declarations. Host policy extensions use `import type` from the package entry for `PtcDispatchLog` and `tools/ptc-dispatch-log` without mounting the plugin.
+Shared dispatch events and the `ptc-mode` message-source declaration live in `@agileclaw/dsh-tool-registry-ptc/types`; Client code imports the same declarations through `@agileclaw/dsh-tool-registry-ptc/client`. Both entries exclude Host service declarations. Host policy extensions use `import type` from the package entry for `PtcDispatchLog` and `tools/ptc-dispatch-log` without mounting the plugin.
 
 To offer a named program tool beside the tools an Agent calls directly, construct `new PtcToolRegistry(ctx, { name, description?, runtime?, config? })`, register the tools its programs call, and include the registry with `ctx.tools.include()`. Its only entry is the program tool named `name`. Its registrations and inclusions are the bindings its programs call: programs can call only those bindings, even when the Agent can call other tools, and the bindings never enter the including scope's tools. Nested calls retain normal approvals, guards, dispatch logs, read_image images, deferred context, and turn completion. `config` accepts the same call-allowance and concurrency settings as the plugin, validated by `PtcToolRegistry.Config`.
 
 The caller owns a fixed `runtime` and must keep it available until the registry's context finishes disposal; without `runtime`, each program uses the context's `ptcRuntime` service. For runtimes that retain state or enforce a sandbox, disposal of that context cancels active Agent programs and waits for nested calls; Agent disposal releases its retained environment. Environment initialization belongs to the supplied [runtime's registration API](../../ptc-runtime/ptc-runtime/README.md#choose-a-backend); register it before including the program tool. `description` replaces the runtime's default entry description, and the registry appends runtime syntax and execution guidance to it; the caller supplies instructions for its bindings.
 
-[Configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-tool-registry-ptc)
+[Configuration catalog](../../../docs/config-catalog.md#agileclawdsh-tool-registry-ptc)
 
 -----
 
@@ -105,7 +105,7 @@ Custom host integrations that mount their own root through `mountRoot()` retain 
 
 #### What the model sees
 
-PTC mode exposes the generated [`run_code` schema](../../../docs/tool-catalog.md#deepseek-aidsh-tool-registry-ptc), the SDK instructions below, and the generated exact TypeScript SDK block. The schema lists `code` before `description`; this is presentation order, not an enforced JSON member order. REPL and Script runtimes share the generic tool description and SDK instructions; their `executionInstructions` supply syntax and state rules. The TypeScript SDK declares `inspect(...values)` and uses it in the bash example for every execution mode. The instructions identify generated declarations as program-only bindings. When the current `bash` parameter schema accepts the example arguments, they also show a complete `run_code` call around `tools.bash(...)`. The `tools:sdk` section uses first-party order 5000 and disables prompt-variable interpolation, preserving literal `{{…}}` text in tool descriptions and schemas in TypeScript programs. When a step declares the PTC root's `run_code` entry, the prompt also carries the `tools:ptc-only` rule earlier in the first-party order, so the model reads which tools it may call before it reads what each one is for. Exhausting the tool-call allowance returns a failed `run_code` result with the limit, rejected call number, termination notice, and possible infinite-loop warning. Runtime cleanup diagnostics and captured output remain visible. TypeScript programs show selected values with `inspect(...values)`. Each argument is rendered independently. The registry omits function returns and final expression values. The Node provider retains the complete native console and captures its stdout and stderr writes; model instructions direct programs to use `inspect`.
+PTC mode exposes the generated [`run_code` schema](../../../docs/tool-catalog.md#agileclawdsh-tool-registry-ptc), the SDK instructions below, and the generated exact TypeScript SDK block. The schema lists `code` before `description`; this is presentation order, not an enforced JSON member order. REPL and Script runtimes share the generic tool description and SDK instructions; their `executionInstructions` supply syntax and state rules. The TypeScript SDK declares `inspect(...values)` and uses it in the bash example for every execution mode. The instructions identify generated declarations as program-only bindings. When the current `bash` parameter schema accepts the example arguments, they also show a complete `run_code` call around `tools.bash(...)`. The `tools:sdk` section uses first-party order 5000 and disables prompt-variable interpolation, preserving literal `{{…}}` text in tool descriptions and schemas in TypeScript programs. When a step declares the PTC root's `run_code` entry, the prompt also carries the `tools:ptc-only` rule earlier in the first-party order, so the model reads which tools it may call before it reads what each one is for. Exhausting the tool-call allowance returns a failed `run_code` result with the limit, rejected call number, termination notice, and possible infinite-loop warning. Runtime cleanup diagnostics and captured output remain visible. TypeScript programs show selected values with `inspect(...values)`. Each argument is rendered independently. The registry omits function returns and final expression values. The Node provider retains the complete native console and captures its stdout and stderr writes; model instructions direct programs to use `inspect`.
 
 ##### TypeScript PTC mode SDK instructions with bash
 

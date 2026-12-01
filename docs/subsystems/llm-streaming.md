@@ -880,7 +880,7 @@ The [wire reference](../deepseek-llm-api-wire-extensions.md) defines the exact r
 
 ## Pi-ai provider rows
 
-The `llm-pi-ai` adapter row configures its routes in its `providers` dict. A composition layer that adds a route without restating that dict writes a Loader row of `@deepseek-ai/dsh-llm-pi-ai/provider`. The row registers its route key and its `PiAiProviderProfile` with the adapter row through `ctx.piAiProviders.register`, and receives a `PiAiProviderRegistration`: calling it withdraws the route, and `replace` applies a changed profile in place. Of the declarations that name one route, the one that comes last in the composed entry list is in effect, and the dict takes the position of the adapter's row. The [adapter README](../../packages/llm/llm-pi-ai/README.md#add-a-route-from-another-composition-layer) describes the row's config and what it means for a deployment's home patch.
+The `llm-pi-ai` adapter row configures its routes in its `providers` dict. A composition layer that adds a route without restating that dict writes a Loader row of `@agileclaw/dsh-llm-pi-ai/provider`. The row registers its route key and its `PiAiProviderProfile` with the adapter row through `ctx.piAiProviders.register`, and receives a `PiAiProviderRegistration`: calling it withdraws the route, and `replace` applies a changed profile in place. Of the declarations that name one route, the one that comes last in the composed entry list is in effect, and the dict takes the position of the adapter's row. The [adapter README](../../packages/llm/llm-pi-ai/README.md#add-a-route-from-another-composition-layer) describes the row's config and what it means for a deployment's home patch.
 
 ## Service and provider contracts
 

@@ -11,8 +11,8 @@ English | [中文](guide.zh.md)
 Three telemetry surfaces changed their defaults, so an upgraded installation sends nothing until a deployment opts in.
 
 - Session-log export ships `mode: DISABLED` and the base profile no longer carries an OTLP URL. The old default pointed at a DeepSeek collector.
-- `@deepseek-ai/dsh-host-product-telemetry-otel` requires `endpoint`; the schema has no built-in destination, and its channel default is now `agileclaw_otel_report`.
-- `@deepseek-ai/dsh-client-product-analytics` defaults `enabled` to `false`, and the web composition disables both product rows unless the profile is `desktop` and `DSH_PRODUCT_ANALYTICS_OTLP_URL` is set.
+- `@agileclaw/dsh-host-product-telemetry-otel` requires `endpoint`; the schema has no built-in destination, and its channel default is now `agileclaw_otel_report`.
+- `@agileclaw/dsh-client-product-analytics` defaults `enabled` to `false`, and the web composition disables both product rows unless the profile is `desktop` and `DSH_PRODUCT_ANALYTICS_OTLP_URL` is set.
 
 ## Migration
 

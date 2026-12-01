@@ -8,11 +8,11 @@ import { join } from 'node:path'
 import type { Browser, Page, WebSocketRoute } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, type MockInstance } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { expandAssistantStream, type UserMessage } from '@deepseek-ai/dsh-llm'
-import { parseRemoteStreamServerMessage } from '@deepseek-ai/dsh-api-gateway/stream-protocol'
+import type { Agent } from '@agileclaw/dsh-agent'
+import { parseSessionLog } from '@agileclaw/dsh-llm-replay'
+import type { SessionEvent } from '@agileclaw/dsh-session'
+import { expandAssistantStream, type UserMessage } from '@agileclaw/dsh-llm'
+import { parseRemoteStreamServerMessage } from '@agileclaw/dsh-api-gateway/stream-protocol'
 import {
   acknowledgeReloadConnectionLoss, assertFixtureInventory, captureExpandedTurnProcessAria, captureStableAria,
   compareOrRefreshGolden, fixtureUserPrompts,

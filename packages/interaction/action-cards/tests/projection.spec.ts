@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createAssistantMessage, createUserMessage, type ContentBlock } from '@agileclaw/dsh-llm'
 import {
   appendPluginRecord, Session, SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq, type SessionEvent, type SessionHeader,
-} from '@deepseek-ai/dsh-session'
+} from '@agileclaw/dsh-session'
 import { actionCardProjection, type ActionCardState } from '../src/projection.ts'
 import type { ActionCardDecision, ActionCardId } from '../src/types.ts'
 import { ACTION, fixture, proposal } from './fixture.ts'
 
-declare module '@deepseek-ai/dsh-session/types' {
+declare module '@agileclaw/dsh-session/types' {
   interface PluginRecordMap {
     /** The record that held decisions before the `action-cards/decision` event. */
     'plugin:action-cards/decision': ActionCardDecision

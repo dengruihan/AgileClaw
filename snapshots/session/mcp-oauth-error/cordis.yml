@@ -11,7 +11,7 @@
 
 - insert:
     - id: mcp-oauth-error
-      name: '@deepseek-ai/dsh-mcp-client'
+      name: '@agileclaw/dsh-mcp-client'
       inject: [credentials]
       config:
         transport: streamable-http

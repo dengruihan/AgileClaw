@@ -1,13 +1,13 @@
 /** Bounded model context for canonical `@[label](dsh-plugin:…)` plugin references. */
 import { existsSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@agileclaw/cordis'
 // The `agent/pre-step` event this module listens to.
-import type {} from '@deepseek-ai/dsh-agent'
-import type { ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import type { PluginInventorySnapshot } from '@deepseek-ai/dsh-host-plugin-inventory/types'
-import type { PluginLocalizedMeta } from '@deepseek-ai/dsh-package-manifest'
-import { createUserMessage, type UserMessage } from '@deepseek-ai/dsh-llm'
+import type {} from '@agileclaw/dsh-agent'
+import type { ProfileContext } from '@agileclaw/dsh-app-boot'
+import type { PluginInventorySnapshot } from '@agileclaw/dsh-host-plugin-inventory/types'
+import type { PluginLocalizedMeta } from '@agileclaw/dsh-package-manifest'
+import { createUserMessage, type UserMessage } from '@agileclaw/dsh-llm'
 import { parsePluginMentions, type PluginMentionReference, type PluginReferenceInput } from './grammar.ts'
 import type { BundleInfo } from './types.ts'
 
@@ -29,7 +29,7 @@ export interface PluginReferenceSource {
   readonly packages: readonly { readonly packageName: string; readonly label: string }[]
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'plugin-reference': PluginReferenceSource
   }

@@ -2,11 +2,11 @@
 
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
-import { SessionId } from '@deepseek-ai/dsh-session'
-import type {} from '@deepseek-ai/dsh-session-title'
-import type {} from '@deepseek-ai/dsh-storage-domain'
-import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@deepseek-ai/dsh-workspace'
+import type { Context } from '@agileclaw/cordis'
+import { SessionId } from '@agileclaw/dsh-session'
+import type {} from '@agileclaw/dsh-session-title'
+import type {} from '@agileclaw/dsh-storage-domain'
+import WorkspaceRegistry, { WorkspaceId, workspaceDomainSpec } from '@agileclaw/dsh-workspace'
 
 /** Loader fixture identity. */
 export const name = 'session-list-seed'

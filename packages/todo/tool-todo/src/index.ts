@@ -2,24 +2,24 @@
  * Model-facing whole-list replacement. Each call appends a `todo/write` snapshot to the calling
  * agent's session; replay is last-write-wins, and UIs render from session events. A non-agent
  * caller has no owning list and is rejected. Named exports preserve loader injection metadata.
- * @module @deepseek-ai/dsh-tool-todo
+ * @module @agileclaw/dsh-tool-todo
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
 import { z as zod } from 'zod'
 import type { ZodType } from 'zod'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'todo-reminder': { kind: 'todo-reminder' } & ContextFormed
   }
 }
 
-import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@deepseek-ai/dsh-tools'
+import { defineTool, ToolArgsError, ToolContextUnavailableError } from '@agileclaw/dsh-tools'
 import type { TodoItem } from './types.ts'
 // Type-only: resolves the required ctx.sessionProjections service declaration.
-import type {} from '@deepseek-ai/dsh-session-projection'
+import type {} from '@agileclaw/dsh-session-projection'
 import {
   DEFAULT_MAX_REMINDER_CHARS,
   DEFAULT_REMINDER_INTERVAL_STEPS,

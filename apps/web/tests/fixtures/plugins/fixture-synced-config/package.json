@@ -9,9 +9,9 @@
     "./client": "./client.js"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "*"
+    "@agileclaw/schemastery": "*"
   },
-  "dsh": {
+  "agileclaw": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

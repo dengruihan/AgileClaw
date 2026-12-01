@@ -1,8 +1,8 @@
 /** Exercise task writes after retired Team records through the headless profile. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@agileclaw/cordis'
+import type { SessionId } from '@agileclaw/dsh-session'
+import { brandString } from '@agileclaw/dsh-brand'
 import type { TeamId, TeamMessageId } from '../src/types.ts'
 
 /** Services used to append historical records and exercise the task board. */

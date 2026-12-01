@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-api-job-controller",
+  "name": "@agileclaw/dsh-api-job-controller",
   "description": "Job Remote observation stream and the reference-counted client job-output service",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -38,14 +38,14 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "external": [
-        "@deepseek-ai/dsh-api-gateway/client"
+        "@agileclaw/dsh-api-gateway/client"
       ],
       "inject": [
-        "@deepseek-ai/dsh-api-gateway",
-        "@deepseek-ai/dsh-client-connection"
+        "@agileclaw/dsh-api-gateway",
+        "@agileclaw/dsh-client-connection"
       ],
       "platform": "web"
     }
@@ -71,23 +71,23 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-client-connection": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-jobs": "workspace:*",
-    "@deepseek-ai/dsh-jobs-local": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-api-gateway": "workspace:*",
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-client-connection": "workspace:*",
+    "@agileclaw/dsh-client-store": "workspace:*",
+    "@agileclaw/dsh-jobs": "workspace:*",
+    "@agileclaw/dsh-jobs-local": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-typert-registry": "workspace:*"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-goal",
+  "name": "@agileclaw/dsh-goal",
   "description": "Event-sourced same-session goal state and lifecycle service for AgileClaw",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -54,33 +54,33 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-    "@deepseek-ai/dsh-bash-local": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-session-checkpoint-policy": "workspace:*",
-    "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-agent-loop": "workspace:*",
+    "@agileclaw/dsh-agent-loop-testkit": "workspace:*",
+    "@agileclaw/dsh-bash-local": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-loader-smoke": "workspace:*",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-session-checkpoint-policy": "workspace:*",
+    "@agileclaw/dsh-session-persistence-jsonl": "workspace:*",
+    "@agileclaw/dsh-subprocess-local": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   }
 }

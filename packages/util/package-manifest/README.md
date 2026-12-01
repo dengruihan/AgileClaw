@@ -3,7 +3,7 @@ description: "Shared TypeScript declarations for package identity, runtime requi
 kind: "package-library"
 ---
 
-# @deepseek-ai/dsh-package-manifest
+# @agileclaw/dsh-package-manifest
 
 English | [中文](README.zh.md)
 
@@ -28,7 +28,7 @@ Use `DshPackageManifest` for package metadata, `DshManifest` for the public auth
 Import from the package root. Use a development dependency when only checking your own source; use a production dependency if your published declarations reference these types.
 
 ```ts
-import type { DshClientManifest, DshPackageManifest } from '@deepseek-ai/dsh-package-manifest'
+import type { DshClientManifest, DshPackageManifest } from '@agileclaw/dsh-package-manifest'
 
 const client: DshClientManifest = { platform: 'web' }
 const manifest: DshPackageManifest = {
@@ -52,7 +52,7 @@ The following metadata fields are optional. Omitting them leaves the format vers
 | Field | Meaning |
 |---|---|
 | `dsh.manifestVersion` | Manifest format identifier; the declared format is `1`, independent of the npm package version and Session format version. |
-| `dsh.bundle.platforms` | Optional nonempty list of Node Host platform names, such as `["darwin"]`; omission allows every operating system. The launcher and plugin manager enforce it before composing or selecting the bundle. |
+| `agileclaw.bundle.platforms` | Optional nonempty list of Node Host platform names, such as `["darwin"]`; omission allows every operating system. The launcher and plugin manager enforce it before composing or selecting the bundle. |
 | `engines.agileclaw` | Author-declared compatible DSH versions as a SemVer range, including exact prerelease versions. This field sits beside `engines.node` and `engines.npm`; `engines.dsh` is the pre-rename spelling and is read the same way, so a manifest may declare either or omit both. Market indexes keep the literal `dsh` field. |
 
 `LocalizedText` carries literal text or a language map with a required English fallback. `PluginLocalizedMeta` carries optional display title, description, an image data URL resolved from a package root's `package.json.icon` or an exported `<specifier>/icon`, and metadata diagnostics for installed plugins. [App boot](../../boot/app-boot/README.md) reads these values; this package only supplies their types.

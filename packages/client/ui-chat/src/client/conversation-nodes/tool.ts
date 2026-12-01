@@ -1,11 +1,11 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@agileclaw/cordis'
 import type {
   ConversationMatch, ConversationNodeContext, ConversationNodeDefinition, PreparingToolCall, StartedToolCall,
   ToolCallBlock, ToolResultNode,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/surface'
-import type {} from '@deepseek-ai/dsh-tool-registry-ptc/client'
-import { PartialArguments } from '@deepseek-ai/dsh-util-values'
+} from '@agileclaw/dsh-client-ui-conversation/client'
+import { isAppendSurfaceEvent } from '@agileclaw/dsh-session/surface'
+import type {} from '@agileclaw/dsh-tool-registry-ptc/client'
+import { PartialArguments } from '@agileclaw/dsh-util-values'
 import type { ChatNode, ToolChatData } from '../contract/chat-nodes.ts'
 import { CHAT_SYNTHETIC_SEQ_OFFSETS, chatNode, contextLocation } from './common.ts'
 

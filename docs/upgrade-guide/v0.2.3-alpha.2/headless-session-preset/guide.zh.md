@@ -20,5 +20,5 @@ description: "自定义 headless profile 按 ID 恢复 Session 时需要 agent p
      disabled: false
    ```
 
-2. 如果 profile 自行提供基础配置，在其依赖中添加 `@deepseek-ai/dsh-agent-preset-registry`，并插入一条使用该插件名的注册项。读取已保存的选择无需配置默认 preset。
+2. 如果 profile 自行提供基础配置，在其依赖中添加 `@agileclaw/dsh-agent-preset-registry`，并插入一条使用该插件名的注册项。读取已保存的选择无需配置默认 preset。
 3. 回到原工作目录，用已有的 headless Session ID 运行 `dsh --profile <profile> --session-id <id> "continue"`，确认 runner 恢复了该 Session。

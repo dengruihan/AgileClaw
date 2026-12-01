@@ -1,22 +1,22 @@
 /**
  * Basic replay-aware compaction backend.
  *
- * @module @deepseek-ai/dsh-compaction-basic
+ * @module @agileclaw/dsh-compaction-basic
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
-import { CompactionEngine, ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CompactionResult, CompactionTrigger } from '@deepseek-ai/dsh-compaction'
-import type { EpochHeader, Session, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
-import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@deepseek-ai/dsh-llm'
-import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
-import { assertNever } from '@deepseek-ai/dsh-util-values'
-import type { Agent, ModelSelection, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
+import { Context, Service } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
+import { CompactionEngine, ManualCompactionError } from '@agileclaw/dsh-compaction'
+import type { CompactionResult, CompactionTrigger } from '@agileclaw/dsh-compaction'
+import type { EpochHeader, Session, SessionSeq } from '@agileclaw/dsh-session'
+import type { ProjectionHandle } from '@agileclaw/dsh-session-projection'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError } from '@agileclaw/dsh-llm'
+import type { LlmCallConfig } from '@agileclaw/dsh-llm'
+import { assertNever } from '@agileclaw/dsh-util-values'
+import type { Agent, ModelSelection, PreStepDecision } from '@agileclaw/dsh-agent'
+import type { CommandId } from '@agileclaw/dsh-commands/types'
 // Type-only: makes the optional sibling service available to `ctx.get()`.
-import type {} from '@deepseek-ai/dsh-compaction-tool-result-pruner'
+import type {} from '@agileclaw/dsh-compaction-tool-result-pruner'
 import { answeredRouteProjectionDefinition } from './answered-route.ts'
 import type { AnsweredRoute } from './answered-route.ts'
 import {

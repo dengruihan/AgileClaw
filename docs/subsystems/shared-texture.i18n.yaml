@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/shared-texture.md
 /shared-textures:
-  en: 0450e0ba89c87bad
-  zh: 68d674cc55198189
+  en: 39b4f4eee944ffb0
+  zh: 85b42dd623c7bd0d
 /shared-textures/host-and-client-entry-points:
-  en: 2b2a07406f437916
-  zh: 1b4677461adbdc11
+  en: d8daedf2cf757b87
+  zh: 0a83eed310883f8e

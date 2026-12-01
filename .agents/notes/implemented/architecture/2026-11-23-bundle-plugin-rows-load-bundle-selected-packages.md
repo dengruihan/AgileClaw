@@ -6,7 +6,7 @@ English | [中文](2026-11-23-bundle-plugin-rows-load-bundle-selected-packages.z
 
 ## Problem
 
-A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a DSH package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@deepseek-ai/dsh-base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and DSH still starts (#8476).
+A profile composes several bundle layers into one root config tree, and the Loader imports every row by name from that tree's single base URL, the profile directory. For a request from inside a profile, the runtime resolution reads the physical copies in the profile directory before the entries of the interception layer ([lookup order](2026-09-19-profile-resolution-lookup-order.md)). A profile is installed with a hoisted layout, so when a third-party plugin pins an old release of a DSH package in its `dependencies`, the old copy lands in `<profile>/node_modules` and the row that `@agileclaw/dsh-base` inserts under the same name loads it. The compatibility admission then disables that row, the services that depend on it wait forever, and DSH still starts (#8476).
 
 A request reaches the interception with the row name and the importer, without the bundle that inserted the row. The computation of the resolution has that fact: every bundle layer in `profile.layers` holds its parsed patches and its own package directory, and the layers are ordered.
 
@@ -24,7 +24,7 @@ A row that a bundle inserts for a package it declares as its own dependency load
 
 - The resolution reads the parsed patch lists on the layers. It reads no patch file and applies no patch.
 - An agent preset lists its rows under `config.plugins`, so those rows belong to the bundle that inserts the preset. A member of a `plugins` list that is not a row adds nothing, and no other configuration key is read.
-- A row is a group when it carries the `group` marker or is named `cordis:group` or `@deepseek-ai/cordis-plugin-group`; the group plugin mounts its array configuration as rows either way.
+- A row is a group when it carries the `group` marker or is named `cordis:group` or `@agileclaw/cordis-plugin-group`; the group plugin mounts its array configuration as rows either way.
 - A patch that targets a row by id inserts no row. Its `name` asserts the name of the target, and its `config` is not read.
 - A row name that is not a bare package name binds nothing: a path, a URL, a builtin, or a value that is not a string.
 - The profile's own patch file is not a bundle layer and binds nothing.

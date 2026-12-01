@@ -2,14 +2,14 @@
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { act, fireEvent } from '@testing-library/react'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
-import type { SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import { SlotTestRuntime } from '@agileclaw/dsh-client-test-runtime'
+import type { SessionReference } from '@agileclaw/dsh-api-session-controller/client'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 import type {
   ActionsDecl, FactoryComponentPropsOf, FactoryLocalComponentPropsOf, HostObservable,
   PropsRenderFactories, PropsRuntime, StoreHandle, StoreInstanceLike,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import { StaleAuthorizationError } from '@deepseek-ai/dsh-client-ui-slots/client'
+} from '@agileclaw/dsh-client-ui-slots/client'
+import { StaleAuthorizationError } from '@agileclaw/dsh-client-ui-slots/client'
 
 interface CounterState { count: number }
 interface CounterActions extends ActionsDecl<CounterState> {
@@ -17,7 +17,7 @@ interface CounterActions extends ActionsDecl<CounterState> {
 }
 type CounterStore = StoreHandle<CounterState, CounterActions>
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@agileclaw/dsh-client-ui-slots/client' {
   interface SlotMap {
     'renderer.factory.child': { kind: 'list'; scope: 'root' }
     'renderer.factory.chain': { kind: 'chain'; scope: 'root'; owner: { enabled: boolean } }

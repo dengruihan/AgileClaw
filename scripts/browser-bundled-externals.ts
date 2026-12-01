@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { Rolldown, type UserConfigExport } from 'tsdown'
 import ts from 'typescript'
 import { browserDependencyAnalysis } from '../apps/web/product-isolation.ts'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 
 interface Manifest {
   name: string
@@ -59,7 +60,7 @@ function recorder(seen: Set<string>, workspaceNames: ReadonlySet<string>, follow
 }
 
 function readManifest(path: string): Manifest {
-  return JSON.parse(readFileSync(path, 'utf8')) as Manifest
+  return normalizeManifestBrand(JSON.parse(readFileSync(path, 'utf8')) as Manifest)
 }
 
 /**

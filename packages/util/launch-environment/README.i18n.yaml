@@ -5,45 +5,45 @@
 /:
   en: 6bd544ce4e92a4e1
   zh: cb05ca5ce08f4bd4
-/deepseek-ai-dsh-launch-environment:
-  en: 5f0bd56ca8f1fb22
-  zh: 92b4c6684ca29352
-/deepseek-ai-dsh-launch-environment/summary:
-  en: 45f36a3eceabaab0
-  zh: 2ec9ea17a592aa7a
-/deepseek-ai-dsh-launch-environment/table-of-contents:
+/agileclaw-dsh-launch-environment:
+  en: 14cc82aa983a2fd1
+  zh: d9a92e67b6da3266
+/agileclaw-dsh-launch-environment/summary:
+  en: 5e658fa2bd83f225
+  zh: 8936efbfa6915fc6
+/agileclaw-dsh-launch-environment/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
-/deepseek-ai-dsh-launch-environment/use-this-package:
+/agileclaw-dsh-launch-environment/use-this-package:
   en: c9df1b8cf300ab4f
   zh: 6f80e2e72fc5b1d4
-/deepseek-ai-dsh-launch-environment/use-this-package/resolving-a-value:
+/agileclaw-dsh-launch-environment/use-this-package/resolving-a-value:
   en: 5aed2d5fa0b116c0
   zh: 9ad018c5cb09791d
-/deepseek-ai-dsh-launch-environment/use-this-package/how-layers-rank:
+/agileclaw-dsh-launch-environment/use-this-package/how-layers-rank:
   en: 10fcd0fecd5524d7
   zh: 35090bf59451a524
-/deepseek-ai-dsh-launch-environment/use-this-package/when-no-launcher-booted-the-tree:
+/agileclaw-dsh-launch-environment/use-this-package/when-no-launcher-booted-the-tree:
   en: 3c368938c6960588
   zh: c704bee90390f259
-/deepseek-ai-dsh-launch-environment/understand-the-implementation:
+/agileclaw-dsh-launch-environment/understand-the-implementation:
   en: c2cdb9ea66c61cc5
   zh: 5ccf1802da65483d
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/source-map:
+/agileclaw-dsh-launch-environment/understand-the-implementation/source-map:
   en: c693fdeed31fab31
   zh: 5d25a3c90cfa8f80
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/how-the-snapshot-stays-frozen:
+/agileclaw-dsh-launch-environment/understand-the-implementation/how-the-snapshot-stays-frozen:
   en: f933fc349e258d27
   zh: 717166c9a80a4821
-/deepseek-ai-dsh-launch-environment/understand-the-implementation/what-omission-means:
+/agileclaw-dsh-launch-environment/understand-the-implementation/what-omission-means:
   en: 03782c3e48792227
   zh: c83116ba53b3ab12
-/deepseek-ai-dsh-launch-environment/further-exploration:
+/agileclaw-dsh-launch-environment/further-exploration:
   en: 1ea92e9c40187327
   zh: 1620765915d0ddf3
-/deepseek-ai-dsh-launch-environment/known-limitations-and-deferred-work:
+/agileclaw-dsh-launch-environment/known-limitations-and-deferred-work:
   en: 47164f90c43f59a1
   zh: a6856705b4467898
-/deepseek-ai-dsh-launch-environment/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-launch-environment/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

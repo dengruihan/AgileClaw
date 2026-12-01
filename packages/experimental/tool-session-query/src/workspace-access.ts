@@ -1,22 +1,22 @@
 /**
  * Caller identity, workspace authorization, and visible lineage projection.
  *
- * @module @deepseek-ai/dsh-tool-session-query/workspace-access
+ * @module @agileclaw/dsh-tool-session-query/workspace-access
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { HarnessError } from '@deepseek-ai/dsh-llm'
+import type { Context } from '@agileclaw/cordis'
+import { brandString } from '@agileclaw/dsh-brand'
+import { HarnessError } from '@agileclaw/dsh-llm'
 import {
   type SessionHeader,
   type SessionId as SessionIdValue,
-} from '@deepseek-ai/dsh-session'
-import type { TurnBoundaryProjection } from '@deepseek-ai/dsh-agent'
+} from '@agileclaw/dsh-session'
+import type { TurnBoundaryProjection } from '@agileclaw/dsh-agent'
 import type {
   SessionLineageNode,
   SessionRecord,
-} from '@deepseek-ai/dsh-session-query'
-import type { ToolRunContext } from '@deepseek-ai/dsh-tools'
+} from '@agileclaw/dsh-session-query'
+import type { ToolRunContext } from '@agileclaw/dsh-tools'
 import { serviceBoundary } from './service-boundary.ts'
 
 interface Caller {

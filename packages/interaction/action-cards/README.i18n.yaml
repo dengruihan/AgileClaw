@@ -5,63 +5,63 @@
 /:
   en: 731b8a0517905d90
   zh: 7f71d65a59a5a855
-/deepseek-ai-dsh-action-cards:
-  en: a6c5bf962102b33d
-  zh: 49bc33d46b8e4404
-/deepseek-ai-dsh-action-cards/summary:
+/agileclaw-dsh-action-cards:
+  en: ede94d6c5f6153d6
+  zh: f4223d993c8faceb
+/agileclaw-dsh-action-cards/summary:
   en: 10fc81b6813e36a0
   zh: 3e7c3e77e7edf2e7
-/deepseek-ai-dsh-action-cards/table-of-contents:
+/agileclaw-dsh-action-cards/table-of-contents:
   en: d152484eb41ac6b4
   zh: b00dddf4c88f0a45
-/deepseek-ai-dsh-action-cards/use-this-package:
-  en: fc7bb8231a98edf8
-  zh: 736167c018426918
-/deepseek-ai-dsh-action-cards/use-this-package/register-a-card-kind:
+/agileclaw-dsh-action-cards/use-this-package:
+  en: 79298f6bf0f18a70
+  zh: cc3eee55d6335273
+/agileclaw-dsh-action-cards/use-this-package/register-a-card-kind:
   en: 8f569290a74ccb43
   zh: 2059ae7961f2119b
-/deepseek-ai-dsh-action-cards/use-this-package/card-rules:
+/agileclaw-dsh-action-cards/use-this-package/card-rules:
   en: 0ba291cab3c4c773
   zh: 0ad5b6f8ec91d375
-/deepseek-ai-dsh-action-cards/understand-the-implementation:
+/agileclaw-dsh-action-cards/understand-the-implementation:
   en: accd68b72cf9c53a
   zh: fb64c76a26667aa2
-/deepseek-ai-dsh-action-cards/further-exploration:
+/agileclaw-dsh-action-cards/further-exploration:
   en: bc2fdcf92e24d415
   zh: 6837c43ff21c44d6
-/deepseek-ai-dsh-action-cards/model-experience:
+/agileclaw-dsh-action-cards/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-action-cards/model-experience/card-block:
+/agileclaw-dsh-action-cards/model-experience/card-block:
   en: 01889a835a4b90bf
   zh: 423c13dac88ff483
-/deepseek-ai-dsh-action-cards/model-experience/card-block/what-the-model-sees:
+/agileclaw-dsh-action-cards/model-experience/card-block/what-the-model-sees:
   en: 9891cb63863cd5cc
   zh: 3ab95448cb326314
-/deepseek-ai-dsh-action-cards/model-experience/card-block/token-effect:
+/agileclaw-dsh-action-cards/model-experience/card-block/token-effect:
   en: 989e124c9f28082c
   zh: 2a8fad02f8d5bf83
-/deepseek-ai-dsh-action-cards/model-experience/card-block/kv-cache-effect:
+/agileclaw-dsh-action-cards/model-experience/card-block/kv-cache-effect:
   en: 3356c5a1961678a3
   zh: 67f33c56baf083e3
-/deepseek-ai-dsh-action-cards/model-experience/card-status-notice:
+/agileclaw-dsh-action-cards/model-experience/card-status-notice:
   en: 407ebca5eb94992e
   zh: 779819ea83974103
-/deepseek-ai-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees:
+/agileclaw-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees:
   en: 7e9b86af290c9291
   zh: beb58fb0619b9a7f
-/deepseek-ai-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees/notice-preamble:
+/agileclaw-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees/notice-preamble:
   en: 04dd9469bfaff052
   zh: 35110b231b8e3928
-/deepseek-ai-dsh-action-cards/model-experience/card-status-notice/token-effect:
+/agileclaw-dsh-action-cards/model-experience/card-status-notice/token-effect:
   en: 4e73a2cff60b5e88
   zh: 4887212815e7425d
-/deepseek-ai-dsh-action-cards/model-experience/card-status-notice/kv-cache-effect:
+/agileclaw-dsh-action-cards/model-experience/card-status-notice/kv-cache-effect:
   en: 58785543e2428dba
   zh: 4b082f77b3b2f482
-/deepseek-ai-dsh-action-cards/known-limitations-and-deferred-work:
+/agileclaw-dsh-action-cards/known-limitations-and-deferred-work:
   en: 2377288074636c31
   zh: 4c0342c146ad6533
-/deepseek-ai-dsh-action-cards/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-action-cards/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: bd8a8936229e035e

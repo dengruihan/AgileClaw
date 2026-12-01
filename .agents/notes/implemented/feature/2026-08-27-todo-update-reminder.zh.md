@@ -12,7 +12,7 @@ Status: implemented
 
 ## 决策
 
-过时列表更新提醒合入 `@deepseek-ai/dsh-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `dsh-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
+过时列表更新提醒合入 `@agileclaw/dsh-tool-todo`（`packages/todo/tool-todo/src/reminder.ts`）的可选 `reminder` 配置块中，默认关闭（`enabled: false`，`intervalSteps: 64`，`maxReminderChars: 16384`），因此 `dsh-base` 与桌面端 preset 在没有配置覆盖（`reminder.enabled: true`）时均不开启提醒。部署与用户可在默认开启前通过配置覆盖选择启用。
 
 启用后，只要 agent 能在当前工具视图中看到 `todo_write`，插件就会向它提供建议。插件不会创建列表、改变 Todo 状态、阻止模型步骤、拒绝最终回答或推断任务完成情况。
 
@@ -44,7 +44,7 @@ Status: implemented
 
 ## 考虑过的替代方案
 
-**拆分独立的 `@deepseek-ai/dsh-todo-reminder` 插件包并默认启用。** 将提醒策略放到独立包会为同一 Todo 领域及共享 `tools`、`sessionProjections` 注入的逻辑增加包、manifest 与 bundle 组装成本。将其合入并以 `reminder.enabled: false` 作为可选开关，可保持单一 Todo 包，并让用户先通过配置试用再决定是否默认开启。
+**拆分独立的 `@agileclaw/dsh-todo-reminder` 插件包并默认启用。** 将提醒策略放到独立包会为同一 Todo 领域及共享 `tools`、`sessionProjections` 注入的逻辑增加包、manifest 与 bundle 组装成本。将其合入并以 `reminder.enabled: false` 作为可选开关，可保持单一 Todo 包，并让用户先通过配置试用再决定是否默认开启。
 
 **把提醒放入全局 system prompt。** 这会向每个请求增加 token，包括没有列表的会话，并且无法在不修改 system-prompt 组装的情况下携带当前列表或实现依赖状态的节奏。
 

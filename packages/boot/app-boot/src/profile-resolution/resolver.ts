@@ -5,11 +5,11 @@ import { createRequire, isBuiltin } from 'node:module'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { getEnvironmentData, setEnvironmentData } from 'node:worker_threads'
-import type { ModuleLoaderV1, ModuleLoaderV2, ResolveResult } from '@deepseek-ai/cordis-plugin-loader'
+import type { ModuleLoaderV1, ModuleLoaderV2, ResolveResult } from '@agileclaw/cordis-plugin-loader'
 import { imports as resolvePackageImports, type Package as ResolvePackageManifest } from 'resolve.exports'
 import type { RuntimeResolutionEntry, RuntimeResolution } from '../profile.ts'
 
-const WORKER_RESOLUTION_KEY = '@deepseek-ai/dsh-app-boot/profile-resolution'
+const WORKER_RESOLUTION_KEY = '@agileclaw/dsh-app-boot/profile-resolution'
 const EMPTY_ATTRIBUTES: ImportAttributes = Object.freeze({})
 
 interface CommonJsParent {
@@ -55,9 +55,49 @@ type EsmResolve = (
  * name without an entry, or the layer above it after an `interception` subpath miss.
  */
 type ResolutionRoute =
-  | { readonly kind: 'interception'; readonly entry: RuntimeResolutionEntry; readonly after: string }
+  | {
+    readonly kind: 'interception'
+    readonly entry: RuntimeResolutionEntry
+    readonly after: string
+    /** The request re-spelled with the package's current name; a legacy name does not exist on disk. */
+    readonly specifier: string
+  }
   | { readonly kind: 'native-after-interception'; readonly parent: string }
   | { readonly kind: 'native'; readonly packageDir?: string }
+
+/** Current package scope. */
+const CURRENT_SCOPE = '@agileclaw/'
+
+/** Scope this installation answered before the rename; AG-37(f) keeps its resolution entries. */
+const LEGACY_SCOPE = '@deepseek-ai/'
+
+/**
+ * The pre-rename spelling a current package name keeps answering.
+ *
+ * The compatibility contract covers the harness family and the framework core: a plugin written against the old
+ * scope imports `@deepseek-ai/dsh-*` and `@deepseek-ai/cordis`, and the installation supplies those requests from its
+ * own packages, so both spellings select one module ([PRD Q5](../../../../docs/agileclaw/prd/PRD.md)).
+ * @param name - package name carried by a runtime resolution entry.
+ * @returns the legacy name, or undefined when the entry has no compatibility alias.
+ */
+export function legacyAliasName(name: string): string | undefined {
+  if (!name.startsWith(CURRENT_SCOPE)) return undefined
+  const short = name.slice(CURRENT_SCOPE.length)
+  if (short !== 'cordis' && short !== 'dsh' && !short.startsWith('dsh-')) return undefined
+  return LEGACY_SCOPE + short
+}
+
+/**
+ * The specifier to resolve for a request. An aliased legacy name resolves under the package's current name from the
+ * package's own lookup position, because no directory carries the legacy name.
+ * @param request - module specifier as the importer wrote it.
+ * @param name - bare legacy or current package name the request starts with.
+ * @param resolved - current package name answering the request.
+ * @returns the request with its bare package name replaced by `resolved`.
+ */
+function resolvedSpecifier(request: string, name: string, resolved: string): string {
+  return resolved + request.slice(name.length)
+}
 
 interface ResolutionRouteState {
   readonly route: ResolutionRoute
@@ -69,7 +109,7 @@ interface ResolutionRouteState {
 interface CommonJsLookup {
   readonly cacheable: boolean
   resolveNative(searchPaths: readonly string[]): string
-  resolveEntry(entry: RuntimeResolutionEntry, after: string): string
+  resolveEntry(entry: RuntimeResolutionEntry, after: string, specifier: string): string
 }
 
 /** The lookup positions that one interception layer fixes on an importer's ancestor chain. */
@@ -107,6 +147,8 @@ interface CompiledEntry extends RuntimeResolutionEntry {
 
 interface CompiledResolution {
   readonly entries: ReadonlyMap<string, CompiledEntry>
+  /** Legacy package name to the current name answering it; absent names resolve natively. */
+  readonly aliases: ReadonlyMap<string, string>
   readonly bundlePlugins: ReadonlyMap<string, string>
   readonly profilesDir: string
   readonly profileDir: string | undefined
@@ -199,8 +241,13 @@ function prefixes(path: string): readonly string[] {
 }
 
 function compileResolution(resolution: RuntimeResolution): CompiledResolution {
+  const entries = new Map(resolution.entries.map(entry => [entry.name, { ...entry, realDir: canonicalPath(entry.packageDir) }]))
   return {
-    entries: new Map(resolution.entries.map(entry => [entry.name, { ...entry, realDir: canonicalPath(entry.packageDir) }])),
+    entries,
+    aliases: new Map(resolution.entries.flatMap((entry) => {
+      const legacy = legacyAliasName(entry.name)
+      return legacy === undefined || entries.has(legacy) ? [] : [[legacy, entry.name] as const]
+    })),
     bundlePlugins: new Map((resolution.bundlePlugins ?? []).map(plugin => [plugin.name, plugin.bundleDir])),
     profilesDir: resolution.profilesDir,
     profileDir: resolution.profileDir,
@@ -587,7 +634,8 @@ class ResolutionRouter {
 
     if (layer.kind === 'linked') return this.routeLinked(request, name, parent, resolution, flavor, cjs)
 
-    const target = resolution.entries.get(name)
+    const current = resolution.aliases.get(name) ?? name
+    const target = resolution.entries.get(current)
     const candidates: string[] = []
     const localSearchPaths: string[] = []
     for (const searchPath of createRequire(parent).resolve.paths(name) as string[]) {
@@ -628,7 +676,7 @@ class ResolutionRouter {
 
     const route: ResolutionRoute = target !== undefined
       && (target.scope === 'installation' || layer.active)
-      ? { kind: 'interception', entry: target, after: layer.after }
+      ? { kind: 'interception', entry: target, after: layer.after, specifier: resolvedSpecifier(request, name, current) }
       : { kind: 'native-after-interception', parent: layer.nativeAfter }
     const state: ResolutionRouteState = { route }
     if (route.kind === 'interception' && memo) requests.set(request, state)
@@ -639,18 +687,20 @@ class ResolutionRouter {
     request: string, name: string, parent: string, resolution: CompiledResolution,
     flavor: 'esm' | 'cjs', cjs: CommonJsLookup | undefined,
   ): ResolutionRouteState {
-    const target = resolution.entries.get(name)
+    const current = resolution.aliases.get(name) ?? name
+    const target = resolution.entries.get(current)
     if (target === undefined) return { route: { kind: 'native' } }
+    const specifier = resolvedSpecifier(request, name, current)
     const ancestors = this.nodeModulePaths(dirname(parent))
     const ancestorSet = new Set(ancestors)
     const searchPaths = flavor === 'esm' ? ancestors : createRequire(parent).resolve.paths(name) as string[]
     for (const searchPath of searchPaths) {
       const directory = dirname(searchPath)
       if (ancestorSet.has(searchPath) && readPeerNames(directory).has(name)) {
-        const route: ResolutionRoute = { kind: 'interception', entry: target, after: join(dirname(directory), 'package.json') }
+        const route: ResolutionRoute = { kind: 'interception', entry: target, after: join(dirname(directory), 'package.json'), specifier }
         if (cjs === undefined) return { route }
         try {
-          const resolved = cjs.resolveEntry(target, route.after)
+          const resolved = cjs.resolveEntry(target, route.after, specifier)
           if (localCandidateOwnsResolution(target.packageDir, resolved, request, name)) {
             return { route, packageDir: target.packageDir, cjs: resolved }
           }
@@ -896,13 +946,14 @@ export function installRuntimeInterception(
         return result
       }
       const routedParent = pathToFileURL(route.kind === 'interception' ? route.entry.declarer : route.parent).href
+      const specifier = route.kind === 'interception' ? route.specifier : request
       const previous = delegatedEsm
-      delegatedEsm = { parent: routedParent, request }
+      delegatedEsm = { parent: routedParent, request: specifier }
       const restoreImporter = (error: unknown): never => throwWithImporter(error, routedParent, parent)
       try {
         let result: ResolveResult | Promise<ResolveResult>
         try {
-          result = native(request, routedParent, attributes)
+          result = native(specifier, routedParent, attributes)
         } catch (error) {
           return restoreImporter(error)
         }
@@ -978,15 +1029,16 @@ export function installRuntimeInterception(
     parent: CommonJsParent, main: boolean, options?: CommonJsOptions,
   ): string => {
     const anchor = routed.kind === 'interception' ? routed.entry.declarer : routed.parent
+    const specifier = routed.kind === 'interception' ? routed.specifier : request
     const synthetic = new cjs(anchor)
     // Late parent assignment preserves Node's require stack without publishing this routing anchor in parent.children.
     synthetic.parent = parent
     synthetic.filename = anchor
     synthetic.paths = routed.kind === 'interception'
-      ? packageSearchPaths(routed.entry, request, cjs)
+      ? packageSearchPaths(routed.entry, specifier, cjs)
       : cjs._nodeModulePaths(dirname(anchor))
     try {
-      return originalFilename.call(cjs, request, synthetic, main, options)
+      return originalFilename.call(cjs, specifier, synthetic, main, options)
     } catch (error) {
       return throwWithoutCjsAnchor(error, anchor)
     }
@@ -1026,10 +1078,10 @@ export function installRuntimeInterception(
     const state = router.routePath(request, parentFilename, {
       cacheable,
       resolveNative: searchPaths => resolveNativeCjs(request, searchPaths, parent, parentFilename, main, options?.conditions),
-      resolveEntry: (entry, after) => {
+      resolveEntry: (entry, after, specifier) => {
         delegatedCjs++
         try {
-          return resolveRoutedCjs(request, { kind: 'interception', entry, after }, parent, main, routedOptions)
+          return resolveRoutedCjs(request, { kind: 'interception', entry, after, specifier }, parent, main, routedOptions)
         } finally {
           delegatedCjs--
         }

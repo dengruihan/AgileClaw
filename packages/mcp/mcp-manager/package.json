@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-mcp-manager",
+  "name": "@agileclaw/dsh-mcp-manager",
   "description": "MCP server manager: a settings-driven fleet of mcp-client instances with runtime status, restart, and probe",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -57,35 +57,35 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-credentials": "workspace:*"
+    "@agileclaw/dsh-mcp-client": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/dsh-credentials": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
     "zod": "4.6.6"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.2.0",
-    "@deepseek-ai/dsh-credentials": "workspace:*",
-    "@deepseek-ai/dsh-mcp-client": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-config-editor": "workspace:*",
-    "@deepseek-ai/dsh-hmr": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@agileclaw/dsh-credentials": "workspace:*",
+    "@agileclaw/dsh-mcp-client": "workspace:*",
+    "@agileclaw/dsh-settings": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-tool-testkit": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-app-boot": "workspace:*",
+    "@agileclaw/dsh-config-editor": "workspace:*",
+    "@agileclaw/dsh-hmr": "workspace:*",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/cordis-plugin-timer": "workspace:~",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/dsh-session-projection": "workspace:*"
   }
 }

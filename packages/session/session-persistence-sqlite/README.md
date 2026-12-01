@@ -3,7 +3,7 @@ description: "Save and reopen Session histories in SQLite as one row per event, 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-session-persistence-sqlite
+# @agileclaw/dsh-session-persistence-sqlite
 
 English | [中文](README.zh.md)
 
@@ -37,7 +37,7 @@ Disable the default JSONL provider in your profile patch or `--patch` overlay an
 
 - insert:
     - id: session-persistence-sqlite
-      name: '@deepseek-ai/dsh-session-persistence-sqlite'
+      name: '@agileclaw/dsh-session-persistence-sqlite'
       config:
         root: !!js dshHomePath('sessions')
 ```
@@ -54,7 +54,7 @@ The database lives at `<root>/.segments/sessions.sqlite`. Application callers co
 | `recovery` | `replace` | What an open does when the database is damaged. `replace` moves the damaged file aside and starts an empty database, so Sessions stay available and the bytes remain readable; `report` refuses and leaves the storage root for repair. A lock is never damage and is always reported. |
 | `coldAfterDays` | `30` | Archive Sessions idle for this many whole days, or `0` to disable archiving. Disabling stops new archives and does not prevent reopening existing archives. |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-session-persistence-sqlite) documents all accepted fields.
+The generated [configuration catalog](../../../docs/config-catalog.md#agileclawdsh-session-persistence-sqlite) documents all accepted fields.
 
 ### Query the database
 

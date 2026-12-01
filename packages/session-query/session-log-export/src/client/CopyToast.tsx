@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import { IconWarningOutlineRegular, Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
+import type { ObservableSnapshot } from '@agileclaw/dsh-client-store'
+import { IconWarningOutlineRegular, Toast } from '@agileclaw/dsh-client-ui-primitives/client'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@agileclaw/dsh-client-ui-slots/client'
+import type {} from '@agileclaw/dsh-client-ui-layout/client'
 import type { SessionMarkdownCopyState } from './copy-controller.ts'
 import { NS } from './locales.ts'
 

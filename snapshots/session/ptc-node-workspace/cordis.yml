@@ -6,19 +6,19 @@
       name: '../../../packages/core/tools/tests/fixtures/literal-sdk.ts'
 
 - id: agent-default-model
-  name: '@deepseek-ai/dsh-agent-default-model'
+  name: '@agileclaw/dsh-agent-default-model'
   config:
     provider: deepseek-official
     model: deepseek-v4-pro
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@agileclaw/dsh-session-persistence-jsonl'
   config:
     root: !!js dshHomePath('sessions')
     compression: !!js 'process.env.DSH_SNAPSHOT === undefined ? ''zstd'' : ''none'''
 
 - id: agent-instructions
-  name: '@deepseek-ai/dsh-agent-instructions'
+  name: '@agileclaw/dsh-agent-instructions'
   config:
     maxBytes: 65536
 
@@ -34,13 +34,13 @@
 
 - insert:
     - id: ptc-runtime-late
-      name: '@deepseek-ai/dsh-ptc-runtime-node'
+      name: '@agileclaw/dsh-ptc-runtime-node'
       # Recorded programs are async function bodies.
       config:
         executionMode: per-call
 
 - id: system-prompt
-  name: '@deepseek-ai/dsh-system-prompt'
+  name: '@agileclaw/dsh-system-prompt'
   config:
     personaPrefix: |
       You are a coding assistant powered by the {{model}} model.

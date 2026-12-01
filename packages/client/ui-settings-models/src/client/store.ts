@@ -7,13 +7,13 @@
  * re-renders from the next describe, pushed or refetched.
  */
 
-import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type { Context as ClientContext } from '@agileclaw/cordis'
 import type {
   CredentialInfo, LlmConfigurableProvider, LlmNativeAuth, LlmProviderInfo, SettingsNamespaceView,
-} from '@deepseek-ai/dsh-api-remotes/client'
-import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SettingsDescribeFace } from '@deepseek-ai/dsh-client-ui-settings/client'
+} from '@agileclaw/dsh-api-remotes/client'
+import type { SnapshotStore } from '@agileclaw/dsh-client-store'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import type { SettingsDescribeFace } from '@agileclaw/dsh-client-ui-settings/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 
 /** Row id of the pi-ai adapter, whose `providers` dict holds the pi-ai routes that the page adds and edits. */

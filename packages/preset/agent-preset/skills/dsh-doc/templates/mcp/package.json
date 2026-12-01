@@ -5,5 +5,5 @@
   "type": "module",
   "exports": { "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
   "files": ["cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "agileclaw": { "bundle": { "patch": "./cordis.patch.yml" } }
 }

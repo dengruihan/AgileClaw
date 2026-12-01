@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-modules",
+  "name": "@agileclaw/dsh-client-modules",
   "description": "Client module system, dual-face: node half composes the __DSH_BOOT__ entry graph (incremental dsh.client scan, bundle route, index tap, webPlugins service); browser half is the lazy-CJS module table the vendored cordis Loader consumes as its internal seam",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -29,7 +29,7 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "platform": "web",
       "inject": [],
@@ -42,16 +42,16 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-package-manifest": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
-    "@deepseek-ai/dsh-client-script-realm": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-util-values": "workspace:*",
-    "@deepseek-ai/dsh-client-config": "workspace:*",
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*"
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-host-webserver": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-package-manifest": "workspace:*",
+    "@agileclaw/dsh-client-store": "workspace:*",
+    "@agileclaw/dsh-client-script-realm": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
+    "@agileclaw/dsh-util-values": "workspace:*",
+    "@agileclaw/dsh-client-config": "workspace:*",
+    "@agileclaw/dsh-typert-protocol": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -63,6 +63,6 @@
     "src"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   }
 }

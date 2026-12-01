@@ -30,7 +30,7 @@ describe('Official catalogs', () => {
 
 describe('Optional custom plugin index bundle', () => {
   it('ships disabled by default and carries the Experimental badge', () => {
-    const market = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+    const market = '@agileclaw/dsh-experimental-plugin-market-bundle'
     expect(OPTIONAL_BUNDLES).toContain(market)
     expect(EXPERIMENTAL_BUNDLES.has(market)).toBe(true)
     expect(HIDDEN_BUNDLES.has(market)).toBe(false)
@@ -43,8 +43,8 @@ describe('Optional custom plugin index bundle', () => {
 describe('Shipped profile templates', () => {
   it('stack each mode bundle on base', () => {
     expect(PROFILE_TEMPLATES).toEqual({
-      web: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
-      headless: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
+      web: { bundles: ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app'] },
+      headless: { bundles: ['@agileclaw/dsh-base', '@agileclaw/dsh-headless'] },
     })
   })
 })

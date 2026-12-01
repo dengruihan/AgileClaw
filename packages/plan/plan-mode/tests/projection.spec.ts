@@ -1,19 +1,19 @@
 /** Plan projection behavior. */
 
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import SessionStore from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandId } from '@deepseek-ai/dsh-commands/types'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
+import { Context } from '@agileclaw/cordis'
+import AgentRegistry from '@agileclaw/dsh-agent'
+import type { Agent } from '@agileclaw/dsh-agent'
+import SessionStore from '@agileclaw/dsh-session'
+import type { Session } from '@agileclaw/dsh-session'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import UserQuestionService from '@agileclaw/dsh-user-questions'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { CommandId } from '@agileclaw/dsh-commands/types'
+import PlanModeController from '@agileclaw/dsh-plan-mode'
 
 interface Bench {
   ctx: Context

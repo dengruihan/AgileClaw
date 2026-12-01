@@ -1,14 +1,14 @@
 - insert:
     - id: office-kit
-      name: '@deepseek-ai/dsh-office-kit'
+      name: '@agileclaw/dsh-office-kit'
       config:
         outputDirectory: !!js dshHomePath('office-kit', 'outputs')
 
     - id: tool-document
-      name: '@deepseek-ai/dsh-tool-document'
+      name: '@agileclaw/dsh-tool-document'
 
     - id: skill-office
-      name: '@deepseek-ai/dsh-skill-office'
+      name: '@agileclaw/dsh-skill-office'
       disabled: false
       config:
         assetRoot: !!js process.cwd() + '/office-skills'

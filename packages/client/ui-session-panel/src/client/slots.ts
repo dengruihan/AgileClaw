@@ -1,18 +1,18 @@
 /** Session panel slot declarations and composed component props. */
-import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { ObservableSnapshot } from '@agileclaw/dsh-client-store'
 import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime,
-} from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { RemoteHostFacts } from '@deepseek-ai/dsh-api-remotes/client'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
-import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+} from '@agileclaw/dsh-client-ui-slots/client'
+import type { RemoteHostFacts } from '@agileclaw/dsh-api-remotes/client'
+import type { SessionId } from '@agileclaw/dsh-session/types'
+import type { StateDotState } from '@agileclaw/dsh-client-ui-primitives/client'
+import type {} from '@agileclaw/dsh-client-ui-conversation/client'
+import type {} from '@agileclaw/dsh-client-ui-chat/client'
+import type {} from '@agileclaw/dsh-client-ui-context-menu/client'
+import type {} from '@agileclaw/dsh-client-ui-session/client'
 import type { NS } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots/client' {
+declare module '@agileclaw/dsh-client-ui-slots/client' {
   interface SlotMap {
     /**
      * Sections of the Session panel. `id` addresses the section, `order` sorts

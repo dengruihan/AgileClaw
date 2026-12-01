@@ -1,26 +1,26 @@
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createUserMessage, type ReasoningEffortId } from '@deepseek-ai/dsh-llm'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createUserMessage, type ReasoningEffortId } from '@agileclaw/dsh-llm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
-import type { SessionHandle } from '@deepseek-ai/dsh-session-persistence'
+import LlmRuntime from '@agileclaw/dsh-llm'
+import type { ContextFormed } from '@agileclaw/dsh-llm'
+import SessionStore, { type SessionId } from '@agileclaw/dsh-session'
+import type { SessionEvent } from '@agileclaw/dsh-session'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import AgentRegistry, { type Agent } from '@agileclaw/dsh-agent'
+import type { SessionHandle } from '@agileclaw/dsh-session-persistence'
 
-import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop, { CONFIGURED_AGENT_IDENTITIES_KEY } from '@deepseek-ai/dsh-agent-loop'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import * as JsonlSessionPersistence from '@agileclaw/dsh-session-persistence-jsonl'
+import AgentLoop, { CONFIGURED_AGENT_IDENTITIES_KEY } from '@agileclaw/dsh-agent-loop'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@agileclaw/dsh-llm' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }

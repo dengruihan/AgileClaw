@@ -3,7 +3,7 @@ description: "在 Web Client Slot 组件中通过标准 props useMediaQuery 与 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-ui-responsive
+# @agileclaw/dsh-client-ui-responsive
 
 [English](README.md) | 中文
 

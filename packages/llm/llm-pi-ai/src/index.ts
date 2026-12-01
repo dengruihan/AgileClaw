@@ -11,7 +11,7 @@
  *
  * ```yaml
  * - id: llm
- *   name: '@deepseek-ai/dsh-llm-pi-ai'
+ *   name: '@agileclaw/dsh-llm-pi-ai'
  *   config:
  *     providers:
  *       # Catalog route: everything but the credential comes from pi-ai.
@@ -53,7 +53,7 @@
  * ```
  *
  * A composition layer that adds a route without restating this dict writes a
- * row of `@deepseek-ai/dsh-llm-pi-ai/provider` instead: its config is the route
+ * row of `@agileclaw/dsh-llm-pi-ai/provider` instead: its config is the route
  * key in `provider` and the profile fields beside it. This plugin serves the
  * routes of those rows together with the dict's. Of the declarations that name
  * one route, the one that comes last in the composed entry list is in effect,
@@ -62,7 +62,7 @@
  *
  * ```yaml
  * - id: llm-pi-ai-team-gateway
- *   name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+ *   name: '@agileclaw/dsh-llm-pi-ai/provider'
  *   config:
  *     provider: team-gateway
  *     displayName: Team Gateway
@@ -73,20 +73,20 @@
  *       - id: team-large
  * ```
  *
- * @module @deepseek-ai/dsh-llm-pi-ai
+ * @module @agileclaw/dsh-llm-pi-ai
  */
-import type {} from '@deepseek-ai/dsh-settings'
+import type {} from '@agileclaw/dsh-settings'
 
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@agileclaw/cordis-plugin-loader'
 
-import type { Context } from '@deepseek-ai/cordis'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
-import type { ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
-import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
-import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
-import type {} from '@deepseek-ai/dsh-fs'
-import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
+import type { Context } from '@agileclaw/cordis'
+import { launchEnvironmentOf } from '@agileclaw/dsh-launch-environment'
+import { normalizeApiKey } from '@agileclaw/dsh-credentials'
+import type { ApiKeyRejection } from '@agileclaw/dsh-credentials'
+import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from '@agileclaw/dsh-llm'
+import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@agileclaw/dsh-llm'
+import type {} from '@agileclaw/dsh-fs'
+import { deepEqualJson } from '@agileclaw/dsh-util-values'
 import { PiAiAdapter } from './adapter.ts'
 import { authContextFrom, credentialStoreFrom } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
@@ -122,7 +122,7 @@ export { supportedProtocols } from './provider.ts'
 export const name = 'llm-pi-ai'
 export const inject = ['llm']
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Events {
     /**
      * Prepare headers for one pi-ai inference call, excluding model discovery.

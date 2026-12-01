@@ -38,7 +38,7 @@ const CONFIG_GLOB = 'packages/*/*/tsdown.config.ts'
 const PLATFORM_SOURCE = 'packages/client/web/src/platform.ts'
 const PARSER_PRELOAD_SOURCE = 'packages/client/modules/src/index.ts'
 const STATIC_PRESET_SOURCE = 'packages/client/tsdown.client.ts'
-const CORDIS = '@deepseek-ai/cordis'
+const CORDIS = '@agileclaw/cordis'
 /** Stylesheet requests the dynamic build preset compiles: CSS Modules, global sheets, and `?inline` text. */
 const STYLESHEET_REQUEST = /\.css(?:\?inline)?$/u
 const INLINE_STYLESHEET_QUERY = /\?inline$/u
@@ -310,6 +310,11 @@ interface ManifestDocument {
   changed: boolean
 }
 
+/** Author declarations under the current brand key, or the pre-rename key an older package carries. */
+function declarationsOf(manifest: Manifest): unknown {
+  return isRecord(manifest.agileclaw) ? manifest.agileclaw : manifest.dsh
+}
+
 /**
  * Repair malformed or redundant `dsh.client` declaration entries.
  * @param root - Absolute repository root.
@@ -333,7 +338,7 @@ export function fixClientPackageManifests(root: string, facts: ClientPackageFact
   const baseline = baselineRequests(facts)
   for (const declaration of facts.declarations.filter(entry => entry.dynamic)) {
     const target = document(declaration.manifest)
-    const dsh = isRecord(target.manifest.dsh) ? target.manifest.dsh : undefined
+    const dsh = isRecord(declarationsOf(target.manifest)) ? declarationsOf(target.manifest) as Record<string, unknown> : undefined
     const client = isRecord(dsh?.client) ? dsh.client : undefined
     if (client === undefined) continue
     target.changed = normalizeClientArray(client, 'inject', () => false) || target.changed
@@ -462,8 +467,8 @@ function collectModuleViolations(facts: ClientPackageFacts): string[] {
         violations.push(pkg.manifest + ': dsh.client.external names its own row ' + JSON.stringify(specifier))
       } else if (supplier !== undefined) {
         // The iframe provider shares the registry's Realm error identity; this is an infrastructure edge, not UI composition.
-        const realmProvider = pkg.name === '@deepseek-ai/dsh-client-script-realm-iframe'
-          && specifier === '@deepseek-ai/dsh-client-script-realm/client'
+        const realmProvider = pkg.name === '@agileclaw/dsh-client-script-realm-iframe'
+          && specifier === '@agileclaw/dsh-client-script-realm/client'
         if (pkg.manifest.startsWith(CLIENT_FEATURE_PREFIX) && !isInfrastructureRow(byName.get(supplier)) && !realmProvider) {
           violations.push(
             pkg.manifest + ': client feature package requests runtime external ' + JSON.stringify(specifier)
@@ -655,6 +660,7 @@ function readClientTypedRoots(root: string): ReadonlySet<string> {
 
 interface Manifest {
   name?: unknown
+  agileclaw?: unknown
   dsh?: unknown
   exports?: unknown
   dependencies?: Record<string, string>
@@ -669,7 +675,7 @@ function readDeclaration(
 ): ClientDeclaration | undefined {
   const manifest = JSON.parse(readFileSync(resolve(root, manifestPath), 'utf8')) as Manifest
   if (typeof manifest.name !== 'string') return undefined
-  const dsh = isRecord(manifest.dsh) ? manifest.dsh : undefined
+  const dsh = isRecord(declarationsOf(manifest)) ? declarationsOf(manifest) as Record<string, unknown> : undefined
   const rawClient = dsh?.client
   const assetExport = isRecord(manifest.exports) ? manifest.exports[PACKAGE_ASSET_EXPORT] : undefined
   const rowless = {

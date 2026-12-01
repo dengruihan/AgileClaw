@@ -1,11 +1,11 @@
-import { Context, Service } from '@deepseek-ai/cordis'
-import { type Awaitable, Binary, defineProperty, type Dict, isNullable } from '@deepseek-ai/cosmokit'
+import { Context, Service } from '@agileclaw/cordis'
+import { type Awaitable, Binary, defineProperty, type Dict, isNullable } from '@agileclaw/cosmokit'
 import { createRequire } from 'node:module'
-import fetchFile from '@deepseek-ai/cordis-fetch-file'
+import fetchFile from '@agileclaw/cordis-fetch-file'
 import type { Dispatcher, RequestInit, WebSocketInit } from 'undici'
-import z from '@deepseek-ai/schemastery'
+import z from '@agileclaw/schemastery'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     http: Http
   }

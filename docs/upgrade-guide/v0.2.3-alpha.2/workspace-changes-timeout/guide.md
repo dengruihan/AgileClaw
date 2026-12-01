@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The `@deepseek-ai/dsh-workspace-changes` plugin terminated a git command after `timeoutMs`, which defaulted to `30000`. It now defaults to `3000`. Tool calls wait for the turn-start snapshot, so a working directory with many non-ignored untracked files no longer stalls each tool call for up to 30 seconds; when a snapshot or diff command exceeds 3 seconds, that turn records no changes and the Web shows no changed-files card for it. A per-file comparison opened from the card is also abandoned after 3 seconds.
+The `@agileclaw/dsh-workspace-changes` plugin terminated a git command after `timeoutMs`, which defaulted to `30000`. It now defaults to `3000`. Tool calls wait for the turn-start snapshot, so a working directory with many non-ignored untracked files no longer stalls each tool call for up to 30 seconds; when a snapshot or diff command exceeds 3 seconds, that turn records no changes and the Web shows no changed-files card for it. A per-file comparison opened from the card is also abandoned after 3 seconds.
 
 Affected: Web and Desktop users whose repositories need more than 3 seconds for one snapshot command, such as large untracked content, a cold disk cache, or a slow filesystem. A `timeoutMs` set explicitly on the `workspace-changes` row is kept.
 

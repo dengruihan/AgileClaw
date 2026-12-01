@@ -3,7 +3,7 @@ description: "渐进加载的单个 Office 技能，内联精简的创作与工�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-skill-office
+# @agileclaw/dsh-skill-office
 
 [English](README.md) | 中文
 
@@ -29,7 +29,7 @@ kind: "package-reference"
 在技能注册表和 `dsh-tool-skill` 旁挂载技能提供者。提供者负责 `office` 说明，并追加 Python 环境说明。说明把操作交给 `document_render`、`document_convert` 和 `document_recalculate`，因此需在本提供者旁组合 [`tool-document`](../../document/tool-document/README.zh.md)。
 
 ```yaml
-- name: '@deepseek-ai/dsh-skill-office'
+- name: '@agileclaw/dsh-skill-office'
 
 ```
 

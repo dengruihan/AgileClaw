@@ -5,60 +5,60 @@
 /:
   en: ab82ac4bcc012854
   zh: 3e2a2326e66f4bc3
-/deepseek-ai-dsh-skill:
-  en: 083f1e1c7ffedaad
-  zh: e52812b66ea22539
-/deepseek-ai-dsh-skill/summary:
+/agileclaw-dsh-skill:
+  en: a28da9c6c0eea2db
+  zh: 668089511a940e78
+/agileclaw-dsh-skill/summary:
   en: dac8069f518e183c
   zh: 2e4f2983030f9270
-/deepseek-ai-dsh-skill/table-of-contents:
+/agileclaw-dsh-skill/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-skill/use-this-package:
+/agileclaw-dsh-skill/use-this-package:
   en: cb13ae81a3e0ae68
   zh: e709d66f4b6b4dd5
-/deepseek-ai-dsh-skill/use-this-package/when-to-choose-it:
+/agileclaw-dsh-skill/use-this-package/when-to-choose-it:
   en: ce05cda6706f18b7
   zh: 3262ebdaf645cb9a
-/deepseek-ai-dsh-skill/use-this-package/mount-and-configure:
-  en: b8f130e081d14307
-  zh: d227ad3298b20238
-/deepseek-ai-dsh-skill/use-this-package/what-the-registry-gives-you:
+/agileclaw-dsh-skill/use-this-package/mount-and-configure:
+  en: bf60d1c03d6b3f2f
+  zh: 6a7d88b8f085bb27
+/agileclaw-dsh-skill/use-this-package/what-the-registry-gives-you:
   en: 0cb7936c76a84e45
   zh: a1fb8572481af54c
-/deepseek-ai-dsh-skill/use-this-package/observable-success-and-failures:
+/agileclaw-dsh-skill/use-this-package/observable-success-and-failures:
   en: 46f81f14f5ccfcc1
   zh: a74a1f8511a8de1e
-/deepseek-ai-dsh-skill/understand-the-implementation:
+/agileclaw-dsh-skill/understand-the-implementation:
   en: 89be1dad151abb04
   zh: 9a1915c4d55bb9d2
-/deepseek-ai-dsh-skill/understand-the-implementation/design-concept:
+/agileclaw-dsh-skill/understand-the-implementation/design-concept:
   en: c0fb1850f00f24b1
   zh: 226883ab5635435d
-/deepseek-ai-dsh-skill/understand-the-implementation/source-map:
+/agileclaw-dsh-skill/understand-the-implementation/source-map:
   en: c7f6f2ecb227c68b
   zh: b2e924975aec9692
-/deepseek-ai-dsh-skill/understand-the-implementation/catalog-collection:
+/agileclaw-dsh-skill/understand-the-implementation/catalog-collection:
   en: 58a9b57dc504b69f
   zh: 8fe8011247bc3f2b
-/deepseek-ai-dsh-skill/understand-the-implementation/loading-and-staleness:
+/agileclaw-dsh-skill/understand-the-implementation/loading-and-staleness:
   en: e855d39692737103
   zh: 396aa887a78989ec
-/deepseek-ai-dsh-skill/understand-the-implementation/invalidation:
+/agileclaw-dsh-skill/understand-the-implementation/invalidation:
   en: d73258316127f5b5
   zh: ddc6690f88922782
-/deepseek-ai-dsh-skill/further-exploration:
-  en: 6aeabc2349d39438
-  zh: 91855eb502e5f12f
-/deepseek-ai-dsh-skill/model-experience:
+/agileclaw-dsh-skill/further-exploration:
+  en: f8edcc3fa77463a3
+  zh: ed4a829e347e6a77
+/agileclaw-dsh-skill/model-experience:
   en: 84f7d6e986f88425
   zh: 0fdc2326d8efb13e
-/deepseek-ai-dsh-skill/model-experience/kv-cache-effect:
+/agileclaw-dsh-skill/model-experience/kv-cache-effect:
   en: 628a45ff9f6b0e74
   zh: fda70b0eed2df1d7
-/deepseek-ai-dsh-skill/known-limitations-and-deferred-work:
+/agileclaw-dsh-skill/known-limitations-and-deferred-work:
   en: c5456e001203fd7a
   zh: 3cc6fa50700eec13
-/deepseek-ai-dsh-skill/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-skill/known-limitations-and-deferred-work/dev-note:
   en: 259ce6914314397d
   zh: d500b1f988a83999

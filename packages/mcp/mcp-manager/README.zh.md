@@ -3,13 +3,13 @@ description: "MCP 服务器管理器：面向需要在运行时添加、修改�
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-mcp-manager
+# @agileclaw/dsh-mcp-manager
 
 [English](README.md) | 中文
 
 ## 概述
 
-`dsh-mcp-manager` 管理一组实时 MCP 服务器，来源有两个：其 profile 条目 `config.servers` 中的条目（可通过 Settings 编辑），以及插件和 `@deepseek-ai/dsh-mcp-manager/server` 行在自身生命周期内注册的条目。管理器为每个启用的条目挂载一个 `dsh-mcp-client` 实例，并随任一来源变化实时增加、重建、停用与移除实例。`ctx.mcpManager` 汇总每台服务器的连接状态，`restart` 恢复重连预算耗尽的服务器，`probe` 在不触碰活动实例的情况下测试一个条目，`watch` 向 Remote 客户端推送服务器列表。`${credential:REF}` 模板让密钥不进入条目；mcp-client 在各实例内部处理凭据轮换。
+`dsh-mcp-manager` 管理一组实时 MCP 服务器，来源有两个：其 profile 条目 `config.servers` 中的条目（可通过 Settings 编辑），以及插件和 `@agileclaw/dsh-mcp-manager/server` 行在自身生命周期内注册的条目。管理器为每个启用的条目挂载一个 `dsh-mcp-client` 实例，并随任一来源变化实时增加、重建、停用与移除实例。`ctx.mcpManager` 汇总每台服务器的连接状态，`restart` 恢复重连预算耗尽的服务器，`probe` 在不触碰活动实例的情况下测试一个条目，`watch` 向 Remote 客户端推送服务器列表。`${credential:REF}` 模板让密钥不进入条目；mcp-client 在各实例内部处理凭据轮换。
 
 ## 目录
 
@@ -37,7 +37,7 @@ kind: "package-reference"
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@agileclaw/dsh-mcp-manager'
   inject: [credentials]
   config:
     servers:
@@ -73,20 +73,20 @@ profile 的 `cordis.patch.yml` 会替换条目的完整 `servers` 映射。需�
 | `startupTimeoutMs` | `30,000` | 模板解析、协商、连接与初次工具发现的预算 |
 | `toolCallTimeoutMs` / `closeTimeoutMs` / `reconnect` / `toolLoading` | mcp-client 默认值 | 逐服务器覆盖；`toolLoading: on-demand` 让 agent [在需要时加载服务器的工具](../mcp-client/README.zh.md#on-demand-tool-loading) |
 
-生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-mcp-manager)是每个可接受字段的详尽出处。
+生成的[配置目录](../../../docs/config-catalog.zh.md#agileclawdsh-mcp-manager)是每个可接受字段的详尽出处。
 
 <a id="declaring-a-server-as-its-own-row"></a>
 ### 把服务器声明为独立的一行
 
-一条 `@deepseek-ai/dsh-mcp-manager/server` 行在管理器行旁边声明一台服务器。它的 config 是 `serverName` 加上一个 `servers` 条目除 `enabled` 以外的字段：
+一条 `@agileclaw/dsh-mcp-manager/server` 行在管理器行旁边声明一台服务器。它的 config 是 `serverName` 加上一个 `servers` 条目除 `enabled` 以外的字段：
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@agileclaw/dsh-mcp-manager'
   inject: [credentials]
 
 - id: mcp-server-github
-  name: '@deepseek-ai/dsh-mcp-manager/server'
+  name: '@agileclaw/dsh-mcp-manager/server'
   config:
     serverName: github
     transport: stdio
@@ -101,7 +101,7 @@ profile 的 `cordis.patch.yml` 会替换条目的完整 `servers` 映射。需�
 ```yaml
 - insert:
     - id: mcp-server-internal
-      name: '@deepseek-ai/dsh-mcp-manager/server'
+      name: '@agileclaw/dsh-mcp-manager/server'
       config:
         serverName: internal
         transport: streamable-http
@@ -128,8 +128,8 @@ Settings 写入经 ConfigEditor 持久化并检查 revision；Loader 更新 vola
 接入某个 MCP 服务的插件注册自己的服务器，而不是写入配置：
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-mcp-manager'
 
 export const name = 'example-app'
 export const inject = ['mcpManager']
@@ -213,7 +213,7 @@ export function apply(ctx: Context): void {
 - [Settings 包 README](../../settings/settings/README.zh.md) —— 管理器使用的 Config 表单、继承、revision 检查与 profile 写入。
 - [app-boot README](../../boot/app-boot/README.zh.md#profiles) —— 新增、编辑与关闭服务器行所用的组合层与 patch 文件。
 - [Credentials 组 README](../../credentials/README.zh.md) —— `${credential:…}` 模板解析的凭据引用。
-- [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-mcp-manager) —— 每个可接受的配置字段。
+- [生成的配置目录](../../../docs/config-catalog.zh.md#agileclawdsh-mcp-manager) —— 每个可接受的配置字段。
 - [MCP 管理器 Agent Note](../../../.agents/notes/implemented/feature/2026-08-31-mcp-manager-plugin.zh.md) —— 设计决策、同类产品调研与被否决的替代方案。
 - [服务器行 Agent Note](../../../.agents/notes/implemented/architecture/2026-11-24-mcp-manager-server-rows.zh.md) —— 为什么服务器可以在 `servers` 之外独立成行，以及其他备选方案。
 

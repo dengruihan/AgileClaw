@@ -5,12 +5,12 @@ import {
 import {
   DisclosureRow, IconChevronRightOutlineRegular, StateDot,
   type DisclosureRowProps, type StateDotState,
-} from '@deepseek-ai/dsh-client-ui-primitives/client'
-import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { SessionListState, SessionTarget } from '@deepseek-ai/dsh-api-session-controller/client'
-import { shallowEqual } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
+} from '@agileclaw/dsh-client-ui-primitives/client'
+import type { PropsLocale, PropsRuntime } from '@agileclaw/dsh-client-ui-slots/client'
+import type { SessionListState, SessionTarget } from '@agileclaw/dsh-api-session-controller/client'
+import { shallowEqual } from '@agileclaw/dsh-client-store'
+import type { SessionId } from '@agileclaw/dsh-session/types'
+import type { SessionStatusSnapshot } from '@agileclaw/dsh-client-ui-session-status/client'
 import type { WorkflowRunKey } from './locales.ts'
 import type {
   WorkflowRunMemberData, WorkflowRunPhaseData, WorkflowRunStatus,

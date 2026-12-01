@@ -2,15 +2,15 @@
 
 [English](shared-texture.md) | 中文
 
-共享纹理 seam 将 GPU 帧从 Host 进程传递到展示文档，无需经由 JavaScript 复制像素。[`@deepseek-ai/dsh-shared-texture`](../../packages/shared-texture/shared-texture/README.zh.md) 定义抽象 Host Cordis 服务 `SharedTexture`、把渲染端导出提供为 `ctx.sharedTexture` 的 Client 插件，以及渲染端类型（`SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease`）。
+共享纹理 seam 将 GPU 帧从 Host 进程传递到展示文档，无需经由 JavaScript 复制像素。[`@agileclaw/dsh-shared-texture`](../../packages/shared-texture/shared-texture/README.zh.md) 定义抽象 Host Cordis 服务 `SharedTexture`、把渲染端导出提供为 `ctx.sharedTexture` 的 Client 插件，以及渲染端类型（`SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease`）。
 
 ## Host 与 Client 入口
 
 | 入口 | 导出 | 职责 |
 |---|---|---|
-| `@deepseek-ai/dsh-shared-texture` | `SharedTexture`、`SharedTextureClaim`、`SharedTextureService`、`SharedTextureCapabilities`、`SharedTextureNativeSink`、`apply` | 抽象 Host 侧 `ctx.sharedTexture` 服务，由呈现宿主（例如 Desktop Host）继承；提供方负责独占认领的并发控制与原生传输，入口的 `apply` 不做任何事。 |
-| `@deepseek-ai/dsh-shared-texture/types` | `SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 无 Cordis 依赖的渲染端类型，供在看不到 Host 服务声明的程序中编译的 preload 与 IPC 模块使用。 |
-| `@deepseek-ai/dsh-shared-texture/client` | `apply`、`SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 由 web-app 挂载的 Client 插件；它把 Desktop 的 `dshDesktop.textures` 提供为 `ctx.sharedTexture`，在其他文档中不提供任何服务。 |
+| `@agileclaw/dsh-shared-texture` | `SharedTexture`、`SharedTextureClaim`、`SharedTextureService`、`SharedTextureCapabilities`、`SharedTextureNativeSink`、`apply` | 抽象 Host 侧 `ctx.sharedTexture` 服务，由呈现宿主（例如 Desktop Host）继承；提供方负责独占认领的并发控制与原生传输，入口的 `apply` 不做任何事。 |
+| `@agileclaw/dsh-shared-texture/types` | `SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 无 Cordis 依赖的渲染端类型，供在看不到 Host 服务声明的程序中编译的 preload 与 IPC 模块使用。 |
+| `@agileclaw/dsh-shared-texture/client` | `apply`、`SharedTextureClientExport`、`SharedTextureHostExport`、`SharedTextureLease` | 由 web-app 挂载的 Client 插件；它把 Desktop 的 `dshDesktop.textures` 提供为 `ctx.sharedTexture`，在其他文档中不提供任何服务。 |
 
 展示宿主各自拥有其一侧的传输、原生 addon 与 preload 桥接。公开发布的包只承载 seam，两侧各自在运行时校验收到的每条消息。在未提供共享纹理的宿主中，Host 与 Client 两侧的 `ctx.get('sharedTexture')` 均返回 `undefined`。
 

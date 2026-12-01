@@ -3,7 +3,7 @@ description: "Browser-host wire layer for the web GUI: Remote RPC, event-stream 
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-client-connection
+# @agileclaw/dsh-client-connection
 
 English | [中文](README.zh.md)
 
@@ -63,7 +63,7 @@ An ended `$events` stream, a Remote stream error, a non-ready opening item, or a
 
 `ctx.connection.reconnect()` interrupts active work, resets the sequence, and starts retry 1 immediately. Browser `offline` aborts active work, publishes `disconnected`, and suspends automatic attempts; the next `online` transition resets the sequence and starts at the 500ms tier. Only a ready item publishes `connected`. Gateway mux owns no independent retry schedule.
 
-Set the Host Connection row's `config.recovery` to override retry caps, the growth factor, or handshake warning and cancellation times; the [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-client-connection) lists accepted fields. `recovery` reaches the browser through the plugin's [synced Config](../modules/README.md#synced-plugin-configuration). The Host validates the values when the plugin loads. The Client reads them once when its plugin activates, validates them before providing Connection, and uses them as defaults when Gateway starts its loop; a page that receives no value uses the built-in timing above, and explicit `start()` timing overrides take precedence. The growth factor must be finite and at least one. Readiness, failure, cancellation, or a hard deadline that occurs before the warning cancels that warning. A change takes effect on the next page load or plugin reactivation.
+Set the Host Connection row's `config.recovery` to override retry caps, the growth factor, or handshake warning and cancellation times; the [configuration catalog](../../../docs/config-catalog.md#agileclawdsh-client-connection) lists accepted fields. `recovery` reaches the browser through the plugin's [synced Config](../modules/README.md#synced-plugin-configuration). The Host validates the values when the plugin loads. The Client reads them once when its plugin activates, validates them before providing Connection, and uses them as defaults when Gateway starts its loop; a page that receives no value uses the built-in timing above, and explicit `start()` timing overrides take precedence. The growth factor must be finite and at least one. Readiness, failure, cancellation, or a hard deadline that occurs before the warning cancels that warning. A change takes effect on the next page load or plugin reactivation.
 
 
 <a id="model-experience"></a>

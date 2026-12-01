@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-agent-tool-presentation",
+  "name": "@agileclaw/dsh-agent-tool-presentation",
   "description": "Deprecated tool presentation selector; use dsh-tool-registry-native or dsh-tool-registry-ptc directly",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,23 +32,23 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@agileclaw/dsh-tool-registry-native": "workspace:*",
+    "@agileclaw/dsh-tool-registry-ptc": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-ptc-runtime": "workspace:*",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-session-projection": "workspace:*"
   }
 }

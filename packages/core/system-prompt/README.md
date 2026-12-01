@@ -3,7 +3,7 @@ description: "System-prompt assembly for users and maintainers adding prompt sec
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-system-prompt
+# @agileclaw/dsh-system-prompt
 
 English | [中文](README.zh.md)
 
@@ -35,7 +35,7 @@ Mount `dsh-system-prompt` wherever agents run: it provides `ctx.systemPrompt`, t
 The config owns the fixed opener, runtime context, deployment persona prefix and suffix, and tool order; everything else comes from registered contributions.
 
 ```yaml
-- name: '@deepseek-ai/dsh-system-prompt'
+- name: '@agileclaw/dsh-system-prompt'
   config:
     includeHarnessIdentity: true
     includeRuntimeContext: true
@@ -51,7 +51,7 @@ The config owns the fixed opener, runtime context, deployment persona prefix and
 | `personaSuffix` | `''` | Global `deployment:persona-suffix` template at order `10200`, after first-party guidance |
 | `toolOrder` | — | Explicit model-facing tool order with one `'<unlisted-tools>'` rest entry |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-system-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load. At `assemble()`, each listed name must be offered by the assembling scope's own or inherited registrations and inclusions, or declared by its root; any other name rejects that assembly, so a name nothing registers rejects every one. `run_code` is declared only by a PTC root, so listing it rejects assemblies under a native root. A known name that the scope does not declare, because a restriction hides it or a PTC root binds it in programs, is absent from that scope's order.
+The generated [configuration catalog](../../../docs/config-catalog.md#agileclawdsh-system-prompt) is the exhaustive source for every accepted field. A `toolOrder` list without exactly one rest entry or with duplicates fails at load. At `assemble()`, each listed name must be offered by the assembling scope's own or inherited registrations and inclusions, or declared by its root; any other name rejects that assembly, so a name nothing registers rejects every one. `run_code` is declared only by a PTC root, so listing it rejects assemblies under a native root. A known name that the scope does not declare, because a restriction hides it or a PTC root binds it in programs, is absent from that scope's order.
 
 ### Contribute a prompt section
 
@@ -188,7 +188,7 @@ Ordinary updates preserve earlier messages. Route changes, resume, explicit requ
 
 #### What the model sees
 
-For shipped tools, the model receives the entries the Agent's root registry declares for the step: under a native root, the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-registry-ptc), ordered by configuration or lexicographically after restrictions and the tools providers add per Agent; under a [PTC root](../tool-registry-ptc/README.md), only `run_code`. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A tool's `guidance` section has the tool's scope and lifetime and renders only while the Agent can call the tool, so a restriction removes both the schema and that section.
+For shipped tools, the model receives the entries the Agent's root registry declares for the step: under a native root, the per-agent-visible subset of the [generated tool schemas](../../../docs/tool-catalog.md#agileclawdsh-tool-registry-ptc), ordered by configuration or lexicographically after restrictions and the tools providers add per Agent; under a [PTC root](../tool-registry-ptc/README.md), only `run_code`. Extensions can contribute additional definitions through the same registry. Sections and schema providers are separate assembly inputs. A tool's `guidance` section has the tool's scope and lifetime and renders only while the Agent can call the tool, so a restriction removes both the schema and that section.
 
 #### Token effect
 

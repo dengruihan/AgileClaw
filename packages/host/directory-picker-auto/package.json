@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-host-directory-picker-auto",
+  "name": "@agileclaw/dsh-host-directory-picker-auto",
   "description": "Chooser of the directory-picker seam: mounts the browse backend and its client surface for AgileClaw web GUI host",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,17 +32,17 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-client-ui-directory-picker-browse": "workspace:*",
-    "@deepseek-ai/dsh-host-directory-picker-browse": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-client-ui-directory-picker-browse": "workspace:*",
+    "@agileclaw/dsh-host-directory-picker-browse": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/cordis-plugin-include": "workspace:~",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-client-ui-directory-picker-browse": "workspace:*",
-    "@deepseek-ai/dsh-host-directory-picker": "workspace:*",
-    "@deepseek-ai/dsh-host-directory-picker-browse": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/cordis-plugin-include": "workspace:~",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-client-ui-directory-picker-browse": "workspace:*",
+    "@agileclaw/dsh-host-directory-picker": "workspace:*",
+    "@agileclaw/dsh-host-directory-picker-browse": "workspace:*"
   }
 }

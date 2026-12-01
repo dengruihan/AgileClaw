@@ -4,20 +4,21 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, open, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { execa } from 'execa'
-import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
-import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
+import type { EntryOptions } from '@agileclaw/cordis-plugin-loader'
+import { withFileLock, writeFileAtomic } from '@agileclaw/dsh-atomic-write'
 import {
   assertBundlePlatform, UnsupportedBundlePlatformError, bundlePatchPaths, initProfile, readProfileManifest,
   resolveBundleDir, resolveProfileDir, loadOverlayPatches, composeEntries, readProfileVersionExemptions,
-  evaluatePluginCompatibility, pluginCompatibilityWarning, normalizeManifestBrand, type ProfileManifest,
-} from '@deepseek-ai/dsh-app-boot'
-import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess'
+  evaluatePluginCompatibility, pluginCompatibilityWarning, normalizeManifestBrand, withCurrentBrandKey,
+  type ProfileManifest,
+} from '@agileclaw/dsh-app-boot'
+import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@agileclaw/dsh-official-bundles'
+import { scrubbedParentEnv } from '@agileclaw/dsh-subprocess'
 import { parseInstallSpec } from './install-spec.ts'
 import { awaitTreeGone, leadsOwnGroup, treeAlive, type RunTree } from './run-tree.ts'
 import { incompatiblePlugin } from './failure.ts'
 import type { IncompatiblePlugin, PackageResult, Registry } from './types.ts'
-export { setProfileVersionExemption, readProfileVersionExemptions } from '@deepseek-ai/dsh-app-boot'
+export { setProfileVersionExemption, readProfileVersionExemptions } from '@agileclaw/dsh-app-boot'
 
 /** Profile and invocation locations supplied by the launcher. */
 export interface PackageOperationContext {
@@ -89,7 +90,7 @@ export function bundleManifest(name: string, dir: string, anchor: string): Profi
  * @param manifest Updated document.
  */
 export async function saveManifest(dir: string, manifest: ProfileManifest): Promise<void> {
-  await writeFileAtomic(join(dir, 'package.json'), JSON.stringify(manifest, undefined, 2) + '\n', { mode: 0o600 })
+  await writeFileAtomic(join(dir, 'package.json'), JSON.stringify(withCurrentBrandKey(manifest), undefined, 2) + '\n', { mode: 0o600 })
 }
 
 /** Reconcile bundle selection, returning platform denials without saving any selection changes. */

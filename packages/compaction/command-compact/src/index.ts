@@ -1,13 +1,13 @@
 /**
  * Human-facing `/compact` command over the backend-independent compaction seam.
- * @module @deepseek-ai/dsh-command-compact
+ * @module @agileclaw/dsh-command-compact
  */
 
-import type { Context } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/types'
-import { ManualCompactionError } from '@deepseek-ai/dsh-compaction'
-import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
+import type { Context } from '@agileclaw/cordis'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { CommandDefinitionId } from '@agileclaw/dsh-commands/types'
+import { ManualCompactionError } from '@agileclaw/dsh-compaction'
+import type { CommandInvocation, CommandResult } from '@agileclaw/dsh-commands'
 
 export const name = 'command-compact'
 export const inject = ['commands', 'compaction']
@@ -100,7 +100,7 @@ export function apply(ctx: Context): void {
     // invocation can enter while already-started handler promises quiesce.
     yield async () => { await Promise.allSettled(active) }
     yield ctx.commands.register({
-      definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-compact'),
+      definitionId: brandString<CommandDefinitionId>('@agileclaw/dsh-command-compact'),
       name: 'compact',
       description: 'Compact older conversation history',
       handler,

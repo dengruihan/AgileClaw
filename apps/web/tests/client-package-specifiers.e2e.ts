@@ -36,9 +36,9 @@ it('gives a prebuilt plugin the same exports for require(<package>) and require(
         (window as Window & { __fixturePackageSpecifiers?: unknown }).__fixturePackageSpecifiers ?? null)
       await expect.poll(read).not.toBeNull()
       expect(await read()).toEqual([
-        required('@deepseek-ai/dsh-client-ui-slots', 'resolveSlotLabel', 'function'),
-        required('@deepseek-ai/dsh-client-ui-primitives', 'Button', 'object'),
-        required('@deepseek-ai/dsh-client-ui-dockkit', 'DockController', 'function'),
+        required('@agileclaw/dsh-client-ui-slots', 'resolveSlotLabel', 'function'),
+        required('@agileclaw/dsh-client-ui-primitives', 'Button', 'object'),
+        required('@agileclaw/dsh-client-ui-dockkit', 'DockController', 'function'),
       ])
       scaffold.ctx.loader.remove(entryId)
       await expect.poll(read).toBeNull()

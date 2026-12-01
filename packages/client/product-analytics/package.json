@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-client-product-analytics",
+  "name": "@agileclaw/dsh-client-product-analytics",
   "description": "Desktop product event collection and authenticated Host reporting",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -37,10 +37,10 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-api-gateway"
+        "@agileclaw/dsh-api-gateway"
       ],
       "platform": "web"
     }
@@ -51,23 +51,23 @@
   },
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-api-gateway": "workspace:*",
-    "@deepseek-ai/dsh-compaction": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-host-product-telemetry-otel": "workspace:*",
-    "@deepseek-ai/dsh-deepseek-account": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*",
-    "@deepseek-ai/dsh-settings": "workspace:*",
-    "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-    "@deepseek-ai/dsh-otel": "workspace:*",
-    "@deepseek-ai/dsh-app-boot": "workspace:*",
-    "@deepseek-ai/dsh-loader-smoke": "workspace:*"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-api-gateway": "workspace:*",
+    "@agileclaw/dsh-compaction": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-host-product-telemetry-otel": "workspace:*",
+    "@agileclaw/dsh-deepseek-account": "workspace:*",
+    "@agileclaw/dsh-host-webserver": "workspace:*",
+    "@agileclaw/dsh-settings": "workspace:*",
+    "@agileclaw/cordis-plugin-loader": "workspace:~",
+    "@agileclaw/dsh-otel": "workspace:*",
+    "@agileclaw/dsh-app-boot": "workspace:*",
+    "@agileclaw/dsh-loader-smoke": "workspace:*"
   },
   "files": [
     "locale/*.json",
@@ -84,8 +84,8 @@
     "src"
   ],
   "dependencies": {
-    "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/dsh-typert-protocol": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
     "zod": "4.6.6"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-tool-fs-search",
+  "name": "@agileclaw/dsh-tool-fs-search",
   "description": "Model-facing filesystem discovery tools (glob, grep) backed by the packaged ripgrep binary (@vscode/ripgrep)",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,40 +32,40 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-util-ripgrep": "workspace:*"
+    "@agileclaw/schemastery": "workspace:~",
+    "@agileclaw/dsh-util-ripgrep": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-output-retention": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-spill": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-working-directory": "workspace:*"
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-output-retention": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-spill": "workspace:*",
+    "@agileclaw/dsh-subprocess": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-working-directory": "workspace:*"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-subprocess": "workspace:*",
-    "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/dsh-output-retention": "workspace:*",
-    "@deepseek-ai/dsh-session": "workspace:*",
-    "@deepseek-ai/dsh-spill": "workspace:*",
-    "@deepseek-ai/dsh-system-prompt": "workspace:*",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-    "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-scope": "workspace:*",
-    "@deepseek-ai/dsh-working-directory": "workspace:*",
-    "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-subprocess": "workspace:*",
+    "@agileclaw/dsh-subprocess-local": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/dsh-output-retention": "workspace:*",
+    "@agileclaw/dsh-session": "workspace:*",
+    "@agileclaw/dsh-spill": "workspace:*",
+    "@agileclaw/dsh-system-prompt": "workspace:*",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/dsh-tool-registry-native": "workspace:*",
+    "@agileclaw/dsh-tool-testkit": "workspace:*",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-scope": "workspace:*",
+    "@agileclaw/dsh-working-directory": "workspace:*",
+    "@agileclaw/dsh-agent-loop-testkit": "workspace:*",
     "@vscode/ripgrep": "^1.18.0",
-    "@deepseek-ai/dsh-session-projection": "workspace:*"
+    "@agileclaw/dsh-session-projection": "workspace:*"
   }
 }

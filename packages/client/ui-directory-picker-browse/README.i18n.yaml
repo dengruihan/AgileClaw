@@ -5,36 +5,36 @@
 /:
   en: 5f823b578f5be33d
   zh: 5e12bb5290b0286b
-/deepseek-ai-dsh-client-ui-directory-picker-browse:
-  en: d866390164091176
-  zh: a6272e2f828456ec
-/deepseek-ai-dsh-client-ui-directory-picker-browse/summary:
+/agileclaw-dsh-client-ui-directory-picker-browse:
+  en: c36f9f67e7dd9c33
+  zh: d6955c304ee4d532
+/agileclaw-dsh-client-ui-directory-picker-browse/summary:
   en: 0aa7ec49c6eb6655
   zh: ba0101e4b06731cb
-/deepseek-ai-dsh-client-ui-directory-picker-browse/table-of-contents:
+/agileclaw-dsh-client-ui-directory-picker-browse/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-client-ui-directory-picker-browse/use-this-package:
+/agileclaw-dsh-client-ui-directory-picker-browse/use-this-package:
   en: a01ffb4ce6031a21
   zh: 7e2d5b70d4aa9b6c
-/deepseek-ai-dsh-client-ui-directory-picker-browse/use-this-package/navigating-and-creating:
+/agileclaw-dsh-client-ui-directory-picker-browse/use-this-package/navigating-and-creating:
   en: 18e10884b02f288f
   zh: 06debd0a4a88bdac
-/deepseek-ai-dsh-client-ui-directory-picker-browse/understand-the-implementation:
+/agileclaw-dsh-client-ui-directory-picker-browse/understand-the-implementation:
   en: 41e55122b7c432a5
   zh: 631a91054544010e
-/deepseek-ai-dsh-client-ui-directory-picker-browse/further-exploration:
+/agileclaw-dsh-client-ui-directory-picker-browse/further-exploration:
   en: f4c33609c87ea85e
   zh: 4b65eb0d705061c2
-/deepseek-ai-dsh-client-ui-directory-picker-browse/model-experience:
+/agileclaw-dsh-client-ui-directory-picker-browse/model-experience:
   en: 3bcc2b54b66f366e
   zh: 489716ece3a4ef2a
-/deepseek-ai-dsh-client-ui-directory-picker-browse/model-experience/kv-cache-effect:
+/agileclaw-dsh-client-ui-directory-picker-browse/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: f57cc48a1b5cbfa9
-/deepseek-ai-dsh-client-ui-directory-picker-browse/known-limitations-and-deferred-work:
+/agileclaw-dsh-client-ui-directory-picker-browse/known-limitations-and-deferred-work:
   en: 20e381071e1644e2
   zh: 9260bcb09a52dd8c
-/deepseek-ai-dsh-client-ui-directory-picker-browse/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-client-ui-directory-picker-browse/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

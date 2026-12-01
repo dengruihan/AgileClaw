@@ -3,7 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseEntryYaml, stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml, stringifyEntryYaml } from '@agileclaw/cordis-plugin-include'
 import { chromium, type Browser } from 'playwright'
 import { expect, it, onTestFinished } from 'vitest'
 import {
@@ -36,7 +36,7 @@ it('shows shortcuts, a Plan outline, and Session review steps before restoring t
   const installedReview = await mkdtemp(join(tmpdir(), 'dsh-composer-review-session-'))
   onTestFinished(() => rm(installedReview, { recursive: true, force: true }))
   await cp(reviewBundle, installedReview, { recursive: true })
-  const scopeDir = join(installedReview, 'node_modules', '@deepseek-ai')
+  const scopeDir = join(installedReview, 'node_modules', '@agileclaw')
   await mkdir(scopeDir, { recursive: true })
   await symlink(schemastery, join(scopeDir, 'schemastery'), 'junction')
   const { scaffold, browser, page, tripwire } = await fixture([

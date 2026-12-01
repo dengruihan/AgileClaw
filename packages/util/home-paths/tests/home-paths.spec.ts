@@ -20,7 +20,7 @@ import {
   legacyDshHomeHint,
   resolveAgentsHome,
   resolveDshHome,
-} from '@deepseek-ai/dsh-home-paths'
+} from '@agileclaw/dsh-home-paths'
 
 afterEach(() => {
   vi.unstubAllEnvs()

@@ -2,7 +2,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import type { ConverterOptions, RuntimeInfo } from '@deepseek-ai/libreoffice-kit'
 import type { EditorDocument, OpenDocumentOptions } from '@deepseek-ai/libreoffice-kit/editor'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
@@ -15,9 +15,9 @@ const home = await vi.hoisted(async () => {
   const { tmpdir } = await import('node:os')
   return mkdtemp(`${tmpdir()}/dsh-office-kit-editor-home-`)
 })
-vi.mock('@deepseek-ai/dsh-home-paths', async (original) => {
+vi.mock('@agileclaw/dsh-home-paths', async (original) => {
   const path = await import('node:path')
-  return { ...await original<typeof import('@deepseek-ai/dsh-home-paths')>(), dshHomePath: (...segments: string[]) => path.join(home, ...segments) }
+  return { ...await original<typeof import('@agileclaw/dsh-home-paths')>(), dshHomePath: (...segments: string[]) => path.join(home, ...segments) }
 })
 expectDefaultOutputsUntouched(home)
 

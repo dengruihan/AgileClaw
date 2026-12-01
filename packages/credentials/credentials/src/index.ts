@@ -5,12 +5,12 @@
  * operation, so a changed credential reaches the next operation without any
  * plugin restart, and configuration surfaces describe a reference without
  * ever seeing its full value.
- * @module @deepseek-ai/dsh-credentials
+ * @module @agileclaw/dsh-credentials
  */
 
-import { Context, Service } from '@deepseek-ai/cordis'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
+import { Context, Service } from '@agileclaw/cordis'
+import { brandString } from '@agileclaw/dsh-brand'
+import { launchEnvironmentOf } from '@agileclaw/dsh-launch-environment'
 import type { CredentialInfo, CredentialKey, CredentialRecord, CredentialRef } from './types.ts'
 
 export type {
@@ -147,7 +147,7 @@ export interface CredentialRecordEntry {
   kind: CredentialRecord['kind']
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     credentials: CredentialProvider
   }

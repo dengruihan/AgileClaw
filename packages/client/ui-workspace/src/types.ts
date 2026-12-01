@@ -1,5 +1,5 @@
 /** Workspace navigation configuration shared by the Host and Client faces; types only. */
-import type { Volatile } from '@deepseek-ai/cordis'
+import type { Volatile } from '@agileclaw/cordis'
 
 /** Live Workspace navigation preferences; the browser receives every field through its synced Config. */
 export interface WorkspaceNavigationConfig {

@@ -6,12 +6,12 @@
  * exactly as a config-row's would be and one choice still swaps both faces;
  * pinning an interaction remains composing that pair directly instead of this
  * row.
- * @module @deepseek-ai/dsh-host-directory-picker-auto
+ * @module @agileclaw/dsh-host-directory-picker-auto
  */
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '@agileclaw/cordis'
 // Empty type import carries the `loader` Context merge for the reads below.
-import type {} from '@deepseek-ai/cordis-plugin-loader'
+import type {} from '@agileclaw/cordis-plugin-loader'
 
 /** Cordis plugin name. */
 export const name = 'directory-picker-auto'
@@ -25,7 +25,7 @@ export const inject = ['loader']
  * packages an app reaches through this row.
  */
 export const BACKEND_PACKAGES = {
-  browse: '@deepseek-ai/dsh-host-directory-picker-browse',
+  browse: '@agileclaw/dsh-host-directory-picker-browse',
 } as const
 
 /**
@@ -35,7 +35,7 @@ export const BACKEND_PACKAGES = {
  * side.
  */
 export const SURFACE_PACKAGES = {
-  browse: '@deepseek-ai/dsh-client-ui-directory-picker-browse',
+  browse: '@agileclaw/dsh-client-ui-directory-picker-browse',
 } as const
 
 /**

@@ -8,7 +8,7 @@ Status: implemented
 
 ## Problem
 
-`@deepseek-ai/dsh-client-ui-slots`、`@deepseek-ai/dsh-client-ui-primitives` 和 `@deepseek-ai/dsh-client-ui-dockkit` 向大多数 Client bundle 提供同步的值，例如 slot 注册表类型、共享控件和 dock 布局引擎。Web 外壳曾静态链接它们，于是外壳 bundle 连同 KaTeX、Shiki 和 Markdown 解析器一起携带它们，并由外壳在模块表中预置它们的模块身份。
+`@agileclaw/dsh-client-ui-slots`、`@agileclaw/dsh-client-ui-primitives` 和 `@agileclaw/dsh-client-ui-dockkit` 向大多数 Client bundle 提供同步的值，例如 slot 注册表类型、共享控件和 dock 布局引擎。Web 外壳曾静态链接它们，于是外壳 bundle 连同 KaTeX、Shiki 和 Markdown 解析器一起携带它们，并由外壳在模块表中预置它们的模块身份。
 
 动态插件包是一个 Loader row，Host Loader 会在 Node 中 import 每个 row 的包根，而这几个包的样式表 import 在 Node 中无法加载。已发布包的 `exports` 可以把包根的类型和运行时指向不同的文件。在仓库里，每个名字只有一条 tsconfig `paths`，它同时服务 tsc、Vitest 和 tsx 源码启动，做不到这一点。
 
@@ -22,7 +22,7 @@ Status: implemented
 
 ### `client-store` 是静态链接的库
 
-`@deepseek-ai/dsh-client-store` 是 `staticLinked` 库，由 Web 外壳连同 Zustand 和 Immer 一起打包，并预置进模块表；仓库代码按包根 import 它，它也不 import 任何 DSH 包。`ui-slots` 和 `ui-primitives` 按包根 import 它，它们的动态 bundle 像对待其他基座模块一样把它留给模块表。如果需要 store service，那将是一个新包，而不是对这个包的转换。
+`@agileclaw/dsh-client-store` 是 `staticLinked` 库，由 Web 外壳连同 Zustand 和 Immer 一起打包，并预置进模块表；仓库代码按包根 import 它，它也不 import 任何 DSH 包。`ui-slots` 和 `ui-primitives` 按包根 import 它，它们的动态 bundle 像对待其他基座模块一样把它留给模块表。如果需要 store service，那将是一个新包，而不是对这个包的转换。
 
 ### 包根：带 `./client` 类型的 Host 入口
 

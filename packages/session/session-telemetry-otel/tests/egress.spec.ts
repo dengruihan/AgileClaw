@@ -1,16 +1,16 @@
-import OTel from '@deepseek-ai/dsh-otel'
+import OTel from '@agileclaw/dsh-otel'
 import { createServer, type Server } from 'node:http'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
-import { recordFeedback } from '@deepseek-ai/dsh-command-feedback'
-import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
+import { installProxyFromEnvironment } from '@agileclaw/dsh-http-proxy'
+import { recordFeedback } from '@agileclaw/dsh-command-feedback'
+import { Context } from '@agileclaw/cordis'
+import SessionStore, { type SessionId } from '@agileclaw/dsh-session'
 import OpenTelemetrySessionBackend, { SessionTelemetryMode } from '../src/index.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 const seen: string[] = []
 const captures: string[] = []

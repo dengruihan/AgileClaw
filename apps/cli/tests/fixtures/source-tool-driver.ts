@@ -1,13 +1,13 @@
 /** Source-profile tool-dispatch evidence from the real Agent and Node module cache. */
 
 import { randomUUID } from 'node:crypto'
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/cordis-plugin-loader'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-cmdline'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SessionId, SessionEvent } from '@deepseek-ai/dsh-session'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/cordis-plugin-loader'
+import type {} from '@agileclaw/dsh-agent'
+import type {} from '@agileclaw/dsh-cmdline'
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import type { SessionId, SessionEvent } from '@agileclaw/dsh-session'
+import { brandString } from '@agileclaw/dsh-brand'
 
 /** Observations from one isolated Agent's run through the shipped headless profile. */
 export interface SourceToolEvidence {

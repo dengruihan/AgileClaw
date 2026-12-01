@@ -9,7 +9,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-In v0.2.1-alpha.3, installation and profile startup judged a plugin or bundle only by its `peerDependencies` on `@deepseek-ai/dsh` and `@deepseek-ai/dsh-*`, and ignored `engines.agileclaw`. In the next release, an own `engines.agileclaw` range decides alone and those peers are ignored; the peer rule applies only when `engines.agileclaw` is absent. `workspace:` values are valid only in peers; in `engines.agileclaw` they are incompatible. A non-object `engines` or a non-string `engines.agileclaw` makes the manifest unreadable for compatibility, which refuses the package. Plugin authors whose package declares `engines.agileclaw`, or declares `engines` as something other than an object, are affected.
+In v0.2.1-alpha.3, installation and profile startup judged a plugin or bundle only by its `peerDependencies` on `@agileclaw/dsh` and `@agileclaw/dsh-*`, and ignored `engines.agileclaw`. In the next release, an own `engines.agileclaw` range decides alone and those peers are ignored; the peer rule applies only when `engines.agileclaw` is absent. `workspace:` values are valid only in peers; in `engines.agileclaw` they are incompatible. A non-object `engines` or a non-string `engines.agileclaw` makes the manifest unreadable for compatibility, which refuses the package. Plugin authors whose package declares `engines.agileclaw`, or declares `engines` as something other than an object, are affected.
 
 The `incompatible-version` refusal record that the plugin manager returns to clients, `IncompatiblePlugin`, and the app-boot `PluginCompatibility` result rename `peers` to `requirements`. Keys are `engines.agileclaw` for the engines rule or the peer package name for the fallback. Code that reads these records is affected.
 

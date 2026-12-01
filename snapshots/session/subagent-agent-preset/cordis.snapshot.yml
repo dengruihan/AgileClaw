@@ -2,7 +2,7 @@
 # script comes from the scenario's committed session JSONL.
 
 - id: llm-deepseek
-  name: '@deepseek-ai/dsh-llm-deepseek-api-key'
+  name: '@agileclaw/dsh-llm-deepseek-api-key'
   disabled: true
 
 
@@ -10,13 +10,13 @@
   disabled: true
 
 - id: session-persistence-jsonl
-  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  name: '@agileclaw/dsh-session-persistence-jsonl'
   config:
     root: !!js dshHomePath('sessions')
     compression: none
 
 - id: sandbox
-  name: '@deepseek-ai/dsh-sandbox-local'
+  name: '@agileclaw/dsh-sandbox-local'
   config:
     runnerCommand:
       - bash
@@ -28,7 +28,7 @@
 
 - insert:
     - id: llm-replay
-      name: '@deepseek-ai/dsh-llm-replay'
+      name: '@agileclaw/dsh-llm-replay'
       config:
         providers:
           - id: deepseek-official
@@ -39,35 +39,35 @@
 
 - insert:
     - id: subagent-model-selection-settings
-      name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+      name: '@agileclaw/dsh-tool-subagent/model-selection-settings'
     - id: agent-preset-registry
-      name: '@deepseek-ai/dsh-agent-preset-registry'
+      name: '@agileclaw/dsh-agent-preset-registry'
       config:
         default: parent
     - id: preset-parent
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@agileclaw/dsh-agent-preset'
       config:
         id: parent
         name: Parent
         description: Headless parent tools.
         plugins:
           - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+            name: '@agileclaw/dsh-tool-fs'
     - id: preset-reviewer
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@agileclaw/dsh-agent-preset'
       config:
         id: reviewer
         name: Reviewer
         description: File review.
         plugins:
           - id: persona
-            name: '@deepseek-ai/dsh-persona'
+            name: '@agileclaw/dsh-persona'
             config:
               prefix: You are a file reviewer. Inspect the requested files and report your findings.
           - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+            name: '@agileclaw/dsh-tool-fs'
           - id: tool-subagent
-            name: '@deepseek-ai/dsh-tool-subagent'
+            name: '@agileclaw/dsh-tool-subagent'
             config:
               provider: spawn
               toolName: reviewer_delegate
@@ -78,7 +78,7 @@
         presets: [parent, reviewer, parent, reviewer, parent]
 
 - id: tool-subagent
-  name: '@deepseek-ai/dsh-tool-subagent'
+  name: '@agileclaw/dsh-tool-subagent'
   inject: [agentPresets]
   config:
     provider: spawn

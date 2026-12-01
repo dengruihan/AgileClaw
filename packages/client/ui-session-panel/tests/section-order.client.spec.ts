@@ -5,8 +5,8 @@
  * and the roster following the ledger, the locale, and the stored choice.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Context } from '@agileclaw/cordis'
+import type { StoredEntry } from '@agileclaw/dsh-client-ui-slots/client'
 import { SECTION_ORDER_STORAGE_KEY, sectionSource } from '../src/client/sections.ts'
 
 const entry = (id: string, order: number): StoredEntry => ({ component: () => null, options: { id, order, label: id.toUpperCase() } })

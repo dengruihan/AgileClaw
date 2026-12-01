@@ -9,14 +9,14 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-[`@deepseek-ai/dsh-skill-office`](../../../../packages/skill/skill-office/README.md) registered four skills: `office`, `office-docx`, `office-pptx`, and `office-xlsx`. It now registers only `office`. Concise Word, PowerPoint, and Excel pitfall and tool-activation guidance lives inline in `office/SKILL.md`, with no separate format files. The Python environment section is appended to `office`.
+[`@agileclaw/dsh-skill-office`](../../../../packages/skill/skill-office/README.md) registered four skills: `office`, `office-docx`, `office-pptx`, and `office-xlsx`. It now registers only `office`. Concise Word, PowerPoint, and Excel pitfall and tool-activation guidance lives inline in `office/SKILL.md`, with no separate format files. The Python environment section is appended to `office`.
 
 This affects:
 
 - users who typed `/office-docx`, `/office-pptx`, or `/office-xlsx`: those commands no longer exist;
 - users who defined a skill named `office-docx`, `office-pptx`, or `office-xlsx`, for example under `~/.agileclaw/skills/`, to override the bundled guidance: the bundled `office` skill no longer loads those names, so the definition becomes an ordinary separate skill and no longer replaces any bundled content;
 - custom `assetRoot` directories, which now need only `office/SKILL.md`;
-- compositions that rely on the default `activationSkills` of [`@deepseek-ai/dsh-tool-office`](../../../../packages/document/tool-document/README.md): the default changed from `[office, office-docx, office-xlsx, office-pptx]` to `[office]`, so loading a skill named `office-docx` no longer activates `office_render`, `office_convert`, and `office_recalculate`.
+- compositions that rely on the default `activationSkills` of [`@agileclaw/dsh-tool-office`](../../../../packages/document/tool-document/README.md): the default changed from `[office, office-docx, office-xlsx, office-pptx]` to `[office]`, so loading a skill named `office-docx` no longer activates `office_render`, `office_convert`, and `office_recalculate`.
 
 ## Migration
 

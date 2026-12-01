@@ -8,7 +8,7 @@ export const inject = ['tools', 'subagents', 'agents', 'sessions', 'sessionPersi
 
 /**
  * Switch the persisted child's model after its initial activation has closed.
- * @param {import('@deepseek-ai/cordis').Context} ctx - Scenario host context.
+ * @param {import('@agileclaw/cordis').Context} ctx - Scenario host context.
  */
 export function apply(ctx) {
   ctx.on('tools/execute', async (exec, next) => {

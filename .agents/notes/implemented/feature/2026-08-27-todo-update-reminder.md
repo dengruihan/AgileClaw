@@ -12,7 +12,7 @@ A reminder must recognize this drift without making Todo updates mandatory for t
 
 ## Decision
 
-Stale-list update reminders live inside `@deepseek-ai/dsh-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `dsh-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
+Stale-list update reminders live inside `@agileclaw/dsh-tool-todo` (`packages/todo/tool-todo/src/reminder.ts`) under the optional `reminder` configuration block, disabled by default (`enabled: false`, `intervalSteps: 64`, `maxReminderChars: 16384`) so `dsh-base` and Desktop presets leave reminders off unless an overlay opts in (`reminder.enabled: true`). Deployments and users opt in via configuration overlays before enabling reminders by default.
 
 When enabled, the plugin advises every agent whose current tool view exposes `todo_write`. It does not create a list, mutate Todo state, block a model step, reject a final answer, or infer task completion.
 
@@ -44,7 +44,7 @@ Package tests run the real AgentLoop and Loader `cordis.yml` composition with sc
 
 ## Alternatives considered
 
-**Ship a separate `@deepseek-ai/dsh-todo-reminder` plugin package enabled by default.** Putting reminder policy in a separate package adds package, manifest, and bundle wiring overhead for behavior that shares the exact Todo domain, `tools`, and `sessionProjections` injections with `dsh-tool-todo`. Merging it behind an opt-in `reminder.enabled: false` setting keeps one Todo package and lets adopters test reminders before enabling them by default.
+**Ship a separate `@agileclaw/dsh-todo-reminder` plugin package enabled by default.** Putting reminder policy in a separate package adds package, manifest, and bundle wiring overhead for behavior that shares the exact Todo domain, `tools`, and `sessionProjections` injections with `dsh-tool-todo`. Merging it behind an opt-in `reminder.enabled: false` setting keeps one Todo package and lets adopters test reminders before enabling them by default.
 
 **Put the reminder in the global system prompt.** This adds tokens to every request, including sessions with no list, and cannot carry the current list or a state-dependent cadence without changing system-prompt assembly.
 

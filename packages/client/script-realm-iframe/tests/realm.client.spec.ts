@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import { expect, it } from 'vitest'
-import ScriptRealmRegistry, { type ScriptRealmId } from '@deepseek-ai/dsh-client-script-realm/client'
+import ScriptRealmRegistry, { type ScriptRealmId } from '@agileclaw/dsh-client-script-realm/client'
 import * as IFrame from '../src/client/index.ts'
 import { apply as hostApply } from '../src/index.ts'
 

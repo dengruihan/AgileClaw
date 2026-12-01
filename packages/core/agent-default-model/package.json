@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-agent-default-model",
+  "name": "@agileclaw/dsh-agent-default-model",
   "description": "Default model selection shared by Agent entry points",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,19 +32,19 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-brand": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~",
-    "@deepseek-ai/dsh-config-editor": "workspace:*"
+    "@agileclaw/dsh-brand": "workspace:*",
+    "@agileclaw/schemastery": "workspace:~",
+    "@agileclaw/dsh-config-editor": "workspace:*"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-agent": "workspace:*",
-    "@deepseek-ai/dsh-llm": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-settings": "workspace:*"
+    "@agileclaw/dsh-agent": "workspace:*",
+    "@agileclaw/dsh-llm": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-settings": "workspace:*"
   }
 }

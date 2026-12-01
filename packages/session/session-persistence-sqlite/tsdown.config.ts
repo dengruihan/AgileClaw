@@ -14,7 +14,7 @@ export default defineConfig(({ env }) => env?.DSH_BUILD_FACE === 'client' ? [] :
   },
   {
     entry: ['lib/types/worker.js'],
-    deps: { alwaysBundle: [/^@deepseek-ai\/(?!node-addon-system)/] },
+    deps: { alwaysBundle: [/^@agileclaw\/(?!node-addon-system)/] },
     outDir: 'lib',
     format: ['cjs'],
     platform: 'node',

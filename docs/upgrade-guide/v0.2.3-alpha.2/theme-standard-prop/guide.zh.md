@@ -15,7 +15,7 @@ description: "每个 Slot 组件现在都会收到必需的 useTheme 标准 prop
 
 ## 迁移
 
-1. 在手工构造的 props 中，在 `responsiveHooks()` 旁展开 `@deepseek-ai/dsh-client-test-runtime` 的 `themeHooks()`；深色调色板传 `themeHooks({ colorScheme: 'dark' })`，也可以用 `themeSnapshot()` 的值提供 `useTheme: selector => selector(snapshot)`。
+1. 在手工构造的 props 中，在 `responsiveHooks()` 旁展开 `@agileclaw/dsh-client-test-runtime` 的 `themeHooks()`；深色调色板传 `themeHooks({ colorScheme: 'dark' })`，也可以用 `themeSnapshot()` 的值提供 `useTheme: selector => selector(snapshot)`。
 2. 如果插件注入过自己的主题源，删除该 `hooks.theme` 成员，在插件的 `inject` 列表中保留 `'theme'`，并在组件中读取 `props.useTheme`。明暗分支判断 `active.colorScheme`，不判断 `preference` 或主题 id。
 3. 使用 `SlotTestRuntime` 时，通过 `runtime.theme.set(themeSnapshot({ colorScheme: 'dark' }))` 切换调色板。挂载生产 ui-theme 插件之前调用 `runtime.releaseThemeSource()`，因为该插件会发布同名 prop。
 4. 运行 `pnpm run typecheck`，确认没有缺少 `useTheme` 的错误。

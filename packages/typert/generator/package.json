@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-typert-generator",
+  "name": "@agileclaw/dsh-typert-generator",
   "description": "TypeScript project analyzer and model-driven Typert artifact generator",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -39,13 +39,13 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~"
+    "@agileclaw/cordis": "workspace:~"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-tools": "workspace:*",
-    "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
-    "@deepseek-ai/dsh-typert-registry": "workspace:*",
-    "@deepseek-ai/cordis": "workspace:~",
+    "@agileclaw/dsh-tools": "workspace:*",
+    "@agileclaw/dsh-cordis-host-runner": "workspace:*",
+    "@agileclaw/dsh-typert-registry": "workspace:*",
+    "@agileclaw/cordis": "workspace:~",
     "zod": "4.6.6"
   }
 }

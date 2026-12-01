@@ -6,17 +6,17 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join, relative, sep } from 'node:path'
-import { Context } from '@deepseek-ai/cordis'
+import { Context } from '@agileclaw/cordis'
 import type { Converter, ConverterOptions, RuntimeInfo } from '@deepseek-ai/libreoffice-kit'
 import type { EditorDocument, OpenDocumentOptions } from '@deepseek-ai/libreoffice-kit/editor'
-import z from '@deepseek-ai/schemastery'
-import type { WorkspaceFileScope, WorkspaceFileStat } from '@deepseek-ai/dsh-api-workspace-files'
-import type {} from '@deepseek-ai/dsh-fs'
-import type {} from '@deepseek-ai/dsh-session'
-import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import z from '@agileclaw/schemastery'
+import type { WorkspaceFileScope, WorkspaceFileStat } from '@agileclaw/dsh-api-workspace-files'
+import type {} from '@agileclaw/dsh-fs'
+import type {} from '@agileclaw/dsh-session'
+import { dshHomePath } from '@agileclaw/dsh-home-paths'
+import { brandString } from '@agileclaw/dsh-brand'
 import { resolveKitModule } from './locate.ts'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { Remote, RemoteError, TypertRemoteService } from '@agileclaw/dsh-typert-protocol'
 import { OfficeKitError } from './errors.ts'
 import type { OfficeKitGeneration, OfficeSourceKey } from './identity.ts'
 import type {
@@ -43,7 +43,7 @@ export interface OfficeEditorRequest extends Omit<OpenDocumentOptions, 'options'
   readonly options?: Omit<ConverterOptions, 'resolveEnginePackage'>
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Shared Office rendering, conversion, recalculation, and authorized workspace-file previews. */
     officeKit: OfficeKit

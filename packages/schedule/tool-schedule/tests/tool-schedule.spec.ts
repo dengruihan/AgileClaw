@@ -1,14 +1,14 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
-import * as PtcToolRegistry from '@deepseek-ai/dsh-tool-registry-ptc'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
+import * as PtcToolRegistry from '@agileclaw/dsh-tool-registry-ptc'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
-import { type ToolExecutionToken } from '@deepseek-ai/dsh-tools'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import type { Context } from '@agileclaw/cordis'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { ToolCallId } from '@agileclaw/dsh-llm'
+import type { SessionId } from '@agileclaw/dsh-session'
+import { createScope } from '@agileclaw/dsh-scope'
+import { renderPrompt } from '@agileclaw/dsh-system-prompt'
+import { type ToolExecutionToken } from '@agileclaw/dsh-tools'
+import { ToolStep } from '@agileclaw/dsh-tools/pipeline'
 import ScheduleService, {
   DEFAULT_LIST_LIMIT,
   MAX_LIST_LIMIT,
@@ -17,12 +17,12 @@ import ScheduleService, {
   ScheduleInputError,
   createAfterScheduleRecord,
   formatScheduleLocalTime,
-} from '@deepseek-ai/dsh-schedule'
-import type { ScheduleId } from '@deepseek-ai/dsh-schedule/client'
-import type { ScheduleCatalogEntry, ScheduleRecord } from '@deepseek-ai/dsh-schedule'
+} from '@agileclaw/dsh-schedule'
+import type { ScheduleId } from '@agileclaw/dsh-schedule/client'
+import type { ScheduleCatalogEntry, ScheduleRecord } from '@agileclaw/dsh-schedule'
 import * as ToolSchedule from '../src/index.ts'
 import { agentFor, boundTask, harness, mountToolSchedule, PromptRuntime, seedTasks } from './harness.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 const TOOL_NAMES = ['schedule_create', 'schedule_edit', 'schedule_list', 'schedule_view']
 const AUTHORIZATION = 'Only create or modify scheduled tasks at the user\'s explicit request; '

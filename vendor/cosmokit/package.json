@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/cosmokit",
+  "name": "@agileclaw/cosmokit",
   "description": "A collection of common utilities",
   "version": "1.10.0-alpha.2",
   "publishConfig": {

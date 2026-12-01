@@ -3,11 +3,11 @@ import * as React from 'react'
 import * as ReactJsxRuntime from 'react/jsx-runtime'
 import * as ReactDom from 'react-dom'
 import * as ReactDomClient from 'react-dom/client'
-import * as Cordis from '@deepseek-ai/cordis'
+import * as Cordis from '@agileclaw/cordis'
 import * as Zod from 'zod'
 import * as ReactVirtual from '@tanstack/react-virtual'
-import * as ClientStore from '@deepseek-ai/dsh-client-store'
-import type { DshClientModuleManifest } from '@deepseek-ai/dsh-package-manifest'
+import * as ClientStore from '@agileclaw/dsh-client-store'
+import type { DshClientModuleManifest } from '@agileclaw/dsh-package-manifest'
 import { STATIC_MODULE_MANIFEST_EXPORT, type PlatformModule } from './platform.ts'
 
 /** Read the manifest a `staticLinked` library exports beside its ordinary exports. */
@@ -36,9 +36,9 @@ export function getStaticModules(): readonly DshClientModuleManifest[] {
     'react/jsx-runtime': platform('react/jsx-runtime', ReactJsxRuntime),
     'react-dom': platform('react-dom', ReactDom),
     'react-dom/client': platform('react-dom/client', ReactDomClient),
-    '@deepseek-ai/cordis': platform('@deepseek-ai/cordis', Cordis),
+    '@agileclaw/cordis': platform('@agileclaw/cordis', Cordis),
     'zod': platform('zod', Zod),
     '@tanstack/react-virtual': platform('@tanstack/react-virtual', ReactVirtual),
-    '@deepseek-ai/dsh-client-store': compiledModule('@deepseek-ai/dsh-client-store', ClientStore),
+    '@agileclaw/dsh-client-store': compiledModule('@agileclaw/dsh-client-store', ClientStore),
   } satisfies Partial<Record<PlatformModule, DshClientModuleManifest>>)
 }

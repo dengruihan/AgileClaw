@@ -5,8 +5,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { ModuleLoader } from '@deepseek-ai/cordis-plugin-loader'
-import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+import { ModuleLoader } from '@agileclaw/cordis-plugin-loader'
+import type { PatchOptions } from '@agileclaw/cordis-plugin-include'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { installRuntimeInterception, type RuntimeInterception } from '../src/profile-resolution/resolver.ts'
 import {
@@ -64,16 +64,16 @@ function thrownCode(callback: () => unknown): string | undefined {
 }
 
 /**
- * An installation whose `@deepseek-ai/dsh-base` bundle depends on `storage`, and an empty profile named `web`.
+ * An installation whose `@agileclaw/dsh-base` bundle depends on `storage`, and an empty profile named `web`.
  * `root` stands for the Harness home; the installation lies outside the profiles tree.
  */
 function world() {
   const root = realpathSync.native(mkdtempSync(join(tmpdir(), 'dsh-bundle-plugins-')))
   roots.push(root)
   const installDir = join(root, 'install')
-  const installAnchor = pkg(installDir, '@deepseek-ai/dsh', 0, { dependencies: { '@deepseek-ai/dsh-base': '*' } })
-  const baseDir = join(installDir, 'node_modules', '@deepseek-ai', 'dsh-base')
-  pkg(baseDir, '@deepseek-ai/dsh-base', 1, { dependencies: { storage: '*' } })
+  const installAnchor = pkg(installDir, '@agileclaw/dsh', 0, { dependencies: { '@agileclaw/dsh-base': '*' } })
+  const baseDir = join(installDir, 'node_modules', '@agileclaw', 'dsh-base')
+  pkg(baseDir, '@agileclaw/dsh-base', 1, { dependencies: { storage: '*' } })
   const installedStorage = join(installDir, 'node_modules', 'storage')
   pkg(installedStorage, 'storage', 1)
   const profileDir = join(root, 'profiles', 'web')
@@ -98,7 +98,7 @@ function world() {
   })
   return {
     root, installDir, installAnchor, baseDir, installedStorage, profileDir, profile, layer, profileBundle, compute,
-    base: layer('@deepseek-ai/dsh-base', baseDir, 'storage'),
+    base: layer('@agileclaw/dsh-base', baseDir, 'storage'),
     /** The URL the root config tree requests its rows from. */
     tree: pathToFileURL(profileDir).href + '/',
   }
@@ -184,7 +184,7 @@ describe('binding bundle plugins', () => {
     ] as PatchOptions[], []],
     ['the rows of a group that is named without the group marker', () => insert(
       { id: 'g', name: 'cordis:group', config: [{ id: 'a', name: 'plain' }] },
-      { id: 'h', name: '@deepseek-ai/cordis-plugin-group', config: [{ id: 'b', name: 'inner' }] },
+      { id: 'h', name: '@agileclaw/cordis-plugin-group', config: [{ id: 'b', name: 'inner' }] },
     ), ['plain', 'inner']],
     ['an array configuration of a row that is not a group', () => insert({
       id: 'a', name: 'absent', config: [{ id: 'b', name: 'plain' }],
@@ -287,7 +287,7 @@ describe('binding bundle plugins', () => {
       const resolution = await w.compute([w.base, w.own])
       expect(rowDir(resolution, w.tree, 'storage')).toBe(w.installedStorage)
       expect(resolution.bundlePluginWarnings).toEqual([w.warning(
-        'own-bundle', `${w.ownStorage} (version 2.0.0)`, '@deepseek-ai/dsh-base', `${w.installedStorage} (version 1.0.0)`, w.installedStorage,
+        'own-bundle', `${w.ownStorage} (version 2.0.0)`, '@agileclaw/dsh-base', `${w.installedStorage} (version 1.0.0)`, w.installedStorage,
       )])
     })
 
@@ -304,7 +304,7 @@ describe('binding bundle plugins', () => {
         .toEqual([{ name: 'storage', bundleDir: join(w.profileDir, 'node_modules', 'own-bundle') }])
       expect(rowDir(resolution, w.tree, 'storage')).toBe(w.ownStorage)
       expect(resolution.bundlePluginWarnings).toEqual([w.warning(
-        '@deepseek-ai/dsh-base', `${w.installedStorage} (version 1.0.0)`, 'own-bundle', `${w.ownStorage} (version 2.0.0)`, w.ownStorage,
+        '@agileclaw/dsh-base', `${w.installedStorage} (version 1.0.0)`, 'own-bundle', `${w.ownStorage} (version 2.0.0)`, w.ownStorage,
       )])
     })
 
@@ -318,10 +318,10 @@ describe('binding bundle plugins', () => {
     it('resolves a row from the bundle it is bound to, even where that bundle does not reach the package', async () => {
       const w = layers()
       // The base bundle declares a dependency that the installation does not hold. The profile holds a copy.
-      pkg(w.baseDir, '@deepseek-ai/dsh-base', 1, { dependencies: { storage: '*', 'extra-plugin': '*' } })
+      pkg(w.baseDir, '@agileclaw/dsh-base', 1, { dependencies: { storage: '*', 'extra-plugin': '*' } })
       const found = join(w.profileDir, 'node_modules', 'extra-plugin')
       pkg(found, 'extra-plugin', 7)
-      const resolution = await w.compute([w.layer('@deepseek-ai/dsh-base', w.baseDir, 'extra-plugin')])
+      const resolution = await w.compute([w.layer('@agileclaw/dsh-base', w.baseDir, 'extra-plugin')])
       expect(resolution.bundlePlugins).toEqual([{ name: 'extra-plugin', bundleDir: w.baseDir }])
       expect(rowDir(withoutSelection(resolution), w.tree, 'extra-plugin')).toBe(found)
       expect(rowDir(resolution, w.tree, 'extra-plugin')).toBeUndefined()
@@ -346,8 +346,8 @@ describe('binding bundle plugins', () => {
       const resolution = await w.compute([w.base, w.own, w.layer('second-bundle', second, 'storage', 'storage/feature')])
       const first = `${w.installedStorage} (version 1.0.0)`
       expect(resolution.bundlePluginWarnings).toEqual([
-        w.warning('own-bundle', `${w.ownStorage} (version 2.0.0)`, '@deepseek-ai/dsh-base', first, w.installedStorage),
-        w.warning('second-bundle', `${secondStorage} (version 3.0.0)`, '@deepseek-ai/dsh-base', first, w.installedStorage),
+        w.warning('own-bundle', `${w.ownStorage} (version 2.0.0)`, '@agileclaw/dsh-base', first, w.installedStorage),
+        w.warning('second-bundle', `${secondStorage} (version 3.0.0)`, '@agileclaw/dsh-base', first, w.installedStorage),
       ])
       // Two bundles declare different ranges of a package that neither reaches, or that only one of them reaches.
       const other = w.profileBundle('other-bundle', { 'missing-plugin': '^1.0.0', storage: '^1.0.0' })
@@ -651,7 +651,7 @@ describe('requests that use a bundle plugin', () => {
     const before = install(withoutSelection(h.resolution))
     const answers = (registration: RuntimeInterception) => ({
       third: registration.packageDir('third', h.tree),
-      base: registration.packageDir('@deepseek-ai/dsh-base', h.tree),
+      base: registration.packageDir('@agileclaw/dsh-base', h.tree),
       absent: registration.packageDir('absent', h.tree),
       builtin: registration.packageDir('node:fs', h.tree),
       relative: registration.packageDir('./storage', h.tree),
@@ -712,7 +712,7 @@ describe('recomputing the selection', () => {
   it('reads the bundles and patches the profile holds when the latest generation is computed', async () => {
     const w = world()
     file(join(w.baseDir, 'package.json'), JSON.stringify({
-      name: '@deepseek-ai/dsh-base', version: '1.0.0', type: 'module', dependencies: { storage: '*' },
+      name: '@agileclaw/dsh-base', version: '1.0.0', type: 'module', dependencies: { storage: '*' },
       dsh: { bundle: { patch: './cordis.patch.yml' } },
     }))
     file(join(w.baseDir, 'cordis.patch.yml'), '- insert:\n    - id: storage\n      name: storage\n')
@@ -724,8 +724,12 @@ describe('recomputing the selection', () => {
     expect(first.bundlePlugins).toEqual([])
 
     const manifestPath = join(w.profileDir, 'package.json')
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile?: { bundles?: string[] } } }
-    manifest.dsh = { profile: { bundles: ['@deepseek-ai/dsh-base'] } }
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      agileclaw?: { profile?: { bundles?: string[] } }
+      dsh?: { profile?: { bundles?: string[] } }
+    }
+    manifest.agileclaw = { profile: { bundles: ['@agileclaw/dsh-base'] } }
+    delete manifest.dsh
     writeFileSync(manifestPath, JSON.stringify(manifest))
     const second = await first.computeLatestResolution()
     expect(second.bundlePlugins.map(plugin => plugin.name)).toEqual(['storage'])

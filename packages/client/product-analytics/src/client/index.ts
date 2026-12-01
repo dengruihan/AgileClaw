@@ -1,14 +1,14 @@
 /** Desktop renderer analytics sender; browser applications have no collection capability. */
-import { Service, type Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-api-gateway/client'
-export type {} from '@deepseek-ai/dsh-client-product-analytics/remote'
+import { Service, type Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-api-gateway/client'
+export type {} from '@agileclaw/dsh-client-product-analytics/remote'
 import type { ProductEvent, ProductEventMap } from '../events.ts'
 export type {
   AnalyticsPreset, EntryAnalyticsRegion, ProductEvent, ProductEventMap,
   SidebarAnalyticsEntry, SidebarAnalyticsPosition, TrackProductEvent,
 } from '../events.ts'
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     productAnalytics: DesktopAnalytics
   }

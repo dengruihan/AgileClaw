@@ -1,4 +1,4 @@
-import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture } from '@agileclaw/dsh-tool-testkit'
 // The Session panel's background-jobs section driven by a real background
 // bash run: the job row arrives over the job roster stream, expanding it opens
 // the output observation stream, and the row shows the process's real output
@@ -9,11 +9,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { JobId } from '@deepseek-ai/dsh-jobs'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type { ToolCallId } from '@agileclaw/dsh-llm'
+import type { SessionId } from '@agileclaw/dsh-session'
+import type { JobId } from '@agileclaw/dsh-jobs'
+import { brandString } from '@agileclaw/dsh-brand'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, seedSession, watchConsole, webSnapshotMode, type WebScaffold,

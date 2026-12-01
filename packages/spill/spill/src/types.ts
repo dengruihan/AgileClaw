@@ -1,14 +1,14 @@
 /**
  * Vocabulary for the spill storage Service Definition. Types only — the abstract service
  * lives in `./index.ts`, implementations in sibling packages
- * (`@deepseek-ai/dsh-spill-local` first).
+ * (`@agileclaw/dsh-spill-local` first).
  *
- * @module @deepseek-ai/dsh-spill/types
+ * @module @agileclaw/dsh-spill/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Branded } from '@agileclaw/dsh-brand'
+import type { ToolCallId } from '@agileclaw/dsh-llm'
+import type { SessionId } from '@agileclaw/dsh-session'
 
 /**
  * Opaque model-facing handle for one spilled artifact. A local backend may use a

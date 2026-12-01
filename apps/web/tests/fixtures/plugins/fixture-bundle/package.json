@@ -17,7 +17,7 @@
     "./search/locale/*.json": "./locale/search/*.json",
     "./review/locale/*.json": "./locale/review/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

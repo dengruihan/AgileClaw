@@ -3,16 +3,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { Service, type Context } from '@deepseek-ai/cordis'
-import { boot, getDshRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
-import { OFFICIAL_ON_DEMAND_CATALOG } from '@deepseek-ai/dsh-official-bundles'
-import { remoteErrorOf } from '@deepseek-ai/dsh-typert-protocol'
+import { Service, type Context } from '@agileclaw/cordis'
+import { boot, getDshRuntimeVersion, initProfile, loadProfileDirectory, readProfileManifest, readProfilePatches, type ProfileContext } from '@agileclaw/dsh-app-boot'
+import { OFFICIAL_ON_DEMAND_CATALOG } from '@agileclaw/dsh-official-bundles'
+import { remoteErrorOf } from '@agileclaw/dsh-typert-protocol'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import PluginManager, { type Config } from '../src/index.ts'
 import * as operations from '../src/operations.ts'
 
-vi.mock('@deepseek-ai/dsh-official-bundles', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@deepseek-ai/dsh-official-bundles')>()
+vi.mock('@agileclaw/dsh-official-bundles', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@agileclaw/dsh-official-bundles')>()
   const { OFFICIAL_CATALOG_FIXTURE } = await import('./official-catalog-fixture.ts')
   return { ...actual, OFFICIAL_ON_DEMAND_CATALOG: [OFFICIAL_CATALOG_FIXTURE] }
 })

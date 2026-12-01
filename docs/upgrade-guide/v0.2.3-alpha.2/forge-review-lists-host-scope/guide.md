@@ -13,7 +13,7 @@ The `forgePanel.reviewLists` Remote took `{ owner, name } | null` as its reposit
 
 `ForgeReviewHost`, one host's entry in each `ForgeReviewFrame` the Remote streams, gains the required `signIn: string | null`: the command that signs the provider's CLI in to the host while its latest read failed for lack of sign-in, and null otherwise.
 
-This affects code outside `@deepseek-ai/dsh-experimental-client-ui-forge` that calls `forgePanel.reviewLists` with a repository or builds `ForgeReviewHost` values, such as fixtures of the review page's frames. Both types come from that package. Code that only reads frames is unaffected.
+This affects code outside `@agileclaw/dsh-experimental-client-ui-forge` that calls `forgePanel.reviewLists` with a repository or builds `ForgeReviewHost` values, such as fixtures of the review page's frames. Both types come from that package. Code that only reads frames is unaffected.
 
 ## Migration
 

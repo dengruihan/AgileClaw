@@ -1,23 +1,23 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { agentEvents } from '@deepseek-ai/dsh-agent'
-import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
-import AgentLoop from '@deepseek-ai/dsh-agent-loop'
+import { Context } from '@agileclaw/cordis'
+import AgentRegistry, { agentEvents } from '@agileclaw/dsh-agent'
+import type { Agent, PreStepDecision } from '@agileclaw/dsh-agent'
+import AgentLoop from '@agileclaw/dsh-agent-loop'
 import {
   mountAgentLoopTestDependencies,
   unsupportedInbox,
   unsupportedModel,
-} from '@deepseek-ai/dsh-agent-loop-testkit'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { GenerateOptions } from '@deepseek-ai/dsh-llm'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+} from '@agileclaw/dsh-agent-loop-testkit'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import { createAssistantMessage, createUserMessage } from '@agileclaw/dsh-llm'
+import type { GenerateOptions } from '@agileclaw/dsh-llm'
+import { Session, SessionId } from '@agileclaw/dsh-session'
+import type { SessionEvent } from '@agileclaw/dsh-session'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import * as NativeToolRegistry from '@agileclaw/dsh-tool-registry-native'
+import * as ToolTodo from '@agileclaw/dsh-tool-todo'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import { defineContentToolFixture } from '@agileclaw/dsh-tool-testkit'
 import {
   MockAdapter,
   textResponse,

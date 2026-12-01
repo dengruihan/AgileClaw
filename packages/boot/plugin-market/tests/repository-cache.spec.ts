@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import * as atomicWrite from '@deepseek-ai/dsh-atomic-write'
-import { DetailFailure } from '@deepseek-ai/dsh-plugin-detail'
+import * as atomicWrite from '@agileclaw/dsh-atomic-write'
+import { DetailFailure } from '@agileclaw/dsh-plugin-detail'
 import { RepositoryCache, type RepositoryCacheOptions } from '../src/repository-cache.ts'
 
 /** Await a rejection that matches `fields` and whose message contains `message`. */

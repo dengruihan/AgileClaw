@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
-import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import { syncedConfig } from '@agileclaw/dsh-client-test-runtime'
+import { apply as applyMenus, inject as injectMenus } from '@agileclaw/dsh-client-ui-context-menu/client'
 import { describe, expect, it, vi } from 'vitest'
 import {
   SlotTestRuntime, stubConfigForm, usePinnedBrowserLanguages,
-} from '@deepseek-ai/dsh-client-test-runtime'
-import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
-import { createSnapshotStore, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { apply, inject, type ConversationShellInjected, type ViewTab } from '@deepseek-ai/dsh-client-ui-conversation/client'
+} from '@agileclaw/dsh-client-test-runtime'
+import { LocaleRuntime } from '@agileclaw/dsh-client-locale/client'
+import { createSnapshotStore, type ObservableSnapshot } from '@agileclaw/dsh-client-store'
+import type { SessionId } from '@agileclaw/dsh-session/types'
+import { apply, inject, type ConversationShellInjected, type ViewTab } from '@agileclaw/dsh-client-ui-conversation/client'
 
 usePinnedBrowserLanguages('zh-CN')
 

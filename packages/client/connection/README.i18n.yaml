@@ -5,33 +5,33 @@
 /:
   en: 13b131457d03a224
   zh: 6dedd0706d5ffc0a
-/deepseek-ai-dsh-client-connection:
-  en: 142fb403b92c8af8
-  zh: bb52a8ccf7ca4402
-/deepseek-ai-dsh-client-connection/summary:
+/agileclaw-dsh-client-connection:
+  en: 3c4f71cb6ebe9aed
+  zh: 4e616c1751f1e3bf
+/agileclaw-dsh-client-connection/summary:
   en: a83b5e9fd1968062
   zh: ac68628e185a4bff
-/deepseek-ai-dsh-client-connection/table-of-contents:
+/agileclaw-dsh-client-connection/table-of-contents:
   en: 18792bf2fb4f8030
   zh: 84c63acc7e0099ae
-/deepseek-ai-dsh-client-connection/use-this-package:
+/agileclaw-dsh-client-connection/use-this-package:
   en: f8c22736fe2eb9df
   zh: b2d7a4ab8a6cd280
-/deepseek-ai-dsh-client-connection/browser-authentication-and-request-trust:
+/agileclaw-dsh-client-connection/browser-authentication-and-request-trust:
   en: 22e629db9745aae9
   zh: 7004b8b10f2f031d
-/deepseek-ai-dsh-client-connection/connection-generation:
-  en: d23cf1cd3830e886
-  zh: ef8f899080e638d6
-/deepseek-ai-dsh-client-connection/model-experience:
+/agileclaw-dsh-client-connection/connection-generation:
+  en: f20c40a676c8d23a
+  zh: 529916cf6ba766bb
+/agileclaw-dsh-client-connection/model-experience:
   en: 88bbc33fe9ae9df8
   zh: bfbab6d51b4abd40
-/deepseek-ai-dsh-client-connection/model-experience/kv-cache-effect:
+/agileclaw-dsh-client-connection/model-experience/kv-cache-effect:
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
-/deepseek-ai-dsh-client-connection/known-limitations-and-deferred-work:
+/agileclaw-dsh-client-connection/known-limitations-and-deferred-work:
   en: 58fa6081ac988bad
   zh: a81ec93b6e286343
-/deepseek-ai-dsh-client-connection/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-client-connection/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: e88aeb617ffb74ea

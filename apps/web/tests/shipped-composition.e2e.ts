@@ -1,4 +1,4 @@
-import { executeToolFixture, executeModelToolFixture } from '@deepseek-ai/dsh-tool-testkit'
+import { executeToolFixture, executeModelToolFixture } from '@agileclaw/dsh-tool-testkit'
 // Boots the shipped Web composition over the built dist this lane already uses
 // and asserts its catalog, defaults, and Loader lifecycle. Browser scenarios in
 // this lane own visual behavior.
@@ -6,20 +6,20 @@ import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { ToolCallId } from '@deepseek-ai/dsh-llm'
-import { canonicalPath, writableRoots } from '@deepseek-ai/dsh-sandbox'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { ToolCallId } from '@agileclaw/dsh-llm'
+import { canonicalPath, writableRoots } from '@agileclaw/dsh-sandbox'
+import type { SessionId } from '@agileclaw/dsh-session'
 // These imports carry the tools/sandboxPolicy/approval Context merges.
-import { RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import type {} from '@deepseek-ai/dsh-sandbox-policy'
-import type {} from '@deepseek-ai/dsh-user-approval'
-import type {} from '@deepseek-ai/dsh-permission-presets'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
-import type {} from '@deepseek-ai/dsh-commands'
-import type {} from '@deepseek-ai/dsh-system-prompt'
+import { RUN_CODE_NAME } from '@agileclaw/dsh-tools'
+import type {} from '@agileclaw/dsh-sandbox-policy'
+import type {} from '@agileclaw/dsh-user-approval'
+import type {} from '@agileclaw/dsh-permission-presets'
+import type {} from '@agileclaw/dsh-agent-preset-registry'
+import type {} from '@agileclaw/dsh-commands'
+import type {} from '@agileclaw/dsh-system-prompt'
 import { launchWebScaffold, type WebScaffold } from './scaffold.ts'
-import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
+import { ToolStep } from '@agileclaw/dsh-tools/pipeline'
 
 const FILE_REFERENCE_PROMPT = fileURLToPath(new URL(
   './expected/web-runtime-context/file-reference-prompt.expected.md', import.meta.url,
@@ -189,7 +189,7 @@ it('assembles the shipped Web transport, catalog, guidance, and defaults', async
   })
   try {
     expect(scaffold.ctx.commands.list(commandHandle.agent)).toContainEqual({
-      definitionId: '@deepseek-ai/dsh-command-feedback',
+      definitionId: '@agileclaw/dsh-command-feedback',
       name: 'feedback',
       description: 'Record feedback about this session',
       input: { hint: '<text>' },

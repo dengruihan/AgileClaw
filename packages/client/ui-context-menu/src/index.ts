@@ -1,6 +1,6 @@
 /** Host Loader entry declaring the browser menu preparation budget; menus belong to the Client. */
-import type { Context } from '@deepseek-ai/cordis'
-import z from '@deepseek-ai/schemastery'
+import type { Context } from '@agileclaw/cordis'
+import z from '@agileclaw/schemastery'
 import type { ContextMenuConfig } from './types.ts'
 
 /** Live preparation budget; the browser receives it through its synced Config. */

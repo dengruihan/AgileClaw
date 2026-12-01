@@ -13,7 +13,7 @@ description: "forgePanel.diffBases 与 forgePanel.localCommits 在 Session 之�
 
 `ForgeLocalScope` 是 `forgePanel.localDiff`、`forgePanel.localText` 的参数，也是 `forgePanel.changesLens` 的本地来源；它的四种 kind 都新增了含义相同的可选 `head`。`ForgeBaseBranch` 与 `ForgeLocalDiff` 新增可选的 `worktree`。新增两个错误码：分支不存在时为 `forgePanel/head-missing`；`branch` 以外的范围指定了没有 worktree 检出的 `head` 时为 `forgePanel/no-working-tree`。
 
-受影响的是 `@deepseek-ai/dsh-experimental-client-ui-forge` 之外调用 `forgePanel.diffBases` 或 `forgePanel.localCommits` 的代码。只构造 `ForgeLocalScope` 或只读取 `ForgeBaseBranch`、`ForgeLocalDiff` 的代码不受影响，因为新增的成员都是可选的。
+受影响的是 `@agileclaw/dsh-experimental-client-ui-forge` 之外调用 `forgePanel.diffBases` 或 `forgePanel.localCommits` 的代码。只构造 `ForgeLocalScope` 或只读取 `ForgeBaseBranch`、`ForgeLocalDiff` 的代码不受影响，因为新增的成员都是可选的。
 
 ## 迁移
 

@@ -1,9 +1,9 @@
 /** Client ownership of side creation and its outcome notice. */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SessionForkError } from '@deepseek-ai/dsh-api-session-controller/client'
-import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Context } from '@agileclaw/cordis'
+import type { SessionForkError } from '@agileclaw/dsh-api-session-controller/client'
+import type {} from '@agileclaw/dsh-client-ui-sidebar-right/client'
+import { createSnapshotStore } from '@agileclaw/dsh-client-store'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 import { sidechatAddress } from './resource.ts'
 
 /** Transient outcome rendered by the root overlay; `serial` restarts the Toast for a repeated notice. */

@@ -11,12 +11,12 @@ description: "插件页将独立的 Git 工作树卡片合入变更请求与工�
 
 Web 和 Desktop 通过**变更请求与工作树**同时启用评审面板、新会话的工作树选项和模型的 `create_worktree` 工具。独立的 **Git 工作树**卡片被隐藏。已经启用 Forge 组合包的 profile 也会新增模型工具。
 
-已有 profile 不会自动迁移。选中的 `@deepseek-ai/dsh-experimental-tool-worktree` 组合包仍会运行，即使其卡片已隐藏，因此关闭 Forge 不会停用这个独立工具。同时选择它和 `@deepseek-ai/dsh-experimental-forge-bundle` 会插入重复的 `worktree` 与 `tool-worktree` id，使对应组件控件变为只读。使用统一开关前，请移除独立组合包的选择。
+已有 profile 不会自动迁移。选中的 `@agileclaw/dsh-experimental-tool-worktree` 组合包仍会运行，即使其卡片已隐藏，因此关闭 Forge 不会停用这个独立工具。同时选择它和 `@agileclaw/dsh-experimental-forge-bundle` 会插入重复的 `worktree` 与 `tool-worktree` id，使对应组件控件变为只读。使用统一开关前，请移除独立组合包的选择。
 
 ## 迁移
 
 1. 停止 Web 或退出 Desktop。备份 `$AGILECLAW_HOME/profiles/<name>/package.json` 及同目录下的 `cordis.patch.yml`。未设置 `AGILECLAW_HOME` 时使用 `~/.agileclaw`；标准 profile 名称为 `web` 和 `desktop`。自定义 profile 使用其自身名称。
-2. 编辑该 `package.json` 的 `dsh.profile.bundles`。移除所有 `@deepseek-ai/dsh-experimental-tool-worktree` 条目。若要通过统一开关保留工作树功能，添加一次 `@deepseek-ai/dsh-experimental-forge-bundle`；若已选中它，则保留该条目。若要关闭两项功能，则移除这两个组合包名称。保留其他所有条目和字段。
+2. 编辑该 `package.json` 的 `agileclaw.profile.bundles`。移除所有 `@agileclaw/dsh-experimental-tool-worktree` 条目。若要通过统一开关保留工作树功能，添加一次 `@agileclaw/dsh-experimental-forge-bundle`；若已选中它，则保留该条目。若要关闭两项功能，则移除这两个组合包名称。保留其他所有条目和字段。
 3. 保留现有的 `cordis.patch.yml` 覆盖配置：`worktree`、`tool-worktree` 和 `optional-forge-panel` 的 id 均未改变。若只使用 Forge 面板，不向模型提供工作树工具，在现有 patch 列表中添加或更新以下条目：
 
    ```yaml

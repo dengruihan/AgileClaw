@@ -1,5 +1,5 @@
 {
-  "name": "@deepseek-ai/dsh-web-fetch-http",
+  "name": "@agileclaw/dsh-web-fetch-http",
   "description": "Anonymous HTTP(S) fetch provider for AgileClaw web capability seam (ctx.web)",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
@@ -32,18 +32,18 @@
   ],
   "license": "MIT",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/dsh-web": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "workspace:~",
+    "@agileclaw/schemastery": "workspace:~",
     "undici": "8.12.4"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "workspace:~",
-    "@deepseek-ai/dsh-timeout": "workspace:*",
-    "@deepseek-ai/dsh-web": "workspace:*",
-    "@deepseek-ai/dsh-http-proxy": "workspace:*"
+    "@agileclaw/cordis": "workspace:~",
+    "@agileclaw/dsh-timeout": "workspace:*",
+    "@agileclaw/dsh-web": "workspace:*",
+    "@agileclaw/dsh-http-proxy": "workspace:*"
   }
 }

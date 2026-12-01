@@ -14,7 +14,7 @@ import {
   type ClientBundleRegistration, type ClientModuleLoader, type ClientModuleLoaderTarget,
 } from '../packages/client/modules/src/client/index.ts'
 
-const PACKAGE = '@deepseek-ai/dsh-client-chunk-fixture'
+const PACKAGE = '@agileclaw/dsh-client-chunk-fixture'
 const BATCH_URL = `plugins/??${PACKAGE}/client.js&rev=app`
 const entryUrl = (rev = '0'): string => `plugins/??${PACKAGE}/client.js&rev=${rev}`
 const chunkUrl = (fileName: string, rev = '0'): string => `plugins/${PACKAGE}/${fileName}?rev=${rev}`
@@ -141,7 +141,7 @@ function boot(options: {
   }
   const run = (code: string): void => { runInNewContext(code, { window: { __ModuleLoader__: target } }) }
   for (const code of options.pending ?? []) run(code)
-  const system = createClientModuleSystem(target, { id: '@deepseek-ai/dsh-client-modules', exports: {} }, {
+  const system = createClientModuleSystem(target, { id: '@agileclaw/dsh-client-modules', exports: {} }, {
     boot: {
       rev: 'graph',
       entries: [{ id: PACKAGE, url: entryUrl(), rev: '0' }],

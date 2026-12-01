@@ -5,60 +5,60 @@
 /:
   en: b45912e0c2b84d86
   zh: d0be7dc3eaf8c0d3
-/deepseek-ai-dsh-attachment-local:
-  en: d43be6d0218e5f22
-  zh: 444ec4f8125c08b9
-/deepseek-ai-dsh-attachment-local/summary:
+/agileclaw-dsh-attachment-local:
+  en: 2131e9def3715e84
+  zh: dc4e1e6a49185917
+/agileclaw-dsh-attachment-local/summary:
   en: 32f350e4b11b3e64
   zh: 3b6f5e7af530c7b1
-/deepseek-ai-dsh-attachment-local/table-of-contents:
+/agileclaw-dsh-attachment-local/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-attachment-local/use-this-package:
+/agileclaw-dsh-attachment-local/use-this-package:
   en: 912a19be4b59ff8a
   zh: 9c14694cf2ebbaf2
-/deepseek-ai-dsh-attachment-local/use-this-package/minimal-configuration:
-  en: a9ff4c760653d499
-  zh: 9da6e58bad4a1351
-/deepseek-ai-dsh-attachment-local/use-this-package/where-your-images-are-stored-and-how-long-they-last:
+/agileclaw-dsh-attachment-local/use-this-package/minimal-configuration:
+  en: 6f5d360573885f4f
+  zh: 7fecbcedc2792916
+/agileclaw-dsh-attachment-local/use-this-package/where-your-images-are-stored-and-how-long-they-last:
   en: 8100bb65d10579d4
   zh: 87afabf26e9759d9
-/deepseek-ai-dsh-attachment-local/use-this-package/what-happens-when-you-attach-an-image:
+/agileclaw-dsh-attachment-local/use-this-package/what-happens-when-you-attach-an-image:
   en: 75ba799b1e4edba4
   zh: 06c5f76200e8da8a
-/deepseek-ai-dsh-attachment-local/use-this-package/request-image-byte-limits:
+/agileclaw-dsh-attachment-local/use-this-package/request-image-byte-limits:
   en: d2ad0b047828baf8
   zh: 9c22a4b87fafdbec
-/deepseek-ai-dsh-attachment-local/use-this-package/what-can-go-wrong:
+/agileclaw-dsh-attachment-local/use-this-package/what-can-go-wrong:
   en: 377696b2dc08b170
   zh: 6b831ef31c93f712
-/deepseek-ai-dsh-attachment-local/understand-the-implementation:
+/agileclaw-dsh-attachment-local/understand-the-implementation:
   en: e44b0aa3e234a0ef
   zh: b7dd6829478eb7f1
-/deepseek-ai-dsh-attachment-local/understand-the-implementation/design-decisions:
+/agileclaw-dsh-attachment-local/understand-the-implementation/design-decisions:
   en: dcd9857653645420
   zh: a27259a09f17465d
-/deepseek-ai-dsh-attachment-local/understand-the-implementation/write-and-read-paths:
+/agileclaw-dsh-attachment-local/understand-the-implementation/write-and-read-paths:
   en: 647298d17601b744
   zh: 6026e9bb2c9b9b7b
-/deepseek-ai-dsh-attachment-local/understand-the-implementation/source-map:
+/agileclaw-dsh-attachment-local/understand-the-implementation/source-map:
   en: 05af85aa85934d01
   zh: 1c89e80d496dc0a3
-/deepseek-ai-dsh-attachment-local/further-exploration:
-  en: 3a923295b0fd7e0a
-  zh: ee89a9edd0657f7f
-/deepseek-ai-dsh-attachment-local/model-experience:
+/agileclaw-dsh-attachment-local/further-exploration:
+  en: 2cfc32b1729bda03
+  zh: 767534ffb4d60944
+/agileclaw-dsh-attachment-local/model-experience:
   en: 2e18b3dfbc5af126
   zh: aaee1745632c561a
-/deepseek-ai-dsh-attachment-local/model-experience/kv-cache-effect:
+/agileclaw-dsh-attachment-local/model-experience/kv-cache-effect:
   en: 64670486210bdab7
   zh: 44c988dd6268c1ff
-/deepseek-ai-dsh-attachment-local/known-limitations-and-deferred-work:
+/agileclaw-dsh-attachment-local/known-limitations-and-deferred-work:
   en: 46a33da5b3740127
   zh: c3ac244228b81d8f
-/deepseek-ai-dsh-attachment-local/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-attachment-local/known-limitations-and-deferred-work/dev-note:
   en: d56846da29ad869c
   zh: 41e655e01351fd1d
-/deepseek-ai-dsh-attachment-local/known-limitations-and-deferred-work/dev-note/future-retention-and-remote-storage:
+/agileclaw-dsh-attachment-local/known-limitations-and-deferred-work/dev-note/future-retention-and-remote-storage:
   en: ab9cc5661f9b4556
   zh: e703dbdeaa0b2665

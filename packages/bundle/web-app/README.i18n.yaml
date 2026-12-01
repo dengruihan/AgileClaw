@@ -5,105 +5,105 @@
 /:
   en: af2e4e5296596e8f
   zh: 70c0b5ac93209d00
-/deepseek-ai-dsh-web-app:
-  en: a85684740ecd278a
-  zh: 7c54099b9edccf01
-/deepseek-ai-dsh-web-app/summary:
+/agileclaw-dsh-web-app:
+  en: 081f7ad566c8c189
+  zh: 9b121dd14df89817
+/agileclaw-dsh-web-app/summary:
   en: 0a2a9876194543e5
   zh: ff472776a44ae260
-/deepseek-ai-dsh-web-app/table-of-contents:
+/agileclaw-dsh-web-app/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
-/deepseek-ai-dsh-web-app/use-this-package:
+/agileclaw-dsh-web-app/use-this-package:
   en: 1f69a4c52a27e7e5
   zh: e4431a252fb86f7c
-/deepseek-ai-dsh-web-app/use-this-package/starting-the-web-gui:
+/agileclaw-dsh-web-app/use-this-package/starting-the-web-gui:
   en: 532eb3f4c02ae3f0
   zh: 1ce281f677ec29c7
-/deepseek-ai-dsh-web-app/use-this-package/configuration:
-  en: 3ddcc0eae0823fe4
-  zh: 67fb126ee2a8e423
-/deepseek-ai-dsh-web-app/use-this-package/listening-trust-and-public-deployments:
+/agileclaw-dsh-web-app/use-this-package/configuration:
+  en: 11d917201aeab46b
+  zh: ba4948f5381fdedc
+/agileclaw-dsh-web-app/use-this-package/listening-trust-and-public-deployments:
   en: 393d1613a81bc517
   zh: d410d6aaec889013
-/deepseek-ai-dsh-web-app/use-this-package/running-over-ssh:
+/agileclaw-dsh-web-app/use-this-package/running-over-ssh:
   en: df205a26b6d49168
   zh: e46ed7cf9e06248a
-/deepseek-ai-dsh-web-app/use-this-package/per-session-agent-setup:
+/agileclaw-dsh-web-app/use-this-package/per-session-agent-setup:
   en: 40caafca61f479be
   zh: 071721b08c14a1ba
-/deepseek-ai-dsh-web-app/understand-the-implementation:
-  en: 9b06359b86e5a03f
-  zh: e96047c11a3df03b
-/deepseek-ai-dsh-web-app/understand-the-implementation/patch-semantics:
+/agileclaw-dsh-web-app/understand-the-implementation:
+  en: b27b400e62836677
+  zh: 76d76989ffcb4045
+/agileclaw-dsh-web-app/understand-the-implementation/patch-semantics:
   en: 546fd6fbac5ad310
   zh: ef224714fbb1e466
-/deepseek-ai-dsh-web-app/understand-the-implementation/advertised-application-url:
+/agileclaw-dsh-web-app/understand-the-implementation/advertised-application-url:
   en: 8ed022bda1d06d98
   zh: 2713f415ad2ed00a
-/deepseek-ai-dsh-web-app/understand-the-implementation/readiness:
+/agileclaw-dsh-web-app/understand-the-implementation/readiness:
   en: 7877e9da8aaa5151
   zh: 3e96acf88f81baf2
-/deepseek-ai-dsh-web-app/understand-the-implementation/source-map:
-  en: 6d8d71d9a7168bdd
-  zh: c9b3f4dadc3d8367
-/deepseek-ai-dsh-web-app/further-exploration:
-  en: f81694f7424e2988
-  zh: 6643f9227039e228
-/deepseek-ai-dsh-web-app/model-experience:
+/agileclaw-dsh-web-app/understand-the-implementation/source-map:
+  en: a9ae4e0644c762ae
+  zh: fe5db9d4d059a1ce
+/agileclaw-dsh-web-app/further-exploration:
+  en: 7e205a77fc4307a2
+  zh: 26b8aa06138fe6f7
+/agileclaw-dsh-web-app/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-web-app/model-experience/dsh-documentation-skill:
+/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill:
   en: 276322084b9659d1
   zh: 759aae367669520a
-/deepseek-ai-dsh-web-app/model-experience/dsh-documentation-skill/what-the-model-sees:
+/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/what-the-model-sees:
   en: 5424de598384be21
   zh: b218ac12f252e6a6
-/deepseek-ai-dsh-web-app/model-experience/dsh-documentation-skill/token-effect:
+/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/token-effect:
   en: a639f2167f49dd3d
   zh: 7b627d16829f1c75
-/deepseek-ai-dsh-web-app/model-experience/dsh-documentation-skill/kv-cache-effect:
+/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/kv-cache-effect:
   en: f4c47481baa2ab03
   zh: 31360e2558fca7f5
-/deepseek-ai-dsh-web-app/model-experience/creator-persona:
+/agileclaw-dsh-web-app/model-experience/creator-persona:
   en: da4ec024b0def1bd
   zh: 79dc1eae53f87aa5
-/deepseek-ai-dsh-web-app/model-experience/creator-persona/what-the-model-sees:
+/agileclaw-dsh-web-app/model-experience/creator-persona/what-the-model-sees:
   en: af56ec7c57883fad
   zh: 98c1215380e5afbc
-/deepseek-ai-dsh-web-app/model-experience/creator-persona/token-effect:
+/agileclaw-dsh-web-app/model-experience/creator-persona/token-effect:
   en: ba18342fd9e04f77
   zh: 8d7a8af6f07becb0
-/deepseek-ai-dsh-web-app/model-experience/creator-persona/kv-cache-effect:
+/agileclaw-dsh-web-app/model-experience/creator-persona/kv-cache-effect:
   en: d0825b48e8703dcd
   zh: 4afb139ba7da5bbe
-/deepseek-ai-dsh-web-app/model-experience/web-runtime-variable:
+/agileclaw-dsh-web-app/model-experience/web-runtime-variable:
   en: 623bf8a0bf05599d
   zh: 398ded2e7b20c1ea
-/deepseek-ai-dsh-web-app/model-experience/web-runtime-variable/what-the-model-sees:
+/agileclaw-dsh-web-app/model-experience/web-runtime-variable/what-the-model-sees:
   en: 94b35f28765da8ac
   zh: 03f39c6ecf079834
-/deepseek-ai-dsh-web-app/model-experience/web-runtime-variable/token-effect:
+/agileclaw-dsh-web-app/model-experience/web-runtime-variable/token-effect:
   en: 449fbfa3986f98f0
   zh: a7d66333594ab2dd
-/deepseek-ai-dsh-web-app/model-experience/web-runtime-variable/kv-cache-effect:
+/agileclaw-dsh-web-app/model-experience/web-runtime-variable/kv-cache-effect:
   en: 37542a8b81a744f5
   zh: c0048aaadecae296
-/deepseek-ai-dsh-web-app/model-experience/office-skills:
+/agileclaw-dsh-web-app/model-experience/office-skills:
   en: 8732b94114bef9e0
   zh: ab5f53bf541fae12
-/deepseek-ai-dsh-web-app/model-experience/office-skills/what-the-model-sees:
+/agileclaw-dsh-web-app/model-experience/office-skills/what-the-model-sees:
   en: 7d7421bc9dca73d1
   zh: 760792575bc35b50
-/deepseek-ai-dsh-web-app/model-experience/office-skills/token-effect:
+/agileclaw-dsh-web-app/model-experience/office-skills/token-effect:
   en: fca58c25961aa355
   zh: 97ee6c1c728aee4f
-/deepseek-ai-dsh-web-app/model-experience/office-skills/kv-cache-effect:
+/agileclaw-dsh-web-app/model-experience/office-skills/kv-cache-effect:
   en: b3088a6ede506ed5
   zh: 7366719e0be93b5e
-/deepseek-ai-dsh-web-app/known-limitations-and-deferred-work:
+/agileclaw-dsh-web-app/known-limitations-and-deferred-work:
   en: 635c1336e2f4e821
   zh: caabdecb02e2df14
-/deepseek-ai-dsh-web-app/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-web-app/known-limitations-and-deferred-work/dev-note:
   en: 3f81b4f3beb74a0d
   zh: 2e377ca40822d093

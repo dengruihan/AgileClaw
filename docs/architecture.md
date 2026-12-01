@@ -18,7 +18,7 @@ A **profile** is a named composition stored in the Harness home. It lists the bu
 
 A **bundle** is a distribution format for Cordis config rows and the code they mount, so whatever it inserts stays patchable by the layers above it.
 
-Each declares itself in its own `package.json` under a `dsh` field: `dsh.profile` lists a profile's bundles, and `dsh.bundle` points at a bundle's patch file.
+Each declares itself in its own `package.json` under an `agileclaw` field: `agileclaw.profile` lists a profile's bundles, and `agileclaw.bundle` points at a bundle's patch file; the pre-rename `dsh` spelling is still read.
 
 [`dsh-base`](../packages/bundle/base/README.md) is the shared first layer of the `web` and `headless` profiles: model adapters, tools, persistence, sandbox and approval policy, settings, credentials, telemetry. [`dsh-web-app`](../packages/bundle/web-app/README.md) adds the browser application, and [`dsh-headless`](../packages/bundle/headless/README.md) adds a one-shot runner with no server.
 

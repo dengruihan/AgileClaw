@@ -8,13 +8,13 @@ Status: implemented
 
 内置的 IM 运行时在做事之前先回答「这个平台在这个聊天里能不能做 X」。`plugin-im-core` 拥有一整层能力评估——`ChatFacts`、按 bot 的 `FactCache`、`LearnedFact`、`Support`、`element.*` / `message.*` / `limit.*` 键词汇、`evaluateCapabilities` 与 `mergeCapabilities`——每个适配器都从三个方向喂它：模式声明的操作表、适配器钩子，以及按聊天探测的结果。飞书适配器额外加了 `getChat` 探测和五条学习到的事实，QQ 适配器则把被动回复窗口也从同一条通道发布出去。
 
-于是每个消费方都得对答案分支。`@deepseek-ai/dsh-experimental-im` 在消息事件、服务和每一轮输出的 IO 上都暴露 `caps`；summary 与 trace 渲染器发布前要问五六个键；只有 `element.button.action` 与 `interaction.button` 同时答 `native` 的地方才有停止按钮。这层评估在两个方向上都错：`unknown` 对操作必须表示「照做」，对元素却必须表示「不要渲染」，于是一个读不到聊天的探测会悄悄降级工作，而一个答 `unknown` 的探测又让管线从失败里再学一遍同样的事。平台回答之前，关于聊天的一切本来就无从得知。
+于是每个消费方都得对答案分支。`@agileclaw/dsh-experimental-im` 在消息事件、服务和每一轮输出的 IO 上都暴露 `caps`；summary 与 trace 渲染器发布前要问五六个键；只有 `element.button.action` 与 `interaction.button` 同时答 `native` 的地方才有停止按钮。这层评估在两个方向上都错：`unknown` 对操作必须表示「照做」，对元素却必须表示「不要渲染」，于是一个读不到聊天的探测会悄悄降级工作，而一个答 `unknown` 的探测又让管线从失败里再学一遍同样的事。平台回答之前，关于聊天的一切本来就无从得知。
 
 ## Decision
 
 能力层被删除而不是弃用，改由内容本身携带备选。
 
-`@deepseek-ai/satori-element` 新增 `<fallback>` 元素：每个直接子元素是一个有排序的候选，JSX fragment 整体算一个候选，所以 `<fallback><title>…</title><h3>…</h3><text>…</text></fallback>` 是一条消息的三种写法。`normalize` 把每个候选改写成内部的 `<case>`，按 `<fallback>` 所在元素的内容模型归一化，因此行内内容的 fallback 可以并入周围的行内流。`RenderEngine` 渲染整棵子树都能被其注册表原生渲染的第一个候选（标签已注册、变体已声明、结构子节点成立），否则按常规降级渲染最后一个候选；嵌套 fallback 只要自身某个候选可原生渲染就算可原生渲染。选择结果写入 `RenderReport.fallbacks`，`degradationScore` 会为更靠后的候选计费，因此能渲染作者首选的那个模式会赢得每次发布时的模式解析。引擎中没有任何一处查询按聊天的状态。
+`@agileclaw/satori-element` 新增 `<fallback>` 元素：每个直接子元素是一个有排序的候选，JSX fragment 整体算一个候选，所以 `<fallback><title>…</title><h3>…</h3><text>…</text></fallback>` 是一条消息的三种写法。`normalize` 把每个候选改写成内部的 `<case>`，按 `<fallback>` 所在元素的内容模型归一化，因此行内内容的 fallback 可以并入周围的行内流。`RenderEngine` 渲染整棵子树都能被其注册表原生渲染的第一个候选（标签已注册、变体已声明、结构子节点成立），否则按常规降级渲染最后一个候选；嵌套 fallback 只要自身某个候选可原生渲染就算可原生渲染。选择结果写入 `RenderReport.fallbacks`，`degradationScore` 会为更靠后的候选计费，因此能渲染作者首选的那个模式会赢得每次发布时的模式解析。引擎中没有任何一处查询按聊天的状态。
 
 随之移除的有：`capabilities.ts`、`Bot.supports` / `support` / `capabilities`、`Adapter.facts`、`Mode.operations`、`HandlerOptions.available`、`PlatformError.facts`、`RenderContext.caps` / `supports`、飞书的 `facts.ts` 聊天探测及其学习到的事实，以及 QQ 的被动窗口事实。`LimitKey` 移到 `mode.ts` 并新增 `limit.delete.window`；一个模式能做什么，如今是注册表事实（是否注册该标签、是否声明该变体）、适配器钩子事实（`editPayload`、`deletePart`、`streamDriver`）或声明的上限。`Bot.edit` 与 `Bot.delete` 据此判断，拒绝就是平台给出的、被分类过的 `PlatformError`，而不是预测。
 

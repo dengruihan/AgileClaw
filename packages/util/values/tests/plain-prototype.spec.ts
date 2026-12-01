@@ -2,7 +2,7 @@
 
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
-import { hasPlainPrototype } from '@deepseek-ai/dsh-util-values'
+import { hasPlainPrototype } from '@agileclaw/dsh-util-values'
 
 describe('hasPlainPrototype', () => {
   it('accepts plain arrays and plain or null-prototype records from any realm without inspecting their contents', () => {

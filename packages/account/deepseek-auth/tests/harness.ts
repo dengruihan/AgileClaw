@@ -1,8 +1,8 @@
 /** A context with the DeepSeek authentication service over stand-in credential planes. */
-import { Context } from '@deepseek-ai/cordis'
-import DeepSeekAuth, { type DeepSeekAuthCandidate, type DeepSeekAuthRequest, type DeepSeekAuthUnresolved } from '@deepseek-ai/dsh-deepseek-auth'
-import type { DeepSeekAccount } from '@deepseek-ai/dsh-deepseek-account'
-import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { Context } from '@agileclaw/cordis'
+import DeepSeekAuth, { type DeepSeekAuthCandidate, type DeepSeekAuthRequest, type DeepSeekAuthUnresolved } from '@agileclaw/dsh-deepseek-auth'
+import type { DeepSeekAccount } from '@agileclaw/dsh-deepseek-account'
+import { DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot } from '@agileclaw/dsh-launch-environment'
 
 /** Credential planes of one test context. */
 export interface Planes {

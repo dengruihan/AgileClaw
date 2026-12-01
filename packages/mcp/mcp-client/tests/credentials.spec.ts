@@ -1,11 +1,11 @@
 /** Runtime credential templates resolve per pass and every resolved value is redacted from diagnostics. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Context, type Fiber } from '@deepseek-ai/cordis'
-import { credentialRef } from '@deepseek-ai/dsh-credentials'
-import { Config } from '@deepseek-ai/dsh-mcp-client'
-import { probeServer } from '@deepseek-ai/dsh-mcp-client/src/probe.ts'
-import { McpTemplateBinding } from '@deepseek-ai/dsh-mcp-client/src/credentials.ts'
+import { Context, type Fiber } from '@agileclaw/cordis'
+import { credentialRef } from '@agileclaw/dsh-credentials'
+import { Config } from '@agileclaw/dsh-mcp-client'
+import { probeServer } from '@agileclaw/dsh-mcp-client/src/probe.ts'
+import { McpTemplateBinding } from '@agileclaw/dsh-mcp-client/src/credentials.ts'
 import { TestCredentials } from './credential-fixture.ts'
 import { startHttpMcpFixture } from './http-fixture.ts'
 

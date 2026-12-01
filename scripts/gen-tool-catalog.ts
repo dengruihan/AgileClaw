@@ -8,76 +8,76 @@
 
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
-import { Context, Service } from '@deepseek-ai/cordis'
-import LlmRuntime from '@deepseek-ai/dsh-llm'
-import type { ToolSchema } from '@deepseek-ai/dsh-llm'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type OfficeKit from '@deepseek-ai/dsh-office-kit'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
-import SessionPersistence from '@deepseek-ai/dsh-session-persistence'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SqliteSessionQueryEngine from '@deepseek-ai/dsh-session-query-sqlite'
-import GoalService from '@deepseek-ai/dsh-goal'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime, { projectToolSchema, RUN_CODE_NAME } from '@deepseek-ai/dsh-tools'
-import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
-import { PtcToolRegistry } from '@deepseek-ai/dsh-tool-registry-ptc'
-import NodePtcRuntime from '@deepseek-ai/dsh-ptc-runtime-node'
-import LocalSandboxProvider from '@deepseek-ai/dsh-sandbox-local'
-import LocalBashExecutor from '@deepseek-ai/dsh-bash-local'
-import * as BashEnvPlugin from '@deepseek-ai/dsh-shell-env'
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
-import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
-import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
-import * as ToolSessionControl from '@deepseek-ai/dsh-tool-session-control'
-import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
-import UserQuestionService from '@deepseek-ai/dsh-user-questions'
-import PlanModeController from '@deepseek-ai/dsh-plan-mode'
-import WebRuntime from '@deepseek-ai/dsh-web'
-import DeepSeekAuth from '@deepseek-ai/dsh-deepseek-auth'
-import * as WebDeepSeekApi from '@deepseek-ai/dsh-web-deepseek-api'
-import * as WebFetchLocal from '@deepseek-ai/dsh-web-fetch-http'
-import SubagentRuntime from '@deepseek-ai/dsh-subagent'
-import type { SubagentProvider } from '@deepseek-ai/dsh-subagent'
-import * as ToolSubagentControl from '@deepseek-ai/dsh-tool-subagent-control'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
-import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
-import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
-import * as ToolAskUser from '@deepseek-ai/dsh-tool-ask-user'
-import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
-import * as ToolPresent from '@deepseek-ai/dsh-tool-present'
-import * as ToolDocument from '@deepseek-ai/dsh-tool-document'
-import * as ToolFs from '@deepseek-ai/dsh-tool-fs'
-import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import * as ToolStrReplaceEditor from '@deepseek-ai/dsh-tool-str-replace-editor'
-import * as ToolGoal from '@deepseek-ai/dsh-tool-goal'
-import * as ToolSchedule from '@deepseek-ai/dsh-tool-schedule'
-import ScheduleService from '@deepseek-ai/dsh-schedule'
-import * as ToolSkill from '@deepseek-ai/dsh-tool-skill'
-import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
-import * as ToolSessionList from '@deepseek-ai/dsh-tool-session-list'
-import WorkspaceRegistry from '@deepseek-ai/dsh-workspace'
-import * as ToolJobs from '@deepseek-ai/dsh-tool-jobs'
-import TeamService from '@deepseek-ai/dsh-agent-team'
-import * as ToolTeam from '@deepseek-ai/dsh-tool-agent-team'
-import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
-import type PluginManager from '@deepseek-ai/dsh-plugin-manager'
-import * as PluginManagerTools from '@deepseek-ai/dsh-plugin-manager/tools'
-import type PluginMarket from '@deepseek-ai/dsh-plugin-market'
-import * as PluginMarketTools from '@deepseek-ai/dsh-plugin-market/tools'
-import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
-import McpResources from '@deepseek-ai/dsh-mcp-resources'
-import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
-import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
-import WorkflowEngine from '@deepseek-ai/dsh-workflow'
-import type { WorkflowRun, WorkflowStartRequest } from '@deepseek-ai/dsh-workflow'
-import * as ToolWorkflow from '@deepseek-ai/dsh-tool-workflow'
-import * as ToolWorkspaceDependencies from '@deepseek-ai/dsh-tool-workspace-dependencies'
+import { Context, Service } from '@agileclaw/cordis'
+import LlmRuntime from '@agileclaw/dsh-llm'
+import type { ToolSchema } from '@agileclaw/dsh-llm'
+import AgentRegistry from '@agileclaw/dsh-agent'
+import type { Agent } from '@agileclaw/dsh-agent'
+import type OfficeKit from '@agileclaw/dsh-office-kit'
+import { createScope } from '@agileclaw/dsh-scope'
+import SessionStore, { type SessionId } from '@agileclaw/dsh-session'
+import SessionPersistence from '@agileclaw/dsh-session-persistence'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import SqliteSessionQueryEngine from '@agileclaw/dsh-session-query-sqlite'
+import GoalService from '@agileclaw/dsh-goal'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime, { projectToolSchema, RUN_CODE_NAME } from '@agileclaw/dsh-tools'
+import { NativeToolRegistry } from '@agileclaw/dsh-tool-registry-native'
+import { PtcToolRegistry } from '@agileclaw/dsh-tool-registry-ptc'
+import NodePtcRuntime from '@agileclaw/dsh-ptc-runtime-node'
+import LocalSandboxProvider from '@agileclaw/dsh-sandbox-local'
+import LocalBashExecutor from '@agileclaw/dsh-bash-local'
+import * as BashEnvPlugin from '@agileclaw/dsh-shell-env'
+import LocalSubprocessRuntime from '@agileclaw/dsh-subprocess-local'
+import LocalFileSystem from '@agileclaw/dsh-fs-local'
+import WorkingDirectory from '@agileclaw/dsh-working-directory'
+import * as ToolSessionControl from '@agileclaw/dsh-tool-session-control'
+import { AttachmentStore } from '@agileclaw/dsh-attachment'
+import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@agileclaw/dsh-attachment'
+import UserQuestionService from '@agileclaw/dsh-user-questions'
+import PlanModeController from '@agileclaw/dsh-plan-mode'
+import WebRuntime from '@agileclaw/dsh-web'
+import DeepSeekAuth from '@agileclaw/dsh-deepseek-auth'
+import * as WebDeepSeekApi from '@agileclaw/dsh-web-deepseek-api'
+import * as WebFetchLocal from '@agileclaw/dsh-web-fetch-http'
+import SubagentRuntime from '@agileclaw/dsh-subagent'
+import type { SubagentProvider } from '@agileclaw/dsh-subagent'
+import * as ToolSubagentControl from '@agileclaw/dsh-tool-subagent-control'
+import SkillRegistry from '@agileclaw/dsh-skill'
+import * as SkillFileSystem from '@agileclaw/dsh-skill-filesystem'
+import LocalJobRegistry from '@agileclaw/dsh-jobs-local'
+import * as ToolAskUser from '@agileclaw/dsh-tool-ask-user'
+import * as ToolBash from '@agileclaw/dsh-tool-bash'
+import * as ToolPresent from '@agileclaw/dsh-tool-present'
+import * as ToolDocument from '@agileclaw/dsh-tool-document'
+import * as ToolFs from '@agileclaw/dsh-tool-fs'
+import * as ToolFsSearch from '@agileclaw/dsh-tool-fs-search'
+import * as ToolStrReplaceEditor from '@agileclaw/dsh-tool-str-replace-editor'
+import * as ToolGoal from '@agileclaw/dsh-tool-goal'
+import * as ToolSchedule from '@agileclaw/dsh-tool-schedule'
+import ScheduleService from '@agileclaw/dsh-schedule'
+import * as ToolSkill from '@agileclaw/dsh-tool-skill'
+import * as ToolSessionQuery from '@agileclaw/dsh-tool-session-query'
+import * as ToolSessionList from '@agileclaw/dsh-tool-session-list'
+import WorkspaceRegistry from '@agileclaw/dsh-workspace'
+import * as ToolJobs from '@agileclaw/dsh-tool-jobs'
+import TeamService from '@agileclaw/dsh-agent-team'
+import * as ToolTeam from '@agileclaw/dsh-tool-agent-team'
+import * as ToolTodo from '@agileclaw/dsh-tool-todo'
+import type PluginManager from '@agileclaw/dsh-plugin-manager'
+import * as PluginManagerTools from '@agileclaw/dsh-plugin-manager/tools'
+import type PluginMarket from '@agileclaw/dsh-plugin-market'
+import * as PluginMarketTools from '@agileclaw/dsh-plugin-market/tools'
+import SandboxPolicy from '@agileclaw/dsh-sandbox-policy'
+import McpResources from '@agileclaw/dsh-mcp-resources'
+import * as ToolSubagent from '@agileclaw/dsh-tool-subagent'
+import * as ToolWeb from '@agileclaw/dsh-tool-web'
+import WorkflowEngine from '@agileclaw/dsh-workflow'
+import type { WorkflowRun, WorkflowStartRequest } from '@agileclaw/dsh-workflow'
+import * as ToolWorkflow from '@agileclaw/dsh-tool-workflow'
+import * as ToolWorkspaceDependencies from '@agileclaw/dsh-tool-workspace-dependencies'
 import { githubSlug } from './verify-md-links.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 /** Attachment seam marker that makes the attachments-conditional `read_image` schema harvestable. */
 class CatalogAttachmentStore extends AttachmentStore {
@@ -201,7 +201,7 @@ export interface ToolPackage {
  */
 const TOOL_PACKAGES: ToolPackage[] = [
   {
-    pkg: '@deepseek-ai/dsh-tool-session-control',
+    pkg: '@agileclaw/dsh-tool-session-control',
     dir: 'tool-session-control',
     source: 'packages/session/tool-session-control/src/index.ts',
     requires: ['ctx.tools', 'ctx.sessionController', 'ctx.workspaceRegistry', 'a calling Agent'],
@@ -215,7 +215,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'The dsh-web-app bundle mounts this package on a disabled row; the Web Session controller activates each target.',
   },
   {
-    pkg: '@deepseek-ai/dsh-plugin-manager',
+    pkg: '@agileclaw/dsh-plugin-manager',
     dir: 'plugin-manager',
     source: 'packages/boot/plugin-manager/src/tools.ts',
     requires: ['ctx.tools', 'ctx.pluginManager', 'ctx.sandboxPolicy'],
@@ -228,7 +228,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-plugin-market',
+    pkg: '@agileclaw/dsh-plugin-market',
     dir: 'plugin-market',
     source: 'packages/boot/plugin-market/src/tools.ts',
     requires: ['ctx.tools', 'ctx.pluginMarket'],
@@ -240,7 +240,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-mcp-resources',
+    pkg: '@agileclaw/dsh-mcp-resources',
     dir: 'mcp-resources',
     source: 'packages/mcp/mcp-resources/src/tools.ts',
     requires: ['ctx.tools', 'ctx.mcpResources'],
@@ -254,7 +254,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
   },
 
   {
-    pkg: '@deepseek-ai/dsh-tool-ask-user',
+    pkg: '@agileclaw/dsh-tool-ask-user',
     dir: 'tool-ask-user',
     source: 'packages/interaction/tool-ask-user/src/index.ts',
     requires: ['ctx.tools', 'ctx.userQuestions'],
@@ -267,7 +267,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'ask_user_question keeps the original blocking behavior by default; set `mode: timed` to opt into a foreground timeout and pending result while the question remains answerable. In timed mode, `timeout: -1` keeps that call blocking indefinitely.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-registry-ptc',
+    pkg: '@agileclaw/dsh-tool-registry-ptc',
     dir: 'tool-registry-ptc',
     source: 'packages/core/tool-registry-ptc/src/ptc.ts',
     requires: ['ctx.workingDirectory (Agent executions)', 'ctx.tools', 'ctx.ptcRuntime', 'ctx.systemPrompt'],
@@ -283,7 +283,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'A PTC root registry exposes only run_code to the model and declares the other tools its scope offers in a generated TypeScript SDK. Program bindings enter the shared guarded tool pipeline in submission order; concurrency-safe bodies overlap up to maxParallelSubCalls, and nested results remain linked to the outer program. The resolved timeout and maxSubCallsPerMinute set the total call allowance; exceeding it terminates the program.',
   },
   {
-    pkg: '@deepseek-ai/dsh-plan-mode',
+    pkg: '@agileclaw/dsh-plan-mode',
     dir: 'plan-mode',
     source: 'packages/plan/plan-mode/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.agents', 'ctx.userQuestions (execution time, opportunistic)'],
@@ -296,7 +296,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'exit_plan_mode stays in the model-facing schema while planning is inactive so transitions add no tool-catalog churn on top of the plan-policy change. Its execute path rejects calls outside plan mode; in plan mode it presents the plan over the user-questions seam (approve / keep planning with feedback), and approval logs plan mode inactive at the step boundary.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-bash',
+    pkg: '@agileclaw/dsh-tool-bash',
     dir: 'tool-bash',
     source: 'packages/shell/tool-bash/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.shell', 'ctx.systemPrompt', 'ctx.shellEnv', 'ctx.jobs for run_in_background and the job-backed foreground path'],
@@ -311,10 +311,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolBash)
     },
     note:
-      'The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@deepseek-ai/dsh-tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter.',
+      'The bash tool is the model-facing consumer of the bash executor seam. With a job registry composed every call registers with the generic `ctx.jobs` runtime as it starts, collected/stopped through the `job_*` tools from `@agileclaw/dsh-tool-jobs`; without one, or with `enableRunInBackground: false`, the tool registers a foreground-only schema without the `run_in_background` parameter.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-document',
+    pkg: '@agileclaw/dsh-tool-document',
     dir: 'tool-document',
     source: 'packages/document/tool-document/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents', 'ctx.officeKit', 'ctx.attachments and ctx.llm for document_render'],
@@ -328,7 +328,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Declared to an Agent from the step after it successfully loads an Office skill, and kept while the previous request header declares an Office tool. Admitted calls fail with the Office service\'s unavailable error when LibreOffice Kit is not installed.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-present',
+    pkg: '@agileclaw/dsh-tool-present',
     dir: 'tool-present',
     source: 'packages/deliverables/tool-present/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.agents'],
@@ -340,7 +340,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Deliveries belong to the calling Session; Web ui-deliverables supplies source-file opening and cards.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-str-replace-editor',
+    pkg: '@agileclaw/dsh-tool-str-replace-editor',
     dir: 'tool-str-replace-editor',
     source: 'packages/fs/tool-str-replace-editor/src/index.ts',
     requires: ['ctx.tools', 'ctx.fs'],
@@ -352,7 +352,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'Standalone view/create/unique literal replace/line insert tool over the filesystem seam; it composes with any shell or terminal API.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-fs',
+    pkg: '@agileclaw/dsh-tool-fs',
     dir: 'tool-fs',
     source: 'packages/fs/tool-fs/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.fs', 'ctx.systemPrompt', 'ctx.attachments (image-tool registration)', 'ctx.llm + an image-capable route (image-tool execution)'],
@@ -364,10 +364,10 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolFs)
     },
     note:
-      'The read-before-write/edit policy is added by `@deepseek-ai/dsh-fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers when `applyPatch` resolves to true; unset, it follows `edit`, so every shipped composition that keeps `edit` offers it, including the Web `standard`, `ptc`, and `cordis` presets.',
+      'The read-before-write/edit policy is added by `@agileclaw/dsh-fs-observation-policy` (an `fs/*` event-gate plugin, no schema change); the shipped compositions leave its row disabled, so mutations are unconditional unless a deployment enables it. The image tool is not registered without `ctx.attachments`; its schema is route-independent, and execution refuses unless the exact routed model declares image input. `apply_patch` registers when `applyPatch` resolves to true; unset, it follows `edit`, so every shipped composition that keeps `edit` offers it, including the Web `standard`, `ptc`, and `cordis` presets.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-fs-search',
+    pkg: '@agileclaw/dsh-tool-fs-search',
     dir: 'tool-fs-search',
     source: 'packages/fs/tool-fs-search/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.subprocess', 'ctx.systemPrompt'],
@@ -387,7 +387,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
 
 
   {
-    pkg: '@deepseek-ai/dsh-tool-goal',
+    pkg: '@agileclaw/dsh-tool-goal',
     dir: 'tool-goal',
     source: 'packages/goal/tool-goal/src/index.ts',
     requires: ['ctx.tools', 'ctx.agents', 'ctx.goals', 'ctx.systemPrompt', 'a calling Agent in an authorized open turn'],
@@ -401,7 +401,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'create, edit, pause, and resume require direct-human root authority; complete and blocked also accept the exact current goal round. The default blocked lower bound is three admitted rounds.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-schedule',
+    pkg: '@agileclaw/dsh-tool-schedule',
     dir: 'tool-schedule',
     source: 'packages/schedule/tool-schedule/src/index.ts',
     requires: ['ctx.tools', 'ctx.schedule', 'ctx.systemPrompt'],
@@ -422,7 +422,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
   },
 
   {
-    pkg: '@deepseek-ai/dsh-tool-skill',
+    pkg: '@agileclaw/dsh-tool-skill',
     dir: 'tool-skill',
     source: 'packages/skill/tool-skill/src/index.ts',
     requires: ['ctx.workingDirectory', 'ctx.tools', 'ctx.agents', 'ctx.skills'],
@@ -438,7 +438,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-session-list',
+    pkg: '@agileclaw/dsh-tool-session-list',
     dir: 'tool-session-list',
     source: 'packages/session-query/tool-session-list/src/index.ts',
     requires: ['ctx.tools', 'ctx.sessions', 'ctx.sessionQuery', 'ctx.workspaceRegistry', 'ctx.sessionProjections'],
@@ -452,7 +452,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     note: 'Opt-in access to all Workspace and Session list metadata in the mounted runtime. Cold titles and activity use the optional projection cache; absent values become null titles and creation-time recency. No Agent is activated.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-session-query',
+    pkg: '@agileclaw/dsh-tool-session-query',
     dir: 'tool-session-query',
     source: 'packages/experimental/tool-session-query/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.sessionQuery', 'ctx.agents', 'a calling Agent for workspace authority'],
@@ -468,7 +468,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
   },
 
   {
-    pkg: '@deepseek-ai/dsh-tool-subagent',
+    pkg: '@agileclaw/dsh-tool-subagent',
     dir: 'tool-subagent',
     source: {
       list_subagent_models: 'packages/subagent/tool-subagent/src/list-models.ts',
@@ -487,7 +487,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The load-time `toolName` selects the delegation name (default `subagent`); `modelSelection` adds optional route fields. `modelDiscovery` defaults off and registers shared discovery on one instance per scope. Web and Desktop presets enable spawn discovery and route fields and leave `subagent_fork` route fields disabled. The Host settings service records authorization for each new top-level Session; child Sessions inherit it. Without a recorded policy, discovery and explicit selection permit only the current parent route. Every delegation returns the child\'s name promptly; local children accept follow-ups, while external backends report their single execution automatically.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-subagent-control',
+    pkg: '@agileclaw/dsh-tool-subagent-control',
     dir: 'tool-subagent-control',
     source: {
       interrupt_agent: 'packages/subagent/tool-subagent-control/src/index.ts',
@@ -508,7 +508,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The shared control tools discover and contact agents in the subagent tree, interrupt owned descendants, and wait for input in the caller’s inbox. Provider-bound `tool-subagent` instances supply delegation tools.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-jobs',
+    pkg: '@agileclaw/dsh-tool-jobs',
     dir: 'tool-jobs',
     source: 'packages/jobs/tool-jobs/src/index.ts',
     requires: ['ctx.tools', 'ctx.jobs', 'ctx.systemPrompt'],
@@ -521,7 +521,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'The kind-agnostic background-job controller: background bash commands and PTY sends are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers\' `ctx.jobs.start()`.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-agent-team',
+    pkg: '@agileclaw/dsh-tool-agent-team',
     dir: 'tool-agent-team',
     source: 'packages/team/tool-agent-team/src/index.ts',
     requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.agentTeams', 'ctx.subagents', 'an exact live Team member Agent'],
@@ -553,7 +553,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       'Four task-board tools share the subagent tree’s root Session. Enabling Team mode on the root Session adds task-board guidance alongside standard subagent delegation and control tools. Standard subagent controls provide required identity independently of Team mode; their result report instruction appears only while Team mode is off.',
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-todo',
+    pkg: '@agileclaw/dsh-tool-todo',
     dir: 'tool-todo',
     source: 'packages/todo/tool-todo/src/index.ts',
     requires: ['ctx.tools', 'owning Agent session'],
@@ -566,7 +566,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
   },
 
   {
-    pkg: '@deepseek-ai/dsh-tool-workflow',
+    pkg: '@agileclaw/dsh-tool-workflow',
     dir: 'tool-workflow',
     source: 'packages/workflow/tool-workflow/src/index.ts',
     requires: ['ctx.tools', 'ctx.workflowEngine', 'ctx.systemPrompt', 'a calling Agent (exec.agent parents the script children)'],
@@ -579,7 +579,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-workspace-dependencies',
+    pkg: '@agileclaw/dsh-tool-workspace-dependencies',
     dir: 'tool-workspace-dependencies',
     source: 'packages/skill/tool-workspace-dependencies/src/index.ts',
     requires: ['ctx.tools'],
@@ -590,7 +590,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     },
   },
   {
-    pkg: '@deepseek-ai/dsh-tool-web',
+    pkg: '@agileclaw/dsh-tool-web',
     dir: 'tool-web',
     source: 'packages/web/tool-web/src/index.ts',
     requires: ['ctx.tools', 'ctx.web', 'ctx.systemPrompt', 'ctx.agents'],

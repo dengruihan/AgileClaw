@@ -1,8 +1,8 @@
 /** Compose a blank headless Session through the scenario's preset selections. */
 
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-agent-preset-registry'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-agent'
+import type {} from '@agileclaw/dsh-agent-preset-registry'
 
 export const name = 'parent-agent-preset'
 export const inject = ['agentPresets']

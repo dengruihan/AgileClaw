@@ -23,8 +23,8 @@
 声明服务依赖，并通过插件的 `ctx` 注册。Cordis 管理返回的清理函数，在插件卸载时清理注册。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@agileclaw/cordis'
+import '@agileclaw/dsh-system-prompt'
 
 export const name = 'example-response-style'
 export const inject = ['systemPrompt']
@@ -49,8 +49,8 @@ export function apply(ctx: Context) {
 对于会变化的指令，保留一次注册，让同步 `text` 回调读取当前状态。在插件的 `apply(ctx)` 中调用此辅助函数，再从你负责的状态变化处理器调用返回的 `update()`。
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '@agileclaw/cordis'
+import '@agileclaw/dsh-system-prompt'
 
 export function registerInstructions(ctx: Context, initialText: string) {
   let currentText = initialText

@@ -13,7 +13,7 @@ description: "forgePanel.reviewLists 的仓库参数要带主机，ForgeReviewHo
 
 `ForgeReviewHost` 是该 Remote 流出的每个 `ForgeReviewFrame` 中一个主机的条目，它新增必填的 `signIn: string | null`：最近一次读取因未登录而失败时，是让提供方的 CLI 登录该主机的命令；其他情况为 null。
 
-受影响的是 `@deepseek-ai/dsh-experimental-client-ui-forge` 之外、带仓库参数调用 `forgePanel.reviewLists` 的代码，以及构造 `ForgeReviewHost` 的代码，例如评审页帧的测试数据。两个类型都来自该包。只读取帧的代码不受影响。
+受影响的是 `@agileclaw/dsh-experimental-client-ui-forge` 之外、带仓库参数调用 `forgePanel.reviewLists` 的代码，以及构造 `ForgeReviewHost` 的代码，例如评审页帧的测试数据。两个类型都来自该包。只读取帧的代码不受影响。
 
 ## 迁移
 

@@ -4,13 +4,13 @@ import NodeModule, { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context, FiberState, type Plugin } from '@deepseek-ai/cordis'
-import Loader, { ModuleLoader, type Entry } from '@deepseek-ai/cordis-plugin-loader'
+import { Context, FiberState, type Plugin } from '@agileclaw/cordis'
+import Loader, { ModuleLoader, type Entry } from '@agileclaw/cordis-plugin-loader'
 import {
   boot, initProfile, ProfileRuntimeResolution, readProfileManifest, readProfilePatches, reconcileProfilePatches, ResolutionRestartRequired,
   type PluginPackages, type ProfileContext, type RuntimeResolution,
-} from '@deepseek-ai/dsh-app-boot'
-import Timer from '@deepseek-ai/cordis-plugin-timer'
+} from '@agileclaw/dsh-app-boot'
+import Timer from '@agileclaw/cordis-plugin-timer'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import Hmr from '../src/index.ts'
 
@@ -151,7 +151,8 @@ async function fixture(bundles = ['addon', 'other'], before?: (home: string, dir
   const reconcile = () => ctx.hmr.runExclusive(() => ctx.hmr.reconcileProfile())
   const select = (bundles: string[]) => {
     const manifest = readProfileManifest('test', dir)
-    manifest.dsh = { profile: { bundles } }
+    manifest.agileclaw = { profile: { bundles } }
+    delete manifest.dsh
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   }
   /** Deliver a change of the profile patch file to HMR's own watch and wait for its recomposition. */
@@ -1202,7 +1203,7 @@ it.each(['disabled', 'removed', 'incompatible', 'dynamic'] as const)('never eval
   if (kind === 'incompatible') {
     const path = join(f.dir, 'node_modules', 'addon', 'package.json')
     file(path, JSON.stringify({ name: 'addon', version: '2.0.0', type: 'module', exports: './index.mjs',
-      peerDependencies: { '@deepseek-ai/dsh': '<0.0.0' }, dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+      peerDependencies: { '@agileclaw/dsh': '<0.0.0' }, dsh: { bundle: { patch: './cordis.patch.yml' } } }))
   } else if (kind === 'removed') {
     f.select(['other'])
   } else {

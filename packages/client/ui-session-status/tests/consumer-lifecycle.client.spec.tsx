@@ -2,11 +2,11 @@
 /** Plugins that render `useSessionStatus` follow the status table's plugin lifecycle in the real Loader and renderer. */
 import { act } from '@testing-library/react'
 import { expect, onTestFinished, vi } from 'vitest'
-import { createClientTest, webApp } from '@deepseek-ai/dsh-client-test-runtime/src/assembly/index.ts'
+import { createClientTest, webApp } from '@agileclaw/dsh-client-test-runtime/src/assembly/index.ts'
 
-const STATUS = '@deepseek-ai/dsh-client-ui-session-status'
-const WORKSPACE = '@deepseek-ai/dsh-client-ui-workspace'
-const CONVERSATION = '@deepseek-ai/dsh-client-ui-conversation'
+const STATUS = '@agileclaw/dsh-client-ui-session-status'
+const WORKSPACE = '@agileclaw/dsh-client-ui-workspace'
+const CONVERSATION = '@agileclaw/dsh-client-ui-conversation'
 
 const it = createClientTest({ roster: webApp.closure([WORKSPACE, CONVERSATION]) }, { mount: true })
 

@@ -10,18 +10,18 @@
  */
 
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
-import { Context } from '@deepseek-ai/cordis'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import type { Session } from '@deepseek-ai/dsh-session'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { createScope } from '@deepseek-ai/dsh-scope'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import PermissionPresetService from '@deepseek-ai/dsh-permission-presets'
-import { AUTO_PRESET } from '@deepseek-ai/dsh-permission-presets'
-import ApprovalService from '@deepseek-ai/dsh-user-approval'
+import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@agileclaw/dsh-agent-loop-testkit'
+import { Context } from '@agileclaw/cordis'
+import type { SessionId } from '@agileclaw/dsh-session'
+import type { Session } from '@agileclaw/dsh-session'
+import type { Agent } from '@agileclaw/dsh-agent'
+import { createScope } from '@agileclaw/dsh-scope'
+import CommandRuntime from '@agileclaw/dsh-commands'
+import PermissionPresetService from '@agileclaw/dsh-permission-presets'
+import { AUTO_PRESET } from '@agileclaw/dsh-permission-presets'
+import ApprovalService from '@agileclaw/dsh-user-approval'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { brandString } from '@agileclaw/dsh-brand'
 
 async function harness(options: {
   withPermission?: boolean

@@ -21,11 +21,11 @@ import { fileURLToPath } from 'node:url'
 import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type { JsonValue } from '@deepseek-ai/dsh-util-values'
-import type {} from '@deepseek-ai/dsh-session-title'
+import { brandString } from '@agileclaw/dsh-brand'
+import { type ToolCallId, createAssistantMessage, createToolResultMessage, createUserMessage } from '@agileclaw/dsh-llm'
+import { SESSION_FORMAT_VERSION, Session, type SessionId } from '@agileclaw/dsh-session'
+import type { JsonValue } from '@agileclaw/dsh-util-values'
+import type {} from '@agileclaw/dsh-session-title'
 import {
   assertFixtureInventory,
   captureStableAria,

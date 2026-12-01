@@ -9,17 +9,17 @@
   en: 98a668d09dcef95b
   zh: 5c537939c5d475df
 /package-surface-rules/two-package-shapes-and-both-are-dynamic-plugin-packages:
-  en: cd2f5576a616ad28
-  zh: ea9d4eb60d576f42
+  en: 8502d098ba1ea0e3
+  zh: 09c93285a3979783
 /package-surface-rules/package-json-exports-uses-the-standard-key-set:
-  en: 243371b187db0bf2
-  zh: 56056e3f13fb37a0
+  en: 012d47fbc65f9fb3
+  zh: 375cb0d1a150d369
 /package-surface-rules/dependency-declarations-and-version-consistency-are-enforced-by-the-dependency-scan:
   en: e68bfcde70f845b4
   zh: 73e5c4fb067c4fa1
 /package-surface-rules/internal-dependency-syntax-follows-the-package-family:
-  en: c160b78d6f649faa
-  zh: e65a5a3852e6c359
+  en: 018e92eb7704181c
+  zh: f116182dd22db806
 /package-surface-rules/a-new-resolve-hook-is-refused-outright:
   en: b420ae3e228432d5
   zh: 0c49c4a9c3a5262c

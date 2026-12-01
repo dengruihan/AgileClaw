@@ -318,7 +318,7 @@ export function planShared(
 }
 
 /** The vendored package whose tag marks a vendor release. */
-const VENDOR_RELEASE_PACKAGE = '@deepseek-ai/cordis'
+const VENDOR_RELEASE_PACKAGE = '@agileclaw/cordis'
 
 /**
  * Each member's version at the last vendor release: the commit of the newest

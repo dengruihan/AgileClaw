@@ -5,8 +5,8 @@
   "type": "module",
   "main": "index.js",
   "exports": { ".": "./index.js", "./client": "./client.js" },
-  "dependencies": { "@deepseek-ai/schemastery": "*" },
-  "dsh": {
+  "dependencies": { "@agileclaw/schemastery": "*" },
+  "agileclaw": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": { "platform": "web" }
   }

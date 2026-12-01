@@ -6,15 +6,15 @@
  * entry, installation-carried bundles, and unaddressable rows stay protected by their own rules.
  */
 export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-plugin-manager', '@deepseek-ai/cordis-plugin-loader',
-  '@deepseek-ai/cordis-plugin-include', '@deepseek-ai/dsh-api-gateway',
-  '@deepseek-ai/dsh-host-webserver', '@deepseek-ai/dsh-client-modules',
-  '@deepseek-ai/dsh-client-ui-plugin-manager',
-  '@deepseek-ai/dsh-host-plugin-inventory', '@deepseek-ai/dsh-typert-registry',
-  '@deepseek-ai/dsh-api-remotes', '@deepseek-ai/dsh-api-remote-access',
-  '@deepseek-ai/cordis-plugin-timer', '@deepseek-ai/dsh-client-connection',
-  '@deepseek-ai/dsh-host-frontend-static', '@deepseek-ai/dsh-tools',
-  '@deepseek-ai/dsh-hmr',
+  '@agileclaw/dsh-plugin-manager', '@agileclaw/cordis-plugin-loader',
+  '@agileclaw/cordis-plugin-include', '@agileclaw/dsh-api-gateway',
+  '@agileclaw/dsh-host-webserver', '@agileclaw/dsh-client-modules',
+  '@agileclaw/dsh-client-ui-plugin-manager',
+  '@agileclaw/dsh-host-plugin-inventory', '@agileclaw/dsh-typert-registry',
+  '@agileclaw/dsh-api-remotes', '@agileclaw/dsh-api-remote-access',
+  '@agileclaw/cordis-plugin-timer', '@agileclaw/dsh-client-connection',
+  '@agileclaw/dsh-host-frontend-static', '@agileclaw/dsh-tools',
+  '@agileclaw/dsh-hmr',
 ])
 
 /**
@@ -22,9 +22,9 @@ export const PROTECTED_PLUGINS: ReadonlySet<string> = new Set([
  * Their Host availability and activation stay intact.
  */
 export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-headless',
+  '@agileclaw/dsh-base',
+  '@agileclaw/dsh-web-app',
+  '@agileclaw/dsh-headless',
 ])
 
 /**
@@ -32,7 +32,7 @@ export const HIDDEN_BUNDLES: ReadonlySet<string> = new Set([
  * this list, decides whether a bundle appears on the main list.
  */
 export const EXTENSION_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
+  '@agileclaw/dsh-experimental-plugin-market-bundle',
 ]
 
 /**
@@ -40,11 +40,11 @@ export const EXTENSION_BUNDLES: readonly string[] = [
  * which includes every eligible bundle, ranks them last in this order.
  */
 export const MORE_BUNDLES: readonly string[] = [
-  '@deepseek-ai/dsh-experimental-session-search',
+  '@agileclaw/dsh-experimental-session-search',
 ]
 
 /** Official bundles the plugin manager marks with the Experimental badge. */
 export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
-  '@deepseek-ai/dsh-experimental-session-search',
-  '@deepseek-ai/dsh-experimental-plugin-market-bundle',
+  '@agileclaw/dsh-experimental-session-search',
+  '@agileclaw/dsh-experimental-plugin-market-bundle',
 ])

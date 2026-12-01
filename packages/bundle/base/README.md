@@ -3,7 +3,7 @@ description: "The shared dsh core: model access, tools, durable sessions, and sa
 kind: "package-bundle"
 ---
 
-# @deepseek-ai/dsh-base
+# @agileclaw/dsh-base
 
 English | [中文](README.zh.md)
 
@@ -29,7 +29,7 @@ You get the dsh core automatically: the shipped `web` and `headless` profiles al
 
 ### A minimal custom profile
 
-To build a profile on the shared core, create a profile with a `package.json` that names `@deepseek-ai/dsh-base` first:
+To build a profile on the shared core, create a profile with a `package.json` that names `@agileclaw/dsh-base` first:
 
 ```json
 {
@@ -37,7 +37,7 @@ To build a profile on the shared core, create a profile with a `package.json` th
   "private": true,
   "dsh": {
     "profile": {
-      "bundles": ["@deepseek-ai/dsh-base"]
+      "bundles": ["@agileclaw/dsh-base"]
     }
   }
 }
@@ -60,7 +60,7 @@ Current directory information appears in user context; Host operations such as w
 ```yaml
 - insert:
     - id: tool-str-replace-editor
-      name: '@deepseek-ai/dsh-tool-str-replace-editor'
+      name: '@agileclaw/dsh-tool-str-replace-editor'
       config:
         maxOutputChars: 16000
 ```

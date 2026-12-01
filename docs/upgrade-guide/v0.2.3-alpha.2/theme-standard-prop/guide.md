@@ -15,7 +15,7 @@ TypeScript code that builds a complete `GlobalStandardProps` object by hand, suc
 
 ## Migration
 
-1. In hand-built props, spread `themeHooks()` from `@deepseek-ai/dsh-client-test-runtime` beside `responsiveHooks()`; pass `themeHooks({ colorScheme: 'dark' })` for the dark palette, or supply `useTheme: selector => selector(snapshot)` with a `themeSnapshot()` value.
+1. In hand-built props, spread `themeHooks()` from `@agileclaw/dsh-client-test-runtime` beside `responsiveHooks()`; pass `themeHooks({ colorScheme: 'dark' })` for the dark palette, or supply `useTheme: selector => selector(snapshot)` with a `themeSnapshot()` value.
 2. In a plugin that injected its own theme source, delete that `hooks.theme` member, keep `'theme'` in the plugin's `inject` list, and read `props.useTheme` in the component. Branch on `active.colorScheme`, not on `preference` or the theme id.
 3. With `SlotTestRuntime`, change the palette through `runtime.theme.set(themeSnapshot({ colorScheme: 'dark' }))`. Call `runtime.releaseThemeSource()` before mounting the production ui-theme plugin, which publishes the same prop.
 4. Run `pnpm run typecheck`: no errors report a missing `useTheme`.

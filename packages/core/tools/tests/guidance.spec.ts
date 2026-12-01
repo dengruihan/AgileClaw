@@ -1,15 +1,15 @@
 /** Tool guidance: the system prompt section `ctx.tools.register()` registers with a tool. */
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import * as NativeRoot from '@deepseek-ai/dsh-tool-registry-native'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import * as NativeRoot from '@agileclaw/dsh-tool-registry-native'
 import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import { createScope, type Scope } from '@deepseek-ai/dsh-scope'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import ToolRuntime from '@deepseek-ai/dsh-tools'
-import type { ToolDefinition, ToolGuidance } from '@deepseek-ai/dsh-tools'
+import { Context } from '@agileclaw/cordis'
+import type { Agent } from '@agileclaw/dsh-agent'
+import { brandString } from '@agileclaw/dsh-brand'
+import { createScope, type Scope } from '@agileclaw/dsh-scope'
+import { Session, type SessionId } from '@agileclaw/dsh-session'
+import SystemPrompt from '@agileclaw/dsh-system-prompt'
+import ToolRuntime from '@agileclaw/dsh-tools'
+import type { ToolDefinition, ToolGuidance } from '@agileclaw/dsh-tools'
 
 const contexts: Context[] = []
 afterEach(async () => {

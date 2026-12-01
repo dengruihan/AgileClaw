@@ -3,7 +3,7 @@ description: "The local host provider for the subprocess service: run OS-owned m
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-subprocess-local
+# @agileclaw/dsh-subprocess-local
 
 English | [中文](README.zh.md)
 
@@ -32,8 +32,8 @@ Mount the provider beside its consumers and start processes exactly as the subpr
 Load the provider in the same composition as its consumers. It has no config fields: every choice arrives on the spawn request, so deployment-varying decisions stay with the caller's configuration. `terminalEnvironment()` reads a nonempty `SHELL`, falling back to the account login shell. An empty value is omitted so the consumer can choose its fallback.
 
 ```yaml
-- name: '@deepseek-ai/dsh-subprocess-local'
-- name: '@deepseek-ai/dsh-bash-local'
+- name: '@agileclaw/dsh-subprocess-local'
+- name: '@agileclaw/dsh-bash-local'
 ```
 
 ### Resolving executables

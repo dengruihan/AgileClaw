@@ -5,42 +5,42 @@
 /:
   en: 0d369858959a42ab
   zh: aed78464c165f6bd
-/deepseek-ai-dsh-hmr:
-  en: 320535d0b618f5f6
-  zh: 8dfa97b775476ef1
-/deepseek-ai-dsh-hmr/summary:
+/agileclaw-dsh-hmr:
+  en: 681561e0cf3cab67
+  zh: 9bcb89190bbfa74e
+/agileclaw-dsh-hmr/summary:
   en: a20180062e3ed8fb
   zh: 94bbaa4bbdb5ac9b
-/deepseek-ai-dsh-hmr/table-of-contents:
+/agileclaw-dsh-hmr/table-of-contents:
   en: 76368b6b1da79c80
   zh: 52384aee991ac542
-/deepseek-ai-dsh-hmr/use-this-package:
-  en: 46781d4634a44936
-  zh: 7fa02c16aef4b34c
-/deepseek-ai-dsh-hmr/use-this-package/configuration:
+/agileclaw-dsh-hmr/use-this-package:
+  en: 380e0c8236d34cb7
+  zh: eacec0c5015a2513
+/agileclaw-dsh-hmr/use-this-package/configuration:
   en: 11ef18c6d08f39f3
   zh: 2911cdd03ff3747d
-/deepseek-ai-dsh-hmr/understand-the-implementation:
-  en: a1eede170f8754f0
-  zh: dd2bfef9ad06ee3b
-/deepseek-ai-dsh-hmr/model-experience:
+/agileclaw-dsh-hmr/understand-the-implementation:
+  en: bc5b7e4a2b100651
+  zh: 96a76a402ffa6b53
+/agileclaw-dsh-hmr/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/deepseek-ai-dsh-hmr/model-experience/reloaded-plugins:
+/agileclaw-dsh-hmr/model-experience/reloaded-plugins:
   en: 440394ecf06680e0
   zh: f1b515fca0a2db63
-/deepseek-ai-dsh-hmr/model-experience/reloaded-plugins/what-the-model-sees:
+/agileclaw-dsh-hmr/model-experience/reloaded-plugins/what-the-model-sees:
   en: 9354fbd20bf1592d
   zh: 5a3b0cafba8455a8
-/deepseek-ai-dsh-hmr/model-experience/reloaded-plugins/token-effect:
+/agileclaw-dsh-hmr/model-experience/reloaded-plugins/token-effect:
   en: 43453397533501ca
   zh: 207d34979ba8ccd0
-/deepseek-ai-dsh-hmr/model-experience/reloaded-plugins/kv-cache-effect:
+/agileclaw-dsh-hmr/model-experience/reloaded-plugins/kv-cache-effect:
   en: 89e0624fafd701fb
   zh: 19d36a33c1d9af9d
-/deepseek-ai-dsh-hmr/known-limitations-and-deferred-work:
+/agileclaw-dsh-hmr/known-limitations-and-deferred-work:
   en: b96c4ed7a7330f2f
   zh: 1d693b3b0ca53091
-/deepseek-ai-dsh-hmr/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-hmr/known-limitations-and-deferred-work/dev-note:
   en: 7972e4b2005ec9a4
   zh: 754c49ec538c164c

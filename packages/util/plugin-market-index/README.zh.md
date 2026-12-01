@@ -40,8 +40,8 @@ kind: "package-library"
 ## API
 
 ```ts
-import { MarketIndexError, marketInstallTarget, parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
-import { gitMarketIndexSource, isGitMarketIndexSourceAddress, parseGitMarketIndexSource } from '@deepseek-ai/dsh-plugin-market-index/source'
+import { MarketIndexError, marketInstallTarget, parseMarketIndex } from '@agileclaw/dsh-plugin-market-index'
+import { gitMarketIndexSource, isGitMarketIndexSourceAddress, parseGitMarketIndexSource } from '@agileclaw/dsh-plugin-market-index/source'
 ```
 
 | 导出 | 作用 |

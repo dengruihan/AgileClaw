@@ -1,11 +1,11 @@
 /** Reviewed synthetic tool history shared by continuation and child-catalog measurements. */
 
-import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
-import { brandString } from '@deepseek-ai/dsh-brand'
-import type { MessageId, ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { ContentBlock, StreamChunk } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { AssistantStreamAccumulator } from '@agileclaw/dsh-llm/assistant-stream'
+import { brandString } from '@agileclaw/dsh-brand'
+import type { MessageId, ToolCallId } from '@agileclaw/dsh-llm'
+import type { ContentBlock, StreamChunk } from '@agileclaw/dsh-llm'
+import { Session, type SessionId } from '@agileclaw/dsh-session'
+import type { SessionEvent } from '@agileclaw/dsh-session'
 
 /** Workload dimensions, independent of environment and recorded user material. */
 export const WORKLOAD = {

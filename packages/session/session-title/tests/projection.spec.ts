@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { type SessionId, SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
-import type { Session, SessionSeq as SessionSeqType } from '@deepseek-ai/dsh-session'
-import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import SessionTitleService from '@deepseek-ai/dsh-session-title'
-import { brandString } from '@deepseek-ai/dsh-brand'
+import { Context } from '@agileclaw/cordis'
+import { createUserMessage } from '@agileclaw/dsh-llm'
+import SessionStore, { type SessionId, SessionLogOffset, SessionSeq } from '@agileclaw/dsh-session'
+import type { Session, SessionSeq as SessionSeqType } from '@agileclaw/dsh-session'
+import AgentRegistry from '@agileclaw/dsh-agent'
+import SessionProjectionRegistry from '@agileclaw/dsh-session-projection'
+import SessionTitleService from '@agileclaw/dsh-session-title'
+import { brandString } from '@agileclaw/dsh-brand'
 
 const CONFIG = { fallbackMaxWords: 8, fallbackMaxBytes: 64, maxTitleBytes: 256 }
 

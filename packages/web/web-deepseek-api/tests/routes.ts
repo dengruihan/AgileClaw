@@ -3,13 +3,13 @@
  * connection over the plugins' config resolvers, so `composition.spec.ts`, which boots the real route plugins through
  * the Loader, is what covers the production path.
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-deepseek-auth'
-import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
-import { Config as AccountConfig } from '@deepseek-ai/dsh-llm-deepseek-account'
-import { plainAccountOptions, resolveAccountOptions } from '@deepseek-ai/dsh-llm-deepseek-account/src/config.ts'
-import { Config as OfficialConfig } from '@deepseek-ai/dsh-llm-deepseek-api-key'
-import { plainOptions, resolveAdapterOptions } from '@deepseek-ai/dsh-llm-deepseek-api-key/src/config.ts'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-deepseek-auth'
+import { launchEnvironmentOf } from '@agileclaw/dsh-launch-environment'
+import { Config as AccountConfig } from '@agileclaw/dsh-llm-deepseek-account'
+import { plainAccountOptions, resolveAccountOptions } from '@agileclaw/dsh-llm-deepseek-account/src/config.ts'
+import { Config as OfficialConfig } from '@agileclaw/dsh-llm-deepseek-api-key'
+import { plainOptions, resolveAdapterOptions } from '@agileclaw/dsh-llm-deepseek-api-key/src/config.ts'
 
 /** One model route row. */
 export interface RouteRow {

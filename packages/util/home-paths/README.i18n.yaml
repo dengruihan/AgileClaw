@@ -5,54 +5,54 @@
 /:
   en: e876a99089851fde
   zh: 6d99c7bcb226b83b
-/deepseek-ai-dsh-home-paths:
-  en: 6a18bcb84ce35987
-  zh: f26144b659925421
-/deepseek-ai-dsh-home-paths/summary:
-  en: 81a816b760bf9999
-  zh: c962d7d6a32d5fe6
-/deepseek-ai-dsh-home-paths/table-of-contents:
+/agileclaw-dsh-home-paths:
+  en: d0632df783e13a5b
+  zh: 37a86901b7dc7c6d
+/agileclaw-dsh-home-paths/summary:
+  en: 0454e8f3eba1fdd1
+  zh: 47190901cf750721
+/agileclaw-dsh-home-paths/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
-/deepseek-ai-dsh-home-paths/use-this-package:
+/agileclaw-dsh-home-paths/use-this-package:
   en: 5322022224da2f27
   zh: d5cba67f4ea3e429
-/deepseek-ai-dsh-home-paths/use-this-package/resolving-the-home:
+/agileclaw-dsh-home-paths/use-this-package/resolving-the-home:
   en: ddbdfc8bb4fe8bd7
   zh: 399908b4fa2f89e4
-/deepseek-ai-dsh-home-paths/use-this-package/choosing-a-category-for-a-new-path:
-  en: b067146c36447eee
-  zh: a3c1c4955842ddf4
-/deepseek-ai-dsh-home-paths/use-this-package/resolving-the-shared-agents-root:
+/agileclaw-dsh-home-paths/use-this-package/choosing-a-category-for-a-new-path:
+  en: 23fdd49ed40b2546
+  zh: 0a84a5071735e42a
+/agileclaw-dsh-home-paths/use-this-package/resolving-the-shared-agents-root:
   en: 51ad9899b53c5bd9
   zh: 3c78f8b7c8beb8a9
-/deepseek-ai-dsh-home-paths/use-this-package/displaying-a-home:
+/agileclaw-dsh-home-paths/use-this-package/displaying-a-home:
   en: 1a4a3ecc6dda6e90
   zh: dd6666a13fac5a9f
-/deepseek-ai-dsh-home-paths/use-this-package/expanding-user-paths:
+/agileclaw-dsh-home-paths/use-this-package/expanding-user-paths:
   en: 80bf5dead177c1d8
   zh: 6faf257afbb9c246
-/deepseek-ai-dsh-home-paths/use-this-package/canonicalizing-watch-paths:
+/agileclaw-dsh-home-paths/use-this-package/canonicalizing-watch-paths:
   en: 55c5d8179de704c5
   zh: b86395e9605807cd
-/deepseek-ai-dsh-home-paths/understand-the-implementation:
+/agileclaw-dsh-home-paths/understand-the-implementation:
   en: 3f97bd4606e12d4a
   zh: 8f09f108141a478e
-/deepseek-ai-dsh-home-paths/understand-the-implementation/source-map:
+/agileclaw-dsh-home-paths/understand-the-implementation/source-map:
   en: 584610e67c4aa386
   zh: 766f77e35c65193d
-/deepseek-ai-dsh-home-paths/understand-the-implementation/resolution-rules:
+/agileclaw-dsh-home-paths/understand-the-implementation/resolution-rules:
   en: 1643ea0d58970478
   zh: 889863fb12bda640
-/deepseek-ai-dsh-home-paths/understand-the-implementation/canonicalization-mechanics:
+/agileclaw-dsh-home-paths/understand-the-implementation/canonicalization-mechanics:
   en: a79aecd162317dc2
   zh: 342f9bae0231c3de
-/deepseek-ai-dsh-home-paths/further-exploration:
+/agileclaw-dsh-home-paths/further-exploration:
   en: 8d67aa625c5192b0
   zh: d14949f1d81a8177
-/deepseek-ai-dsh-home-paths/known-limitations-and-deferred-work:
+/agileclaw-dsh-home-paths/known-limitations-and-deferred-work:
   en: aa4aecf31a596da0
   zh: 22dea997610fae2d
-/deepseek-ai-dsh-home-paths/known-limitations-and-deferred-work/dev-note:
+/agileclaw-dsh-home-paths/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

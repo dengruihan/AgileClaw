@@ -3,13 +3,13 @@ description: "MCP server manager for deployments, plugins, and management surfac
 kind: "package-reference"
 ---
 
-# @deepseek-ai/dsh-mcp-manager
+# @agileclaw/dsh-mcp-manager
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-mcp-manager` manages a live fleet of MCP servers from two sources: entries in `config.servers` on its profile entry (editable through Settings), and entries that plugins and `@deepseek-ai/dsh-mcp-manager/server` rows register for their own lifetime. The manager mounts one `dsh-mcp-client` instance per enabled entry, adding, rebuilding, disabling, and removing instances live as either source changes. `ctx.mcpManager` aggregates every server's connection status, `restart` recovers a server whose reconnect budget ran out, `probe` tests an entry without touching the live instances, and `watch` streams the server list to Remote clients. `${credential:REF}` templates keep secrets out of entries; mcp-client handles credential rotation inside each instance.
+`dsh-mcp-manager` manages a live fleet of MCP servers from two sources: entries in `config.servers` on its profile entry (editable through Settings), and entries that plugins and `@agileclaw/dsh-mcp-manager/server` rows register for their own lifetime. The manager mounts one `dsh-mcp-client` instance per enabled entry, adding, rebuilding, disabling, and removing instances live as either source changes. `ctx.mcpManager` aggregates every server's connection status, `restart` recovers a server whose reconnect budget ran out, `probe` tests an entry without touching the live instances, and `watch` streams the server list to Remote clients. `${credential:REF}` templates keep secrets out of entries; mcp-client handles credential rotation inside each instance.
 
 ## Table of Contents
 
@@ -37,7 +37,7 @@ One `cordis.yml` row mounts the manager; `servers` in its config is optional and
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@agileclaw/dsh-mcp-manager'
   inject: [credentials]
   config:
     servers:
@@ -73,20 +73,20 @@ A profile’s `cordis.patch.yml` replaces the entry’s complete `servers` map. 
 | `startupTimeoutMs` | `30,000` | Budget for template resolution, negotiation, connection, and initial tool discovery |
 | `toolCallTimeoutMs` / `closeTimeoutMs` / `reconnect` / `toolLoading` | mcp-client defaults | Per-server overrides; `toolLoading: on-demand` lets agents [load the server's tools when they need them](../mcp-client/README.md#on-demand-tool-loading) |
 
-The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-mcp-manager) is the exhaustive source for every accepted field.
+The generated [configuration catalog](../../../docs/config-catalog.md#agileclawdsh-mcp-manager) is the exhaustive source for every accepted field.
 
 <a id="declaring-a-server-as-its-own-row"></a>
 ### Declaring a server as its own row
 
-A `@deepseek-ai/dsh-mcp-manager/server` row declares one server beside the manager row. Its config is `serverName` and the fields of one `servers` entry except `enabled`:
+A `@agileclaw/dsh-mcp-manager/server` row declares one server beside the manager row. Its config is `serverName` and the fields of one `servers` entry except `enabled`:
 
 ```yaml
 - id: mcp
-  name: '@deepseek-ai/dsh-mcp-manager'
+  name: '@agileclaw/dsh-mcp-manager'
   inject: [credentials]
 
 - id: mcp-server-github
-  name: '@deepseek-ai/dsh-mcp-manager/server'
+  name: '@agileclaw/dsh-mcp-manager/server'
   config:
     serverName: github
     transport: stdio
@@ -101,7 +101,7 @@ A later composition layer — a bundle patch, the profile’s `cordis.patch.yml`
 ```yaml
 - insert:
     - id: mcp-server-internal
-      name: '@deepseek-ai/dsh-mcp-manager/server'
+      name: '@agileclaw/dsh-mcp-manager/server'
       config:
         serverName: internal
         transport: streamable-http
@@ -128,8 +128,8 @@ Settings writes persist through ConfigEditor with revision checks; Loader update
 A plugin that integrates an MCP service registers its server instead of writing configuration:
 
 ```ts
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-mcp-manager'
+import type { Context } from '@agileclaw/cordis'
+import type {} from '@agileclaw/dsh-mcp-manager'
 
 export const name = 'example-app'
 export const inject = ['mcpManager']
@@ -213,7 +213,7 @@ Read these pages when the package-level contract is not enough.
 - [Settings package README](../../settings/settings/README.md) — the Config forms, inheritance, revision checks, and profile writes the manager uses.
 - [App-boot README](../../boot/app-boot/README.md#profiles) — the composition layers and patch files that add, edit, and switch off server rows.
 - [Credentials group README](../../credentials/README.md) — the credential references `${credential:…}` templates resolve.
-- [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-mcp-manager) — every accepted config field.
+- [Generated configuration catalog](../../../docs/config-catalog.md#agileclawdsh-mcp-manager) — every accepted config field.
 - [MCP manager Agent Note](../../../.agents/notes/implemented/feature/2026-08-31-mcp-manager-plugin.md) — the design decisions, peer-product survey, and rejected alternatives.
 - [Server rows Agent Note](../../../.agents/notes/implemented/architecture/2026-11-24-mcp-manager-server-rows.md) — why a server can be its own row beside `servers`, and the alternatives.
 

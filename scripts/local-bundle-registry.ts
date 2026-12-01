@@ -217,6 +217,12 @@ export function verifyReleaseVersions(root: string): void {
   }
 }
 
+/** Author declarations under the current brand key, or the pre-rename key an older package carries. */
+function brandDeclarations(manifest: Record<string, unknown>): Record<string, unknown> | undefined {
+  if (isRecord(manifest.agileclaw)) return manifest.agileclaw
+  return isRecord(manifest.dsh) ? manifest.dsh : undefined
+}
+
 /**
  * Require every catalog root to be a built, patch-carrying bundle in this checkout.
  *
@@ -238,10 +244,9 @@ export function verifyBuiltBundles(options: {
     if (!existsSync(entry) || !statSync(entry).isFile()) {
       throw new Error(`${name}: built runtime is missing at ${entry}; run pnpm run build:official first`)
     }
-    const dsh = member.manifest.dsh
-    if (!isRecord(dsh) || !isRecord(dsh.bundle)) throw new Error(`${name} declares no dsh.bundle`)
+    if (!isRecord(brandDeclarations(member.manifest)?.bundle)) throw new Error(`${name} declares no bundle patch`)
     const patches = declaredBundlePatches(member.manifest)
-    if (patches.length === 0) throw new Error(`${name}: dsh.bundle.patch must be a file path or a list of file paths`)
+    if (patches.length === 0) throw new Error(`${name}: the bundle patch must be a file path or a list of file paths`)
     for (const patch of patches) {
       const path = join(member.directory, patch)
       if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${name}: bundle patch ${path} is missing`)
@@ -739,9 +744,9 @@ function payloadPath(file: string): string {
  * @returns Package-relative patch paths, or nothing when the package is not a bundle.
  */
 function declaredBundlePatches(manifest: Record<string, unknown>): string[] {
-  const dsh = manifest.dsh
-  if (!isRecord(dsh) || !isRecord(dsh.bundle)) return []
-  const declared = dsh.bundle.patch
+  const bundle = brandDeclarations(manifest)?.bundle
+  if (!isRecord(bundle)) return []
+  const declared = bundle.patch
   if (typeof declared === 'string') return [declared]
   return Array.isArray(declared) && declared.every(entry => typeof entry === 'string') ? declared : []
 }

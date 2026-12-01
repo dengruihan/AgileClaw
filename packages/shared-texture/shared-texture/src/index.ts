@@ -1,9 +1,9 @@
 /**
  * Service Definition for the Host `ctx.sharedTexture` capability seam: an exclusive claim that submits GPU-backed
  * frames from a Host process to its presentation host.
- * @module @deepseek-ai/dsh-shared-texture
+ * @module @agileclaw/dsh-shared-texture
  */
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service } from '@agileclaw/cordis'
 
 /** Whether the presentation host presents shared textures; a reason accompanies `false`. */
 export interface SharedTextureCapabilities {
@@ -69,7 +69,7 @@ export interface SharedTextureClaim extends SharedTextureService {
   release(): void
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Context {
     /** Absolute path to the receiver addon preinstalled by Desktop for this Host. */
     desktopFrameReceiver: { readonly path: string }

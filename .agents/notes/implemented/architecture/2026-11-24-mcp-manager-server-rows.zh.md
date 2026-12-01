@@ -16,7 +16,7 @@ Status: implemented
 
 服务器可以声明为一条独立的行，`servers` 字典保持原样。
 
-- [`@deepseek-ai/dsh-mcp-manager/server`](../../../../packages/mcp/mcp-manager/src/server-row.ts) 是管理器包的第二个插件。它的配置是 `serverName` 中的服务器名，以及一个 `servers` 条目除 `enabled` 以外的各字段，由管理器用于字典条目和注册的[条目 schema](../../../../packages/mcp/mcp-manager/src/entry.ts) 构建。
+- [`@agileclaw/dsh-mcp-manager/server`](../../../../packages/mcp/mcp-manager/src/server-row.ts) 是管理器包的第二个插件。它的配置是 `serverName` 中的服务器名，以及一个 `servers` 条目除 `enabled` 以外的各字段，由管理器用于字典条目和注册的[条目 schema](../../../../packages/mcp/mcp-manager/src/entry.ts) 构建。
 - 该行只调用 `ctx.mcpManager.register(serverName, entry)`，不做其他事。连接器插件本来就通过这个调用注册服务器，因此管理器没有为行增加代码：行的服务器与每个注册的条目一样被校验、命名、挂载、列出和对账。
 - 行的服务器由 Loader 对行的处理决定。patch 用 `insert` 添加服务器，以行的 `id` 指名并给出新的 `config` 来修改服务器，在该行上设置 `disabled: true` 来关闭服务器；组合不再列出某一行时，它的服务器被移除。注册是该行 fiber 的副作用，因此变更的行单独重启，其释放等待服务器卸载完成。无效的行单独失败，宿主把它报告在未激活的条目之中。
 - 字典、它的 Settings 命名空间、条目字段 `enabled`、`disabled` 状态以及所有报错文字都没有变化，因此不需要转换任何已存的配置，也没有移除任何接口。

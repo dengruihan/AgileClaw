@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
-import type { GlobalStandardProps } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { contextMenuHook, responsiveHooks, themeHooks } from '@agileclaw/dsh-client-test-runtime'
+import type { GlobalStandardProps } from '@agileclaw/dsh-client-ui-slots/client'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { allowAllAccess, bindSnapshotSelector, RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
-import { Context } from '@deepseek-ai/cordis'
-import { SettingsSchemaService } from '@deepseek-ai/dsh-client-ui-settings/src/client/schema.ts'
-import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
-import { ConfigFormController } from '@deepseek-ai/dsh-client-ui-settings/src/client/config-form.ts'
+import { allowAllAccess, bindSnapshotSelector, RemoteError } from '@agileclaw/dsh-client-test-runtime'
+import { Context } from '@agileclaw/cordis'
+import { SettingsSchemaService } from '@agileclaw/dsh-client-ui-settings/src/client/schema.ts'
+import { SettingsDescribeMirror } from '@agileclaw/dsh-client-ui-settings/src/client/settings-mirror.ts'
+import { ConfigFormController } from '@agileclaw/dsh-client-ui-settings/src/client/config-form.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined, reload: () => {} })) as GlobalStandardProps['useResource']

@@ -7,11 +7,11 @@
  * aggregates — with zero content duplication. Host-coupled domain
  * vocabulary (message sources, events, fold shapes) lives in ./domain.ts.
  *
- * @module @deepseek-ai/dsh-goal/types
+ * @module @agileclaw/dsh-goal/types
  */
 
-import type { Branded } from '@deepseek-ai/dsh-brand'
-import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { Branded } from '@agileclaw/dsh-brand'
+import type { SessionId } from '@agileclaw/dsh-session/types'
 
 /** Identifies one goal across its durable revisions. */
 export type GoalId = Branded<'GoalId'>
@@ -125,7 +125,7 @@ export interface GoalProjectionState {
   readonly failure: string | null
 }
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
+declare module '@agileclaw/dsh-session-projection/types' {
   interface SessionProjectionMap {
     /**
      * The session's current goal and admitted-round count, or
@@ -137,7 +137,7 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
   }
 }
 
-declare module '@deepseek-ai/cordis' {
+declare module '@agileclaw/cordis' {
   interface Events {
     /**
      * Process-local goal activation changed for one session.

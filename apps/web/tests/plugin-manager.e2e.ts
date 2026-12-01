@@ -7,9 +7,9 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import type { Browser, Locator, Page } from 'playwright'
 import { chromium } from 'playwright'
-import { FiberState } from '@deepseek-ai/cordis'
-import { readProfileManifest } from '@deepseek-ai/dsh-app-boot'
-import { HIDDEN_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
+import { FiberState } from '@agileclaw/cordis'
+import { readProfileManifest } from '@agileclaw/dsh-app-boot'
+import { HIDDEN_BUNDLES } from '@agileclaw/dsh-official-bundles'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, onTestFinished, vi } from 'vitest'
 import { join } from 'node:path'
 import {
@@ -29,7 +29,7 @@ const EXPORTS_EN_EXPECTED = join(SNAPSHOT_DIR, 'exports-en.expected.md')
 const FIXTURE_PLUGINS = fileURLToPath(new URL('./fixtures/plugins', import.meta.url))
 const MODE = webSnapshotMode()
 /** The profile manifest's bundles as the scaffold initializes them. */
-const SCAFFOLD_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', SCAFFOLD_DEFAULTS_BUNDLE]
+const SCAFFOLD_BUNDLES = ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app', SCAFFOLD_DEFAULTS_BUNDLE]
 
 describe('web e2e: plugin manager', () => {
   let scaffold: WebScaffold
@@ -250,7 +250,7 @@ describe('web e2e: plugin manager', () => {
 
   it('uses icon actions before shrinking tabs and wraps only when both still cannot fit', async () => {
     const compactScaffold = await launchWebScaffold({
-      profile: { packages: [], bundles: ['@deepseek-ai/dsh-experimental-plugin-market-bundle'] },
+      profile: { packages: [], bundles: ['@agileclaw/dsh-experimental-plugin-market-bundle'] },
     })
     const context = await browser.newContext({ viewport: { width: 1280, height: 480 }, locale: 'en-US', reducedMotion: 'reduce' })
     try {
@@ -834,26 +834,26 @@ describe('web e2e: plugin manager', () => {
     expect(await panel.locator('[data-plugin-group="bundles"] [data-plugin-package]').count()).toBe(2)
     expect(await panel.locator('[data-plugin-group="basic"] [data-plugin-item]').count()).toBe(4)
     expect(await panel.getByRole('switch', { name: '启用 自定义插件索引', exact: true }).getAttribute('aria-checked')).toBe('false')
-    expect(await panel.locator('[data-plugin-group="extensions"] [data-plugin-package="@deepseek-ai/dsh-experimental-plugin-market-bundle"]').count()).toBe(1)
+    expect(await panel.locator('[data-plugin-group="extensions"] [data-plugin-package="@agileclaw/dsh-experimental-plugin-market-bundle"]').count()).toBe(1)
     await panel.getByRole('button', { name: '更多', exact: true }).click()
     await panel.getByRole('heading', { name: '实验性插件', exact: true, level: 1 }).waitFor()
     const bundles = await scaffold.ctx.pluginManager.listBundles()
     // The More list omits shipped bundles whose own rows do not run; the visibility rule lives in ui-plugin-manager.
     expect(await panel.locator('[data-plugin-group="more"] [data-plugin-package]').count())
       .toBe(bundles.filter(bundle => !HIDDEN_BUNDLES.has(bundle.name)
-        && bundle.name !== '@deepseek-ai/dsh-experimental-session-search'
+        && bundle.name !== '@agileclaw/dsh-experimental-session-search'
         && bundle.official && (bundle.listedByDefault !== false || bundle.enabled || bundle.installed)).length)
     // Session search ships with the installation and stays out of both lists until one of its rows runs.
-    expect(bundles.find(bundle => bundle.name === '@deepseek-ai/dsh-experimental-session-search'))
+    expect(bundles.find(bundle => bundle.name === '@agileclaw/dsh-experimental-session-search'))
       .toMatchObject({ enabled: false, optional: true, availability: 'installation', listedByDefault: false })
-    expect(await panel.locator('[data-plugin-package="@deepseek-ai/dsh-experimental-session-search"]').count()).toBe(0)
+    expect(await panel.locator('[data-plugin-package="@agileclaw/dsh-experimental-session-search"]').count()).toBe(0)
     expect(await panel.getByText(experimentalBundleDescription('plugin-market-bundle', 'zh'), { exact: true }).count()).toBe(1)
     const cards = await panel.locator('[data-plugin-group="more"] [data-plugin-package]').all()
     expect(await Promise.all(cards.map(async card => [
       await card.getAttribute('data-plugin-package'),
       await card.getByText('实验性', { exact: true }).count(),
     ]))).toEqual([
-      ['@deepseek-ai/dsh-experimental-plugin-market-bundle', 1],
+      ['@agileclaw/dsh-experimental-plugin-market-bundle', 1],
     ])
     expect(await panel.locator('[data-plugin-group="bundles"]').count()).toBe(0)
     await panel.getByRole('button', { name: '返回插件', exact: true }).click()
@@ -876,7 +876,7 @@ describe('web e2e: plugin manager', () => {
     const profileDir = join(scaffold.harnessHome, 'profiles', 'scaffold')
     const before = readProfileManifest('dsh', profileDir).dependencies
     for (const [name, title] of [
-      ['@deepseek-ai/dsh-experimental-session-search', '会话搜索'],
+      ['@agileclaw/dsh-experimental-session-search', '会话搜索'],
     ] as const) {
       const panel = await openPluginsPanel()
       expect(await panel.locator(`[data-plugin-package="${name}"]`).count()).toBe(0)
@@ -958,9 +958,9 @@ describe('web e2e: plugin manager', () => {
       images.push(`${label}: image, ${size.width}×${size.height}, decoded`)
     }
     await checkImage('[data-plugin-package="@fixture/bundle"]', fixtureIcon, 'Third-party bundle card')
-    const market = panel.locator('[data-plugin-package="@deepseek-ai/dsh-experimental-plugin-market-bundle"]')
+    const market = panel.locator('[data-plugin-package="@agileclaw/dsh-experimental-plugin-market-bundle"]')
     expect(await market.getByRole('switch').getAttribute('aria-checked')).toBe('false')
-    await checkImage('[data-plugin-package="@deepseek-ai/dsh-experimental-plugin-market-bundle"]', marketIcon, 'Disabled custom-index card')
+    await checkImage('[data-plugin-package="@agileclaw/dsh-experimental-plugin-market-bundle"]', marketIcon, 'Disabled custom-index card')
     try {
       for (const colorScheme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme })
@@ -1031,12 +1031,12 @@ describe('web e2e: plugin manager', () => {
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: '查看 自定义插件索引', exact: true }).click()
     const packageName = panel.locator('[data-plugin-name]')
-    expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-plugin-market-bundle')
+    expect(await packageName.textContent()).toBe('@agileclaw/dsh-experimental-plugin-market-bundle')
     expect(await panel.getByText('在插件页添加“发现”标签页，从你添加的插件索引中浏览和安装插件。').count()).toBe(1)
     try {
       await setLanguage('en')
       await panel.getByRole('heading', { name: 'Custom plugin indexes', exact: true }).waitFor()
-      expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-plugin-market-bundle')
+      expect(await packageName.textContent()).toBe('@agileclaw/dsh-experimental-plugin-market-bundle')
       expect(await panel.getByText('Adds a Discover tab to Plugins, where you browse and install plugins from plugin indexes you add.').count()).toBe(1)
       await panel.getByRole('button', { name: 'Back to plugins' }).click()
       await panel.getByRole('button', { name: 'View Custom plugin indexes', exact: true }).waitFor()
@@ -1059,7 +1059,7 @@ describe('web e2e: plugin manager', () => {
     onTestFinished(closeSettings)
     const panel = await openPluginsPanel()
     expect(await panel.getByRole('switch', { name: '启用 智能体团队', exact: true }).count()).toBe(0)
-    expect(await panel.locator('[data-plugin-package="@deepseek-ai/dsh-experimental-agent-team-profile"]').count()).toBe(0)
+    expect(await panel.locator('[data-plugin-package="@agileclaw/dsh-experimental-agent-team-profile"]').count()).toBe(0)
     expect([...scaffold.ctx.loader.entries()].filter(entry =>
       ['agent-team', 'tool-agent-team', 'ui-agent-team'].includes(entry.options.id)
         && entry.fiber?.state === FiberState.ACTIVE)).toHaveLength(3)
