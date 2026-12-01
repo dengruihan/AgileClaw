@@ -10,6 +10,7 @@ import { dirname, extname, join, normalize, relative, resolve, sep } from 'node:
 import { pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 import ts from 'typescript'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import { WorkspaceTypertGenerator } from '../packages/typert/generator/src/workspace.ts'
 import { PACKAGE_ASSET_EXPORT } from '../packages/client/modules/src/assets.ts'
 import { writeModuleGraph } from './gen-module-graph.ts'
@@ -127,7 +128,7 @@ export function readWorkspacePackageManifests(root: string): {
   policy: WorkspacePackageManifest[]
 } {
   const read = (manifestPath: string): WorkspacePackageManifest => {
-    const manifest = JSON.parse(readFileSync(resolve(root, manifestPath), 'utf8')) as PackageDependencyManifest
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(root, manifestPath), 'utf8')) as PackageDependencyManifest)
     if (typeof manifest.name !== 'string') throw new Error(`${manifestPath}: missing package name`)
     return {
       dir: dirname(manifestPath),

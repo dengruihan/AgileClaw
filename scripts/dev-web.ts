@@ -48,7 +48,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { ClientIsolation } from '@agileclaw/dsh-client-modules'
-import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import { execa } from 'execa'
 import { build } from 'tsdown'
 import type { TsdownBundle } from 'tsdown'
@@ -194,10 +193,12 @@ export function parseDevWebArguments(argv: readonly string[]): DevWebArguments {
 export function discoverPluginDirs(root = repoRoot): string[] {
   const dirs: string[] = []
   for (const manifestPath of globSync('packages/*/*/package.json', { cwd: root }).sort()) {
-    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as {
+    const manifest = JSON.parse(readFileSync(join(root, manifestPath), 'utf8')) as {
+      agileclaw?: { client?: { platform?: unknown } }
       dsh?: { client?: { platform?: unknown } }
-    })
-    if (manifest.dsh?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
+    }
+    // Author declarations follow the current brand key; a package written before the rename keeps the previous one.
+    if ((manifest.agileclaw ?? manifest.dsh)?.client?.platform === 'web') dirs.push(dirname(manifestPath).split(sep).join('/'))
   }
   return dirs
 }
@@ -220,10 +221,11 @@ export function discoverLibraryDirs(root = repoRoot): string[] {
     const dir = dirname(configPath).split(sep).join('/')
     if (dir.startsWith(TEST_INFRASTRUCTURE_PREFIX)) continue
     if (!readFileSync(join(root, configPath), 'utf8').includes('tsdown.client.ts')) continue
-    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')) as {
+    const manifest = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8')) as {
+      agileclaw?: { client?: unknown }
       dsh?: { client?: unknown }
-    })
-    if (manifest.dsh?.client === undefined) dirs.push(dir)
+    }
+    if ((manifest.agileclaw ?? manifest.dsh)?.client === undefined) dirs.push(dir)
   }
   return dirs
 }

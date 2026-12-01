@@ -87,8 +87,10 @@ describe('the shipped dsh-doc skill', () => {
   it('ship templates whose manifest, patch, and JavaScript parse', () => {
     for (const name of readdirSync(templates)) {
       const dir = join(templates, name)
-      const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string } } }
-      const patch = parseEntryYaml(readFileSync(join(dir, manifest.dsh.bundle.patch), 'utf8'))
+      const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
+        agileclaw: { bundle: { patch: string } }
+      }
+      const patch = parseEntryYaml(readFileSync(join(dir, manifest.agileclaw.bundle.patch), 'utf8'))
       expect(Array.isArray(patch)).toBe(true)
       for (const file of readdirSync(dir).filter(entry => entry.endsWith('.js'))) {
         execFileSync(process.execPath, ['--check', join(dir, file)])
@@ -102,11 +104,11 @@ describe('the shipped dsh-doc skill', () => {
       const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
         exports: Record<string, string> & { './icon': string }
         files: string[]
-        dsh: { bundle: { patch: string } }
+        agileclaw: { bundle: { patch: string } }
       }
       expect(manifest).not.toHaveProperty('icon')
       expect(manifest.files).toContain('docs')
-      const runtimeFiles = [manifest.dsh.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
+      const runtimeFiles = [manifest.agileclaw.bundle.patch, manifest.exports['.'], manifest.exports['./client']]
         .filter((file): file is string => file !== undefined).map(file => file.replace(/^\.\//u, ''))
       for (const file of runtimeFiles) expect(manifest.files, file).toContain(file)
       expect(manifest.exports['./locale/*.json']).toBe('./locale/*.json')
@@ -127,7 +129,7 @@ describe('the shipped dsh-doc skill', () => {
         details.push(locale.meta.detail)
       }
       const resources = new Set([...Object.values(manifest.exports).filter(file => !file.includes('*')),
-        ...locales, ...details, manifest.dsh.bundle.patch])
+        ...locales, ...details, manifest.agileclaw.bundle.patch])
       for (const resource of resources) {
         const file = resource.replace(/^\.\//u, '')
         expect(body('dsh-doc'), file).toContain(`\`templates/${name}/${file.startsWith('locale/') ? 'locale' : file}\``)

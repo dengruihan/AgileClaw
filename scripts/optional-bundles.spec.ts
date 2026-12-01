@@ -15,6 +15,7 @@ const root = resolve(import.meta.dirname, '..')
 
 interface Manifest {
   name: string
+  agileclaw?: { bundle?: DshBundleManifest }
   dsh?: { bundle?: DshBundleManifest }
 }
 
@@ -25,8 +26,9 @@ const bundles = new Map(globSync('packages/*/*/package.json', { cwd: root }).map
 
 function bundle(name: string): { dir: string; patches: ReturnType<typeof loadOverlayPatches> } {
   const entry = bundles.get(name)
-  if (entry?.manifest.dsh?.bundle === undefined) throw new Error(`${name} is not a workspace bundle`)
-  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, entry.manifest.dsh.bundle).flatMap(path => loadOverlayPatches('test', path)) }
+  const declared = entry?.manifest.agileclaw?.bundle ?? entry?.manifest.dsh?.bundle
+  if (entry === undefined || declared === undefined) throw new Error(`${name} is not a workspace bundle`)
+  return { dir: entry.dir, patches: bundlePatchPaths(entry.dir, declared).flatMap(path => loadOverlayPatches('test', path)) }
 }
 
 const lightweight = [

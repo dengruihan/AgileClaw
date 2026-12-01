@@ -44,7 +44,10 @@ it('recovers a profile without loading its broken plugins or patch', () => {
   expect(existsSync(patch)).toBe(false)
   expect(readFileSync(backup!, 'utf8')).toBe(': broken YAML')
   expect(readFileSync(pluginManifest, 'utf8')).toBe('{broken')
-  expect(readProfileManifest('test', dir)).toEqual({ ...manifest, dsh: { profile: { bundles } } })
+  // The sanitized profile is written under the current brand key and reads back normalized onto both members.
+  expect(readProfileManifest('test', dir)).toEqual({
+    ...manifest, agileclaw: { profile: { bundles } }, dsh: { profile: { bundles } },
+  })
   initProfile(dir, bundles)
   expect(readFileSync(patch, 'utf8')).toContain('[]')
 })

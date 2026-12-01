@@ -10,16 +10,18 @@ import { describe, expect, it } from 'vitest'
 import { parseEntryYaml } from '@agileclaw/cordis-plugin-include'
 
 describe('dsh-base bundle', () => {
-  it('declares a parseable patch list through the dsh.bundle.patch manifest field', () => {
+  it('declares a parseable patch list through the agileclaw.bundle.patch manifest field', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
     const manifest = JSON.parse(
       readFileSync(resolve(root, 'package.json'), 'utf8'),
     ) as {
       dependencies?: Record<string, string>
+      agileclaw?: { bundle?: { patch?: string } }
       dsh?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
-    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'))
+    // The manifest this repository ships declares the bundle under the current brand key.
+    expect(manifest.agileclaw?.bundle?.patch).toBe('./cordis.patch.yml')
+    const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.agileclaw!.bundle!.patch!), 'utf8'))
     expect(Array.isArray(parsed)).toBe(true)
     // The base layer is one insert list over the empty profile root.
     const rows = (parsed as { insert?: { id?: string; config?: Record<string, unknown>; disabled?: boolean }[] }[]).flatMap(

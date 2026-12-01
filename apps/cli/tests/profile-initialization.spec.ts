@@ -73,6 +73,7 @@ describe('initializeProfileFromDefault', () => {
           name: 'dsh-profile-custom',
           private: true,
           dependencies: {},
+          agileclaw: { profile: { bundles: [...template.bundles] } },
           dsh: { profile: { bundles: [...template.bundles] } },
         })
         expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).toContain('[]')
@@ -118,6 +119,7 @@ describe('initializeProfileFromDefault', () => {
         name: 'dsh-profile-rescue',
         private: true,
         dependencies: {},
+        agileclaw: { profile: { bundles: [...PROFILE_TEMPLATES.web!.bundles] } },
         dsh: { profile: { bundles: [...PROFILE_TEMPLATES.web!.bundles] } },
       })
       expect(readFileSync(join(dir, PROFILE_PATCH_FILENAME), 'utf8')).not.toContain('existing')
