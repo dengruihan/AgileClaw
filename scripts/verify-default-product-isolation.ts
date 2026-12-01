@@ -12,6 +12,7 @@ import ts from 'typescript'
 import { applyEntryPatches, type PatchOptions } from '@agileclaw/cordis-plugin-include'
 import type { EntryOptions } from '@agileclaw/cordis-plugin-loader'
 import { loadOverlayPatches } from '../packages/boot/app-boot/src/index.ts'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import { bundlePatchPaths, composeEntries } from '../packages/boot/app-boot/src/profile.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { isAgentPresetEntry, isCordisGroupEntry, loadCordisYaml } from './cordis-yaml.ts'
@@ -69,7 +70,7 @@ export function verifyDefaultProductIsolation(root: string): ProductIsolationRes
     'apps/*/package.json', 'packages/*/*/package.json', 'vendor/*/package.json',
     'native/system/packages/*/package.json',
   ], { cwd: root }).sort()) {
-    const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as Manifest
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(root, path), 'utf8')) as Manifest)
     if (typeof manifest.name !== 'string' || manifest.name === '') throw new Error(`${path}: missing package name`)
     if (packages.has(manifest.name)) throw new Error(`${path}: duplicate package name ${manifest.name}`)
     const pkg = { directory: dirname(resolve(root, path)), manifest }

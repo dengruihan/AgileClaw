@@ -249,10 +249,23 @@ describe('manifest round-trip', () => {
   it('writes and reads back, and fails loud on a broken manifest', () => {
     const dir = tmp()
     writeProfileManifest(dir, { name: 'p', dsh: { profile: { bundles: ['a'] } } })
+    // The written profile carries the current brand key, and the reader accepts either spelling.
+    expect(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')))
+      .toEqual({ name: 'p', agileclaw: { profile: { bundles: ['a'] } } })
     expect(readProfileManifest('t', dir).dsh?.profile?.bundles).toEqual(['a'])
     writeFileSync(join(dir, 'package.json'), '[]')
     expect(() => readProfileManifest('t', dir)).toThrow('must hold a JSON object')
     expect(() => readProfileManifest('t', join(dir, 'nope'))).toThrow('failed to read profile manifest')
+  })
+})
+
+describe('initProfile', () => {
+  it('initializes a profile manifest under the current brand key', () => {
+    const dir = join(tmp(), 'web')
+    initProfile(dir, ['base', 'web-app'])
+    expect(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))).toEqual({
+      name: 'dsh-profile-web', private: true, dependencies: {}, agileclaw: { profile: { bundles: ['base', 'web-app'] } },
+    })
   })
 })
 

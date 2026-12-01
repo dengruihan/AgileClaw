@@ -8,6 +8,7 @@ import ts from 'typescript'
 import { applyEntryPatches, type PatchOptions } from '@agileclaw/cordis-plugin-include'
 import type { EntryOptions } from '@agileclaw/cordis-plugin-loader'
 import { bundlePatchPaths, composeEntries, loadOverlayPatches } from '../packages/boot/app-boot/src/index.ts'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import type { DshBundleManifest } from '../packages/util/package-manifest/src/types.ts'
 import { assertNever } from '../packages/util/values/src/index.ts'
 import { isAgentPresetEntry, isCordisGroupEntry, loadCordisYaml } from './cordis-yaml.ts'
@@ -75,11 +76,11 @@ export function verifyProductUse(
   const host: ts.ModuleResolutionHost = { ...ts.sys, getCurrentDirectory: () => root }
   const resolutionCache = ts.createModuleResolutionCache(root, path => path, converted.options)
   for (const path of globSync(['apps/*/package.json', 'packages/*/*/package.json', 'vendor/*/package.json'], { cwd: root }).map(path => path.replaceAll('\\', '/')).sort()) {
-    const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
       name: string
       exports?: Record<string, unknown>
       dsh?: { bundle?: DshBundleManifest; client?: unknown }
-    }
+    })
     if (typeof manifest.name !== 'string' || manifest.name === '') throw new Error(`${path}: missing package name`)
     if (packages.has(manifest.name)) throw new Error(`${path}: duplicate package name ${manifest.name}`)
     const remote = manifest.exports?.['./remote']

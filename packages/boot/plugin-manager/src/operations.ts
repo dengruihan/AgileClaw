@@ -9,7 +9,8 @@ import { withFileLock, writeFileAtomic } from '@agileclaw/dsh-atomic-write'
 import {
   assertBundlePlatform, UnsupportedBundlePlatformError, bundlePatchPaths, initProfile, readProfileManifest,
   resolveBundleDir, resolveProfileDir, loadOverlayPatches, composeEntries, readProfileVersionExemptions,
-  evaluatePluginCompatibility, pluginCompatibilityWarning, normalizeManifestBrand, type ProfileManifest,
+  evaluatePluginCompatibility, pluginCompatibilityWarning, normalizeManifestBrand, withCurrentBrandKey,
+  type ProfileManifest,
 } from '@agileclaw/dsh-app-boot'
 import { PROFILE_TEMPLATES, DEFAULT_PROFILE_BUNDLES } from '@agileclaw/dsh-official-bundles'
 import { scrubbedParentEnv } from '@agileclaw/dsh-subprocess'
@@ -89,7 +90,7 @@ export function bundleManifest(name: string, dir: string, anchor: string): Profi
  * @param manifest Updated document.
  */
 export async function saveManifest(dir: string, manifest: ProfileManifest): Promise<void> {
-  await writeFileAtomic(join(dir, 'package.json'), JSON.stringify(manifest, undefined, 2) + '\n', { mode: 0o600 })
+  await writeFileAtomic(join(dir, 'package.json'), JSON.stringify(withCurrentBrandKey(manifest), undefined, 2) + '\n', { mode: 0o600 })
 }
 
 /** Reconcile bundle selection, returning platform denials without saving any selection changes. */

@@ -151,7 +151,8 @@ async function fixture(bundles = ['addon', 'other'], before?: (home: string, dir
   const reconcile = () => ctx.hmr.runExclusive(() => ctx.hmr.reconcileProfile())
   const select = (bundles: string[]) => {
     const manifest = readProfileManifest('test', dir)
-    manifest.dsh = { profile: { bundles } }
+    manifest.agileclaw = { profile: { bundles } }
+    delete manifest.dsh
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   }
   /** Deliver a change of the profile patch file to HMR's own watch and wait for its recomposition. */

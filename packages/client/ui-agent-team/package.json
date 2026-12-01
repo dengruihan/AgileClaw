@@ -26,7 +26,7 @@
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-api-session-controller",

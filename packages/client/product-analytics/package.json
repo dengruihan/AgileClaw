@@ -37,7 +37,7 @@
     },
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-api-gateway"

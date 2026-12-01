@@ -11,7 +11,7 @@
   "dependencies": {
     "@agileclaw/schemastery": "*"
   },
-  "dsh": {
+  "agileclaw": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

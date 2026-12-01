@@ -42,7 +42,7 @@
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "external": [
         "@agileclaw/dsh-api-gateway/client"

@@ -68,7 +68,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-api-remotes",

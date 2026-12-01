@@ -69,6 +69,17 @@ describe('profile plugin inventory', () => {
     ])
   })
 
+  it('recognizes a bundle declared under either brand key', () => {
+    const location = fixture()
+    writeManifest(location.profileDir, { dependencies: { legacy: '^1', current: '^1' }, agileclaw: { profile: { bundles: [] } } })
+    writeManifest(join(location.profileDir, 'node_modules', 'legacy'), { name: 'legacy', dsh: { bundle: { patch: 'legacy.yml' } } })
+    writeManifest(join(location.profileDir, 'node_modules', 'current'), {
+      name: 'current', agileclaw: { bundle: { patch: 'current.yml' } },
+    })
+    expect(readProfilePlugins(location).dependencies.map(({ name, bundle }) => [name, bundle]))
+      .toEqual([['legacy', true], ['current', true]])
+  })
+
   it('keeps malformed installed metadata visible and accepts an empty profile', () => {
     const location = fixture()
     expect(readProfilePlugins(location)).toEqual({ manifest: {}, dependencies: [] })
@@ -108,9 +119,10 @@ describe('profile plugin reconciliation', () => {
     expect(result.plugins.dependencies.filter(dependency => dependency.enabled).map(dependency => dependency.name))
       .toEqual(['active', ...preserveDisabled ? [] : ['disabled'], 'gaining', 'added'])
     expect(result.addedPlainDependencies).toEqual(['new-library'])
-    expect(JSON.parse(readFileSync(join(location.profileDir, 'package.json'), 'utf8'))).toMatchObject({
-      custom: { keep: true }, private: false, dsh: { profile: { bundles } },
-    })
+    // The profile this installation rewrote carries the current key only, while the legacy fixture above is read.
+    const written = JSON.parse(readFileSync(join(location.profileDir, 'package.json'), 'utf8')) as Record<string, unknown>
+    expect(written).toMatchObject({ custom: { keep: true }, private: false, agileclaw: { profile: { bundles } } })
+    expect(written).not.toHaveProperty('dsh')
     const bytes = readFileSync(join(location.profileDir, 'package.json'), 'utf8')
     expect(reconcileProfilePlugins({ ...location, before: result.plugins, preserveDisabled }).addedPlainDependencies).toEqual([])
     expect(readFileSync(join(location.profileDir, 'package.json'), 'utf8')).toBe(bytes)

@@ -53,7 +53,7 @@
     "@agileclaw/dsh-client-test-runtime": "workspace:*",
     "@agileclaw/dsh-session": "workspace:*"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-api-session-controller",

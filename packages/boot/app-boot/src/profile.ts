@@ -28,7 +28,7 @@ import type { EntryOptions } from '@agileclaw/cordis-plugin-loader'
 import { applyEntryPatches, type PatchOptions } from '@agileclaw/cordis-plugin-include'
 import { resolveDshHome } from '@agileclaw/dsh-home-paths'
 import { type DshBundleManifest, type DshPackageManifest } from '@agileclaw/dsh-package-manifest'
-import { normalizeManifestBrand } from './manifest-keys.ts'
+import { MANIFEST_KEY, normalizeManifestBrand, withCurrentBrandKey } from './manifest-keys.ts'
 import { INSTALLATION_OWNED_PROFILE_TUPLES, PROFILE_TEMPLATES, RETIRED_BUNDLES } from '@agileclaw/dsh-official-bundles'
 import { assertBundlePlatform } from './bundle-platform.ts'
 import { evaluatePluginCompatibility, pluginCompatibilityWarning } from './plugin-compatibility.ts'
@@ -236,7 +236,7 @@ export function initProfile(
       name: `dsh-profile-${basename(dir)}`,
       private: true,
       dependencies: {},
-      dsh: { profile: { bundles: [...bundles] } },
+      [MANIFEST_KEY]: { profile: { bundles: [...bundles] } },
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, undefined, 2) + '\n')
   }
@@ -667,10 +667,10 @@ export function readProfileManifest(binName: string, dir: string): ProfileManife
 /**
  * Write a profile's manifest back (2-space JSON, trailing newline).
  * @param dir - the profile directory.
- * @param manifest - the manifest value to persist.
+ * @param manifest - the manifest value to persist, whose author declarations are written under the current key.
  */
 export function writeProfileManifest(dir: string, manifest: ProfileManifest): void {
-  writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest, undefined, 2) + '\n')
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(withCurrentBrandKey(manifest), undefined, 2) + '\n')
 }
 
 /** Return whether two bundle lists have the same values in the same order. */

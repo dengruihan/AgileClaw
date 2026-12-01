@@ -16,6 +16,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 
 const GATE = 'verify-theme-attributes'
 const root = resolve(import.meta.dirname, '..')
@@ -75,7 +76,7 @@ function experimentalClientPackages(repoRoot: string, files: readonly string[]):
   for (const file of files) {
     const name = /^packages\/experimental\/([^/]+)\/package\.json$/u.exec(file)?.[1]
     if (name === undefined || !existsSync(resolve(repoRoot, file))) continue
-    const manifest = JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { dsh?: { client?: unknown } }
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(repoRoot, file), 'utf8')) as { dsh?: { client?: unknown } })
     if (manifest.dsh?.client !== undefined) names.add(name)
   }
   return names

@@ -724,8 +724,12 @@ describe('recomputing the selection', () => {
     expect(first.bundlePlugins).toEqual([])
 
     const manifestPath = join(w.profileDir, 'package.json')
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { profile?: { bundles?: string[] } } }
-    manifest.dsh = { profile: { bundles: ['@agileclaw/dsh-base'] } }
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+      agileclaw?: { profile?: { bundles?: string[] } }
+      dsh?: { profile?: { bundles?: string[] } }
+    }
+    manifest.agileclaw = { profile: { bundles: ['@agileclaw/dsh-base'] } }
+    delete manifest.dsh
     writeFileSync(manifestPath, JSON.stringify(manifest))
     const second = await first.computeLatestResolution()
     expect(second.bundlePlugins.map(plugin => plugin.name)).toEqual(['storage'])

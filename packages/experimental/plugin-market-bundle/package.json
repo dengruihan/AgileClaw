@@ -46,7 +46,7 @@
   "devDependencies": {
     "@agileclaw/cordis": "workspace:~"
   },
-  "dsh": {
+  "agileclaw": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

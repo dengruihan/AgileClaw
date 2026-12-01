@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LEGACY_MANIFEST_KEY, MANIFEST_KEY, normalizeManifestBrand } from '../src/manifest-keys.ts'
+import { LEGACY_MANIFEST_KEY, MANIFEST_KEY, normalizeManifestBrand, withCurrentBrandKey } from '../src/manifest-keys.ts'
 
 const bundle = { bundle: { patch: './cordis.patch.yml' } }
 
@@ -48,5 +48,28 @@ describe('manifest brand keys', () => {
     const normalized = normalizeManifestBrand(manifest)
     expect(normalized).toEqual({ agileclaw: bundle, dsh: bundle, engines: { agileclaw: '^0.2.0', dsh: '^0.2.0' } })
     expect(manifest).toEqual({ agileclaw: bundle, engines: { agileclaw: '^0.2.0' } })
+  })
+})
+
+describe('manifest brand writes', () => {
+  it('writes a normalized manifest under the current key alone', () => {
+    const manifest = normalizeManifestBrand({ name: 'profile', agileclaw: bundle, engines: { agileclaw: '^0.2.0' } })
+    expect(withCurrentBrandKey(manifest)).toEqual({ name: 'profile', agileclaw: bundle, engines: { agileclaw: '^0.2.0' } })
+  })
+
+  it('rewrites a manifest that declares only the previous key', () => {
+    expect(withCurrentBrandKey({ name: 'profile', dsh: bundle, engines: { dsh: '^0.2.0', node: '>=24' } }))
+      .toEqual({ name: 'profile', agileclaw: bundle, engines: { agileclaw: '^0.2.0', node: '>=24' } })
+  })
+
+  it('returns a manifest with neither key unchanged, keeps a current-key manifest as given, and never mutates', () => {
+    const manifest = { name: 'plain', engines: { node: '>=24' } }
+    expect(withCurrentBrandKey(manifest)).toBe(manifest)
+    const current = { agileclaw: bundle, engines: { agileclaw: '^0.2.0' } }
+    expect(withCurrentBrandKey(current)).toBe(current)
+    expect(current).toEqual({ agileclaw: bundle, engines: { agileclaw: '^0.2.0' } })
+    const legacy = { dsh: bundle }
+    withCurrentBrandKey(legacy)
+    expect(legacy).toEqual({ dsh: bundle })
   })
 })

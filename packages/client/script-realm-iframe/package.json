@@ -43,7 +43,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "agileclaw": {
     "client": {
       "platform": "web",
       "external": ["@agileclaw/dsh-client-script-realm/client"]

@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./index.js", "./client": "./client.js" },
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" }, "client": { "platform": "web" } }
+  "agileclaw": { "bundle": { "patch": "./cordis.patch.yml" }, "client": { "platform": "web" } }
 }

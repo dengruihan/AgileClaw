@@ -117,7 +117,8 @@ export function apply(ctx) {
     renameSync(join(dir, 'node_modules', 'addon', 'node_modules', 'addon-plugin'), join(dir, 'node_modules', 'addon-plugin'))
     installOtherBundle(dir, true)
     const shared = readProfileManifest('test', dir)
-    shared.dsh = { profile: { bundles: ['core', 'addon', 'other'] } }
+    shared.agileclaw = { profile: { bundles: ['core', 'addon', 'other'] } }
+    delete shared.dsh
     writeFileSync(join(dir, 'package.json'), JSON.stringify(shared))
   }
   const loaded = loadProfileDirectory('test', dir, installAnchor)

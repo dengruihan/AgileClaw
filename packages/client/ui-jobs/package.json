@@ -60,7 +60,7 @@
     "lib/**/*.js.map",
     "src"
   ],
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-api-job-controller",

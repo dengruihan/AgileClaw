@@ -28,9 +28,15 @@ import { ClientRoster, type ClientRosterRow } from './roster.ts'
  */
 export const WEB_PROFILE_BUNDLES: readonly string[] = ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app']
 
+interface ManifestDeclarations {
+  bundle?: { patch?: unknown }
+  client?: unknown
+}
+
 interface PackageManifest {
   name?: unknown
-  dsh?: { bundle?: { patch?: unknown }; client?: unknown }
+  agileclaw?: ManifestDeclarations
+  dsh?: ManifestDeclarations
 }
 
 /** One bundle: where its package.json is (plugin names resolve from there) and its parsed patch list. */
@@ -129,7 +135,9 @@ function flattenGroups(entries: readonly EntryOptions[], inherited: readonly unk
 }
 
 function readManifest(path: string): PackageManifest {
-  return JSON.parse(readFileSync(path, 'utf8')) as PackageManifest
+  const manifest = JSON.parse(readFileSync(path, 'utf8')) as PackageManifest
+  // Author declarations follow the current brand key; a package written before the rename keeps the previous one.
+  return manifest.agileclaw === undefined ? manifest : { ...manifest, dsh: manifest.agileclaw }
 }
 
 /**

@@ -29,7 +29,7 @@
       "types": "./lib/types/types.d.ts"
     }
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-client-locale",

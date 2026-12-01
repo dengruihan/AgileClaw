@@ -6,7 +6,7 @@
   "main": "index.js",
   "exports": { ".": "./index.js", "./client": "./client.js" },
   "dependencies": { "@agileclaw/schemastery": "*" },
-  "dsh": {
+  "agileclaw": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": { "platform": "web" }
   }

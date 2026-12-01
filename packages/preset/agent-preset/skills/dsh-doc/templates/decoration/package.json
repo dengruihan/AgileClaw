@@ -10,7 +10,7 @@
     "./icon": "./icon.svg"
   },
   "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
-  "dsh": {
+  "agileclaw": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
       "platform": "web",

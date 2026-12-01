@@ -3,6 +3,7 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const OUT = 'packages/session/session-format-catalog/src/generated.ts'
@@ -44,7 +45,7 @@ interface RawManifest {
 }
 
 function readJson(path: string): RawManifest {
-  return JSON.parse(readFileSync(path, 'utf8')) as RawManifest
+  return normalizeManifestBrand(JSON.parse(readFileSync(path, 'utf8')) as RawManifest)
 }
 
 function safeVersion(value: unknown, label: string): number {

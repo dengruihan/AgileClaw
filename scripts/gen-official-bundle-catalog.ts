@@ -7,6 +7,7 @@ import ts from 'typescript'
 import type { DshBundleManifest, LocalizedText } from '../packages/util/package-manifest/src/types.ts'
 import { CONNECTOR_BUNDLES, ON_DEMAND_BUNDLES } from '../packages/util/official-bundles/src/bundles.ts'
 import type { OfficialBundleCatalogEntry } from '../packages/util/official-bundles/src/index.ts'
+import { normalizeManifestBrand } from '../packages/boot/app-boot/src/manifest-keys.ts'
 import { readPluginMeta, resolvePluginResource } from '../packages/boot/app-boot/src/package-meta.ts'
 import { assertBundlePlatform, UnsupportedBundlePlatformError } from '../packages/boot/app-boot/src/bundle-platform.ts'
 
@@ -24,14 +25,14 @@ export function generateOfficialBundleCatalog(root: string, names: readonly stri
   if (new Set(names).size !== names.length) throw new Error('An Official catalog must contain distinct package names')
   const manifests = new Map<string, { path: string; private: boolean; bundle: boolean; platforms?: DshBundleManifest['platforms']; runtime: string[] }>()
   for (const path of globSync(['packages/*/*/package.json', 'apps/*/package.json', 'vendor/*/package.json'], { cwd: root }).map(path => path.replaceAll('\\', '/')).sort()) {
-    const manifest = JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
+    const manifest = normalizeManifestBrand(JSON.parse(readFileSync(resolve(root, path), 'utf8')) as {
       name: string
       private?: boolean
       dependencies?: Record<string, string>
       optionalDependencies?: Record<string, string>
       peerDependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: unknown; platforms?: DshBundleManifest['platforms'] } }
-    }
+    })
     if (manifests.has(manifest.name)) throw new Error(`duplicate workspace package ${manifest.name}`)
     const runtime = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
     manifests.set(manifest.name, { path, private: manifest.private === true, bundle: manifest.dsh?.bundle?.patch !== undefined,

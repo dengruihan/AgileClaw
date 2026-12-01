@@ -27,7 +27,7 @@
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "platform": "web",
       "inject": [],

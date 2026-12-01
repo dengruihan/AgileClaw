@@ -8,7 +8,7 @@
     ".": "./index.js",
     "./client": "./client.js"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "platform": "web"
     }

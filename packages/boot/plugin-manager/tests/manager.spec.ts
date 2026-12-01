@@ -110,7 +110,8 @@ it.each(['live', 'startup'] as const)('refuses an unsupported bundle before savi
     writeFileSync(path, JSON.stringify({ name: 'extra', version: '1.0.0', description: 'Platform-limited bundle',
       dsh: { bundle: { patch: './cordis.patch.yml', platforms: [process.platform === 'darwin' ? 'win32' : 'darwin'] } } }))
     const manifest = readProfileManifest('test', dir)
-    manifest.dsh = { profile: { bundles: ['core'] } }
+    manifest.agileclaw = { profile: { bundles: ['core'] } }
+    delete manifest.dsh
     writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   })
   const before = readFileSync(join(dir, 'package.json'), 'utf8')
@@ -1464,7 +1465,7 @@ it('removes a selected bundle no dependency holds by deselecting it without pnpm
   const { manager, dir } = await fixture()
   const manifest = readProfileManifest('test', dir)
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
-    ...manifest, dsh: { profile: { bundles: [...manifest.dsh?.profile?.bundles ?? [], 'retired'] } },
+    ...manifest, agileclaw: { profile: { bundles: [...manifest.dsh?.profile?.bundles ?? [], 'retired'] } },
   }))
   expect((await manager.listBundles()).find(row => row.name === 'retired')).toMatchObject({
     enabled: true, installed: false, official: false, availability: 'missing', optional: false, removable: true, error: { code: 'operation-error' },

@@ -27,7 +27,7 @@
     "./locale/*.json": "./locale/*.json",
     "./assets/*": "./lib/assets/*"
   },
-  "dsh": {
+  "agileclaw": {
     "client": {
       "inject": [
         "@agileclaw/dsh-client-ui-renderer",

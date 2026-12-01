@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./index.js", "./client": "./client.js" },
-  "dsh": { "client": { "platform": "web" } }
+  "agileclaw": { "client": { "platform": "web" } }
 }

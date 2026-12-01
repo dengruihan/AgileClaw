@@ -936,7 +936,8 @@ it('retains built-in layers, removes deleted dependencies and warns about plain 
   const { context, dir, pnpm } = fixture()
   install(dir, 'removed')
   const manifest = readProfileManifest('test', dir)
-  manifest.dsh = { profile: { bundles: ['builtin', 'removed'] } }
+  manifest.agileclaw = { profile: { bundles: ['builtin', 'removed'] } }
+  delete manifest.dsh
   writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
   const messages: string[] = []
   pnpm.mutate = (target) => {
@@ -957,7 +958,8 @@ it('preserves a package-manager selected new bundle without adding it twice', as
   pnpm.mutate = (target) => {
     install(target, 'new')
     const manifest = readProfileManifest('test', target)
-    manifest.dsh = { profile: { bundles: ['new'] } }
+    manifest.agileclaw = { profile: { bundles: ['new'] } }
+    delete manifest.dsh
     writeFileSync(join(target, 'package.json'), JSON.stringify(manifest))
   }
   await runProfilePnpm(context, ['add', 'new'], { execution: 'service', outputBytes: 100 })
