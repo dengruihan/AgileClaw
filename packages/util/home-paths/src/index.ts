@@ -232,7 +232,10 @@ export type DshHomeCategory = 'config' | 'data' | 'state' | 'cache' | 'backup'
 export interface DshPathLocation {
   /** Category directory to join under. */
   category: DshHomeCategory
-  /** Explicit harness-home override, resolved by {@link resolveDshHome}; omission uses `$AGILECLAW_HOME`, then `~/.agileclaw`. */
+  /**
+   * Explicit harness-home override, resolved by {@link resolveDshHome};
+   * omission uses `$AGILECLAW_HOME`, the `$DSH_HOME` alias, then `~/.agileclaw`.
+   */
   dshHome?: string | undefined
 }
 

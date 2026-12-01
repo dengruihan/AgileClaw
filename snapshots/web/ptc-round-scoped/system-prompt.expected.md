@@ -172,7 +172,7 @@ interface ToolArgsMap {
     /** Exact model id; requires provider. */
     model?: string;
   } & Record<string, JsonValue>;
-  /** List plugins or bundles in the current profile, enable or disable them, install a bundle, or remove an installed bundle. Every action requires danger-full-access permission or approval for this call. Approval does not change the session permission mode. Changes affect every session in this profile. List first to obtain exact identifiers. Package installation can execute allowed build scripts. The application field of a change result is authoritative: applied means the change is in effect and needs no restart; any other value carries nextStep, which says what to do or tell the user. Unmet DSH version requirements (engines.agileclaw, else DSH peer dependencies) block installation and activation. Version exemptions risk crashes and data loss: warn the user and obtain explicit permission for the exact plugin and runtime versions before granting one. */
+  /** List plugins or bundles in the current profile, enable or disable them, install a bundle, or remove an installed bundle. Every action requires danger-full-access permission or approval for this call. Approval does not change the session permission mode. Changes affect every session in this profile. List first to obtain exact identifiers. Package installation can execute allowed build scripts. The application field of a change result is authoritative: applied means the change is in effect and needs no restart; any other value carries nextStep, which says what to do or tell the user. Unmet AgileClaw version requirements (engines.dsh, else AgileClaw peer dependencies) block installation and activation. Version exemptions risk crashes and data loss: warn the user and obtain explicit permission for the exact plugin and runtime versions before granting one. */
   plugin_manager: {
     /** Management operation. */
     action: "list_plugins" | "list_bundles" | "set_plugin" | "set_bundle" | "install_bundle" | "remove_bundle" | "list_version_exemptions" | "set_version_exemption";
@@ -180,7 +180,7 @@ interface ToolArgsMap {
     target?: string;
     /** Required for set operations; defaults to true for installation. For set_version_exemption, true grants and false revokes. */
     enabled?: boolean;
-    /** For set_version_exemption: exact DSH version from list_version_exemptions. Target must be the manifest package-name@version, not an alias or version range. */
+    /** For set_version_exemption: exact AgileClaw version from list_version_exemptions. Target must be the manifest package-name@version, not an alias or version range. */
     runtimeVersion?: string;
     /** For granting an exemption: true only after warning the user about possible crashes and data loss and receiving explicit permission for this exact plugin/runtime pair. General installation permission is not enough. */
     acceptRisk?: boolean;

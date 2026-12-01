@@ -7,6 +7,7 @@
   - tablist:
     - tab "Chat" [selected]
     - tab "Trajectory"
+  - button "More conversation views"
 - text: "Use the bash tool to run exactly: echo WEB_E2E_OK. Then reply with the single word DONE and stop. {{clock}}"
 - button "Copy"
 - status: Completed
@@ -16,7 +17,7 @@
 - button "Context injection skill-catalog"
 - button "Context injection time-context"
 - button "Think The user wants me to run a simple bash command and reply with \"DONE\"."
-- 'button "Failed Bash Error: sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux) or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."'
+- button "Bash Echo the test string"
 - button "Think The command executed successfully and output \"WEB_E2E_OK\". I just need to reply with \"DONE\"."
 - paragraph: DONE
 - button "Copy"
