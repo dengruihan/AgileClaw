@@ -17,7 +17,7 @@ description: "所有发布包从 @deepseek-ai scope 迁移到 @agileclaw，插�
 1. 改写源码与 manifest 中的 scope，包括每个 `package.json` 的依赖段：
 
    ```sh
-   grep -rl --exclude-dir=node_modules '@deepseek-ai/' . | xargs sed -i 's|@deepseek-ai/|@agileclaw/|g'
+   grep -rl --exclude-dir=node_modules '@deepseek-ai/' . | grep -v libreoffice-kit | xargs sed -i 's|@deepseek-ai/|@agileclaw/|g'
    ```
 
    不要改写 `@deepseek-ai/libreoffice-kit`：office 引擎由另一个仓库发布，保留原名。

@@ -18,6 +18,7 @@ import {
   readReleaseMembers,
   readWorkspacePackages,
   selectBundleDependencies,
+  verifyBuiltBundles,
   packBundleArtifacts,
   startBundleRegistry,
   writeRegistryManifest,
@@ -115,6 +116,26 @@ async function servingRun(options: {
   onTestFinished(() => registry.close())
   return registry.url
 }
+
+describe('built bundle verification', () => {
+  it('accepts a bundle declared under either brand key and rejects a package without one', () => {
+    const root = temporaryDirectory('dsh-local-registry-built-')
+    mkdirSync(join(root, 'lib'), { recursive: true })
+    writeFileSync(join(root, 'lib', 'index.js'), 'export default 1\n')
+    writeFileSync(join(root, 'cordis.patch.yml'), '[]\n')
+    const member = (name: string, declarations: Record<string, unknown>): WorkspacePackage => ({
+      name, directory: root,
+      manifest: { name, version: '1.0.0', main: 'lib/index.js', ...declarations },
+    })
+    const current = member('@scope/current', { agileclaw: { bundle: { patch: 'cordis.patch.yml' } } })
+    const legacy = member('@scope/legacy', { dsh: { bundle: { patch: 'cordis.patch.yml' } } })
+    const plain = member('@scope/plain', {})
+
+    verifyBuiltBundles({ entries: [current.name, legacy.name], packages: inventory(current, legacy) })
+    expect(() => verifyBuiltBundles({ entries: [plain.name], packages: inventory(plain) }))
+      .toThrow(/@scope\/plain declares no bundle patch/u)
+  })
+})
 
 describe('catalog and local closure', () => {
   it('selects a real catalog closure from this checkout', () => {

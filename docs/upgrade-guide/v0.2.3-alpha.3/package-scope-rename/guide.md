@@ -17,7 +17,7 @@ The change reaches four surfaces. Module imports of any harness package, in a pl
 1. Rewrite the scope in your sources and manifests, including every `package.json` dependency section:
 
    ```sh
-   grep -rl --exclude-dir=node_modules '@deepseek-ai/' . | xargs sed -i 's|@deepseek-ai/|@agileclaw/|g'
+   grep -rl --exclude-dir=node_modules '@deepseek-ai/' . | grep -v libreoffice-kit | xargs sed -i 's|@deepseek-ai/|@agileclaw/|g'
    ```
 
    Leave `@deepseek-ai/libreoffice-kit` alone: the office engine is published from another repository and keeps its name.
