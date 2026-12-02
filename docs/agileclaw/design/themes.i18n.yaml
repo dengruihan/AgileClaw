@@ -1,0 +1,100 @@
+# Bilingual-pair consistency record for themes.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/agileclaw/design/themes.md
+/:
+  en: 2e9eb8d2747489cf
+  zh: 9ddf1de4078ba593
+/three-ui-themes-and-the-token-specification:
+  en: 2ae2c54db4159022
+  zh: 4bf93e97b5195f3b
+/three-ui-themes-and-the-token-specification/summary:
+  en: 8118f70fe76a1eb5
+  zh: 64a0a525ba1d02f0
+/three-ui-themes-and-the-token-specification/table-of-contents:
+  en: 3034ecf4ec8e527d
+  zh: b246921ef0514e75
+/three-ui-themes-and-the-token-specification/current-theming-inventory:
+  en: 63d1f694a8773372
+  zh: 9d75665c1a299d7f
+/three-ui-themes-and-the-token-specification/current-theming-inventory/where-the-tokens-live:
+  en: 8d72c4bf8570765f
+  zh: dd05f652b91733f1
+/three-ui-themes-and-the-token-specification/current-theming-inventory/how-light-and-dark-switch:
+  en: 44a305ea4a3fb0f3
+  zh: a638e2c5eea2da90
+/three-ui-themes-and-the-token-specification/current-theming-inventory/how-much-is-hardcoded:
+  en: 7ac8984e616d4b32
+  zh: 41c3449f02102a20
+/three-ui-themes-and-the-token-specification/current-theming-inventory/how-third-party-plugin-ui-is-styled:
+  en: 397cc82dece8f1e6
+  zh: ce1de4384d3be546
+/three-ui-themes-and-the-token-specification/theme-a-deepseek-blue-black-white:
+  en: ae325eb7ad228091
+  zh: 47922ebf21a9c46b
+/three-ui-themes-and-the-token-specification/theme-b-codex-monochrome:
+  en: c69c9e24f3a84b73
+  zh: f691ca4a14bcd427
+/three-ui-themes-and-the-token-specification/theme-c-linglong-jade:
+  en: 8910f05379742b3e
+  zh: 2090576af98c6af7
+/three-ui-themes-and-the-token-specification/theme-c-linglong-jade/wcag-aa-contrast-theme-c:
+  en: ee4f5e97a337326c
+  zh: 7304cb87ca004ece
+/three-ui-themes-and-the-token-specification/complete-token-tables:
+  en: c3856d048803114e
+  zh: 04fe65e60a1c21e2
+/three-ui-themes-and-the-token-specification/complete-token-tables/theme-a-deepseek:
+  en: 56e5fdc329660808
+  zh: cd425877e6e9a16d
+/three-ui-themes-and-the-token-specification/complete-token-tables/theme-b-codex:
+  en: 0efc4baf880ed01a
+  zh: e76b42caa35f95ea
+/three-ui-themes-and-the-token-specification/complete-token-tables/theme-c-linglong:
+  en: 0f43c3d50f8c553d
+  zh: 1bd5a06b3ed56f20
+/three-ui-themes-and-the-token-specification/type-scale-radius-elevation-density:
+  en: 0f33e45ee75626d5
+  zh: 25bd26ab29390b4e
+/three-ui-themes-and-the-token-specification/type-scale-radius-elevation-density/type-scale:
+  en: 9c0471e9d1b0690d
+  zh: f24bb5c082fd5ad6
+/three-ui-themes-and-the-token-specification/type-scale-radius-elevation-density/radius-and-shape:
+  en: 2607d66a8cda0eab
+  zh: c5c84d13b9ba5bff
+/three-ui-themes-and-the-token-specification/type-scale-radius-elevation-density/elevation-and-density:
+  en: eb34c011370d48c1
+  zh: d8d7bbb673354456
+/three-ui-themes-and-the-token-specification/mockups:
+  en: fad75f4f79814593
+  zh: e51669967dfd8d72
+/three-ui-themes-and-the-token-specification/mockups/theme-a-deepseek:
+  en: 095a8d803e28e044
+  zh: aff2999c228ec207
+/three-ui-themes-and-the-token-specification/mockups/theme-b-codex:
+  en: e911d5c9fd63fec3
+  zh: 943454726d2f30bd
+/three-ui-themes-and-the-token-specification/mockups/theme-c-linglong:
+  en: 8a8d294e71d806e8
+  zh: 8673632509943f9a
+/three-ui-themes-and-the-token-specification/implementation-plan:
+  en: 40577dd0040d9702
+  zh: 6630233ef4a37872
+/three-ui-themes-and-the-token-specification/implementation-plan/token-architecture:
+  en: 30d68d8d38bbe845
+  zh: 9515dd81404b5057
+/three-ui-themes-and-the-token-specification/implementation-plan/theme-switcher:
+  en: fc53f4a1414e0997
+  zh: db5c2cce3c9348b5
+/three-ui-themes-and-the-token-specification/implementation-plan/migration-order:
+  en: 499370270ab9c139
+  zh: cd58b5128ea6b342
+/three-ui-themes-and-the-token-specification/implementation-plan/effort:
+  en: 39af20fadbeafdcd
+  zh: da0a5b90e666380e
+/three-ui-themes-and-the-token-specification/implementation-plan/risks:
+  en: fbe1b537e86086d3
+  zh: d5ef46b68e63ce26
+/three-ui-themes-and-the-token-specification/open-questions:
+  en: 2ece169e369ba0e5
+  zh: 7c575c595e1077a9
