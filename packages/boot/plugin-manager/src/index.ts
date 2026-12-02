@@ -468,7 +468,7 @@ export class PluginManager extends TypertRemoteService {
 
   /** Grant or revoke one exact plugin/runtime exemption and reevaluate live plugins.
    * @param packageVersion Exact manifest package name followed by @ and its version; never an installation spec or alias.
-   * @param runtimeVersion Exact current DSH version for grants; revocation may name a previous runtime.
+   * @param runtimeVersion Exact current AgileClaw version for grants; revocation may name a previous runtime.
    * @param enabled Whether to grant rather than revoke the exemption.
    * @param acceptRisk Required true for grants after the user accepts possible crashes and data loss.
    * @returns Saved and runtime outcomes. Startup-only profiles require restart.
@@ -694,12 +694,12 @@ export class PluginManager extends TypertRemoteService {
   }
 
   /** Read the published versions newer than an installed registry package's version, from the first registry that answers.
-   * Official bundles follow the DSH version and are not listed.
+   * Official bundles follow the AgileClaw version and are not listed.
    * @param name Installed profile dependency name.
    * @param options The registry asked first; absent, the one the package was installed from in this process, else the configured one.
    * @param signal Ends the lookups early.
    * @returns At most `versionListLimit` newer versions, newest first, with their tags, deprecation, bundle declaration,
-   * and DSH compatibility, and the registry that answered; or why no list could be read, with every registry asked.
+   * and AgileClaw compatibility, and the registry that answered; or why no list could be read, with every registry asked.
    */
   @Remote
   async listVersions(name: string, options?: ListVersionsOptions, signal?: AbortSignal): Promise<PluginVersionList> {
@@ -743,7 +743,7 @@ export class PluginManager extends TypertRemoteService {
 
   /**
    * Replace an installed bundle with a newer version. A registry copy updates to `name@version`, checked on the registry
-   * first: it must exist, declare a bundle, and accept the running DSH version, or nothing changes. A Git copy updates
+   * first: it must exist, declare a bundle, and accept the running AgileClaw version, or nothing changes. A Git copy updates
    * to the Git spec `options.spec` names, which must pin a full commit of the repository directory the copy came from;
    * with HMR, a network failure or timeout reaching its repository stops the update before anything changes. pnpm reads
    * a Git package only while installing it, so its bundle and compatibility are checked then. Either target

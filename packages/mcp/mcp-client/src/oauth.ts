@@ -20,17 +20,17 @@ const CLEANUP_FAILED = 'MCP OAuth cleanup failed'
 const CLEANUP_UNSETTLED = 'MCP OAuth cleanup did not settle'
 
 const CALLBACK_PAGE = (lines: readonly string[]): string => '<!doctype html><html><head><meta charset="utf-8">'
-  + '<meta name="viewport" content="width=device-width"><title>DSH</title>'
+  + '<meta name="viewport" content="width=device-width"><title>AgileClaw</title>'
   + '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:32em;margin:20vh auto;padding:0 1em}</style></head><body>'
   + lines.map(line => '<p>' + line + '</p>').join('') + '</body></html>'
 const CALLBACK_PAGES = {
   received: CALLBACK_PAGE([
-    '已收到授权。可以关闭此页，回到 DSH 查看连接结果。',
-    'Authorization received. You can close this page and check the connection in DSH.',
+    '已收到授权。可以关闭此页，回到 AgileClaw 查看连接结果。',
+    'Authorization received. You can close this page and check the connection in AgileClaw.',
   ]),
   incomplete: CALLBACK_PAGE([
-    '授权未完成。请回到 DSH 重试。',
-    'Authorization was not completed. Return to DSH to try again.',
+    '授权未完成。请回到 AgileClaw 重试。',
+    'Authorization was not completed. Return to AgileClaw to try again.',
   ]),
 }
 

@@ -16,7 +16,7 @@ export type DeepSeekLlmApiJson =
 export interface DeepSeekLlmApiExtensionMap {}
 
 /**
- * Merge-extensible table of DeepSeek Harness request headers and their values.
+ * Merge-extensible table of `x-deepseek-harness-` request headers and their values.
  * Contributor packages declaration-merge each `x-deepseek-harness-` header they own.
  */
 export interface DeepSeekLlmApiHeaderMap {}

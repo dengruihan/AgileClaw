@@ -388,7 +388,7 @@ export class SqliteStore {
    */
   private lockOutcome(error: unknown): Error {
     return new HarnessError(`SQLite Session database "${this.path}" is locked by another process, which may be writing it; `
-      + 'close every other DSH process that uses this storage root and open the Session again',
+      + 'close every other AgileClaw process that uses this storage root and open the Session again',
     'SESSION_STORAGE_LOCKED', { cause: asError(error) })
   }
 
