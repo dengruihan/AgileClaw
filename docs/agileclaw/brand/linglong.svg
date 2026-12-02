@@ -29,10 +29,10 @@
 <g transform="translate(-0.16 -0.16)" fill="url(#linglong-rim)">
 <use xlink:href="#linglong-shape" xmlns:xlink="http://www.w3.org/1999/xlink"/>
 </g>
-<g fill="url(#linglong-crystal)">
+<g fill="none" stroke="url(#linglong-rim)" stroke-width="0.13" stroke-opacity="0.55">
 <use xlink:href="#linglong-shape" xmlns:xlink="http://www.w3.org/1999/xlink"/>
 </g>
-<g fill="none" stroke="url(#linglong-rim)" stroke-width="0.13" stroke-opacity="0.55">
+<g fill="url(#linglong-crystal)">
 <use xlink:href="#linglong-shape" xmlns:xlink="http://www.w3.org/1999/xlink"/>
 </g>
 <g clip-path="url(#linglong-clip)">
@@ -55,10 +55,7 @@
 <path d="M11.5 20.6 14.7 18.6 18.0 20.4"/>
 <path d="M5.0 14.8 7.4 17.4 9.6 16.2"/>
 </g>
-<g stroke-width="0.30" stroke-opacity="0.12">
-<path d="M12.0 11.6C11.8 14.4 11.8 17.8 12.0 21.2"/>
-<path d="M17.6 13.4C18.1 15.8 18.3 18.2 18.2 20.6"/>
-</g>
+<path d="M17.6 13.4C18.1 15.8 18.3 18.2 18.2 20.6" stroke-width="0.3" stroke-opacity="0.12"/>
 </g>
 </g>
 <path d="M11.95 7.6 12.15 3.2 13.5 6.0Z" fill="#03211a" fill-opacity="0.35"/>
