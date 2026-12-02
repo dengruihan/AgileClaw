@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+<head>
+<meta charset="utf-8">
+<title>Theme B — Codex monochrome</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --sidebar: #fafafa;
+    --sidebar-active: #efefef;
+    --border: #e4e4e4;
+    --border-strong: #d0d0d0;
+    --text: #0a0a0a;
+    --muted: #6e6e6e;
+    --subtle: #757575;
+    --accent: #0a0a0a;
+    --accent-hover: #262626;
+    --accent-soft: #f0f0f0;
+    --on-accent: #ffffff;
+    --link: #0a0a0a;
+    --success: #1a7f37;
+    --warn: #9a6700;
+    --danger: #cf222e;
+    --code-bg: #f6f8fa;
+    --code-border: #e4e4e4;
+    --bubble: #f2f2f2;
+    --bubble-text: #0a0a0a;
+    --shadow: none;
+    --shadow-float: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.06);
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 10px;
+    --radius-panel: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+  html[data-mode="dark"] {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface-2: #1e1e1e;
+    --sidebar: #0a0a0a;
+    --sidebar-active: #1e1e1e;
+    --border: #2a2a2a;
+    --border-strong: #3a3a3a;
+    --text: #f2f2f2;
+    --muted: #a0a0a0;
+    --subtle: #8a8a8a;
+    --accent: #f2f2f2;
+    --accent-hover: #ffffff;
+    --accent-soft: #1e1e1e;
+    --on-accent: #0a0a0a;
+    --link: #f2f2f2;
+    --success: #3fb950;
+    --warn: #d29922;
+    --danger: #f85149;
+    --code-bg: #131313;
+    --code-border: #242424;
+    --bubble: #1e1e1e;
+    --bubble-text: #f2f2f2;
+    --shadow: none;
+    --shadow-float: 0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 20px;
+    letter-spacing: -.006em;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: grid; grid-template-columns: 264px minmax(0, 1fr); height: 100vh; }
+  .sidebar {
+    display: flex; flex-direction: column; min-height: 0;
+    padding: 8px 8px 6px; background: var(--sidebar);
+    border-right: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px; }
+  .mark {
+    width: 20px; height: 20px; border: 1.5px solid var(--text); border-radius: 3px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 10px; font-weight: 700;
+  }
+  .brand-name { font-size: 13px; font-weight: 600; letter-spacing: -.02em; }
+  .brand-tag {
+    margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--subtle);
+    border: 1px solid var(--border); border-radius: 3px; padding: 0 5px; line-height: 16px;
+  }
+  .new-session {
+    display: flex; align-items: center; gap: 7px;
+    margin: 8px 0 6px; height: 30px; padding: 0 9px;
+    border-radius: var(--radius-md); border: 1px solid var(--text);
+    background: var(--text); color: var(--bg);
+    font-size: 12px; font-weight: 500;
+  }
+  .new-session .plus { font-size: 14px; }
+  .kbd {
+    margin-left: auto; font-family: var(--mono); font-size: 10px; opacity: .6;
+  }
+  .search {
+    display: flex; align-items: center; gap: 7px; height: 28px;
+    padding: 0 8px; margin-bottom: 14px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg); color: var(--subtle); font-size: 12px;
+  }
+  .search kbd { margin-left: auto; font-family: var(--mono); font-size: 10px; }
+  .section-label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 8px 4px; font-family: var(--mono); font-size: 10px;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--subtle);
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .session-list { display: flex; flex-direction: column; }
+  .session {
+    display: flex; align-items: center; gap: 7px; height: 28px;
+    padding: 0 8px; border-radius: var(--radius-sm); color: var(--muted); font-size: 12px;
+  }
+  .session .dot {
+    width: 9px; height: 9px; border: 1px solid var(--border-strong); border-radius: 2px; flex: none;
+  }
+  .session.active { background: var(--sidebar-active); color: var(--text); font-weight: 500; }
+  .session.active .dot { background: var(--text); border-color: var(--text); }
+  .session .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .session .time { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--subtle); }
+  .sidebar-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+  .workspace {
+    display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px;
+    font-size: 12px;
+  }
+  .workspace .folder {
+    width: 20px; height: 20px; border: 1px solid var(--border-strong); border-radius: 3px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 9px; color: var(--muted);
+  }
+  .workspace .sub { display: block; font-family: var(--mono); font-size: 10px; line-height: 14px; color: var(--subtle); }
+  .avatar {
+    margin-left: auto; width: 22px; height: 22px; border: 1px solid var(--border-strong); border-radius: 3px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: var(--muted);
+  }
+  .main { display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+  .topbar {
+    display: flex; align-items: center; gap: 10px;
+    height: 56px; padding: 0 20px; border-bottom: 1px solid var(--border);
+  }
+  .topbar .title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .topbar .crumb { color: var(--subtle); font-family: var(--mono); font-size: 11px; }
+  .topbar .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 3px; padding: 0 5px; line-height: 16px;
+  }
+  .topbar .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    width: 26px; height: 26px; display: grid; place-items: center;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg); color: var(--muted); font-size: 12px;
+  }
+  .transcript { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 20px 24px 6px; }
+  .thread { max-width: 720px; margin: 0 auto; }
+  .user-row { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+  .bubble {
+    max-width: 540px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--bubble); color: var(--bubble-text);
+    font-size: 13px; line-height: 20px;
+  }
+  .assistant { display: grid; grid-template-columns: 22px minmax(0,1fr); gap: 10px; }
+  .assistant .avatar { width: 22px; height: 22px; margin: 0; background: var(--text); color: var(--bg); border: 0; }
+  .content { min-width: 0; font-size: 13.5px; line-height: 22px; }
+  .content p { margin: 0 0 10px; }
+  .content ul { margin: 0 0 12px; padding-left: 16px; }
+  .content li { margin: 0 0 3px; }
+  code {
+    font-family: var(--mono); font-size: 11.5px; padding: 1px 4px;
+    border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border);
+  }
+  a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+  .tool-card {
+    margin: 2px 0 14px; border-radius: var(--radius-lg);
+    background: var(--code-bg); border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .tool-head {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+  }
+  .tool-icon {
+    width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 3px;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 9px; color: var(--muted);
+  }
+  .tool-name { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+  .tool-arg { font-family: var(--mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool-status {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap;
+  }
+  .tool-status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+  .tool-body {
+    margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 11px; line-height: 18px;
+    color: var(--text); white-space: pre-wrap;
+  }
+  .tool-body .prompt { color: var(--subtle); }
+  .tool-body .ok { color: var(--success); }
+  .tool-body .dim { color: var(--muted); }
+  .meta-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 2px;
+    color: var(--subtle); font-family: var(--mono); font-size: 10px;
+  }
+  .meta-row .chip { display: inline-flex; align-items: center; gap: 4px; }
+  .meta-row .chip + .chip::before { content: "·"; margin-right: 4px; color: var(--border-strong); }
+  .composer-wrap { flex: none; padding: 6px 24px 12px; }
+  .composer { max-width: 744px; margin: 0 auto; }
+  .composer-card {
+    border-radius: var(--radius-panel); background: var(--surface);
+    border: 1px solid var(--border-strong);
+    padding: 10px 12px 9px;
+  }
+  .draft { font-size: 13px; line-height: 20px; color: var(--subtle); }
+  .composer-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .tool-pill {
+    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    color: var(--muted); font-family: var(--mono); font-size: 10px;
+  }
+  .tool-pill.add { width: 24px; padding: 0; justify-content: center; font-size: 13px; }
+  .composer-bar .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .model { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .send {
+    width: 26px; height: 26px; border-radius: var(--radius-sm); border: 1px solid var(--text);
+    background: var(--text); color: var(--bg);
+    display: grid; place-items: center; font-size: 13px;
+  }
+  .hint { text-align: center; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: var(--subtle); }
+  .toast {
+    position: fixed; right: 20px; bottom: 16px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 10px; border-radius: var(--radius-md);
+    border: 1px solid var(--border); background: var(--bg); box-shadow: var(--shadow-float);
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+  }
+  .toast b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">&gt;_</div>
+      <div class="brand-name">AgileClaw</div>
+      <div class="brand-tag">beta</div>
+    </div>
+    <div class="new-session"><span class="plus">+</span> New session <span class="kbd">⌘N</span></div>
+    <div class="search">⌕ Search <kbd>⌘K</kbd></div>
+    <div class="section-label">Today</div>
+    <div class="session-list">
+      <div class="session active"><span class="dot"></span><span class="label">Refactor the session store</span><span class="time">1m</span></div>
+      <div class="session"><span class="dot"></span><span class="label">Add theme tokens</span><span class="time">24m</span></div>
+      <div class="session"><span class="dot"></span><span class="label">Review PR 412</span><span class="time">2h</span></div>
+      <div class="session"><span class="dot"></span><span class="label">Fix snapshot drift</span><span class="time">3h</span></div>
+    </div>
+    <div class="section-label" style="margin-top:14px">Yesterday</div>
+    <div class="session-list">
+      <div class="session"><span class="dot"></span><span class="label">Plugin market artwork</span><span class="time">18h</span></div>
+      <div class="session"><span class="dot"></span><span class="label">Windows sandbox notes</span><span class="time">20h</span></div>
+    </div>
+    <div class="sidebar-foot">
+      <div class="workspace">
+        <span class="folder">/</span>
+        <span>agileclaw<span class="sub">~/repos/AgileClaw</span></span>
+        <span class="avatar">R</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span class="crumb">~/sessions</span>
+      <span class="title">Refactor the session store</span>
+      <span class="pill">main</span>
+      <div class="actions">
+        <button class="icon-btn">⧉</button>
+        <button class="icon-btn">⋯</button>
+      </div>
+    </header>
+
+    <section class="transcript">
+      <div class="thread">
+        <div class="user-row">
+          <div class="bubble">The session store still hardcodes the DeepSeek palette. Can you extract theme tokens for three themes and show me previews?</div>
+        </div>
+
+        <div class="assistant">
+          <div class="avatar">A</div>
+          <div class="content">
+            <p>I audited the client token layer. Colors already flow through semantic aliases, so three palettes can share one component tree.</p>
+            <ul>
+              <li>Static palette and aliases live in <code>ui-theme</code>.</li>
+              <li>Feature packages consume <code>--dsw-alias-*</code> only.</li>
+              <li>Light and dark switch through <code>body[data-ds-dark-theme]</code>.</li>
+            </ul>
+            <div class="tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">$_</span>
+                <span class="tool-name">shell</span>
+                <span class="tool-arg">pnpm run test:docs</span>
+                <span class="tool-status">passed · 12s</span>
+              </div>
+              <pre class="tool-body"><span class="prompt">$</span> pnpm run test:docs
+<span class="dim">> tsx scripts/run-gates.ts doc-quick</span>
+<span class="ok">✓</span> translation pairing (184 pairs)
+<span class="ok">✓</span> markdown wrap
+<span class="ok">✓</span> doc links
+<span class="ok">✓</span> budgets</pre>
+            </div>
+            <p>The preview set covers the main chat screen in both schemes. Chrome stays monochrome; hue appears only inside status and code semantics.</p>
+            <div class="meta-row">
+              <span class="chip">2m 14s</span>
+              <span class="chip">1 tool call</span>
+              <span class="chip">14.2k tokens</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="composer-wrap">
+      <div class="composer">
+        <div class="composer-card">
+          <div class="draft">Ask anything, @ to reference files</div>
+          <div class="composer-bar">
+            <span class="tool-pill add">+</span>
+            <span class="tool-pill">Workspace</span>
+            <span class="tool-pill">Plan</span>
+            <div class="right">
+              <span class="model">deepseek-v3.2</span>
+              <span class="send">↑</span>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Enter to send · Shift+Enter for a new line</div>
+      </div>
+    </footer>
+  </main>
+</div>
+<div class="toast"><b>Session saved</b><span>· just now</span></div>
+</body>
+</html>
