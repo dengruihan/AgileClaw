@@ -2,10 +2,10 @@
 import css from './ChatView.module.css'
 
 /** The Linglong tail plume, in the same crop the animation frames use. */
-const TAIL_PATH = 'M13 22.6C9.2 22.4 5.8 20.4 4.8 16.8 3.8 12.8 4.6 10 6.8 8.8 7.8 11.4 8.6 14.4 9 17.2 9.3 19.6 10.2 21.8 13 22.6Z'
+const TAIL_PATH = 'M3.20 2.20L1.70 7.20C1.56 8.59 1.91 11.14 2.20 12.40C2.49 13.66 3.31 15.63 3.80 16.40C4.29 17.17 5.12 17.56 5.80 18.00C6.48 18.44 8.50 19.71 8.80 19.60C9.10 19.49 8.38 17.61 8.00 17.20C7.62 16.79 6.40 17.20 6.00 16.60C5.60 16.00 5.09 13.89 5.10 12.80C5.11 11.71 6.36 10.05 6.10 8.60L3.20 2.20Z'
 
 /** The tail crop the 60 animation frames share, in mark user units. */
-const TAIL_VIEWBOX = '4.2 8 9.2 14.8'
+const TAIL_VIEWBOX = '1.5 2 7.4 17.7'
 
 /**
  * Render the decorative running icon; the APNG asset owns its animation timing.

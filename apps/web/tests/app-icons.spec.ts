@@ -3,30 +3,33 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  APP_ICON_VARIANTS, ICON_OUTPUT_DIRECTORY, MASKABLE_SAFE_RADIUS_RATIO, TILE_SOURCE,
-  roundedDocument, tileDocument,
+  APP_ICON_VARIANTS, ICON_OUTPUT_DIRECTORY, MASKABLE_ARTWORK_SCALE, MASKABLE_SAFE_RADIUS_RATIO,
+  TILE_SOURCE, maskableDocument, roundedDocument, tileDocument,
 } from '../scripts/render-app-icons.ts'
 import { pngSize } from './png-size.ts'
 
-/** Decoded edges, corner alphas, and the radius of the luminous hero within one icon. */
+/** Decoded edges, corner alphas, and the radius of the fox artwork within one icon. */
 async function measure(png: Buffer) {
   const { default: sharp } = await import('sharp')
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const size = info.width
   const alpha = (x: number, y: number): number => data[(y * size + x) * info.channels + 3]!
-  let glow = 0
+  let ink = 0
+  let radius = 0
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const at = (y * size + x) * info.channels
-      const luma = (0.2126 * data[at]! + 0.7152 * data[at + 1]! + 0.0722 * data[at + 2]!) / 3
-      if (luma <= 47 || alpha(x, y) <= 200) continue
-      glow = Math.max(glow, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
+      const luma = (data[at]! + data[at + 1]! + data[at + 2]!) / 3
+      if (luma >= 120 || alpha(x, y) <= 200) continue
+      ink += 1
+      radius = Math.max(radius, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
     }
   }
   const edge = Math.floor(size / 2)
   return {
     size,
-    glow,
+    ink,
+    radius,
     corners: [alpha(0, 0), alpha(size - 1, 0), alpha(0, size - 1), alpha(size - 1, size - 1)],
     edges: [alpha(edge, 0), alpha(size - 1, edge), alpha(edge, size - 1), alpha(0, edge)],
   }
@@ -46,15 +49,36 @@ describe('web install icons', () => {
       const corner = variant.kind === 'rounded' ? 0 : 255
       expect(image.corners, variant.file).toEqual(Array.from({ length: 4 }, () => corner))
       expect(image.edges, variant.file).toEqual(Array.from({ length: 4 }, () => 255))
+      expect(image.ink, variant.file).toBeGreaterThan(0)
     }
   })
 
-  it('keeps the maskable hero inside the platform safe circle and the unmasked one larger', async () => {
+  it('keeps the maskable artwork inside the platform safe circle and the unmasked one larger', async () => {
     const masked = await measure(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-maskable-512.png')))
     const unmasked = await measure(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-512.png')))
-    expect(masked.glow).toBeGreaterThan(0)
-    expect(masked.glow).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * masked.size)
-    expect(unmasked.glow).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * unmasked.size)
+    expect(masked.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * masked.size)
+    expect(unmasked.radius).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * unmasked.size)
+  })
+
+  it('scales only the tile artwork for the maskable variant', async () => {
+    const source = await readFile(TILE_SOURCE, 'utf8')
+    const maskable = maskableDocument(source)
+    const transform = `translate(512 512) scale(${String(MASKABLE_ARTWORK_SCALE)}) translate(-512 -512)`
+    expect(maskable).toContain(`<g transform="${transform}"><g id="tile-stage"`)
+    expect(maskable.replace(/\s+/gu, '')).toContain('</g></g></g></svg>')
+    expect(tileDocument(source)).toBe(source)
+  })
+
+  it('rounds the tile with the macOS corner geometry', async () => {
+    const source = await readFile(TILE_SOURCE, 'utf8')
+    const rounded = roundedDocument(source)
+    expect(rounded).toContain('<clipPath id="install-tile-clip"><rect width="1024" height="1024" rx="230"/></clipPath>')
+    expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
+    expect(rounded.trim().endsWith('</g></svg>')).toBe(true)
+    const macos = await readFile(new URL('../assets/app-tile-macos.svg', import.meta.url), 'utf8')
+    const radii = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
+      .map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1])
+    expect(radii).toEqual(['230', '230', '230'])
   })
 
   it('keeps fractional alpha coverage along the rounded corners', async () => {
@@ -72,26 +96,14 @@ describe('web install icons', () => {
     expect(partial).toBeGreaterThan(300)
   })
 
-  it('rounds the icon canvas with the macOS tile corner geometry', async () => {
-    const source = await readFile(TILE_SOURCE, 'utf8')
-    const rounded = roundedDocument(source)
-    expect(tileDocument(source)).toBe(source)
-    expect(rounded).toContain('<clipPath id="install-tile-clip"><rect width="1024" height="1024" rx="230"/></clipPath>')
-    expect(rounded).toContain('<g clip-path="url(#install-tile-clip)">')
-    const macos = await readFile(new URL('../assets/app-tile-macos.svg', import.meta.url), 'utf8')
-    const radii = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
-      .map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1])
-    expect(radii).toEqual(['230', '230', '230'])
-  })
-
   it('rejects non-PNG bytes and incomplete image headers', () => {
     expect(() => pngSize(Buffer.from('<svg/>'))).toThrow(/PNG IHDR/)
     expect(() => pngSize(Buffer.alloc(33))).toThrow(/PNG IHDR/)
   })
 
-  it('fails loudly on a source without the tile canvas', () => {
+  it('fails loudly on a source without the tile it transforms', () => {
     expect(() => tileDocument('')).toThrow(/no root element/)
-    expect(() => tileDocument('<svg></svg>')).toThrow(/no definitions element/)
-    expect(() => roundedDocument('<svg></svg>')).toThrow(/no definitions element/)
+    expect(() => tileDocument('<svg></svg>')).toThrow(/no stage group/)
+    expect(() => maskableDocument('<svg></svg>')).toThrow(/no stage group/)
   })
 })

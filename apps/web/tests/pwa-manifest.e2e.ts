@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { chromium, type Page } from 'playwright'
 import {
-  APP_ICON_VARIANTS, HERO_SOURCE, MASKABLE_SAFE_RADIUS_RATIO, TILE_SOURCE, renderAppIcons,
+  APP_ICON_VARIANTS, MASKABLE_SAFE_RADIUS_RATIO, TILE_SOURCE, renderAppIcons,
 } from '../scripts/render-app-icons.ts'
 
 const DIST_ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 
-/** Corner alphas, opaque edge centres, and the luminous hero's radius within one icon. */
+/** Corner alphas, opaque edge centres, and the fox artwork's radius within one icon. */
 async function pixels(page: Page, url: string, size: number) {
   return page.evaluate(async ({ url, size }) => {
     const image = new Image()
@@ -21,20 +21,23 @@ async function pixels(page: Page, url: string, size: number) {
     context.drawImage(image, 0, 0, size, size)
     const { data } = context.getImageData(0, 0, size, size)
     const alpha = (x: number, y: number): number => data[(y * size + x) * 4 + 3]!
-    let glow = 0
+    let ink = 0
+    let radius = 0
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
         const at = (y * size + x) * 4
         const luma = (data[at]! + data[at + 1]! + data[at + 2]!) / 3
-        if (luma <= 140 || alpha(x, y) <= 200) continue
-        glow = Math.max(glow, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
+        if (luma >= 120 || alpha(x, y) <= 200) continue
+        ink += 1
+        radius = Math.max(radius, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
       }
     }
     const edge = Math.floor(size / 2)
     return {
       width: image.naturalWidth,
       height: image.naturalHeight,
-      glow,
+      ink,
+      radius,
       corners: [alpha(0, 0), alpha(size - 1, 0), alpha(0, size - 1), alpha(size - 1, size - 1)],
       edges: [alpha(edge, 0), alpha(size - 1, edge), alpha(edge, size - 1), alpha(0, edge)],
     }
@@ -83,8 +86,7 @@ it('decodes every generated and shipped icon with its intended corner treatment'
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage()
-    const [source, hero] = await Promise.all([readFile(TILE_SOURCE, 'utf8'), readFile(HERO_SOURCE)])
-    const generated = await renderAppIcons(source, hero)
+    const generated = await renderAppIcons(await readFile(TILE_SOURCE, 'utf8'))
     const manifest = JSON.parse(await readFile(join(DIST_ROOT, 'manifest.webmanifest'), 'utf8')) as {
       icons: readonly { src: string; sizes: string }[]
     }
@@ -99,11 +101,11 @@ it('decodes every generated and shipped icon with its intended corner treatment'
         expect([image.width, image.height], variant.file).toEqual([variant.size, variant.size])
         expect(image.corners, variant.file).toEqual(Array.from({ length: 4 }, () => corner))
         expect(image.edges, variant.file).toEqual([255, 255, 255, 255])
-        expect(image.glow, variant.file).toBeGreaterThan(0)
+        expect(image.ink, variant.file).toBeGreaterThan(0)
       }
       // The published icon carries the artwork the generator produces; two
       // pixels absorb rasterizer differences without accepting stale output.
-      expect(Math.abs(fresh.glow - shipped.glow), variant.file).toBeLessThan(2)
+      expect(Math.abs(fresh.radius - shipped.radius), variant.file).toBeLessThan(2)
     }
   } finally { await browser.close() }
 })
@@ -115,9 +117,9 @@ it('keeps the shipped maskable artwork inside its opaque platform safe zone', as
     const size = APP_ICON_VARIANTS.find(variant => variant.kind === 'maskable')!.size
     const masked = await pixels(page, pngUrl(await readFile(join(DIST_ROOT, 'icon-maskable-512.png'))), size)
     const unmasked = await pixels(page, pngUrl(await readFile(join(DIST_ROOT, 'icon-512.png'))), size)
-    expect(masked.glow).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * size)
+    expect(masked.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * size)
     expect(masked.corners).toEqual([255, 255, 255, 255])
-    expect(unmasked.glow).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * size)
+    expect(unmasked.radius).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * size)
   } finally { await browser.close() }
 })
 

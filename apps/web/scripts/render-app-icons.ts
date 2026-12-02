@@ -1,19 +1,18 @@
 /**
- * Render the install icons of the Web application from the jade tile and the
- * rendered Linglong hero.
+ * Render the install icons of the Web application from the official
+ * application tile.
  *
- * The tile (`apps/web/assets/app-tile.svg`) supplies the dark jade ground; the
- * transparent hero cutout from the brand artwork is composited over it at a
- * fixed optical scale. The bare favicon has no background, and the mark's edges
- * can be cropped by a launcher mask. The generic 192px and 512px icons have
- * transparent rounded corners matching the macOS tile. Safari prefers the
- * linked Apple touch icon, which stays square for system masking. The maskable
- * variant keeps the tile to the edges and scales the hero inside the platform's
- * safe zone, so no platform mask meets a seam.
+ * This script rasterizes the official application tile
+ * (`apps/web/assets/app-tile.svg`) — a flat jade fox on a solid pale-jade
+ * ground — into the committed PNGs under `public/`. The bare favicon has no
+ * background, and the mark's edges can be cropped by a launcher mask, so the
+ * rounded variants clip the tile's 230/1024 corner and the maskable variant
+ * scales the artwork inside the platform's safe zone while keeping the ground
+ * to the edges.
  *
  * The committed PNGs are the output; rerun
  * `pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons` after the
- * tile or the hero artwork changes.
+ * tile artwork changes.
  * @module render-app-icons
  */
 
@@ -21,11 +20,8 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Vector source of the icon ground; 1024 units square, the icon canvas itself. */
+/** Vector source of the install icons; 1024 units square, the icon canvas itself. */
 export const TILE_SOURCE = fileURLToPath(new URL('../assets/app-tile.svg', import.meta.url))
-
-/** Transparent hero render composited over the ground, from the brand artwork. */
-export const HERO_SOURCE = fileURLToPath(new URL('../../../docs/agileclaw/brand/linglong-hero-cutout.png', import.meta.url))
 
 /** Directory the generated PNGs are committed to. */
 export const ICON_OUTPUT_DIRECTORY = fileURLToPath(new URL('../public/', import.meta.url))
@@ -39,26 +35,24 @@ const TILE_CORNER_RADIUS = 230
 /** Samples per output pixel along each axis before reduction. */
 const RENDER_SCALE = 4
 
-/** Hero height as a fraction of the tile edge in the unmasked variants. */
-export const HERO_SCALE = 0.74
-
-/** Hero centre height as a fraction of the tile edge; the feet sit below it. */
-const HERO_CENTER_Y = 0.565
+/** Density at which the source's own 1:1 scale renders. */
+const SOURCE_DENSITY = 72
 
 /**
- * Fraction of a maskable icon the hero keeps: the platform may crop the border
- * outside it. `pwa-manifest.e2e.ts` checks the committed artwork against that circle.
+ * Fraction of a maskable icon the artwork keeps: the platform may crop the
+ * border outside it. `pwa-manifest.e2e.ts` checks the committed artwork against
+ * that circle.
  */
-export const MASKABLE_ARTWORK_SCALE = 0.75
+export const MASKABLE_ARTWORK_SCALE = 0.82
 
 /** Radius a platform mask is guaranteed to show, as a fraction of the icon edge. */
 export const MASKABLE_SAFE_RADIUS_RATIO = 0.4
 
-/** End of the source document; the tile body is wrapped for the rounded variant. */
-const SOURCE_DEFINITIONS = '</defs>'
-
-/** Source root element, replaced when a variant needs a different canvas. */
+/** Source root element. */
 const SOURCE_ROOT = /^<svg[^>]*>/u
+
+/** Group carrying the tile's scale and offset; the maskable variant wraps it. */
+const TILE_STAGE = /<g id="tile-stage" transform="([^"]*)">/u
 
 /** One committed install icon: the manifest or link member it serves and its edge in pixels. */
 export interface AppIconVariant {
@@ -82,103 +76,97 @@ export const APP_ICON_VARIANTS: readonly AppIconVariant[] = [
   { file: 'apple-touch-icon.png', size: 180, kind: 'tile' },
 ]
 
+function assertTile(source: string): string {
+  if (!SOURCE_ROOT.test(source.trim())) throw new Error('app icons: the tile source has no root element')
+  if (!TILE_STAGE.test(source)) throw new Error('app icons: the tile source has no stage group')
+  return source
+}
+
 /**
  * Return the tile document unchanged: the tile is already the icon canvas.
  * @param source - complete `app-tile.svg` document.
  * @returns the same document, so every variant starts from one canvas.
  */
 export function tileDocument(source: string): string {
-  if (!SOURCE_ROOT.test(source.trim())) throw new Error('app icons: the tile source has no root element')
-  if (!source.includes(SOURCE_DEFINITIONS)) throw new Error('app icons: the tile source has no definitions element')
-  return source
+  return assertTile(source)
 }
 
 /**
- * Round the generic install tile for launchers that display it without a mask.
+ * Round the tile for launchers that display it without a mask.
  * @param source - complete `app-tile.svg` document.
  * @returns an SVG document with transparent rounded corners around the tile.
  */
 export function roundedDocument(source: string): string {
   const tile = tileDocument(source)
-  const cut = tile.lastIndexOf(SOURCE_DEFINITIONS) + SOURCE_DEFINITIONS.length
-  return `${tile.slice(0, cut - SOURCE_DEFINITIONS.length)}<clipPath id="install-tile-clip"><rect`
+  const root = SOURCE_ROOT.exec(tile.trim())
+  if (root === null) throw new Error('app icons: the tile source has no root element')
+  const clip = '<defs><clipPath id="install-tile-clip"><rect'
     + ` width="${String(TILE_EDGE)}" height="${String(TILE_EDGE)}" rx="${String(TILE_CORNER_RADIUS)}"/></clipPath></defs>`
-    + `<g clip-path="url(#install-tile-clip)">${tile.slice(cut).replace(/<\/svg>\s*$/u, '')}</g></svg>`
-}
-
-/** Hero edge and centre in source units for one variant. */
-function heroBox(kind: AppIconVariant['kind']): { edge: number; top: number } {
-  const scale = kind === 'maskable' ? MASKABLE_ARTWORK_SCALE : 1
-  const edge = TILE_EDGE * HERO_SCALE * scale
-  return { edge, top: TILE_EDGE * HERO_CENTER_Y - edge / 2 }
+  const body = tile.slice(root[0].length).replace(/<\/svg>\s*$/u, '')
+  return `${root[0]}${clip}<g clip-path="url(#install-tile-clip)">${body}</g></svg>`
 }
 
 /**
- * Compose one icon: the tile ground, then the hero cutout centred over it.
+ * Rewrite the tile into a maskable icon. The ground keeps its own extent, so a
+ * platform mask never meets a seam; only the artwork scales into the safe zone.
  * @param source - complete `app-tile.svg` document.
- * @param hero - transparent hero PNG bytes.
- * @param variant - the icon to render.
- * @returns the PNG bytes at the variant's edge.
+ * @returns an SVG document whose artwork survives a circular mask whole.
  */
-async function renderIcon(
-  source: string,
-  hero: Buffer,
-  variant: AppIconVariant,
-): Promise<Buffer> {
+export function maskableDocument(source: string): string {
+  const tile = tileDocument(source)
+  const scale = `translate(${String(TILE_EDGE / 2)} ${String(TILE_EDGE / 2)})`
+    + ` scale(${String(MASKABLE_ARTWORK_SCALE)})`
+    + ` translate(${String(-TILE_EDGE / 2)} ${String(-TILE_EDGE / 2)})`
+  const stage = TILE_STAGE.exec(tile)
+  if (stage === null) throw new Error('app icons: the tile source has no stage group')
+  return tile
+    .replace(stage[0], `<g transform="${scale}">${stage[0]}`)
+    .replace(/<\/svg>\s*$/u, '</g></svg>')
+}
+
+/**
+ * Rasterize one rewritten document at a square edge.
+ * @param document - output of {@link tileDocument}, {@link roundedDocument} or {@link maskableDocument}.
+ * @param size - square edge in pixels.
+ * @returns the PNG bytes.
+ */
+async function renderPng(document: string, size: number): Promise<Buffer> {
   const { default: sharp } = await import('sharp')
-  const renderSize = variant.size * RENDER_SCALE
-  const document = variant.kind === 'rounded' ? roundedDocument(source) : tileDocument(source)
-  const ground = await sharp(Buffer.from(document), { density: 72 * renderSize / TILE_EDGE })
-    .resize(renderSize, renderSize)
+  const renderSize = Math.max(TILE_EDGE, size * RENDER_SCALE)
+  const raster = await sharp(Buffer.from(document), { density: SOURCE_DENSITY * renderSize / TILE_EDGE })
     .png()
     .toBuffer()
-  const { edge, top } = heroBox(variant.kind)
-  const heroEdge = Math.round(edge * renderSize / TILE_EDGE)
-  const placed = await sharp(hero)
-    .resize(heroEdge, heroEdge, { fit: 'inside', kernel: 'lanczos3' })
-    .png()
-    .toBuffer()
-  const { height } = await sharp(placed).metadata()
-  const composited = await sharp(ground)
-    .composite([{
-      input: placed,
-      left: Math.round((renderSize - heroEdge) / 2),
-      top: Math.round(top * renderSize / TILE_EDGE + (heroEdge - (height ?? heroEdge))),
-      blend: 'over',
-    }])
-    .png()
-    .toBuffer()
-  // Maximum deflate effort: the photographed hero stays under the size a
-  // launcher icon should ship at.
-  return sharp(composited)
-    .resize(variant.size, variant.size, { kernel: 'lanczos3' })
+  return sharp(raster)
+    .resize(size, size, { kernel: 'lanczos3' })
     .png({ compressionLevel: 9, effort: 10 })
     .toBuffer()
 }
 
+function documentForVariant(source: string, kind: AppIconVariant['kind']): string {
+  switch (kind) {
+    case 'rounded': return roundedDocument(source)
+    case 'tile': return tileDocument(source)
+    case 'maskable': return maskableDocument(source)
+  }
+}
+
 /**
- * Render every install icon from the tile source and the hero cutout.
+ * Render every install icon from the tile source.
  * @param source - complete `app-tile.svg` document.
- * @param hero - transparent hero PNG bytes.
  * @returns one PNG per {@link APP_ICON_VARIANTS} entry, in declaration order.
  */
-export async function renderAppIcons(
-  source: string,
-  hero: Buffer,
-): Promise<readonly { variant: AppIconVariant; png: Buffer }[]> {
-  const icons: { variant: AppIconVariant; png: Buffer }[] = []
-  for (const variant of APP_ICON_VARIANTS) {
-    icons.push({ variant, png: await renderIcon(source, hero, variant) })
-  }
-  return icons
+export async function renderAppIcons(source: string): Promise<readonly { variant: AppIconVariant; png: Buffer }[]> {
+  return Promise.all(APP_ICON_VARIANTS.map(async variant => ({
+    variant,
+    png: await renderPng(documentForVariant(source, variant.kind), variant.size),
+  })))
 }
 
 async function main(): Promise<void> {
-  const [source, hero] = await Promise.all([readFile(TILE_SOURCE, 'utf8'), readFile(HERO_SOURCE)])
-  const icons = await renderAppIcons(source, hero)
-  for (const { variant, png } of icons) {
+  const icons = await renderAppIcons(await readFile(TILE_SOURCE, 'utf8'))
+  await Promise.all(icons.map(async ({ variant, png }) => {
     await writeFile(resolve(ICON_OUTPUT_DIRECTORY, variant.file), png)
-  }
+  }))
   console.info(`app icons: wrote ${icons.map(icon => icon.variant.file).join(', ')} to ${ICON_OUTPUT_DIRECTORY}`)
 }
 

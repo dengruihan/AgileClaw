@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
-<defs>
-<radialGradient id="tile-jade" cx="0" cy="0" r="1" gradientTransform="translate(512 430) rotate(90) scale(566)" gradientUnits="userSpaceOnUse">
-<stop stop-color="#1F7456"/>
-<stop offset="0.55" stop-color="#0C3A2B"/>
-<stop offset="1" stop-color="#07261D"/>
-</radialGradient>
-<radialGradient id="tile-halo" cx="0" cy="0" r="1" gradientTransform="translate(512 470) rotate(90) scale(360)" gradientUnits="userSpaceOnUse">
-<stop stop-color="#9BF2C9" stop-opacity="0.22"/>
-<stop offset="0.6" stop-color="#4FCB97" stop-opacity="0.08"/>
-<stop offset="1" stop-color="#07261D" stop-opacity="0"/>
-</radialGradient>
-</defs>
-<rect width="1024" height="1024" fill="#07261D"/>
-<rect width="1024" height="1024" fill="url(#tile-jade)"/>
-<rect width="1024" height="1024" fill="url(#tile-halo)"/>
+<title>AgileClaw application tile</title>
+<rect width="1024" height="1024" fill="#EEFFF7"/>
+<g id="tile-stage" transform="translate(512 512) scale(37) translate(-10.65 -11.1)">
+<g id="tile-artwork">
+<circle cx="9" cy="13.8" r="4" fill="#9BF2C9"/>
+<path d="M3.20 2.20L1.70 7.20C1.56 8.59 1.91 11.14 2.20 12.40C2.49 13.66 3.31 15.63 3.80 16.40C4.29 17.17 5.12 17.56 5.80 18.00C6.48 18.44 8.50 19.71 8.80 19.60C9.10 19.49 8.38 17.61 8.00 17.20C7.62 16.79 6.40 17.20 6.00 16.60C5.60 16.00 5.09 13.89 5.10 12.80C5.11 11.71 6.36 10.05 6.10 8.60L3.20 2.20Z" fill="#156349"/>
+<path d="M7.50 9.60L11.20 7.20C11.94 6.63 12.53 6.30 12.90 5.40L13.90 0.60L16.60 6.40L19.60 1.60L18.60 9.80C18.60 11.28 19.49 11.55 19.60 12.40C19.71 13.25 19.63 15.08 19.40 16.00C19.17 16.92 18.53 18.39 17.90 19.10C17.27 19.81 15.77 20.89 14.80 21.20C13.83 21.51 11.89 21.54 10.80 21.40C9.71 21.26 7.07 20.64 6.80 20.20C6.53 19.76 8.28 18.72 8.80 18.20C9.32 17.68 10.08 17.11 10.60 16.40C11.12 15.69 12.68 13.66 12.60 13.00C12.52 12.34 10.70 12.06 10.00 11.60L7.50 9.60Z" fill="#156349"/>
+</g>
+</g>
 </svg>
