@@ -19,7 +19,7 @@ describe('RunningLinglongTail', () => {
     expect(icon.firstElementChild?.childElementCount).toBe(0)
     const svg = icon.querySelector('svg')!
     expect(icon.lastElementChild).toBe(svg)
-    expect(svg.getAttribute('viewBox')).toBe('15.6 7.4 8 15.5')
+    expect(svg.getAttribute('viewBox')).toBe('4.2 8 9.2 14.8')
     expect(svg.querySelectorAll('path')).toHaveLength(1)
     expect(svg.querySelector('path')?.getAttribute('d')).toMatch(/^M/)
     expect(svg.querySelector('path')?.getAttribute('fill')).toBe('currentColor')
