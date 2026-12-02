@@ -3,8 +3,7 @@ import type { IconProps } from './icons/props.ts'
 /** Native viewBox of the Linglong mark (square, in user units). */
 export const LINGLONG_MARK_VIEWBOX = { width: 24, height: 24 }
 
-/** The curled tail plume; `EmptyHero` rotates this subpath around its base for the hover wag. */
-export const LINGLONG_TAIL_PATH = 'M3.20 2.20L1.70 7.20C1.56 8.59 1.91 11.14 2.20 12.40C2.49 13.66 3.31 15.63 3.80 16.40C4.29 17.17 5.12 17.56 5.80 18.00C6.48 18.44 8.50 19.71 8.80 19.60C9.10 19.49 8.38 17.61 8.00 17.20C7.62 16.79 6.40 17.20 6.00 16.60C5.60 16.00 5.09 13.89 5.10 12.80C5.11 11.71 6.36 10.05 6.10 8.60L3.20 2.20Z'
+const LINGLONG_TAIL_PATH = 'M3.20 2.20L1.70 7.20C1.56 8.59 1.91 11.14 2.20 12.40C2.49 13.66 3.31 15.63 3.80 16.40C4.29 17.17 5.12 17.56 5.80 18.00C6.48 18.44 8.50 19.71 8.80 19.60C9.10 19.49 8.38 17.61 8.00 17.20C7.62 16.79 6.40 17.20 6.00 16.60C5.60 16.00 5.09 13.89 5.10 12.80C5.11 11.71 6.36 10.05 6.10 8.60L3.20 2.20Z'
 
 /**
  * Subpaths of the Linglong mark in drawing order: the tail plume, then the head
