@@ -47,10 +47,10 @@ description: "玲珑吉祥物、它的配色，以及承载品牌图形产品的
 | 浏览器图标 | `apps/web/public/favicon-32.png`、`favicon-16.png` | 缩放到 32 与 16 px，裁启动器圆角 |
 | 安装图标 | `apps/web/public/icon-192.png`、`icon-512.png`、`apple-touch-icon.png` | 缩放到 192、512、180 px；两个 `icon-*.png` 裁圆角，Apple 图标保持方形 |
 | maskable 图标 | `apps/web/public/icon-maskable-512.png` | 缩到 0.82，放在 `#062018` 画布中央 |
-| 侧边栏标记与品牌位 | `packages/client/ui-primitives/src/client/assets/linglong-badge*.png` | 缩放到 24、48、72 px，裁启动器圆角 |
+| 侧边栏标记与品牌位 | `packages/client/ui-primitives/src/client/assets/linglong-badge.png`（另有 `@2x`、`@3x`） | 缩放到 24、48、72 px，裁启动器圆角 |
 | 字标 | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | 24 px 徽标置于轮廓字左侧 |
 | 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 使用 24–72 px 徽标并以 34 px 渲染；悬停由 CSS 倾斜 |
-| 运行状态 | `packages/client/ui-chat/src/client/assets/linglong-badge*.png` | 缩放到 28 与 56 px，裁启动器圆角 |
+| 运行状态 | `packages/client/ui-chat/src/client/assets/linglong-badge.png`（另有 `@2x`） | 缩放到 28 与 56 px，裁启动器圆角 |
 | 深色预览 | `docs/agileclaw/brand/preview/linglong-dark.png` | 母版字节原样复制 |
 | 浅色预览 | `docs/agileclaw/brand/preview/linglong-light.png` | 地面抠成 alpha，重铺到 `#A8D9BE` |
 | 字标预览 | `docs/agileclaw/brand/preview/wordmark.png` | 72 px 徽标置于轮廓字左侧 |

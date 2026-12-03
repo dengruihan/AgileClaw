@@ -47,10 +47,10 @@ The artwork is a 1024 × 1024 PNG: the fox ring centred near (523, 504), two fla
 | Browser favicon | `apps/web/public/favicon-32.png`, `favicon-16.png` | Resize to 32 and 16 px, launcher corner clipped |
 | Install icons | `apps/web/public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Resize to 192, 512, and 180 px; the two `icon-*.png` launcher corners are clipped, the Apple icon stays square |
 | Maskable icon | `apps/web/public/icon-maskable-512.png` | Scaled to 0.82 on a `#062018` canvas |
-| Sidebar mark and brand slot | `packages/client/ui-primitives/src/client/assets/linglong-badge*.png` | Resize to 24, 48, and 72 px, launcher corner clipped |
+| Sidebar mark and brand slot | `packages/client/ui-primitives/src/client/assets/linglong-badge.png` (with `@2x`, `@3x`) | Resize to 24, 48, and 72 px, launcher corner clipped |
 | Wordmark | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | The 24 px badge beside the outlined lettering |
 | Blank-home headline | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | The 24–72 px badge at 34 px; CSS tilts it on hover |
-| Running status | `packages/client/ui-chat/src/client/assets/linglong-badge*.png` | Resize to 28 and 56 px, launcher corner clipped |
+| Running status | `packages/client/ui-chat/src/client/assets/linglong-badge.png` (with `@2x`) | Resize to 28 and 56 px, launcher corner clipped |
 | Dark preview | `docs/agileclaw/brand/preview/linglong-dark.png` | The master bytes, copied verbatim |
 | Light preview | `docs/agileclaw/brand/preview/linglong-light.png` | Ground keyed to alpha, re-grounded on `#A8D9BE` |
 | Wordmark preview | `docs/agileclaw/brand/preview/wordmark.png` | The 72 px badge beside the lettering |
