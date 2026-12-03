@@ -653,7 +653,7 @@ export const ja = {
   'message.failure.auth': 'APIキーが無効です',
   'message.taskStopped': 'タスクを停止しました',
   'message.failure.accountSignedOut': 'DeepSeekからログアウトしたため停止しました。',
-  'message.failure.interrupted': 'このターンが完了する前にDSHプロセスが終了したため（強制終了、クラッシュ、シャットダウン中のタイムアウトなど）、DSHの再起動時にターンは閉じられました。未完了のツール呼び出しの結果は不明です。',
+  'message.failure.interrupted': 'このターンが完了する前に AgileClaw プロセスが終了したため（強制終了、クラッシュ、シャットダウン中のタイムアウトなど）、AgileClaw の再起動時にターンは閉じられました。未完了のツール呼び出しの結果は不明です。',
   'message.failure.accountSignInRequired': 'DeepSeekにログインし、リクエスト先がアカウント認証に対応していることを確認してください。',
   'message.failure.quota': 'リクエストのクォータを使い切りました。',
   'message.turnError': 'このターンは失敗しました',
