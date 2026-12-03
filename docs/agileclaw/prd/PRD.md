@@ -190,12 +190,15 @@ Evidence markers: inventory #n is row n of the V2 capability inventory; secret s
 | AG-35 | iOS and Android clients | Won't | Unused in V2; dsh has no mobile client | Inventory #36 |
 | AG-36 | Multi-user, accounts, and quotas | Won't | A single-owner product does not introduce identity yet | Inventory #8; dsh has no account system |
 | AG-37 | dsh plugin compatibility layer (`dsh-compat`) | Must | Every community-plugin route depends on it: plugins integrate without code changes | Owner direction 2026-11-30; scan §5 keep list; composition in this section |
+| AG-38 | UI multi-palette (Linglong green, Codex monochrome) | Later | Keep the shipped DeepSeek style; the other two palettes are not worth adopting yet, and frontend rework is expensive, so it waits until everything else runs | Owner direction 2026-12-02; research: `docs/agileclaw/design/themes.md` |
 
-Tier counts: 15 Must, 7 Should, 9 Later, 6 Won't.
+Tier counts: 15 Must, 7 Should, 10 Later, 6 Won't (38 in total).
 
 There are only three routes: reuse the extracted backbone code, integrate a community plugin made for dsh, or build it ourselves. Channels and memory always take a community plugin or an existing in-repo path; we do not build them.
 
 Term check: 桌面壳 (desktop shell) means the Electron desktop application that ships with dsh — it puts the console into a native window with a tray icon, system notifications, and an installer; without it you open the console in a browser. The owner has decided against it, so AG-12 drops to Later: extraction removes `apps/desktop`, `apps/desktop-host`, and `apps/desktop-publisher`, which can be recovered from git history if ever needed. The zero-cost alternative is that the Web console installs as a PWA — `apps/web/public/manifest.webmanifest` already ships icon-192, icon-512, and a maskable icon — and the installed window looks close to a desktop app.
+
+UI palettes: AG-38 keeps the two alternative looks, Linglong green and Codex monochrome, with the research and six mockups in [design/themes.md](../design/themes.md) and [design/mockups/](../design/mockups/). The owner decided on 2026-12-02 to keep the shipped DeepSeek style exactly as dsh has it: the other two palettes are not good enough to adopt, and reworking the frontend is expensive, so the theme work restarts only after everything else runs.
 
 The DingTalk candidate and its risks: `@dingtalk-real-ai/dsh-dingtalk` 0.10.2 (MIT, bidirectional Stream channel, officially supported on Linux, judged ok by the compatibility radar, 31 stars) with the smallest injection surface (four core services). Three risks must be stated plainly: it declares no `engines.dsh`, so dsh's compatibility gate does not verify it; its last release on 2026-10-14 predates dsh 0.2.3-alpha.3 in November; and the publishing organization `DingTalk-Real-AI` is not GitHub-verified, so "official" means a DingTalk-side team, not DeepSeek. The DingTalk phase (MVP-3) therefore passes only on a real-device connectivity test, which needs the owner's DingTalk enterprise application credentials.
 
