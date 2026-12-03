@@ -8,15 +8,15 @@ description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产
 
 ## 概述
 
-玲珑是 AgileClaw 的吉祥物：一只 Firefox 风格的玉石狐狸，端坐着，尾羽环抱一颗浅玉色圆珠。图形由单一色相下的平面矢量路径构成，只用实色填充：没有渐变、透明、切面或毛发质感。本页把每个文件对应到绘制它的界面，并记录选定形象前的构图探索。
+玲珑是 AgileClaw 的吉祥物：一只浅玉色的狐狸卷成一环，环抱一颗纯色近白的玉珠，风格接近 Firefox 徽标。狐狸身体沿薄荷到玉色的渐变；玉珠只有一种实色。紧扇标记、浏览器图标与小尺寸位都把这幅图收敛成单色，并把玉珠留作负形。
 
-![玉石狐狸玲珑抱着它的玉珠](preview/linglong-light.png)
+![环抱玉珠的玉石狐狸玲珑](preview/linglong-dark.png)
 
 ## 目录
 
 - [形象与配色](#character-and-palette)
 - [资源对照](#asset-map)
-- [构图记录](#concept-record)
+- [徽标记录](#emblem-record)
 - [工具链](#toolchain)
 - [限制](#limitations)
 - [开发备注](#dev-note)
@@ -26,54 +26,56 @@ description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产
 <a id="character-and-palette"></a>
 ## 形象与配色
 
-[linglong-reference.jpg](linglong-reference.jpg) 是原始照片：一张 128 × 128 的角色图。绘制保留它的结构——高耸的双耳、修长的口鼻、宽大的尾羽——并把所有表面压平成纯色。整个标记由两块形状承载：狐狸，以及它抱着的玉珠。狐狸本身是头部与身体一条路径、尾巴一条路径，因此尾巴可以单独活动而不必重画轮廓。
+[linglong-reference.png](linglong-reference.png) 是权威原图：一张 1024 × 1024 的徽标，狐狸环心约在 (523, 504)，左上两片火焰状尾尖，右上为头部并带一抹暖象牙色的口鼻，玉珠位于 (500, 575)、半径 169。本目录其余文件都由它派生。
 
-配色是同一色相的三个明度值。
+徽标只有一个色相：薄荷到玉色，衬在深绿地面上。该色系内的渐变是图形本身的一部分；除口鼻那抹象牙色外不出现其他色相。
 
 | 令牌 | 取值 | 用途 |
 | --- | --- | --- |
-| 深玉 | `#156349` | 狐狸；`currentColor` 下的整个标记 |
-| 浅玉 | `#9BF2C9` | 玉珠 |
-| 底色 | `#EEFFF7` | 浅色底、安装图块 |
-| 深底色 | `#0C3A2B` | 深色预览背景 |
+| 深色地面 | `#062018` | 母版地面、深色预览 |
+| 浅玉 | `#C6EACF` | 狐狸左上、身体渐变亮端 |
+| 玉色主体 | `#8FC4A6` | 身体中段 |
+| 深玉 | `#2A745C` | 身体右下、环内阴影 |
+| 玉珠 | `#E8F7ED` | 玉珠，单一实色 |
+| 口鼻象牙色 | `#EBCF86` | 口鼻下的暖色高光 |
 | 标记墨色 | `#000` / `#fff` | 浏览器图标在浅色与深色下的填充 |
+| 浅色图块 | `#A8D9BE` | 安装图标底色、浅色预览背景 |
 
 <a id="asset-map"></a>
 ## 资源对照
 
 | 界面 | 文件 | 呈现 |
 | --- | --- | --- |
-| 构图对照 | `concept-sheet.png` | 每个探索构图在 1024 / 64 / 32 / 16 px 下的样子 |
-| 浏览器图标 | `apps/web/public/favicon.svg`、`favicon-dark.svg` | 单色标记，浅色用 `fill="#000"`、深色用 `fill="#fff"`，由 `prefers-color-scheme` 选择 |
+| 浏览器图标 | `apps/web/public/favicon.svg`、`favicon-dark.svg` | 单色环，浅色用 `fill="#000"`、深色用 `fill="#fff"`，由 `prefers-color-scheme` 选择 |
 | 安装图标 | `apps/web/public/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon.png` | 由图块生成的 192、512、512 与 180 px |
-| 图标图块源 | `apps/web/assets/app-tile.svg` | 1024 单位图块：纯浅玉底色与狐狸图形；`render-app-icons.ts` 为它切圆角并缩放 maskable 变体 |
-| 侧边栏标记与官方品牌位 | `packages/client/ui-primitives/src/client/LinglongMark.tsx` | `currentColor`，24 × 24 |
+| 图标图块源 | `apps/web/assets/app-tile.svg` | 1024 单位图块：薄荷底色、带渐变的徽标与实色玉珠；`render-app-icons.ts` 为它切圆角并缩放 maskable 变体 |
+| 侧边栏标记与官方品牌位 | `packages/client/ui-primitives/src/client/LinglongMark.tsx` | `currentColor`，环体，玉珠为负形 |
 | 字标 | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | 标记旁的 “AgileClaw” 轮廓字，144 × 24（不含标记为 116 × 24） |
-| 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 34 × 34，悬停时摇尾 |
+| 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 34 × 34，悬停时整枚徽标轻摆 |
 | 运行状态 | ui-chat 包资源中的 `running-linglong@2x.png` | 28 × 28 alpha APNG，60 帧、每帧 50 ms，用作 CSS 遮罩 |
-| 矢量母版 | `docs/agileclaw/brand/linglong.svg` | 24 单位网格上的狐狸与玉珠，按 1024 px 渲染 |
-| 紧凑标记 | `docs/agileclaw/brand/linglong-mark.svg` | 浏览器图标与 React 组件使用的 24 单位标记 |
+| 矢量母版 | `docs/agileclaw/brand/linglong.svg` | 1024 单位画布上的徽标，地面单独成层 |
+| 紧凑标记 | `docs/agileclaw/brand/linglong-mark.svg` | 浏览器图标与 React 组件使用的 1024 单位环体路径 |
 
 有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非绘制的品牌标记，重绘它们是独立的图形任务。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 只提供图标生成器读取的 230/1024 圆角半径。各插件的字形图标是功能界面符号，不属于品牌图形。
 
-<a id="concept-record"></a>
-## 构图记录
+<a id="emblem-record"></a>
+## 徽标记录
 
-选定之前，在同一套 24 单位网格上画了四个构图。[构图对照](concept-sheet.png) 把每个构图按 1024 px 以及 64、32、16 px 并排展示。
+母版是对权威原图的手工描摹，不是重画：狐狸环体是一条闭合路径，玉珠是一个纯色圆，光感由同色系渐变与被裁剪的模糊光带构成。[对照表](contact-sheet.png) 逐界面比较改动前后。
 
-| 构图 | 形态 | 未选用的原因 |
+单色标记画了两种处理，并在 96、24、16 px 下比较：
+
+| 标记 | 形态 | 结果 |
 | --- | --- | --- |
-| A——狐狸抱珠 | 端坐的狐狸，尾羽环抱浅色玉珠 | **选用。** 两个实色、一个被环抱的球体，32 px 下仍保留双耳、口鼻与尾巴 |
-| B——几何狐狸头 | 只有头部：长口鼻、双耳、外扩的脸颊 | 16 px 下最清晰，但没有身体、尾巴与玉珠，图标与标记会分家 |
-| C——尾巴闭合为环 | 尾羽卷回身体，围成一圈玉环 | 先读成环，再读成狐狸 |
-| D——端坐，尾巴搭在脚前 | 侧身端坐，尾羽搭过前脚 | 没有球体，底座沉重，缩小后显得静止 |
+| 玉珠挖空 | 只画狐狸环，玉珠留作负形 | **采用。** 16 px 下环体、火焰尾与头顶尖角都还在，玉珠读作狐狸环抱出的空洞 |
+| 玉珠为实心圆点 | 环体加一枚 `currentColor` 圆点 | 否决。圆点几乎填满中空，24 px 时塌成一团，16 px 时玉珠消失 |
 
-A 胜出，是因为只有它保留了 Firefox 的关系——一只醒目的动物环抱球体——并且在浅底上作为单一深色形状依然清晰。玉珠用浅玉色而非白色，使第二个明度仍属同一色相。本次没有描摹任何栅格参考：上一轮的渲染形象未被接受，本轮文生图服务又不可用，因此这里的每条路径都是手工绘制。
+两种处理在对照表里并排展示。
 
 <a id="toolchain"></a>
 ## 工具链
 
-图形是在 24 单位网格上手工编写的 SVG 路径。制作主机没有 `rsvg-convert`、ImageMagick 或 Inkscape：所有 PNG 由 `sharp`（libvips 搭配 librsvg）栅格化并渲染安装图标；动画 PNG、构图对照与[对照表](contact-sheet.png)由 Pillow 合成；“AgileClaw” 字形取自 Quicksand Bold（SIL OFL）。
+图形是手工编写的 SVG：三次曲线、同色系渐变，以及裁剪在环体内的模糊高光带。制作主机没有 `rsvg-convert`、ImageMagick 或 Inkscape：所有 PNG 由 `sharp`（libvips 搭配 librsvg）栅格化并渲染安装图标；动画 PNG 与[对照表](contact-sheet.png)由 Pillow 合成；“AgileClaw” 字形取自 Quicksand Bold（SIL OFL）。
 
 编辑图块后重新生成安装图标：
 
@@ -86,9 +88,10 @@ pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 <a id="limitations"></a>
 ## 限制
 
-- 标记只有一种颜色。单色的浏览器图标与 `currentColor` 侧边栏标记看不到玉珠，只保留狐狸。
-- 为让主页悬停摇尾，尾巴是与身体分开的路径；在 1024 px 下两段相接处像一个肩部，实际发布尺寸下不可见。
-- 16 px 保住双耳与身体体量，保不住口鼻与玉珠。
+- 母版用一层身体渐变加几条模糊光带来逼近柔光渲染，明暗过渡比权威原图更平缓。
+- 浅色底上，狐狸最亮的尾尖只比地面略亮；浅色预览因此使用比玉珠更深的薄荷地面，保证玉珠不会消失。
+- 单色标记只有环体，玉珠是负形，因此任何填色下玉珠都不出现。
+- 旧的 128 px 照片参考已删除；`linglong-reference.png` 是唯一的原始素材。
 
 <a id="dev-note"></a>
 ## 开发备注
@@ -98,8 +101,8 @@ pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 
 [对照表](contact-sheet.png) 把每个被替换的资源与 master 中被替换的版本按实际发布尺寸并排比较，附大图预览与文件路径标注。
 
-`LINGLONG_MARK_PATHS` 的顺序有实际作用：索引 0 是尾部羽状弧，`EmptyHero.tsx` 以 `8.8 18.8` 为轴旋转它实现悬停摇尾，`RunningLinglongTail.tsx` 用 `viewBox="1.5 2 7.4 17.7"` 从中裁出 28 px APNG。索引 1 是头部与身体。改动尾巴时，尾根必须继续与身体重叠，否则摇尾会露出缝隙。
+`LinglongMark.tsx` 保留母版画布坐标，并把 viewBox 裁到图形边界（`148 120 756 767`），使标记铺满自己的盒子而不带画布留白。`BrandWordmark.tsx` 用 `scale(24 / 767) translate(-148 -120)` 把同一条路径映射到字标左侧的 24 单位格位。`EmptyHero.tsx` 悬停时让整枚徽标绕 `526 503.5` 轻摆，`RunningLinglongTail.tsx` 用同一段边界 `viewBox="148 120 756 767"` 裁出 28 px 的 APNG。
 
-路径就是普通三次曲线：`M` 走到一个转角，随后是用闭合 Catmull-Rom 样条拟合出来的 `C` 段。修改控制点只挪动一条边；要加锚点，就得把前后两段各拆开一次。
+母版把地面留在 `<g id="ground">` 里，因此浅色变体只需替换一个矩形，不必重画徽标。
 
 </details>
