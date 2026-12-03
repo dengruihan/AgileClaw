@@ -1,6 +1,6 @@
 ---
 kind: upgrade-guide
-description: "The trimmed backbone removes the ACP, SDK, connector, on-demand, and experimental bundles, so profiles drop their retired selections."
+description: "The next release removes the ACP and SDK template bundles, most optional experimental bundles, the connector bundles, and the on-demand subagent bundles, so profiles drop their selections."
 ---
 # Removed bundles are retired from profiles
 
@@ -8,7 +8,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-v0.2.3-alpha.3 offered these bundle packages through its profile templates, optional and on-demand lists, and connector catalog; the next release publishes and ships none of them:
+The next release publishes and ships none of these packages, which v0.2.3-alpha.3 made available:
 
 ```text
 @agileclaw/dsh-acp-app
@@ -44,10 +44,15 @@ v0.2.3-alpha.3 offered these bundle packages through its profile templates, opti
 @agileclaw/dsh-subagent-codex
 ```
 
-A profile stores its selection in `agileclaw.profile.bundles`. Loading a profile now removes every retired name and rewrites `package.json`, keeping the other manifest fields. The list lives in [`RETIRED_BUNDLES`](../../../../packages/util/official-bundles/src/bundles.ts). Without the removal, startup prints `skipping profile bundle "<name>": ... cannot resolve profile bundle`, and the config-schema diagnostics report the profile as broken.
+The list holds the application bundle of each removed profile template (`acp`, `sdk`, `sdk-minimal`), the optional bundles the plugin manager listed and badged experimental, the seven official connector bundles, and the two on-demand subagent bundles. Two experimental bundles remain shipped: `@agileclaw/dsh-experimental-session-search` and `@agileclaw/dsh-experimental-plugin-market-bundle`. `@agileclaw/dsh-im-bundle` was never offered through a template or list; profiles installed it explicitly with `agc plugin --profile <name> add` (`dsh plugin` is the alias of the same command).
+
+A profile stores its selection in `agileclaw.profile.bundles` in `$AGILECLAW_HOME/profiles/<name>/package.json`. Loading a profile removes every retired name and rewrites the manifest, keeping the other fields, and prints nothing. The list lives in [`RETIRED_BUNDLES`](../../../../packages/util/official-bundles/src/bundles.ts). Without the removal, startup prints `skipping profile bundle ...` and the config-schema diagnostics report the profile as broken.
+
+The three retired templates have no replacement bundle: a migrated `acp` or `sdk` profile loads as `[base]`, and `sdk-minimal` as `[]`. The `headless` profile covers the scripted runs the SDK bundles served; ACP support is removed. Because removal prints nothing, this guide is the only notice: check those profiles explicitly.
 
 ## Migration
 
-1. A profile created by dsh still stores `@deepseek-ai/...` names. Rewrite them to the `@agileclaw` scope as [Package names move to `@agileclaw`](../package-scope-rename/guide.md) describes; the retired list matches the current scope only.
-2. Start each affected profile once with `agc --profile <name>` or its usual launch command. Loading drops every retired name and rewrites `agileclaw.profile.bundles`. A profile directory that another tool writes must remove the names itself.
-3. Confirm: `agileclaw.profile.bundles` lists no name above, and startup prints no `skipping profile bundle` line for the profile.
+1. A profile created by dsh stores `@deepseek-ai/...` names. Rewrite them to the `@agileclaw` scope as [Package names move to `@agileclaw`](../package-scope-rename/guide.md) describes; the retired list matches the current scope only.
+2. For an `acp`, `sdk`, or `sdk-minimal` profile, do not migrate by starting it: the retired template bundle is gone, and the profile loads as `[base]`, `[base]`, or `[]`. Recreate it with a supported template, for example `agc --profile <name> --from-default-profile headless` for scripted runs, or delete it; ACP has no replacement. To inspect an emptied profile instead, remove the retired name from `agileclaw.profile.bundles` by hand.
+3. For every other affected profile, start it once with `agc --profile <name>` or its usual launch command. Loading drops every retired name and rewrites `agileclaw.profile.bundles`; a profile directory that another tool writes must remove the names itself.
+4. Confirm in `$AGILECLAW_HOME/profiles/<name>/package.json`: no name from the list above remains, no profile is left with an empty `agileclaw.profile.bundles` unless you meant to delete it, an `acp` or `sdk` profile still lists an application bundle beyond `@agileclaw/dsh-base` or has been replaced, and startup prints no `skipping profile bundle` line.

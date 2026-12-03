@@ -2,8 +2,9 @@
 
 import { describe, expect, it } from 'vitest'
 import {
-  CONNECTOR_BUNDLES, EXPERIMENTAL_BUNDLES, HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG,
-  OFFICIAL_ON_DEMAND_CATALOG, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES, PROFILE_TEMPLATES, RETIRED_BUNDLES,
+  CONNECTOR_BUNDLES, DEFAULT_PROFILE_BUNDLES, EXPERIMENTAL_BUNDLES, EXTENSION_BUNDLES, HIDDEN_BUNDLES,
+  INSTALLATION_OWNED_PROFILE_TUPLES, MORE_BUNDLES, OFFICIAL_CONNECTOR_CATALOG, OFFICIAL_ON_DEMAND_CATALOG,
+  ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES, PROFILE_TEMPLATES, RETIRED_BUNDLES,
 } from '../src/index.ts'
 
 describe('Official catalogs', () => {
@@ -41,12 +42,18 @@ describe('Optional custom plugin index bundle', () => {
 })
 
 describe('Retired bundles', () => {
-  it('never names a bundle the installation still ships', () => {
+  it('never names a bundle a template or bundle list still ships', () => {
     const shipped = new Set([
       ...Object.values(PROFILE_TEMPLATES).flatMap(template => template.bundles),
+      ...Object.values(INSTALLATION_OWNED_PROFILE_TUPLES).flat(),
+      ...DEFAULT_PROFILE_BUNDLES,
       ...OPTIONAL_BUNDLES,
       ...ON_DEMAND_BUNDLES,
       ...CONNECTOR_BUNDLES,
+      ...HIDDEN_BUNDLES,
+      ...EXTENSION_BUNDLES,
+      ...MORE_BUNDLES,
+      ...EXPERIMENTAL_BUNDLES,
     ])
     expect([...RETIRED_BUNDLES].filter(name => shipped.has(name))).toEqual([])
   })
