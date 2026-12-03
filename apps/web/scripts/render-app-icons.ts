@@ -86,6 +86,7 @@ export const BADGE_VARIANTS: readonly BadgeVariant[] = [
   { directory: 'packages/client/ui-primitives/src/client/assets', file: 'linglong-badge@3x.png', size: 72 },
   { directory: 'packages/client/ui-chat/src/client/assets', file: 'linglong-badge.png', size: 28 },
   { directory: 'packages/client/ui-chat/src/client/assets', file: 'linglong-badge@2x.png', size: 56 },
+  { directory: 'packages/client/ui-brand-official/src/client/assets', file: 'linglong-decoration.png', size: 384 },
 ]
 
 /** Workspace root, the anchor for every package asset path. */

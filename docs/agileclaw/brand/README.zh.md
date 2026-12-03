@@ -52,10 +52,11 @@ description: "玲珑吉祥物、它的配色，以及承载品牌图形产品的
 | 字标 | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | 24 px 徽标置于轮廓字左侧 |
 | 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 使用 24–72 px 徽标并以 34 px 渲染；悬停由 CSS 倾斜 |
 | 运行状态 | `packages/client/ui-chat/src/client/assets/linglong-badge.png`（另有 `@2x`） | 缩放到 28 与 56 px，裁启动器圆角 |
+| 空白主页装饰 | `packages/client/ui-brand-official/src/client/assets/linglong-decoration.png` | 缩放到 384 px，裁启动器圆角 |
 | 预览 | `docs/agileclaw/brand/preview/linglong-dark.png` | 母版字节原样复制 |
 | 字标预览 | `docs/agileclaw/brand/preview/wordmark.png` | 72 px 徽标置于轮廓字左侧 |
 
-有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非品牌图形。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 记录图标生成器使用的 230/1024 启动器圆角。各插件的字形图标是功能界面符号，不属于品牌图形。
+`ui-brand-official` 的空白主页点击装饰只使用派生徽标加 CSS 动效，`ui-settings-account` 的引导页是构建产品的 2× 截图；两者都不重绘吉祥物。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 记录图标生成器使用的 230/1024 启动器圆角。各插件的字形图标是功能界面符号，不属于品牌图形。
 
 <a id="derivative-record"></a>
 ## 派生记录

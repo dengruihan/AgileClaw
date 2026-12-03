@@ -52,10 +52,11 @@ The artwork is a 1024 × 1024 PNG: the fox ring centred near (523, 504), two fla
 | Wordmark | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | The 24 px badge beside the outlined lettering |
 | Blank-home headline | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | The 24–72 px badge at 34 px; CSS tilts it on hover |
 | Running status | `packages/client/ui-chat/src/client/assets/linglong-badge.png` (with `@2x`) | Resize to 28 and 56 px, launcher corner clipped |
+| Blank-home decoration | `packages/client/ui-brand-official/src/client/assets/linglong-decoration.png` | Resize to 384 px, launcher corner clipped |
 | Preview | `docs/agileclaw/brand/preview/linglong-dark.png` | The master bytes, copied verbatim |
 | Wordmark preview | `docs/agileclaw/brand/preview/wordmark.png` | The 72 px badge beside the lettering |
 
-Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than brand marks. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` records the 230/1024 launcher corner that the icon generator applies. The per-plugin glyph icons are functional interface symbols, not brand artwork.
+The blank-home click decoration in `ui-brand-official` uses the derived badge and CSS motion only, and the onboarding screens in `ui-settings-account` are 2× captures of the built product; neither redraws the mascot. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` records the 230/1024 launcher corner that the icon generator applies. The per-plugin glyph icons are functional interface symbols, not brand artwork.
 
 <a id="derivative-record"></a>
 ## Derivative record

@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-首页鲸鱼需要在空白处被点击时播放。canvas 必须画在内容下面，`.scrollBody` 铺满整个 body，所以 canvas 自己收不到点击；能收到点击的只有内容的祖先节点。
+首页装饰需要在空白处被点击时播放。装饰图必须画在内容下面，`.scrollBody` 铺满整个 body，所以装饰图自己收不到点击；能收到点击的只有内容的祖先节点。
 
 现有插槽类型都不能让插件成为内容的祖先：
 
@@ -50,7 +50,7 @@ Status: implemented
 | 位置 | 实现 |
 |---|---|
 | `ui-conversation` | `conversation.hero.frame`（hoc，root），owner props 为 `{ hero: boolean }`，在所有阶段包裹 `.scrollBody`，首页结束时输入框不重新挂载。首页阶段（`.root[data-phase='hero']`），绘制背景的 Conversation 根元素设置 `isolation: isolate`，这是 frame 契约的一部分：层中负 `z-index` 的装饰画在该背景之上、所有 Conversation 内容之下。Conversation 不为层做任何点击判定 |
-| `ui-brand-official` | `PixelWhale` 是 frame 层：`display: contents` 外框上的 React `onClick` 在主按钮点击留白时播放，排除 portal 浮层（`currentTarget.contains(target)`）、控件（选择器）和结束外框内文字选择的点击。`hero` 为 true 时以负 `z-index` 绘制 canvas。帧图经包 asset 路由加载；渲染器返回 `{ play, dispose }` |
+| `ui-brand-official` | `LinglongDecoration` 是 frame 层：`display: contents` 外框上的 React `onClick` 在主按钮点击留白时播放玲珑徽标，排除 portal 浮层（`currentTarget.contains(target)`）、控件（选择器）和结束外框内文字选择的点击。`hero` 为 true 时以负 `z-index` 显示徽标，动效由 CSS 负责，不再使用 canvas 或帧图 |
 
 ## Alternatives considered
 

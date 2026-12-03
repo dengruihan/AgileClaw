@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-brand-official/README.md
 /:
-  en: a46a90b8cedd5c45
-  zh: 9b4f0d5fd9ffa945
+  en: 1da02be582949ea2
+  zh: 6a08da88b3eadf22
 /agileclaw-dsh-client-ui-brand-official:
   en: 9b7f3f1b63530075
   zh: db3277d3d12a4fa0
 /agileclaw-dsh-client-ui-brand-official/summary:
-  en: 6b55f1d740b5c8cc
-  zh: 9ff11fbf557c5545
+  en: 345b138fc4699be4
+  zh: 66ea6f150e63fa8f
 /agileclaw-dsh-client-ui-brand-official/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /agileclaw-dsh-client-ui-brand-official/use-this-package:
-  en: 8144a213ca978516
-  zh: 43dfefbd708d87bf
+  en: ffedcabf6e8e9cb8
+  zh: a51fe1eaee6105eb
 /agileclaw-dsh-client-ui-brand-official/use-this-package/choosing-the-profile:
-  en: f1096fbe1718b2b0
-  zh: 373ecb8df78c22f0
+  en: 402a4ad22290e20d
+  zh: 201126c08a93eaf2
 /agileclaw-dsh-client-ui-brand-official/use-this-package/home-feedback:
-  en: f79f52c71a3d1491
-  zh: bda67c8b4050316a
+  en: 9ac0b74a6cf23e3a
+  zh: 5f856edcfcb598ac
 /agileclaw-dsh-client-ui-brand-official/use-this-package/replacing-the-brand:
   en: 3fd4b315b27cfa23
   zh: 8f76a10d642a5811
 /agileclaw-dsh-client-ui-brand-official/understand-the-implementation:
-  en: 9aa4506e321d92e4
-  zh: 42b0d911fbf07248
+  en: 947bc72545fbdd0a
+  zh: 034770a41312a757
 /agileclaw-dsh-client-ui-brand-official/further-exploration:
   en: 268cb9edf0c7d2f0
   zh: 9b75285a61b44008
@@ -39,8 +39,8 @@
   en: ca75c51c89c2c9b0
   zh: f57cc48a1b5cbfa9
 /agileclaw-dsh-client-ui-brand-official/known-limitations-and-deferred-work:
-  en: b8f0ff2ff02bc0be
-  zh: 8f52f9dee0225fad
+  en: bf0b9ff8d1af4719
+  zh: 738511e7fb186713
 /agileclaw-dsh-client-ui-brand-official/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

@@ -1,23 +1,23 @@
-/** Official AgileClaw occupants: the profile-gated sidebar brand slots and the home whale frame layer. */
+/** Official AgileClaw occupants: the profile-gated sidebar brand slots and the home Linglong frame layer. */
 import type { Context as ClientContext } from '@agileclaw/cordis'
 import type {} from '@agileclaw/dsh-client-ui-renderer/client'
 import type {} from '@agileclaw/dsh-client-ui-sidebar/client'
 import type {} from '@agileclaw/dsh-client-ui-conversation/client'
-import { PixelWhale } from './home-whale/PixelWhale.tsx'
+import { LinglongDecoration } from './home-linglong/LinglongDecoration.tsx'
 import { OfficialBrandMark, OfficialBrandName } from './Brand.tsx'
 
-/** Required services: the UI slot registry, and `theme`, whose owner publishes the `useTheme` prop the whale reads. */
-export const inject = ['slots', 'theme']
+/** Required services: the UI slot registry. */
+export const inject = ['slots']
 
 /**
- * Fill official sidebar artwork and frame the blank home with the whale decoration.
+ * Fill official sidebar artwork and frame the blank home with the Linglong decoration.
  * @param ctx - Client root context.
  */
 export function apply(ctx: ClientContext): void {
   ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
     name: 'conversation.hero.frame',
-    id: 'pixel-whale',
-  }, PixelWhale))
+    id: 'linglong-decoration',
+  }, LinglongDecoration))
   if (process.env.DSH_CLIENT_BUILD_PROFILE !== 'official') return
   ctx.slots.inject('sidebar.brand.mark', () =>
     ctx.slots.inject('sidebar.brand.name', function* () {
