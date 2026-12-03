@@ -190,12 +190,15 @@ dsh 已经把“内核”做完了：425 个包、MIT 许可、单一版本线�
 | AG-35 | 移动端 iOS 与 Android | Won't | V2 未使用，dsh 无移动端 | 库存 #36 |
 | AG-36 | 多用户、账号与额度 | Won't | 单人产品，先不引入身份体系 | 库存 #8；dsh 无账号体系 |
 | AG-37 | dsh 插件兼容层（`dsh-compat`） | Must | 社区插件路线全部依赖它：插件不改代码就能接入 | 负责人 2026-11-30 指示；扫描 §5 保留清单；组成见本节 |
+| AG-38 | 界面多配色（玲珑绿、Codex 黑白） | Later | 沿用 dsh 原本的 DeepSeek 观感；另外两套配色暂不采用，前端调整又费劲，等其余功能跑通后再议 | 负责人 2026-12-02 指示；调研：`docs/agileclaw/design/themes.zh.md` |
 
-分级统计：Must 15 项，Should 7 项，Later 9 项，Won't 6 项。
+分级统计：Must 15 项，Should 7 项，Later 10 项，Won't 6 项，共 38 项。
 
 实现路线只有三种：复用提取后的骨干代码、接入社区为 dsh 制作的插件、本项目自研。通道与记忆一律走社区插件或仓库内既有路线，不自研。
 
 名词解释：桌面壳指 dsh 自带的 Electron 桌面应用——把控制台装进一个原生窗口，带托盘、系统通知和安装包；不做它就用浏览器打开控制台。本轮已决定不做（AG-12 降到 Later）：提取骨干时裁掉 `apps/desktop`、`apps/desktop-host` 与 `apps/desktop-publisher`，以后确实需要可从 git 历史取回重新接入。替代方案零成本：Web 控制台本身可作 PWA 安装（`apps/web/public/manifest.webmanifest` 已带 icon-192、icon-512 与 maskable 图标），装完是独立窗口，观感接近桌面应用。
+
+界面配色：AG-38 保留玲珑绿与 Codex 黑白两套备选风格，调研与六张预览图见 [design/themes.zh.md](../design/themes.zh.md) 与 [design/mockups/](../design/mockups/)。负责人 2026-12-02 决定：沿用 dsh 原本的 DeepSeek 观感不动；另外两套配色并不理想，前端调整又很费劲，等其余功能都跑通后再重启主题工作。
 
 钉钉路线的候选与风险：`@dingtalk-real-ai/dsh-dingtalk` 0.10.2（MIT、双向 Stream 通道、Linux 官方支持、兼容性雷达判 ok、★31），注入面最小（4 个核心服务）。三点风险要说清楚：它没有声明 `engines.dsh`，dsh 的兼容门因此不会替你验证；它最后一次发布是 2026-10-14，早于 dsh 0.2.3-alpha.3 的 11 月版本；发布组织 `DingTalk-Real-AI` 未经 GitHub 认证，名字里的“官方”指钉钉侧团队，不是 DeepSeek 官方。所以钉钉阶段（MVP-3）的通过条件是真机连通验证，需要主人的钉钉企业内部应用凭证。
 
