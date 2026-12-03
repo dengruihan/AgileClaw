@@ -1,12 +1,16 @@
 /** Committed brand raster dimensions, corner treatment, and the maskable safe zone. */
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  APP_ICON_VARIANTS, FAVICON_VARIANTS, ICON_OUTPUT_DIRECTORY, MASKABLE_ARTWORK_SCALE,
-  MASKABLE_SAFE_RADIUS_RATIO, MASTER_GROUND, MASTER_SOURCE, renderDerivative, renderMaskable,
+  APP_ICON_VARIANTS, BADGE_VARIANTS, FAVICON_VARIANTS, ICON_OUTPUT_DIRECTORY, MASKABLE_ARTWORK_SCALE,
+  MASKABLE_SAFE_RADIUS_RATIO, MASTER_SOURCE, renderDerivative, renderMaskable,
 } from '../scripts/render-app-icons.ts'
 import { pngSize } from './png-size.ts'
+
+/** Workspace root, the anchor for the Client badge paths the generator writes. */
+const WORKSPACE_ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 
 /** Decoded edges, corner alphas, and the radius of the emblem artwork within one icon. */
 async function measure(png: Buffer) {
@@ -73,13 +77,18 @@ describe('brand raster assets', () => {
     expect(masked.radius / unmasked.radius).toBeCloseTo(MASKABLE_ARTWORK_SCALE, 1)
   })
 
-  it('fills the maskable canvas with the sampled ground', async () => {
+  it('keeps the maskable border as the artwork\'s own ground', async () => {
     const { default: sharp } = await import('sharp')
-    const { data } = await sharp(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-maskable-512.png')))
+    const master = await readFile(MASTER_SOURCE)
+    const corner = await sharp(master).resize(512, 512, { kernel: 'lanczos3' }).raw().toBuffer()
+    const maskable = await sharp(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-maskable-512.png')))
       .raw()
-      .toBuffer({ resolveWithObject: true })
-    const expected = [1, 3, 5].map(index => Number.parseInt(MASTER_GROUND.slice(index, index + 2), 16))
-    expect([data[0], data[1], data[2]]).toEqual(expected)
+      .toBuffer()
+    // No synthetic colour: the border is the same image at full size, so its
+    // corner matches the master's corner within the resize round trip.
+    expect(Math.abs(maskable[0]! - corner[0]!)).toBeLessThan(3)
+    expect(Math.abs(maskable[1]! - corner[1]!)).toBeLessThan(3)
+    expect(Math.abs(maskable[2]! - corner[2]!)).toBeLessThan(3)
   })
 
   it('keeps fractional alpha coverage along the rounded corners', async () => {
@@ -95,21 +104,29 @@ describe('brand raster assets', () => {
     expect(partial).toBeGreaterThan(300)
   })
 
-  it('derives every output from the master by resize only', async () => {
+  it('ships assets that are byte-identical to the mechanical derivative', async () => {
     const master = await readFile(MASTER_SOURCE)
     const { default: sharp } = await import('sharp')
     const info = await sharp(master).metadata()
     expect([info.width, info.height]).toEqual([1024, 1024])
-    // A flat resize of the master keeps its own ground in the corner pixel.
-    const resized = await renderDerivative(master, 64, false)
-    const maskable = await renderMaskable(master, 64)
-    const corner = await sharp(resized).raw().toBuffer({ resolveWithObject: true })
-    const fill = await sharp(maskable).raw().toBuffer({ resolveWithObject: true })
-    expect(corner.info.width).toBe(64)
-    expect(fill.info.width).toBe(64)
-    // The maskable canvas corner is the sampled ground, not the master's.
-    expect([fill.data[0], fill.data[1], fill.data[2]]).toEqual([6, 32, 24])
-    expect([corner.data[0], corner.data[1], corner.data[2]]).not.toEqual([6, 32, 24])
+    // Each committed file is exactly what the generator writes; nothing was
+    // repainted, keyed, or sharpened after the resize.
+    for (const variant of APP_ICON_VARIANTS) {
+      const expected = variant.kind === 'maskable'
+        ? await renderMaskable(master, variant.size)
+        : await renderDerivative(master, variant.size, variant.kind === 'rounded')
+      expect(expected.equals(await readFile(join(ICON_OUTPUT_DIRECTORY, variant.file))), variant.file).toBe(true)
+    }
+    for (const variant of FAVICON_VARIANTS) {
+      expect((await renderDerivative(master, variant.size, true))
+        .equals(await readFile(join(ICON_OUTPUT_DIRECTORY, variant.file))), variant.file).toBe(true)
+    }
+    for (const variant of BADGE_VARIANTS) {
+      const committed = await readFile(join(WORKSPACE_ROOT, variant.directory, variant.file))
+      expect((await renderDerivative(master, variant.size, true)).equals(committed), variant.file).toBe(true)
+    }
+    expect((await readFile(join(WORKSPACE_ROOT, 'docs/agileclaw/brand/preview/linglong-dark.png')))
+      .equals(master), 'preview/linglong-dark.png').toBe(true)
   })
 
   it('rejects non-PNG bytes and incomplete image headers', () => {

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { chromium, type Page } from 'playwright'
 import {
-  APP_ICON_VARIANTS, FAVICON_VARIANTS, MASTER_GROUND, MASTER_SOURCE, MASKABLE_SAFE_RADIUS_RATIO, renderAppIcons,
+  APP_ICON_VARIANTS, FAVICON_VARIANTS, MASTER_SOURCE, MASKABLE_SAFE_RADIUS_RATIO, renderAppIcons,
 } from '../scripts/render-app-icons.ts'
 
 const DIST_ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -129,7 +129,6 @@ it('keeps the shipped maskable artwork inside its opaque platform safe zone', as
     // The maskable variant really is the scaled-down artwork on the sampled
     // ground, not a crop of the master.
     expect(masked.radius).toBeLessThan(unmasked.radius * 0.9)
-    expect(MASTER_GROUND).toBe('#062018')
   } finally { await browser.close() }
 })
 

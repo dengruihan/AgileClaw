@@ -31,9 +31,6 @@ const TILE_CORNER_RADIUS = 230
 /** Samples per output pixel along each axis before reduction. */
 const RENDER_SCALE = 4
 
-/** Ground colour sampled from the master, used to fill behind the scaled maskable artwork. */
-export const MASTER_GROUND = '#062018'
-
 /**
  * Fraction of the maskable icon the artwork keeps: the platform may crop the
  * border outside it. `pwa-manifest.e2e.ts` checks the committed icon against
@@ -115,13 +112,13 @@ export async function renderDerivative(master: Buffer, size: number, rounded: bo
   const cut = rounded
     ? await sharp(resized).composite([{ input: roundedMask(edge), blend: 'dest-in' }]).png().toBuffer()
     : resized
-  return sharp(cut).resize(size, size, { kernel: 'lanczos3' }).png({ compressionLevel: 9, effort: 10 }).toBuffer()
+  return sharp(cut).resize(size, size, { kernel: 'lanczos3' }).png({ palette: false, compressionLevel: 9, effort: 10 }).toBuffer()
 }
 
 /**
  * Scale the master into a maskable icon: the artwork at {@link MASKABLE_ARTWORK_SCALE}
- * centred on a canvas filled with the sampled ground, so a platform mask never
- * meets a seam.
+ * centred on the same image at full size, so the border a platform mask may crop
+ * is the artwork's own ground and no synthetic colour enters the file.
  * @param master - the master artwork bytes.
  * @param size - output edge in pixels.
  * @returns the opaque PNG bytes.
@@ -132,10 +129,12 @@ export async function renderMaskable(master: Buffer, size: number): Promise<Buff
   const artworkEdge = Math.round(edge * MASKABLE_ARTWORK_SCALE)
   const artwork = await sharp(master).resize(artworkEdge, artworkEdge, { kernel: 'lanczos3' }).png().toBuffer()
   const offset = Math.round((edge - artworkEdge) / 2)
-  const canvas = await sharp({
-    create: { width: edge, height: edge, channels: 3, background: MASTER_GROUND },
-  }).composite([{ input: artwork, left: offset, top: offset }]).png().toBuffer()
-  return sharp(canvas).resize(size, size, { kernel: 'lanczos3' }).png({ compressionLevel: 9, effort: 10 }).toBuffer()
+  const canvas = await sharp(master)
+    .resize(edge, edge, { kernel: 'lanczos3' })
+    .composite([{ input: artwork, left: offset, top: offset }])
+    .png()
+    .toBuffer()
+  return sharp(canvas).resize(size, size, { kernel: 'lanczos3' }).png({ palette: false, compressionLevel: 9, effort: 10 }).toBuffer()
 }
 
 /**

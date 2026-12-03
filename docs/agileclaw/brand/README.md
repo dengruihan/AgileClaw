@@ -8,7 +8,9 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Linglong (玲珑) is AgileClaw's mascot: a pale-jade fox curled into a ring around a flat near-white jade pearl, drawn by the product owner and shipped exactly as delivered. [linglong-reference.png](linglong-reference.png) is the artwork. Every other file in this directory, in `apps/web/public/`, and in the Client packages is a mechanical derivative of it: a resize, a launcher corner, a maskable scale, or a keyed copy for the light ground. Nothing is redrawn.
+Linglong (玲珑) is AgileClaw's mascot: a pale-jade fox curled into a ring around a flat near-white jade pearl, drawn by the product owner and shipped exactly as delivered. [linglong-reference.png](linglong-reference.png) is the artwork.
+
+**The boundary is resize and rounded corners, nothing else.** Every icon, favicon, badge and preview is the master PNG resized, with the 230/1024 launcher corner clipped where a launcher or a Client surface shows it. No keying, no re-grounding, no recolouring, no redrawing: the ground stays the artwork's own ground on every surface.
 
 ![Linglong, the jade fox, curled around its jade pearl](preview/linglong-dark.png)
 
@@ -36,7 +38,6 @@ The artwork is a 1024 × 1024 PNG: the fox ring centred near (523, 504), two fla
 | Deep jade | `#2A745C` | Lower-right body |
 | Pearl | `#E8F7ED` | The pearl, one flat fill |
 | Muzzle nib | `#EBCF86` | Warm ivory under the muzzle |
-| Light ground | `#A8D9BE` | Re-grounding colour for the light preview |
 
 <a id="asset-map"></a>
 ## Asset map
@@ -51,8 +52,7 @@ The artwork is a 1024 × 1024 PNG: the fox ring centred near (523, 504), two fla
 | Wordmark | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | The 24 px badge beside the outlined lettering |
 | Blank-home headline | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | The 24–72 px badge at 34 px; CSS tilts it on hover |
 | Running status | `packages/client/ui-chat/src/client/assets/linglong-badge.png` (with `@2x`) | Resize to 28 and 56 px, launcher corner clipped |
-| Dark preview | `docs/agileclaw/brand/preview/linglong-dark.png` | The master bytes, copied verbatim |
-| Light preview | `docs/agileclaw/brand/preview/linglong-light.png` | Ground keyed to alpha, re-grounded on `#A8D9BE` |
+| Preview | `docs/agileclaw/brand/preview/linglong-dark.png` | The master bytes, copied verbatim |
 | Wordmark preview | `docs/agileclaw/brand/preview/wordmark.png` | The 72 px badge beside the lettering |
 
 Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than brand marks. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` records the 230/1024 launcher corner that the icon generator applies. The per-plugin glyph icons are functional interface symbols, not brand artwork.
@@ -64,8 +64,8 @@ Two mascot-bearing surfaces keep their existing artwork. The blank-home click de
 
 - **Resize**: Lanczos at four times the target edge, then Lanczos down, so the 16 px favicon keeps the artwork's shading.
 - **Launcher corner**: an SVG rounded-rect mask at 230/1024 composited with `dest-in`, which leaves transparent corners on the favicons, the 192 and 512 icons, and the Client badges.
-- **Maskable**: the artwork at 0.82 of the edge, centred on a canvas filled with the sampled ground `#062018`, so a platform mask never meets a seam and the emblem stays inside the 0.4-R safe circle.
-- **Keying**: only `preview/linglong-light.png` needs transparency. It thresholds the ground to alpha, unpremultiplies the soft edge, and composites the result on `#A8D9BE`. At 16 and 32 px the keyed edge shows no halo, so the light preview ships; every other surface keeps the grounded badge.
+- **Maskable**: the artwork at 0.82 of the edge, centred on the same image at full size, so the border a platform mask may crop is the artwork's own ground and the emblem stays inside the 0.4-R safe circle. No synthetic colour enters the file.
+- **Nothing else.** There is no keyed or re-grounded output: `app-icons.spec.ts` proves every committed icon, favicon, badge and the dark preview is byte-identical to what the generator writes from the master.
 
 The contact sheet compares each replaced surface at its shipped size.
 
@@ -84,8 +84,8 @@ The command rewrites the install icons, both favicons, and the Client badge asse
 ## Limitations
 
 - The artwork is raster: derivatives upscale no better than the 1024 px master, and the 16 px favicon is a thumbnail of it rather than a purpose-drawn mark.
-- The badge keeps its deep-green ground, so it reads as a tile on light chrome rather than a transparent mark; that is the faithful rendering of the delivered artwork.
-- The light preview is the only keyed derivative. Its 16 px edge was checked and is clean, but re-grounding recolours the soft shadow at the silhouette edge.
+- The badge keeps its deep-green ground, so it reads as a tile on light chrome rather than a transparent mark; that is the faithful rendering of the delivered artwork, and the boundary the owner set for it.
+- There is no transparent or light-ground variant. A surface that needed one would have to accept the grounded badge or the owner would have to supply new artwork.
 - Every surface derives from one PNG; a change to the artwork means replacing the master and rerunning the command, not editing any shipped file.
 
 <a id="dev-note"></a>
