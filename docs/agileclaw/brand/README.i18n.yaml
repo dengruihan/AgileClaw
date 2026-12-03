@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/brand/README.md
 /:
-  en: bd2ec9200c1680a1
-  zh: f89ec51c4a6bacd2
+  en: 591596b5fc2a24ff
+  zh: be0765aaf234e0a0
 /linglong-brand-artwork:
   en: 3222efd478e4a535
   zh: 1dcd30c87fc900d5
 /linglong-brand-artwork/summary:
-  en: 83ab7c78617ca8c6
-  zh: d2a24f4128e2bb3b
+  en: 4ee02ed9d42129c5
+  zh: ede25462f41a93dc
 /linglong-brand-artwork/table-of-contents:
-  en: 11a3ff2891bbb309
-  zh: 026850b02a0b0bfe
+  en: 73ef73b25a596171
+  zh: 2d968c1474d841ff
 /linglong-brand-artwork/character-and-palette:
-  en: c1a5479bd1c26ffa
-  zh: 0df567cd302dfe32
+  en: eb2760b0975f027e
+  zh: 3d5239397ff4fa39
 /linglong-brand-artwork/asset-map:
-  en: f2eff6ebcbddf2b1
-  zh: 79021842b4d24bb4
-/linglong-brand-artwork/emblem-record:
-  en: 5955eee5dce4db9d
-  zh: 1ef6b92bb8234677
+  en: e070d1431c1d28d8
+  zh: 881803675b3df5a9
+/linglong-brand-artwork/derivative-record:
+  en: a32452e58d257537
+  zh: fa7621e0b562228d
 /linglong-brand-artwork/toolchain:
-  en: 744c26616117111c
-  zh: fafec843c472ca64
+  en: baa712ab9cc1a0b7
+  zh: 733f84234e4ea246
 /linglong-brand-artwork/limitations:
-  en: 062f3cf06c1b4147
-  zh: dd08dfc08180a95b
+  en: 4618e20564cda0a6
+  zh: 55873102e4320d37
 /linglong-brand-artwork/dev-note:
-  en: 9281cc89f4175b94
-  zh: a4131145de321907
+  en: 80ef3269dd3a524c
+  zh: 3e0040c1cfde6cbd
