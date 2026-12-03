@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { chromium, type Page } from 'playwright'
 import {
-  APP_ICON_VARIANTS, MASKABLE_SAFE_RADIUS_RATIO, TILE_SOURCE, renderAppIcons,
+  APP_ICON_VARIANTS, FAVICON_VARIANTS, MASTER_GROUND, MASTER_SOURCE, MASKABLE_SAFE_RADIUS_RATIO, renderAppIcons,
 } from '../scripts/render-app-icons.ts'
 
 const DIST_ROOT = fileURLToPath(new URL('../dist', import.meta.url))
@@ -91,14 +91,16 @@ it('decodes every generated and shipped icon with its intended corner treatment'
   const browser = await chromium.launch({ headless: true })
   try {
     const page = await browser.newPage()
-    const generated = await renderAppIcons(await readFile(TILE_SOURCE, 'utf8'))
+    const generated = (await renderAppIcons(await readFile(MASTER_SOURCE)))
+      .filter(icon => APP_ICON_VARIANTS.some(variant => variant.file === icon.file))
     const manifest = JSON.parse(await readFile(join(DIST_ROOT, 'manifest.webmanifest'), 'utf8')) as {
       icons: readonly { src: string; sizes: string }[]
     }
     const declared = [...manifest.icons, { src: 'apple-touch-icon.png', sizes: '180x180' }]
-    expect(generated.map(({ variant }) => [variant.file, `${variant.size}x${variant.size}`]))
-      .toEqual(declared.map(icon => [icon.src, icon.sizes]))
-    for (const { variant, png } of generated) {
+    expect(generated.map(({ file }) => file))
+      .toEqual(declared.map(icon => icon.src))
+    for (const { file, png } of generated) {
+      const variant = APP_ICON_VARIANTS.find(candidate => candidate.file === file)!
       const corner = variant.kind === 'rounded' ? 0 : 255
       const fresh = await pixels(page, pngUrl(png), variant.size)
       const shipped = await pixels(page, pngUrl(await readFile(join(DIST_ROOT, variant.file))), variant.size)
@@ -124,19 +126,20 @@ it('keeps the shipped maskable artwork inside its opaque platform safe zone', as
     const unmasked = await pixels(page, pngUrl(await readFile(join(DIST_ROOT, 'icon-512.png'))), size)
     expect(masked.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * size)
     expect(masked.corners).toEqual([255, 255, 255, 255])
-    // The maskable variant really is the scaled-down artwork, not the tile crop.
+    // The maskable variant really is the scaled-down artwork on the sampled
+    // ground, not a crop of the master.
     expect(masked.radius).toBeLessThan(unmasked.radius * 0.9)
+    expect(MASTER_GROUND).toBe('#062018')
   } finally { await browser.close() }
 })
 
-it('ships fixed-color favicons selected by document media queries', async () => {
+it('ships the raster favicon pair the head links', async () => {
   const index = await readFile(join(DIST_ROOT, 'index.html'), 'utf8')
-  expect(index).toContain('<link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />')
-  expect(index).toContain('<link rel="icon" type="image/svg+xml" href="./favicon.svg" media="(prefers-color-scheme: light)" />')
-  const light = await readFile(join(DIST_ROOT, 'favicon.svg'), 'utf8')
-  const dark = await readFile(join(DIST_ROOT, 'favicon-dark.svg'), 'utf8')
-  expect(light).not.toContain('<style>')
-  expect(light).toContain('fill="#000"')
-  expect(dark).toContain('fill="#fff"')
-  expect(dark.replace('fill="#fff"', 'fill="#000"')).toBe(light)
+  for (const variant of FAVICON_VARIANTS) {
+    expect(index).toContain(`<link rel="icon" type="image/png" sizes="${String(variant.size)}x${String(variant.size)}" href="./${variant.file}" />`)
+    const shipped = await readFile(join(DIST_ROOT, variant.file))
+    expect([shipped.readUInt32BE(16), shipped.readUInt32BE(20)]).toEqual([variant.size, variant.size])
+  }
+  // One badge covers both color schemes; no SVG favicon ships anymore.
+  await expect(readFile(join(DIST_ROOT, 'favicon.svg'), 'utf8')).rejects.toThrow()
 })
