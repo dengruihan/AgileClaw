@@ -2,7 +2,7 @@
 
 [English](publish.md) | 中文
 
-前几篇教程通过 `--patch` overlay 加载本地插件。本教程把它打包成可安装的**组合包**（bundle），用 `dsh plugin add` 安装进一个 **profile**，并解释决定组合后配置的层顺序。本文假设 `dsh` CLI 已安装。请先完成[插件配置](./config.zh.md)。
+前几篇教程通过 `--patch` overlay 加载本地插件。本教程把它打包成可安装的**组合包**（bundle），用 `agc plugin add` 安装进一个 **profile**，并解释决定组合后配置的层顺序。本文假设 `dsh` CLI 已安装。请先完成[插件配置](./config.zh.md)。
 
 如果改用全新的源码 checkout，请先按照[从源码运行章节](../../../../README.zh.md#run-from-source)完成准备，将本教程的 `hello-plugin` 目录放在仓库根目录，并从该目录把下文的 `dsh ...` 命令改为 `pnpm dsh ...`。构建与启动器行为见[源码执行](../../../../apps/cli/reference/README.zh.md#source-execution)。
 
@@ -34,7 +34,7 @@ hello-plugin/
 
 ```json
 {
-  "name": "dsh-hello-plugin",
+  "name": "agc-plugin-hello",
   "version": "0.1.0",
   "type": "module",
   "main": "index.js",
@@ -42,6 +42,8 @@ hello-plugin/
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
 ```
+
+为 AgileClaw 编写的插件使用 `agc-plugin-` 包名前缀，例如 `agc-plugin-hello`。改名前的社区插件保留其 `dsh-*` 名称，安装方式不变。
 
 创建 `hello-plugin/index.js`，写入插件入口：
 
@@ -58,10 +60,10 @@ export function apply() {
 ```yaml
 - insert:
     - id: hello
-      name: dsh-hello-plugin
+      name: agc-plugin-hello
 ```
 
-`patch` 也接受一个有序的文件列表，例如 `["./base.patch.yml", "./web.patch.yml"]`；launcher 按该顺序把它们作为同一层应用，每个文件中的相对插件路径相对于该文件解析。没有 `agileclaw.bundle` 声明的包仍然可以安装，但只作为普通依赖：`dsh plugin` 会打印警告，且不激活任何层。如果一个库供插件包 import，而不是供用户启用，就使用这种包格式。
+`patch` 也接受一个有序的文件列表，例如 `["./base.patch.yml", "./web.patch.yml"]`；launcher 按该顺序把它们作为同一层应用，每个文件中的相对插件路径相对于该文件解析。没有 `agileclaw.bundle` 声明的包仍然可以安装，但只作为普通依赖：`agc plugin` 会打印警告，且不激活任何层。如果一个库供插件包 import，而不是供用户启用，就使用这种包格式。
 
 使用 `engines.agileclaw` SemVer 范围声明组合包支持的 DSH 版本，例如 `"engines": { "agileclaw": ">=0.2.0 <0.3.0" }`。`engines.agileclaw` 是主拼写，`engines.dsh` 是改名前的拼写，两者都会被读取，因此市场索引与改名前的插件继续使用字面字段 `dsh`。安装和 profile 启动会拒绝当前运行的 DSH 不满足该范围的组合包；两种 engines 拼写都没有时，改为检查其 `@agileclaw/dsh*` peer 依赖范围（[规则](../../../../packages/boot/app-boot/README.zh.md#profiles)）。
 
@@ -72,14 +74,14 @@ profile 目录包含两个文件：
 - `package.json` — profile 的树外插件依赖（由 pnpm 管理），加上 `agileclaw.profile` manifest 及其有序的 `bundles` 列表。
 - `cordis.patch.yml` — 用户自己的 patch 层，在每个组合包层之后应用。
 
-profile manifest 从不需要手写：`dsh --profile <name> --from-default-profile <template>` 可以从随附应用模板创建或重置 profile，`dsh plugin` 则创建一个以 base 为基础的 profile，并维护其中已安装的 bundle 列表。创建规则以 [CLI（命令行界面）行为参考](../../../../apps/cli/reference/README.zh.md#profile-boot)为准；下一节展示插件路径。
+profile manifest 从不需要手写：`dsh --profile <name> --from-default-profile <template>` 可以从随附应用模板创建或重置 profile，`agc plugin` 则创建一个以 base 为基础的 profile，并维护其中已安装的 bundle 列表。创建规则以 [CLI（命令行界面）行为参考](../../../../apps/cli/reference/README.zh.md#profile-boot)为准；下一节展示插件路径。
 
 ## 安装进 profile
 
-`dsh plugin --profile <name> <args...>` 在 profile 目录内转发给 pnpm，因此所有 pnpm 子命令都可用。在包含 `hello-plugin` 的目录中安装该包的 checkout：
+`agc plugin --profile <name> <args...>` 在 profile 目录内转发给 pnpm，因此所有 pnpm 子命令都可用。在包含 `hello-plugin` 的目录中安装该包的 checkout：
 
 ```sh
-dsh plugin --profile demo add ./hello-plugin
+agc plugin --profile demo add ./hello-plugin
 ```
 
 首次使用会初始化 profile（`@agileclaw/dsh-base` 作为它的第一个组合包），pnpm 链接该 checkout，而 `dsh` 因为这个包声明了 `agileclaw.bundle`，把它追加进 `agileclaw.profile.bundles`：
@@ -89,13 +91,13 @@ dsh plugin --profile demo add ./hello-plugin
   "name": "dsh-profile-demo",
   "private": true,
   "dependencies": {
-    "dsh-hello-plugin": "link:/path/to/hello-plugin"
+    "agc-plugin-hello": "link:/path/to/hello-plugin"
   },
   "dsh": {
     "profile": {
       "bundles": [
         "@agileclaw/dsh-base",
-        "dsh-hello-plugin"
+        "agc-plugin-hello"
       ]
     }
   }
@@ -111,11 +113,11 @@ dsh plugin --profile demo add ./hello-plugin
 先不启动、只验证该层，再启动：
 
 ```sh
-dsh --profile demo --dump-config   # shows a "# == dsh-hello-plugin" layer
+dsh --profile demo --dump-config   # shows a "# == agc-plugin-hello" layer
 dsh --profile demo
 ```
 
-`dsh plugin --profile demo remove dsh-hello-plugin` 会同时移除依赖和对应的层。
+`agc plugin --profile demo remove agc-plugin-hello` 会同时移除依赖和对应的层。
 
 ## 加载顺序
 
@@ -141,7 +143,7 @@ dsh --profile demo
 
 ```yaml
 - id: hello-startup
-  name: 'dsh-hello-plugin/startup'
+  name: 'agc-plugin-hello/startup'
 ```
 
 该插件导出 `inject = ['cmdlineArgs']`，使用自己的 commander program 调用 [`@agileclaw/dsh-cmdline`](../../../../packages/boot/cmdline/README.zh.md) 中的 `parseCmdline`，再在 program 自己的 action 中把应用自有服务提供出去。启动器把自身 flag 之后的同一份不可变参数交给每个插件，因此添加应用专属 flag 无需修改启动器，多个插件也可以解析该快照。Loader 行不需要启动器标记或特殊类型。
@@ -163,7 +165,7 @@ dsh --profile demo
 发布到注册表不是必须的——用户可以直接从 git 托管安装：
 
 ```sh
-dsh plugin --profile demo add github:you/hello-plugin
+agc plugin --profile demo add github:you/hello-plugin
 ```
 
 但 git 安装拉取的是**源码，不是构建产物**：没有任何环节运行你的 `build` 脚本，因此 TypeScript 包到手时没有 `lib/` 输出，加载会失败。必须两边各做一件事：
@@ -173,7 +175,7 @@ dsh plugin --profile demo add github:you/hello-plugin
 
   ```yaml
   allowBuilds:
-    dsh-hello-plugin: true
+    agc-plugin-hello: true
   ```
 
   然后重新执行 `add`。
@@ -182,8 +184,8 @@ dsh plugin --profile demo add github:you/hello-plugin
 
 如果不想让用户做这项授权，就改为分发构建产物——以下两种形式都不需要任何构建权限：
 
-- **发布到 npm**，在 `pnpm publish` 时构建好 `lib/`；`dsh plugin add your-package` 安装的就是预构建代码。
-- **交付 tarball**：用 `pnpm pack` 打包；用户执行 `dsh plugin add ./hello-plugin-0.1.0.tgz`。
+- **发布到 npm**，在 `pnpm publish` 时构建好 `lib/`；`agc plugin add your-package` 安装的就是预构建代码。
+- **交付 tarball**：用 `pnpm pack` 打包；用户执行 `agc plugin add ./hello-plugin-0.1.0.tgz`。
 
 ## 下一步
 

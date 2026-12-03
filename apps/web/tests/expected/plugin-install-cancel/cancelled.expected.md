@@ -3,7 +3,7 @@
   - button "关闭"
   - paragraph: 输入插件的包名、GitHub 仓库地址或本地目录路径。
   - textbox "包名或地址":
-    - /placeholder: 例如 agileclaw-plugin-hello
+    - /placeholder: 例如 agc-plugin-hello
     - text: slow-package
   - button "插件安装引导和示例"
   - button "安装源 默认安装源"
