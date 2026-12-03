@@ -32,8 +32,7 @@
       "inject": [
         "@agileclaw/dsh-client-ui-renderer",
         "@agileclaw/dsh-client-ui-sidebar",
-        "@agileclaw/dsh-client-ui-conversation",
-        "@agileclaw/dsh-client-ui-theme"
+        "@agileclaw/dsh-client-ui-conversation"
       ],
       "platform": "web"
     }
@@ -56,7 +55,6 @@
     "react-dom": "^19.3.1",
     "@agileclaw/dsh-client-ui-conversation": "workspace:*",
     "@agileclaw/dsh-client-ui-slots": "workspace:*",
-    "@agileclaw/dsh-client-ui-theme": "workspace:*",
     "@agileclaw/dsh-client-test-runtime": "workspace:*"
   },
   "files": [

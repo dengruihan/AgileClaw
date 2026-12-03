@@ -25,9 +25,6 @@
     },
     {
       "path": "../ui-conversation/tsconfig.client.json"
-    },
-    {
-      "path": "../ui-theme/tsconfig.client.json"
     }
   ]
 }
