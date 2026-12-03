@@ -31,7 +31,7 @@ import {
   type Profile,
   type RuntimeResolution,
 } from '../src/index.ts'
-import { PROFILE_TEMPLATES } from '@agileclaw/dsh-official-bundles'
+import { PROFILE_TEMPLATES, RETIRED_BUNDLES } from '@agileclaw/dsh-official-bundles'
 import { installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
 
 const tempRoots: string[] = []
@@ -410,7 +410,7 @@ describe('loadProfile', () => {
     ])
   })
 
-  it.each(['@agileclaw/dsh-experimental-schedule-bundle', '@agileclaw/dsh-experimental-agent-team-profile'])('removes retired %s and keeps the rest of an application-owned manifest', (retired) => {
+  it.each([...RETIRED_BUNDLES])('removes retired %s and keeps the rest of an application-owned manifest', (retired) => {
     const anchor = stageInstallation({
       '@agileclaw/dsh-base': { patch: '[]\n' },
       'custom-bundle': { patch: '[]\n' },

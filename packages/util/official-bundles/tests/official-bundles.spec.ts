@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CONNECTOR_BUNDLES, EXPERIMENTAL_BUNDLES, HIDDEN_BUNDLES, OFFICIAL_CONNECTOR_CATALOG,
-  OFFICIAL_ON_DEMAND_CATALOG, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES, PROFILE_TEMPLATES,
+  OFFICIAL_ON_DEMAND_CATALOG, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES, PROFILE_TEMPLATES, RETIRED_BUNDLES,
 } from '../src/index.ts'
 
 describe('Official catalogs', () => {
@@ -37,6 +37,18 @@ describe('Optional custom plugin index bundle', () => {
     for (const template of Object.values(PROFILE_TEMPLATES)) {
       expect(template.bundles).not.toContain(market)
     }
+  })
+})
+
+describe('Retired bundles', () => {
+  it('never names a bundle the installation still ships', () => {
+    const shipped = new Set([
+      ...Object.values(PROFILE_TEMPLATES).flatMap(template => template.bundles),
+      ...OPTIONAL_BUNDLES,
+      ...ON_DEMAND_BUNDLES,
+      ...CONNECTOR_BUNDLES,
+    ])
+    expect([...RETIRED_BUNDLES].filter(name => shipped.has(name))).toEqual([])
   })
 })
 
