@@ -218,18 +218,30 @@ describe('maintained repository reference policy', () => {
     expect(scanRepositoryReferences(fixture.root)).toEqual([])
   })
 
-  it('excludes only ignored new files, vendored sources, frozen notes, and deleted files', (test) => {
+  it('excludes only ignored new files, vendored sources, frozen notes, the survey archive, and deleted files', (test) => {
     const fixture = repository(test)
     fixture.write('.gitignore', 'ignored.md\ntracked-ignore.md\n')
     fixture.write('ignored.md', fixture.commit)
     fixture.write('vendor/project/file.md', `${fixture.commit}\n${organizationUrl}`)
     fixture.write('.agents/notes/archived/process/frozen.md', `${fixture.commit}\n${organizationUrl}`)
+    fixture.write('docs/agileclaw/survey/agileclaw-v2-capability-inventory.txt', `${fixture.commit}\n${organizationUrl}`)
     fixture.write('tracked-ignore.md', fixture.commit)
     fixture.git(['add', '--force', 'tracked-ignore.md'])
     unlinkSync(join(fixture.root, 'tracked.md'))
 
     expect(scanRepositoryReferences(fixture.root)).toEqual([
       { file: 'tracked-ignore.md', line: 1, kind: 'commit-hash' },
+    ])
+  })
+
+  it('rejects a real identifier in maintained documentation beside survey-style prose', (test) => {
+    const fixture = repository(test)
+    fixture.write('docs/guides/upstream.md', [
+      'branch `feat/survey-agileclaw-v2-product-capability-i`, diffstat +7,461/−53',
+      `commit ${fixture.commit}`,
+    ].join('\n'))
+    expect(scanRepositoryReferences(fixture.root)).toEqual([
+      { file: 'docs/guides/upstream.md', line: 2, kind: 'commit-hash' },
     ])
   })
 
