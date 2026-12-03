@@ -177,6 +177,26 @@ async function startPlatformDouble(): Promise<PlatformDouble> {
 }
 
 /**
+ * Stop the Web app and wait for its disposal, escalating when the graceful signal does not land.
+ * @param child - spawned Web profile process.
+ */
+async function stopApp(child: ChildProcess): Promise<void> {
+  const exited = new Promise<void>((resolve) => { child.once('exit', () => { resolve() }) })
+  if (child.exitCode !== null || child.signalCode !== null) return
+  child.kill()
+  const graceful = await Promise.race([
+    exited.then(() => true),
+    new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => { resolve(false) }, 10_000)
+      timer.unref()
+    }),
+  ])
+  if (graceful) return
+  child.kill('SIGKILL')
+  await exited
+}
+
+/**
  * Boot the built Web profile with an isolated home and the account double's overlay.
  * @param overlay - patch overlay pointing the account provider at the double.
  * @param home - throwaway `AGILECLAW_HOME`.
@@ -191,16 +211,26 @@ async function launchApp(overlay: string, home: string): Promise<{ child: ChildP
   const url = await new Promise<string>((resolve, reject) => {
     let output = ''
     let errors = ''
-    const timer = setTimeout(() => { reject(new Error(`capture: the Web app did not print a URL in 60s\n${output}\n${errors}`)) }, 60_000)
+    let settled = false
+    const timer = setTimeout(() => {
+      if (settled) return
+      settled = true
+      void stopApp(child).then(
+        () => { reject(new Error(`capture: the Web app did not print a URL in 60s\n${output}\n${errors}`)) },
+        (error: unknown) => { reject(error) },
+      )
+    }, 60_000)
     child.stdout.setEncoding('utf8')
     child.stderr.setEncoding('utf8')
     child.stdout.on('data', (chunk: string) => {
       output += chunk
       const match = /http:\/\/127\.0\.0\.1:\d+\/\?token=\S+/u.exec(output)
-      if (match !== null) { clearTimeout(timer); resolve(match[0]) }
+      if (match !== null && !settled) { settled = true; clearTimeout(timer); resolve(match[0]) }
     })
     child.stderr.on('data', (chunk: string) => { errors += chunk })
     child.on('exit', (code) => {
+      if (settled) return
+      settled = true
       clearTimeout(timer)
       reject(new Error(`capture: the Web app exited with ${String(code)}\n${output}\n${errors}`))
     })
@@ -414,7 +444,7 @@ async function main(): Promise<void> {
     }
   } finally {
     await browser?.close()
-    child?.kill()
+    if (child !== undefined) await stopApp(child)
     await platform.close()
     await rm(root, { recursive: true, force: true })
   }

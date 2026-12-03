@@ -105,6 +105,17 @@ describe('Linglong home decoration', () => {
     expect(stage.hasAttribute('data-playing')).toBe(false)
   })
 
+  it('drops a motion left in flight when the blank home is left', () => {
+    reduceMotion(false)
+    const view = render(<LinglongDecoration hero><p>content</p></LinglongDecoration>)
+    fireEvent.click(view.getByText('content'))
+    expect(view.container.querySelector('[data-home-linglong]')?.hasAttribute('data-playing')).toBe(true)
+    view.rerender(<LinglongDecoration hero={false}><p>content</p></LinglongDecoration>)
+    expect(view.container.querySelector('[data-home-linglong]')).toBeNull()
+    view.rerender(<LinglongDecoration hero><p>content</p></LinglongDecoration>)
+    expect(view.container.querySelector('[data-home-linglong]')?.hasAttribute('data-playing')).toBe(false)
+  })
+
   it('does not play when the visitor asked for reduced motion', () => {
     reduceMotion(true)
     const view = render(<LinglongDecoration hero><p>content</p></LinglongDecoration>)

@@ -41,6 +41,8 @@ function prefersReducedMotion(): boolean {
  */
 export function LinglongDecoration({ hero, children }: LinglongDecorationProps) {
   const [playing, setPlaying] = useState(false)
+  // The stage unmounts with the blank home, so a motion left in flight must not replay on return.
+  if (!hero && playing) setPlaying(false)
   const onClick = (event: MouseEvent<HTMLDivElement>): void => {
     if (hero && !playing && isBlankClick(event) && !prefersReducedMotion()) setPlaying(true)
   }

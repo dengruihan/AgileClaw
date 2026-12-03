@@ -6,7 +6,7 @@ English | [中文](2026-11-03-hoc-slot-kind.zh.md)
 
 ## Problem
 
-The home whale plays when blank space is clicked. Its canvas must paint below the content, and `.scrollBody` fills the whole body, so the canvas itself never receives clicks; only an ancestor of the content does.
+The home decoration plays when blank space is clicked. Its artwork must paint below the content, and `.scrollBody` fills the whole body, so the artwork itself never receives clicks; only an ancestor of the content does.
 
 No existing slot kind lets a plugin become an ancestor of the content:
 
@@ -50,7 +50,7 @@ Add a fifth kind: `hoc`.
 | Location | Realization |
 |---|---|
 | `ui-conversation` | `conversation.hero.frame` (hoc, root) with owner props `{ hero: boolean }` wraps `.scrollBody` in every phase, so the composer does not remount when the home ends. On the home (`.root[data-phase='hero']`), the Conversation root, which paints the background, sets `isolation: isolate` as part of the frame contract, so layer decorations at negative `z-index` paint above that background and below all Conversation content. The Conversation performs no click classification for its layers |
-| `ui-brand-official` | `PixelWhale` is a frame layer: a React `onClick` on a `display: contents` frame plays the whale for primary clicks on blank space, excluding portaled overlays (`currentTarget.contains(target)`), controls (a selector), and clicks that end a text selection inside the frame. While `hero` is true it paints a canvas at negative `z-index`. The frame atlas loads through the package asset route; the renderer returns `{ play, dispose }` |
+| `ui-brand-official` | `LinglongDecoration` is a frame layer: a React `onClick` on a `display: contents` frame plays the Linglong badge for primary clicks on blank space, excluding portaled overlays (`currentTarget.contains(target)`), controls (a selector), and clicks that end a text selection inside the frame. While `hero` is true it shows the badge at negative `z-index` and CSS owns the motion; there is no canvas or frame atlas |
 
 ## Alternatives considered
 
