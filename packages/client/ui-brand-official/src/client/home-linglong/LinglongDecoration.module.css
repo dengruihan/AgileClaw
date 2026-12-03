@@ -1,0 +1,36 @@
+/* Layout-neutral: the wrapped scroll body stays a direct flex item of the Conversation body. */
+.layer {
+  display: contents;
+}
+
+.stage {
+  /* The host isolates stacking at the Conversation root, so -1 lands above its background and below its content. */
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.art {
+  width: clamp(112px, 22vh, 200px);
+  height: auto;
+  filter: drop-shadow(0 18px 42px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
+}
+
+.stage[data-playing] {
+  animation: linglongRise 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes linglongRise {
+  0% { opacity: 0; transform: translateY(36px) scale(0.82); }
+  22% { opacity: 0.95; }
+  55% { opacity: 0.9; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-playing] { animation: none; }
+}

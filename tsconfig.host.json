@@ -14,7 +14,7 @@
     "snapshots/session/headless.snapshot.ts",
     "apps/web/tests/remote-connection.e2e.ts",
     "apps/web/tests/remote-connection-fixture.ts",
-    "apps/web/tests/home-whale.e2e.ts",
+    "apps/web/tests/home-linglong.e2e.ts",
     "apps/web/tests/sidebar-drawer.e2e.ts",
     "apps/web/tests/sidebar-fullscreen.e2e.ts",
     "apps/web/tests/session-panel-layout.e2e.ts",

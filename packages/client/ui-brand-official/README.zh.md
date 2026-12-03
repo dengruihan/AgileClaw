@@ -1,5 +1,5 @@
 ---
-description: "官方侧栏品牌与默认首页点击浮出的像素鲸鱼。"
+description: "官方侧栏品牌与默认首页点击浮出的玲珑徽标。"
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-本包在空白首页提供点击浮出的像素鲸鱼，并让以 `official` profile 构建的客户端显示 AgileClaw 侧栏品牌图形。随产品提供的 Web 与 Desktop 组合默认加载本包。其他构建 profile 保留原有品牌。首屏标志仍使用会话外壳的动画玲珑回退。背景只持有临时 Canvas 资源，不增加模型请求。
+本包在空白首页提供点击浮出的玲珑徽标，并让以 `official` profile 构建的客户端显示 AgileClaw 侧栏品牌图形。随产品提供的 Web 与 Desktop 组合默认加载本包。其他构建 profile 保留原有品牌。首屏标志仍使用会话外壳的动画玲珑回退。装饰直接使用随包徽标图，只由 CSS 驱动位移与透明度，不增加模型请求。
 
 ## 目录
 
@@ -25,17 +25,17 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-随产品提供的 Web 与 Desktop 组合已挂载本插件。首页反馈不需要额外安装或启用；`official` 客户端构建还会注册 DeepSeek 侧栏图形。
+随产品提供的 Web 与 Desktop 组合已挂载本插件。首页反馈不需要额外安装或启用；`official` 客户端构建还会注册 AgileClaw 侧栏图形。
 
 ### 选择 profile
 
-`DSH_CLIENT_BUILD_PROFILE` 决定渲染哪个品牌。`official` 构建显示官方侧栏标志和名称；任何其他取值都让外壳回退——玲珑标志与本地构建标签——保持原样。会话首屏无论 profile 如何都显示来自 `dsh-client-ui-conversation` 的动画玲珑标志，因为这个回退本身就是官方标志。两种情况下插件都会照常加载并通过校验；只有侧栏图形注册受 profile 门控；各构建 profile 共用首页背景。
+`DSH_CLIENT_BUILD_PROFILE` 决定渲染哪个品牌。`official` 构建显示官方侧栏标志和名称；任何其他取值都让外壳回退——玲珑标志与本地构建标签——保持原样。会话首屏无论 profile 如何都显示来自 `dsh-client-ui-conversation` 的动画玲珑标志，因为这个回退本身就是官方标志。两种情况下插件都会照常加载并通过校验；只有侧栏图形注册受 profile 门控；各构建 profile 共用首页装饰。
 
 ### 首页反馈
 
-默认首页保持留白，主按钮点击空白处才播放一次浅灰色鲸鱼跃起。每次播放结束后的点击在点阵与代码填充之间交替，首次为点阵；两种填充使用相同的大幅动态轮廓。动画持续 5.7 秒，随后清空。连续点击不会打断当前播放。点击由鲸鱼的 frame 层自己判定：外框内部的留白可触发播放，包括输入卡片两侧的空白；输入框、控件、输入卡片、portal 出去的浮层以及结束文字选择的点击都不触发。Canvas 不获取焦点或指针事件，点击由外框接收。窄屏首页中的鲸鱼保留较大比例，在 Canvas 边缘裁切，不增加横向滚动。减少动态效果偏好会禁用它，离开空白首页时释放动画与观察器。
+默认首页保持留白，主按钮点击空白处才让玲珑徽标升起一次。徽标从静止位置下方 36px 升入，在 1.6 秒动作的中段保持原尺寸，随后一边向上漂移 42px 一边淡出。播放期间的点击会被忽略，动作结束后的下一次空白点击再开始一轮。点击由 frame 层自己判定：外框内部的留白可触发动作，包括输入卡片两侧的空白；输入框、控件、输入卡片、portal 出去的浮层以及结束文字选择的点击都不触发。徽标不获取焦点或指针事件，点击由外框接收。减少动态效果偏好会禁用装饰，离开空白首页时移除。
 
-鲸鱼使用非常浅的主题中性色，呈现轻微的背景隐纹；代码文字的对比度略高于点阵。水花保留细小颗粒并使用较深的颜色，尤其是入水时左侧的水花。随包帧图提供动作，首次符合条件的点击时由浏览器经插件 asset 路由加载一次。代码填充使用密排的 7px 文字，内容只来自预设的代码标语，出水与入水时文本随动态轮廓裁切。解码或像素读取失败时停止装饰，首页仍可正常使用，并在日志中提示重新加载。
+装饰使用随包玲珑徽标图，经缩放并裁去启动器圆角，因此在浅色与深色外壳上都保留自身的深绿底色。CSS 只对图层做透明度与 transform 动画，并绘制柔和的中性投影；运行时不重绘、不改色、不解码图像。徽标位于负 `z-index`，按 frame 层约定画在 Conversation 背景之上、所有 Conversation 内容之下，因此控件上的点击仍属于控件。它不更改输入框或会话状态。
 
 图形参数固定，本行不接受配置。这是内置呈现，没有需要单独安装的 Bundle 或插件页面开关。
 
@@ -51,7 +51,7 @@ kind: "package-reference"
 <details>
 <summary>实现细节——点击展开</summary>
 
-两个填充作为一组声明感知的注册安装：嵌套的 `ctx.slots.inject()` 调用等待侧栏声明，因此无论本行在声明者之前还是之后激活，这组注册都能工作；声明消失时两个填充一并撤回，HMR 期间也不会留下残缺的品牌混合。独立的 `conversation.hero.frame` 层持有 Canvas 绘制器，通过 `ctx.slots.inject()` 等待声明；`hero` 为 true 时它以负 `z-index` 绘制 Canvas，按 frame 层约定画在 Conversation 背景之上、所有 Conversation 内容之下。它在点击落到自身外框、且不在控件和输入卡片上时播放；portal 浮层的点击以及结束外框内文字选择的点击会被忽略。它不更改输入框或会话状态。绘制器从 Canvas 的计算颜色取墨色；该层读取 `useTheme(s => s.active)`，主题或 token 覆盖层变化时请求在下一帧重绘，因此插件 inject `theme`。浏览器半部是 [`src/client/index.ts`](src/client/index.ts)；node 半部是空的 Loader 席位。[帧图](src/client/assets/breach-atlas.webp) 来自用户提供的[展示视频](https://yinghuo-hg.deepseek.com/wuyexinrui/dev-cpu/web-showcase/orca.mp4)：截取 1.5–7.2 秒，以每秒 24 帧采样为 192 × 108 个单元，以无损 WebP 存储。红色与绿色通道以 32 级分别编码圆点半径和不透明度；绘制器在首次符合条件的点击后读取一次。浏览器标题是构建环境的事（`DSH_CLIENT_TITLE`），不在 slot 系统之内。
+两个占用项作为一组声明感知的注册安装：嵌套的 `ctx.slots.inject()` 调用等待侧栏声明，因此无论本行在声明者之前还是之后激活，这组注册都能工作；声明消失时两个占用项一并撤回，HMR 期间也不会留下残缺的品牌混合。独立的 `conversation.hero.frame` 层渲染徽标，通过 `ctx.slots.inject()` 等待声明；`hero` 为 true 时它以负 `z-index` 显示徽标层，按 frame 层约定画在 Conversation 背景之上、所有 Conversation 内容之下。点击落到自身外框、且不在控件和输入卡片上时启动 CSS 动作；portal 浮层的点击以及结束外框内文字选择的点击会被忽略，动作播放期间的任何点击也一样。`animationend` 让图层回到静止，播放不依赖定时器。该层不接收指针事件，也不进入辅助技术。浏览器半部是 [`src/client/index.ts`](src/client/index.ts)；node 半部是空的 Loader 席位。[徽标图](src/client/assets/linglong-decoration.png) 由 `apps/web/scripts/render-app-icons.ts` 生成：把主图缩放到 384px，并裁去 230/1024 的启动器圆角。浏览器标题是构建环境的事（`DSH_CLIENT_TITLE`），不在 slot 系统之内。
 
 </details>
 
@@ -84,8 +84,8 @@ kind: "package-reference"
 
 这些限制界定了品牌呈现的供给方式。它们是当前包约束，不是品牌设计对比或任务积压。
 
-- **只有一组填充**——替代呈现属于占据相同 slot 的另一个 Cordis 包。
-- **装饰绘制需要 Canvas 2D**——上下文不可用或偏好减少动态效果时，首页保持留白。
+- **只有一组占用项**——替代呈现属于占据相同 slot 的另一个 Cordis 包。
+- **装饰是静态图上的 CSS 动作**——偏好减少动态效果时首页保持留白，没有替代绘制方式。
 - **浏览器标题独立**——`DSH_CLIENT_TITLE` 在构建时选择标题文本，而非通过 UI slot。
 
 <a id="dev-note"></a>

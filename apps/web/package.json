@@ -24,7 +24,8 @@
     "dev": "vite",
     "watch": "vite build --watch --no-emptyOutDir",
     "serve:preview": "http-server dist -a 0.0.0.0 -p 4173 -c-1",
-    "render:app-icons": "tsx scripts/render-app-icons.ts"
+    "render:app-icons": "tsx scripts/render-app-icons.ts",
+    "capture:onboarding": "tsx scripts/capture-onboarding-artwork.ts"
   },
   "license": "MIT",
   "devDependencies": {

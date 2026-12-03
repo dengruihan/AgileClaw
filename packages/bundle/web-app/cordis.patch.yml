@@ -377,7 +377,7 @@
     - id: ui-chat
       name: '@agileclaw/dsh-client-ui-chat'
 
-    # Official occupants for the sidebar brand slots and the home whale frame layer.
+    # Official occupants for the sidebar brand slots and the home Linglong frame layer.
     - id: ui-brand-official
       name: '@agileclaw/dsh-client-ui-brand-official'
 
