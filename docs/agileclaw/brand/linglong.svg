@@ -1,8 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 24 24" fill="none">
-<title>Linglong, the jade fox</title>
-<circle cx="9" cy="13.8" r="4" fill="#9BF2C9"/>
-<g fill="#156349">
-<path d="M3.20 2.20L1.70 7.20C1.56 8.59 1.91 11.14 2.20 12.40C2.49 13.66 3.31 15.63 3.80 16.40C4.29 17.17 5.12 17.56 5.80 18.00C6.48 18.44 8.50 19.71 8.80 19.60C9.10 19.49 8.38 17.61 8.00 17.20C7.62 16.79 6.40 17.20 6.00 16.60C5.60 16.00 5.09 13.89 5.10 12.80C5.11 11.71 6.36 10.05 6.10 8.60L3.20 2.20Z"/>
-<path d="M7.50 9.60L11.20 7.20C11.94 6.63 12.53 6.30 12.90 5.40L13.90 0.60L16.60 6.40L19.60 1.60L18.60 9.80C18.60 11.28 19.49 11.55 19.60 12.40C19.71 13.25 19.63 15.08 19.40 16.00C19.17 16.92 18.53 18.39 17.90 19.10C17.27 19.81 15.77 20.89 14.80 21.20C13.83 21.51 11.89 21.54 10.80 21.40C9.71 21.26 7.07 20.64 6.80 20.20C6.53 19.76 8.28 18.72 8.80 18.20C9.32 17.68 10.08 17.11 10.60 16.40C11.12 15.69 12.68 13.66 12.60 13.00C12.52 12.34 10.70 12.06 10.00 11.60L7.50 9.60Z"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <title>Linglong, the jade fox, curled around a jade pearl</title>
+
+  <defs>
+    <path id="fox-shape" d="M 466 204 C 452 200 436 198 420 198 C 398 198 376 201 354 207 C 330 215 305 228 282 241 C 262 258 244 278 228 300 C 216 318 209 327 202 333 C 196 346 188 362 180 380 C 174 394 168 410 162 428 C 157 448 153 468 150 490 C 148 510 148 530 150 552 C 152 574 154 576 159 596 C 166 618 174 640 184 662 C 196 684 210 706 226 728 C 244 752 264 772 286 792 C 310 812 336 830 364 846 C 394 860 426 871 458 879 C 490 884 523 887 556 886 C 588 882 620 876 652 867 C 684 856 714 842 744 825 C 772 806 798 784 822 760 C 844 733 863 704 879 673 C 891 640 899 606 903 572 C 904 538 903 504 900 470 C 894 438 886 408 876 380 C 864 356 850 334 838 318 C 828 310 818 304 812 300 C 820 296 830 292 835 288 C 826 277 812 264 800 258 C 792 244 780 232 760 220 C 736 208 710 199 692 188 C 686 184 683 182 682 180 C 672 168 660 156 648 146 C 636 136 622 128 610 123 L 599 120 C 600 134 605 158 610 180 C 611 184 611 186 610 188 C 598 180 580 170 566 163 C 552 157 536 152 521 150 C 524 162 531 174 537 184 C 543 194 549 204 555 214 C 560 222 565 230 567 238 C 561 258 551 276 544 296 C 540 312 538 324 536 334 C 529 348 519 362 508 373 C 500 381 491 387 483 391 C 496 394 514 395 532 394 C 550 392 568 388 586 384 C 602 381 614 379 616 379 C 622 374 628 372 634 375 C 644 381 656 390 666 402 C 676 416 682 432 686 450 C 690 472 689 496 684 520 C 678 542 671 560 662 582 C 652 610 640 634 624 656 C 606 682 584 700 556 712 C 526 724 494 728 464 724 C 434 720 406 706 382 686 C 356 664 338 638 328 608 C 322 590 318 572 316 554 C 313 536 311 518 310 500 C 309 482 309 464 311 446 C 313 426 317 408 323 392 C 331 372 343 356 355 344 C 365 337 374 334 382 332 C 392 328 402 327 412 330 C 418 331 421 332 423 332 C 410 327 396 321 382 317 C 372 315 362 314 354 316 C 350 322 346 324 342 322 C 340 314 339 306 341 296 C 345 276 355 258 370 240 C 386 221 412 208 438 204 C 448 202 458 203 466 204 Z"/>
+
+    <radialGradient id="ground-fill" gradientUnits="userSpaceOnUse" cx="470" cy="440" r="740">
+      <stop offset="0" stop-color="#08241B"/>
+      <stop offset="0.6" stop-color="#062018"/>
+      <stop offset="1" stop-color="#041A13"/>
+    </radialGradient>
+
+    <radialGradient id="jade" gradientUnits="userSpaceOnUse" cx="400" cy="280" r="620" fx="440" fy="270">
+      <stop offset="0" stop-color="#E6F7E9"/>
+      <stop offset="0.25" stop-color="#C6EACF"/>
+      <stop offset="0.48" stop-color="#9BD2B2"/>
+      <stop offset="0.68" stop-color="#6BA98D"/>
+      <stop offset="0.85" stop-color="#3F8A70"/>
+      <stop offset="1" stop-color="#2A745C"/>
+    </radialGradient>
+
+    <radialGradient id="glow-flame" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="300">
+      <stop offset="0" stop-color="#F9FDF6" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#F1FBF2" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#E8F8EC" stop-opacity="0"/>
+    </radialGradient>
+
+
+    <linearGradient id="neck-rim-fill" gradientUnits="userSpaceOnUse" x1="710" y1="380" x2="560" y2="790">
+      <stop offset="0" stop-color="#EDFAF1"/>
+      <stop offset="0.32" stop-color="#E2F4E7"/>
+      <stop offset="0.55" stop-color="#C9E8D5"/>
+      <stop offset="0.75" stop-color="#A4D1B7"/>
+      <stop offset="0.9" stop-color="#7FB89C" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#5C9C81" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="rim-fade" gradientUnits="userSpaceOnUse" x1="700" y1="420" x2="680" y2="700">
+      <stop offset="0" stop-color="#1B5C45" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#1B5C45" stop-opacity="0.8"/>
+      <stop offset="0.8" stop-color="#186047" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#186047" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="blade" gradientUnits="userSpaceOnUse" x1="250" y1="310" x2="180" y2="470">
+      <stop offset="0" stop-color="#F4FCF4"/>
+      <stop offset="0.5" stop-color="#E3F6E7"/>
+      <stop offset="1" stop-color="#B9E2C6" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <linearGradient id="ear-shade" gradientUnits="userSpaceOnUse" x1="530" y1="160" x2="600" y2="220">
+      <stop offset="0" stop-color="#6BAA8D" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#4A8F72" stop-opacity="0.8"/>
+    </linearGradient>
+
+    <linearGradient id="muzzle-fill" gradientUnits="userSpaceOnUse" x1="485" y1="394" x2="575" y2="386">
+      <stop offset="0" stop-color="#EBCF86"/>
+      <stop offset="0.4" stop-color="#F2DFA3"/>
+      <stop offset="1" stop-color="#F6EBBD"/>
+    </linearGradient>
+
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="soft-mid" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="facet-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+
+    <clipPath id="fox-clip"><use href="#fox-shape"/></clipPath>
+    <filter id="mask-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <mask id="neck-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <g filter="url(#mask-soft)">
+        <path d="M 100 440 H 548 C 584 428 610 410 634 390 C 664 365 686 336 710 324 C 736 318 760 336 784 358 C 804 378 820 400 838 430 L 924 440 V 1024 H 100 Z" fill="#FFFFFF"/>
+      </g>
+    </mask>
+  </defs>
+
+  <g id="ground">
+    <rect width="1024" height="1024" fill="url(#ground-fill)"/>
+  </g>
+
+  <g id="fox">
+    <use href="#fox-shape" fill="url(#jade)"/>
+
+    <g clip-path="url(#fox-clip)">
+      <g filter="url(#soft)">
+        <path id="flame-glow" fill="url(#glow-flame)" d="M 0 0 H 1024 V 1024 H 0 Z"/>
+      </g>
+      <g mask="url(#neck-mask)"><g filter="url(#soft-mid)">
+        <path id="neck-rim-outer" fill="none" stroke="url(#neck-rim-fill)" stroke-width="280" stroke-linecap="butt" opacity="0.62" d="M 622 376 C 650 389 668 403 678 421 C 686 441 690 463 690 487 C 689 511 684 533 677 553 C 668 579 656 605 640 631 C 620 663 594 687 562 705 C 528 723 492 731 456 727 C 420 723 388 707 364 683 C 340 661 324 635 318 605 C 314 585 312 567 312 549 C 311 531 311 513 312 495 C 313 477 315 459 319 441 C 324 419 331 399 340 381 C 348 365 357 351 368 341"/>
+        <path id="neck-rim" fill="none" stroke="url(#neck-rim-fill)" stroke-width="160" stroke-linecap="butt" opacity="0.8" d="M 622 376 C 650 389 668 403 678 421 C 686 441 690 463 690 487 C 689 511 684 533 677 553 C 668 579 656 605 640 631 C 620 663 594 687 562 705 C 528 723 492 731 456 727 C 420 723 388 707 364 683 C 340 661 324 635 318 605 C 314 585 312 567 312 549 C 311 531 311 513 312 495 C 313 477 315 459 319 441 C 324 419 331 399 340 381 C 348 365 357 351 368 341"/>
+        <path id="neck-rim-core" fill="none" stroke="#EAF8EE" stroke-width="58" stroke-linecap="round" opacity="0.55" d="M 640 386 C 662 400 676 421 682 447 C 688 475 687 503 680 529 C 672 557 664 581 654 603 C 644 626 632 648 616 668"/>
+        <path id="pearl-rim" fill="none" stroke="#CBE9D6" stroke-width="46" stroke-linecap="round" opacity="0.7" d="M 640 686 C 610 710 568 720 526 720 C 480 720 432 704 396 670"/>
+        <path id="outer-rim" fill="none" stroke="#2E7C63" stroke-width="52" stroke-linecap="round" opacity="0.2" d="M 846 340 C 866 380 878 430 884 480 C 890 540 884 604 866 660 C 850 712 828 762 800 806"/>
+        <path id="inner-shadow" fill="none" stroke="url(#rim-fade)" stroke-width="26" stroke-linecap="round" d="M 678 424 C 696 462 699 510 692 552 C 686 590 675 622 660 650"/>
+        <path id="bottom-soften" fill="none" stroke="#2E7C63" stroke-width="150" stroke-linecap="round" opacity="0.5" d="M 176 668 C 196 736 240 800 314 848"/>
+        <path id="jaw-rim" fill="none" stroke="#EFFBF2" stroke-width="10" stroke-linecap="round" opacity="0.6" d="M 548 391 C 574 389 598 384 616 379"/>
+      </g></g>
+      <g filter="url(#soft-mid)">
+        <path id="forehead-light" fill="none" stroke="#EEFBF1" stroke-width="70" stroke-linecap="round" opacity="0.45" d="M 560 258 C 580 240 606 240 628 252"/>
+        <path id="cheek-shade" fill="none" stroke="#7FB99D" stroke-width="60" stroke-linecap="round" opacity="0.22" d="M 548 306 C 562 328 578 350 600 368"/>
+      </g>
+    </g>
+
+    <g id="ear-facets" clip-path="url(#fox-clip)">
+      <path d="M 524 156 C 536 178 550 200 564 216 C 578 228 592 226 600 218 C 574 204 550 182 528 156 Z" fill="url(#ear-shade)"/>
+      <path d="M 606 128 C 626 146 650 168 670 190 C 656 198 640 200 626 196 C 632 176 628 150 620 134 Z" fill="#A9DCBB" opacity="0.4"/>
+      <path d="M 600 124 C 604 142 608 162 610 182" stroke="#F2FCF4" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+      <path d="M 610 136 C 620 148 634 162 648 174 C 636 178 624 176 616 170 C 616 158 614 146 610 136 Z" fill="#EFFBF2" opacity="0.6"/>
+    </g>
+
+    <g id="mane" clip-path="url(#fox-clip)">
+      <path d="M 800 258 C 814 268 826 278 835 288 C 830 294 822 298 816 302 C 826 310 836 316 844 324 C 830 320 816 312 806 302 C 800 292 798 274 800 258 Z" fill="#9BD3B1" opacity="0.5"/>
+      <path d="M 803 264 C 816 274 828 283 836 289" stroke="#4C8D72" stroke-width="5" stroke-linecap="round" opacity="0.3" fill="none"/>
+    </g>
+
+    <g id="tail-edge" clip-path="url(#fox-clip)">
+      <path d="M 208 332 C 202 352 196 372 192 392" fill="none" stroke="#0A2A20" stroke-width="9" stroke-linecap="round" opacity="0.7"/>
+      <path d="M 205 328 C 196 350 186 378 180 404 C 174 428 170 450 168 472" fill="none" stroke="url(#blade)" stroke-width="11" stroke-linecap="butt" opacity="0.75"/>
+      <path d="M 346 320 C 358 318 370 316 382 316" fill="none" stroke="#062018" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
+    </g>
+  </g>
+
+  <g id="pearl">
+    <circle cx="500" cy="575" r="169" fill="#E8F7ED"/>
+  </g>
+
+  <g id="muzzle">
+    <path d="M 484 389 C 496 394 512 395 530 394 C 544 393 560 389 574 386 C 562 384 536 381 512 380 C 498 379 488 383 484 389 Z" fill="url(#muzzle-fill)"/>
+    <path d="M 487 390 C 500 393 522 392 546 388" stroke="#FBF3D2" stroke-width="2.2" stroke-linecap="round" opacity="0.7" fill="none"/>
+  </g>
 </svg>
