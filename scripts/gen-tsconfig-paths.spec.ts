@@ -97,17 +97,62 @@ describe('generated tsconfig package aliases', () => {
     ])
   })
 
-  it('accepts an existing target and skips wildcard patterns', () => {
-    // A wildcard target names a pattern rather than a path, so its match can
-    // only be known for a concrete importing specifier.
+  it('accepts an existing target and an existing wildcard prefix', () => {
+    // A wildcard expands per importing specifier, but the directory before
+    // its first `*` must exist for any expansion to be possible.
     const config = [
       '{ "compilerOptions": { "paths": {',
       '  "@agileclaw/dsh-session": ["./packages/core/session/src"],',
-      '  "@agileclaw/cordis-plugin-http/src/*": ["./vendor/http/src/*"]',
+      '  "@agileclaw/cordis-plugin-http/src/*": ["./vendor/http/src/*"],',
+      '  "@agileclaw/dsh-client-*/client": ["./packages/client/*/src/client"]',
       '} } }',
     ].join('\n')
 
     expect(missingAliasTargets(handWrittenAliases(config), root)).toEqual([])
+  })
+
+  it('reports a wildcard whose directory prefix does not exist', () => {
+    const config = [
+      '{ "compilerOptions": { "paths": {',
+      '  "@deepseek-ai/dsh-gone/*": ["./packages/experimental/gone/src/*"]',
+      '} } }',
+    ].join('\n')
+
+    expect(missingAliasTargets(handWrittenAliases(config), root)).toEqual([
+      { specifier: '@deepseek-ai/dsh-gone/*', target: './packages/experimental/gone/src/*' },
+    ])
+  })
+
+  it('counts a key declared both outside and inside the generated region as hand-written', () => {
+    const config = [
+      '{ "compilerOptions": { "paths": {',
+      '  "@agileclaw/dsh-agent": ["./packages/nowhere/agent/src"],',
+      '      // BEGIN generated package aliases — pnpm run gen-tsconfig-paths',
+      '      "@agileclaw/dsh-agent": ["./packages/core/agent/src"]',
+      '      // END generated package aliases',
+      '} } }',
+    ].join('\n')
+
+    const handWritten = handWrittenAliases(config)
+    expect(handWritten).toEqual([
+      { specifier: '@agileclaw/dsh-agent', targets: ['./packages/nowhere/agent/src'] },
+    ])
+    expect(missingAliasTargets(handWritten, root)).toEqual([
+      { specifier: '@agileclaw/dsh-agent', target: './packages/nowhere/agent/src' },
+    ])
+    // The hand-written declaration wins, so re-rendering drops the generated
+    // duplicate; --check reports that difference as stale.
+    const next = writeRegion(config, renderAliases(
+      [{ specifier: '@agileclaw/dsh-agent', source: './packages/core/agent/src' }],
+      new Set(handWritten.map(alias => alias.specifier)),
+    ))
+    expect(next).not.toBe(config)
+  })
+
+  it('rejects a paths value that is not an array of target paths', () => {
+    expect(() => handWrittenAliases(
+      '{ "compilerOptions": { "paths": { "@agileclaw/dsh-x": "./nowhere" } } }',
+    )).toThrow('not an array of target paths')
   })
 
   it('leaves generated aliases to the coverage check', () => {

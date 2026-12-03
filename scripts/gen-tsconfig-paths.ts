@@ -220,7 +220,7 @@ export interface MissingAliasTarget {
  * Parse a config's `paths` map.
  * @param text - TypeScript config contents.
  * @returns Target lists by alias key, in declaration order.
- * @throws When the text has a JSON or compiler-option error.
+ * @throws When the text has a JSON or compiler-option error, or a `paths` value is not an array of strings.
  */
 function configPaths(text: string): Record<string, string[]> {
   const parsed = ts.parseConfigFileTextToJson(CONFIG, text)
@@ -237,54 +237,59 @@ function configPaths(text: string): Record<string, string[]> {
       + converted.errors.map(error => ts.flattenDiagnosticMessageText(error.messageText, '\n')).join('; '),
     )
   }
-  return converted.options.paths ?? {}
-}
-
-/**
- * Read the alias keys the generator owns.
- * @param text - `tsconfig.base.json` contents.
- * @returns Specifiers inside the marked region, or none when the markers are absent.
- */
-function generatedSpecifiers(text: string): Set<string> {
-  const begin = text.indexOf(BEGIN)
-  const end = text.indexOf(END)
-  if (begin < 0 || end < begin) return new Set()
-  const region = text.slice(begin + BEGIN.length, end)
-  const keys = new Set<string>()
-  for (const match of region.matchAll(/^\s*"([^"]+)":/gm)) {
-    const key = match[1]
-    if (key !== undefined) keys.add(key)
+  const paths = converted.options.paths
+  if (paths === undefined) return {}
+  const validated: Record<string, string[]> = {}
+  for (const [specifier, targets] of Object.entries(paths as Record<string, unknown>)) {
+    if (!Array.isArray(targets) || !targets.every((target): target is string => typeof target === 'string')) {
+      throw new Error(
+        `gen-tsconfig-paths: ${CONFIG} maps ${specifier} to a value that is not an array of target paths.`,
+      )
+    }
+    validated[specifier] = targets
   }
-  return keys
+  return validated
 }
 
 /**
  * Read every path alias a config declares outside the generated region.
  *
- * The generator re-renders the region from the packages on disk, so its
- * aliases need no separate existence check; only a hand-written alias can
- * outlive the target it names.
+ * The region is removed before parsing, so a key declared both outside and
+ * inside it stays hand-written. That declaration shadows the generated entry:
+ * the generator yields to it on the next write, which the stale check reports,
+ * and its target is checked like any other hand-written target.
  *
  * @param text - `tsconfig.base.json` contents.
  * @returns Hand-written aliases in declaration order.
- * @throws When the text has a JSON or compiler-option error.
+ * @throws When the remaining text has a JSON or compiler-option error, or a `paths` value is not an array of strings.
  */
 export function handWrittenAliases(text: string): HandWrittenAlias[] {
-  const generated = generatedSpecifiers(text)
-  return Object.entries(configPaths(text))
-    .filter(([specifier]) => !generated.has(specifier))
-    .map(([specifier, targets]) => ({ specifier, targets }))
+  const begin = text.indexOf(BEGIN)
+  const end = text.indexOf(END)
+  const outside = begin < 0 || end < begin ? text : `${text.slice(0, begin)}${text.slice(end)}`
+  return Object.entries(configPaths(outside)).map(([specifier, targets]) => ({ specifier, targets }))
 }
 
 /**
- * Report hand-written alias targets that exist neither as a file nor as a directory.
+ * Keep the directory portion of the target text before its first wildcard.
+ * @param prefix - target text before the first `*`.
+ * @returns The directory ending at the last slash, or an empty string when the wildcard starts in the first segment.
+ */
+function directoryPrefix(prefix: string): string {
+  if (prefix.endsWith('/')) return prefix
+  return prefix.slice(0, prefix.lastIndexOf('/') + 1)
+}
+
+/**
+ * Report hand-written alias targets that resolve to nothing on disk.
  *
- * A target containing `*` is a pattern rather than a path: a consumer expands
- * it only for a concrete specifier, so there is no single path to test.
+ * A concrete target must exist as a file or directory. A target containing
+ * `*` expands its wildcard per importing specifier, so only the directory
+ * before the first `*` is required to exist.
  *
  * @param aliases - hand-written aliases to inspect.
  * @param root - directory the target paths are relative to.
- * @returns Every missing target, in alias declaration order.
+ * @returns Every missing target or wildcard directory prefix, in alias declaration order.
  */
 export function missingAliasTargets(
   aliases: readonly HandWrittenAlias[],
@@ -293,8 +298,9 @@ export function missingAliasTargets(
   const missing: MissingAliasTarget[] = []
   for (const { specifier, targets } of aliases) {
     for (const target of targets) {
-      if (target.includes('*')) continue
-      if (!existsSync(join(root, target))) missing.push({ specifier, target })
+      const star = target.indexOf('*')
+      const path = star < 0 ? target : directoryPrefix(target.slice(0, star))
+      if (path !== '' && !existsSync(join(root, path))) missing.push({ specifier, target })
     }
   }
   return missing
