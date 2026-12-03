@@ -84,18 +84,15 @@
   justify-content: center;
 }
 
-/* The tail's hover wag pokes slightly past the viewBox edges, so clipping
-   would slice it mid-wag. The hero mark stays in the same primary ink as its
-   headline. */
+/* The badge is a raster image, so nothing here has to protect a vector
+   viewBox; the sway only needs its own transform origin. */
 .mark {
   display: block;
-  overflow: visible;
   transform-origin: 50% 60%;
-  color: var(--dsw-alias-label-primary);
 }
 
-/* Hover sway: a slow continuous tilt about the body center while the tail
-   wags on its own SMIL track, like a seated fox shifting its weight. */
+/* Hover tilt: a slow continuous sway of the badge image, the only motion this
+   surface adds. */
 @keyframes hero-mark-sway {
   0%,
   100% {
@@ -103,11 +100,11 @@
   }
 
   35% {
-    transform: rotate(-4deg) translate(-0.4px, -0.9px);
+    transform: rotate(-2.5deg);
   }
 
   70% {
-    transform: rotate(1.6deg) translate(0.3px, 0.2px);
+    transform: rotate(2.5deg);
   }
 }
 

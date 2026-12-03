@@ -3,29 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/agileclaw/brand/README.md
 /:
-  en: bd2ec9200c1680a1
-  zh: f89ec51c4a6bacd2
+  en: 591596b5fc2a24ff
+  zh: be0765aaf234e0a0
 /linglong-brand-artwork:
   en: 3222efd478e4a535
   zh: 1dcd30c87fc900d5
 /linglong-brand-artwork/summary:
-  en: 274cff7688f7195c
-  zh: 60c7e61544771039
+  en: 714b4d33a5171460
+  zh: bd24b3a63dbc935a
 /linglong-brand-artwork/table-of-contents:
-  en: 1f57ab9b9694a821
-  zh: 3d609f8e543a7797
+  en: 73ef73b25a596171
+  zh: 2d968c1474d841ff
 /linglong-brand-artwork/character-and-palette:
-  en: 6a400e116aa05c97
-  zh: c1e8eb50e51b6c0a
+  en: 19d8ff85b64031a4
+  zh: 28f5ffe740409b3f
 /linglong-brand-artwork/asset-map:
-  en: 06f938db70a31928
-  zh: f518da4f40015c27
+  en: 7ff6614e73961aa7
+  zh: 898279ef54e83570
+/linglong-brand-artwork/derivative-record:
+  en: 8cc87bc6f9fc4e05
+  zh: e50f613f54ee2600
 /linglong-brand-artwork/toolchain:
-  en: 8317c15d2a5499dc
-  zh: 5d6c4e925a018873
+  en: baa712ab9cc1a0b7
+  zh: 733f84234e4ea246
 /linglong-brand-artwork/limitations:
-  en: 695e647b0856ff19
-  zh: 67931507345e0e2f
+  en: bcbe994375d1c143
+  zh: 7e1017df1bbfae16
 /linglong-brand-artwork/dev-note:
-  en: 2414a9b27cab90fc
-  zh: ff781712c919a8f4
+  en: 80ef3269dd3a524c
+  zh: 3e0040c1cfde6cbd

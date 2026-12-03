@@ -1,5 +1,5 @@
 ---
-description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产品的全部界面。"
+description: "玲珑吉祥物、它的配色，以及承载品牌图形产品的全部界面。"
 ---
 
 # 玲珑品牌图形
@@ -8,14 +8,17 @@ description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产
 
 ## 概述
 
-玲珑是 AgileClaw 的吉祥物：一只半透明的玉石水晶狐狸，边缘发出淡绿光，双耳高耸，尾巴卷曲蓬松，端坐在深色地面上。Web 客户端、侧边栏品牌位和聊天运行状态都绘制这套图形。本页把每个文件对应到绘制它的界面，并记录图形如何绘制与栅格化。
+玲珑是 AgileClaw 的吉祥物：一只浅玉色的狐狸卷成一环，环抱一颗纯色近白的玉珠，由产品负责人绘制并原样交付。[linglong-reference.png](linglong-reference.png) 就是图形本身。
 
-![深色地面上的玉石水晶狐狸玲珑](preview/linglong-dark.png)
+**边界只有缩放和圆角。** 每个图标、浏览器图标、徽标与预览都是母版 PNG 的缩放，在启动器与客户端界面显示时裁出 230/1024 的启动器圆角。没有抠底、没有重铺底色、没有改色、没有重画：所有界面上保留的都是图形自带的地面。
+
+![环抱玉珠的玉石狐狸玲珑](preview/linglong-dark.png)
 
 ## 目录
 
 - [形象与配色](#character-and-palette)
 - [资源对照](#asset-map)
+- [派生记录](#derivative-record)
 - [工具链](#toolchain)
 - [限制](#limitations)
 - [开发备注](#dev-note)
@@ -25,51 +28,65 @@ description: "玲珑吉祥物、它的配色，以及承载重绘品牌图形产
 <a id="character-and-palette"></a>
 ## 形象与配色
 
-[linglong-reference.jpg](linglong-reference.jpg) 是唯一的原始素材：一张 128 × 128 的吉祥物照片。它保留在本目录作为视觉参考；不存在矢量原稿。绘制以剪影优先：紧凑标记只保留双耳、头部、肩部和尾部月牙，因此 16 px 下仍可辨认；水晶切面、轮廓光和眼睛只在图形渲染尺寸超过 96 px 时出现。
-
-配色固定取自参考照片。
+图形是一张 1024 × 1024 的 PNG：狐狸环心约在 (523, 504)，左上两片火焰状尾尖，右上为头部并带一抹暖象牙色的口鼻，玉珠位于 (500, 575)、半径 169。狐狸身体沿薄荷到玉色渐变；玉珠只有一种实色。渐变属于图形本身，这里的规则不改写它。
 
 | 令牌 | 取值 | 用途 |
 | --- | --- | --- |
-| 深色地面 | `#07261D` | 身体阴影、深色地面预览 |
-| 玉石主体 | `#156349` | 主剪影填充 |
-| 水晶高光 | `#2E946E` | 身体左上高光 |
-| 轮廓光 | `#9BF2C9` | 发光外缘 |
-| 亮部 | `#EEFFF7` | 眼睛、切面描边 |
+| 深色地面 | `#062018` | 图形自带的地面；maskable 画布填充 |
+| 浅玉 | `#C6EACF` | 狐狸左上 |
+| 玉色主体 | `#8FC4A6` | 身体中段 |
+| 深玉 | `#2A745C` | 身体右下 |
+| 玉珠 | `#E8F7ED` | 玉珠，单一实色 |
+| 口鼻象牙色 | `#EBCF86` | 口鼻下的暖色高光 |
 
 <a id="asset-map"></a>
 ## 资源对照
 
-| 界面 | 文件 | 呈现 |
+| 界面 | 文件 | 相对母版的变换 |
 | --- | --- | --- |
-| 浏览器图标 | `apps/web/public/favicon.svg`、`favicon-dark.svg` | 单色标记，浅色用 `fill="#000"`、深色用 `fill="#fff"`，由 `prefers-color-scheme` 选择 |
-| 安装图标 | `apps/web/public/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`、`apple-touch-icon.png` | 由图块生成 192、512、512 与 180 px |
-| 图标图块源 | `apps/web/assets/app-tile.svg` | 1024 单位图块；`render-app-icons.ts` 裁出圆角与 maskable 变体 |
-| 侧边栏标记与官方品牌位 | `packages/client/ui-primitives/src/client/LinglongMark.tsx` | `currentColor`，24 × 24 |
-| 字标 | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | 标记旁的 “AgileClaw” 轮廓字，144 × 24（不含标记为 116 × 24） |
-| 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 34 × 34，悬停时摇尾 |
-| 运行状态 | ui-chat 包资源中的 `running-linglong@2x.png` | 28 × 28 alpha APNG，60 帧、每帧 50 ms，用作 CSS 遮罩 |
-| 矢量母版 | `docs/agileclaw/brand/linglong.svg` | 24 单位网格上的完整形象，按 1024 px 渲染 |
-| 紧凑标记 | `docs/agileclaw/brand/linglong-mark.svg` | 浏览器图标与 React 组件使用的 24 单位标记 |
+| 母版 | `docs/agileclaw/brand/linglong-reference.png` | 图形本身 |
+| 浏览器图标 | `apps/web/public/favicon-32.png`、`favicon-16.png` | 缩放到 32 与 16 px，裁启动器圆角 |
+| 安装图标 | `apps/web/public/icon-192.png`、`icon-512.png`、`apple-touch-icon.png` | 缩放到 192、512、180 px；两个 `icon-*.png` 裁圆角，Apple 图标保持方形 |
+| maskable 图标 | `apps/web/public/icon-maskable-512.png` | 缩到 0.82，放在 `#062018` 画布中央 |
+| 侧边栏标记与品牌位 | `packages/client/ui-primitives/src/client/assets/linglong-badge.png`（另有 `@2x`、`@3x`） | 缩放到 24、48、72 px，裁启动器圆角 |
+| 字标 | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | 24 px 徽标置于轮廓字左侧 |
+| 空白主页标题 | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 使用 24–72 px 徽标并以 34 px 渲染；悬停由 CSS 倾斜 |
+| 运行状态 | `packages/client/ui-chat/src/client/assets/linglong-badge.png`（另有 `@2x`） | 缩放到 28 与 56 px，裁启动器圆角 |
+| 预览 | `docs/agileclaw/brand/preview/linglong-dark.png` | 母版字节原样复制 |
+| 字标预览 | `docs/agileclaw/brand/preview/wordmark.png` | 72 px 徽标置于轮廓字左侧 |
 
-有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非绘制的品牌标记，重绘它们是独立的图形任务。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 只提供图标生成器读取的 230/1024 圆角半径。各插件的字形图标是功能界面符号，不属于品牌图形。
+有两处带吉祥物的界面保留原图形。`ui-brand-official` 的空白主页点击装饰从采样视频图集播放鲸鱼跃出动画，`ui-settings-account` 的引导页是产品截图；两者都是栅格动画或截图而非品牌图形。引导页的功能图标（`onboarding-back.svg`、`onboarding-code.svg`、`onboarding-compact.svg`、`onboarding-detailed.svg`、`onboarding-office.svg`、`onboarding-standard.svg`）绘制箭头、括号和清单，不含吉祥物。`apps/web/assets/app-tile-macos.svg` 记录图标生成器使用的 230/1024 启动器圆角。各插件的字形图标是功能界面符号，不属于品牌图形。
+
+<a id="derivative-record"></a>
+## 派生记录
+
+`apps/web/scripts/render-app-icons.ts` 由母版产出全部栅格派生，并把徽标写进渲染它们的包。整条流水线只有这几种变换：
+
+- **缩放**：先按目标边长的四倍用 Lanczos 放大，再缩到目标尺寸，使 16 px 浏览器图标仍保留图形的明暗。
+- **启动器圆角**：用 230/1024 的 SVG 圆角矩形蒙版以 `dest-in` 合成，浏览器图标、192 与 512 图标、客户端徽标因此带透明圆角。
+- **Maskable**：把图形缩到 0.82 放在同一张图的全尺寸版本中央，平台可能裁掉的边缘就是图形自带的地面，徽标也留在 0.4-R 安全圆内。文件里没有任何合成颜色。
+- **仅此而已。** 没有抠底或重铺底色的输出：`app-icons.spec.ts` 证明每个已提交的图标、浏览器图标、徽标与深色预览都与生成器由母版写出的字节完全一致。
+
+对照表按实际发布尺寸比较每个被替换的界面。
 
 <a id="toolchain"></a>
 ## 工具链
 
-图形是在 24 单位网格上手工编写的 SVG 路径。制作主机没有 `rsvg-convert`、ImageMagick 或 Inkscape：所有 PNG 由 `sharp`（libvips 搭配 librsvg）栅格化，动图与[对照表](contact-sheet.png)由 Pillow 合成，“AgileClaw” 字形取自 Quicksand Bold（SIL OFL），经 fontkit 转为轮廓。曾尝试用百炼图像生成制作更丰富的头图，但当前账号不可用（HTTP 400），因此矢量母版是唯一的图形来源。
-
-编辑图块后重新生成安装图标：
+`sharp`（libvips 搭配 librsvg）负责缩放、圆角蒙版与 maskable 合成；Pillow 负责对照表与浅色重铺底色。制作主机没有 `rsvg-convert`、ImageMagick 或 Inkscape。
 
 ```sh
 pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 ```
 
+该命令由 `linglong-reference.png` 重写安装图标、两个浏览器图标与客户端徽标资源。替换母版后重跑一次即可，其他文件无需改动。
+
 <a id="limitations"></a>
 ## 限制
 
-- 头图是平面矢量图形。它接近参考照片的切面透光感，但不逐像素一致。
-- 标记是剪影。切面细节在约 96 px 以下不可见，这是有意为之。
+- 图形是栅格：派生放大不会超过 1024 px 母版，16 px 浏览器图标是它的缩略图，而不是专门绘制的标记。
+- 徽标保留深绿地色，因此在浅色界面上呈现为一块方形徽章而不是透明标记；这是对交付图形的忠实呈现，也是负责人为此设定的边界。
+- 没有透明或浅色底的变体。需要透明标记的界面只能接受带地面的徽标，或由负责人提供新的图形。
+- 所有界面同出一张 PNG：更换图形意味着替换母版并重跑命令，而不是编辑任何发布文件。
 
 <a id="dev-note"></a>
 ## 开发备注
@@ -77,6 +94,10 @@ pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 <details>
 <summary>维护者工作上下文——点击展开</summary>
 
-[对照表](contact-sheet.png) 把每个被替换的资源与重绘前提交中的版本按实际发布尺寸并排比较，附大图预览与文件路径标注。配色、剪影以及紧凑标记与头图的分工记录在上文；图形本身保存在 SVG 中，SVG 即可编辑的源文件。
+客户端包把图片放在 `src/client/assets/`，由组件导入，共享构建预设把它输出到 `lib/assets/`，经 `/plugins/<package>/assets/…` 提供（[包资源](../../../.agents/notes/implemented/architecture/2026-10-19-client-plugin-package-assets.zh.md)）。徽标走这条路径：`LinglongMark` 渲染带 1x/2x/3x `srcSet` 的 `<img>`，`BrandWordmark` 把同一徽标放在轮廓字左侧，`RunningLinglongTail` 用 Web Animations API 让徽标图片轻轻摆动，并由 `prefers-reduced-motion` 把关。
+
+`EmptyHero` 不需要自己的徽标资源：它在主页热区内以 34 px 渲染 `LinglongMark`，`HeroShell.module.css` 在悬停时倾斜这张图片。
+
+安装图标、浏览器图标与徽标共用同一个 PNG 来源，图标过期就意味着母版过期。`render-app-icons.ts` 是唯一的写入者。
 
 </details>

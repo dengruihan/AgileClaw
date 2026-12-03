@@ -1,5 +1,6 @@
 import type { IconProps } from './icons/props.ts'
-import { LINGLONG_MARK_PATHS } from './LinglongMark.tsx'
+import { LinglongMark } from './LinglongMark.tsx'
+import css from './BrandWordmark.module.css'
 
 /** Display options for the official brand wordmark. */
 export interface BrandWordmarkProps extends IconProps {
@@ -23,23 +24,26 @@ const WORDMARK_PATH = 'M39.606 17.749Q39.699 17.991 39.699 18.196Q39.699 18.679 
  * @param props.includeMark - whether to include the leading Linglong mark.
  * @returns the wordmark svg (aria-hidden decorative brand art).
  */
+/**
+ * Render the full brand wordmark.
+ * @param props.size - height in px (default 24; width follows the selected artwork).
+ * @param props.className - extra class for layout placement.
+ * @param props.includeMark - whether to include the leading Linglong badge.
+ * @returns the wordmark (aria-hidden decorative brand art).
+ */
 export function BrandWordmark({ size = 24, className, includeMark = true }: BrandWordmarkProps) {
-  const width = includeMark ? CANVAS_WIDTH : CANVAS_WIDTH - TEXT_ORIGIN
+  const letteringWidth = (size * (CANVAS_WIDTH - TEXT_ORIGIN)) / 24
   return (
-    <svg
-      width={(size * width) / 24}
-      height={size}
-      className={className}
-      viewBox={includeMark ? `0 0 ${String(CANVAS_WIDTH)} 24` : `${String(TEXT_ORIGIN)} 0 ${String(width)} 24`}
-      fill="none"
-      aria-hidden="true"
-    >
-      {includeMark && (
-        <g fill="currentColor">
-          {LINGLONG_MARK_PATHS.map(path => <path key={path} d={path} />)}
-        </g>
-      )}
-      <path d={WORDMARK_PATH} fill="currentColor" />
-    </svg>
+    <span className={className === undefined ? css.lockup : `${css.lockup} ${className}`} aria-hidden="true">
+      {includeMark && <LinglongMark size={size} className={css.badge} />}
+      <svg
+        width={letteringWidth}
+        height={size}
+        viewBox={`${String(TEXT_ORIGIN)} 0 ${String(CANVAS_WIDTH - TEXT_ORIGIN)} 24`}
+        fill="none"
+      >
+        <path d={WORDMARK_PATH} fill="currentColor" />
+      </svg>
+    </span>
   )
 }

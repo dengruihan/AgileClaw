@@ -1,10 +1,9 @@
 // The composer remains in ConversationRoot so switching out of the blank-draft
 // phase does not remount its textarea.
 
-import { useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import {
-  IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular, LINGLONG_MARK_PATHS, LINGLONG_MARK_VIEWBOX,
+  IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular, LinglongMark,
 } from '@agileclaw/dsh-client-ui-primitives/client'
 import { workspaceTitleOf } from '@agileclaw/dsh-util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
@@ -74,43 +73,14 @@ export interface HeroShellProps {
 }
 
 /**
- * The hero Linglong mark (34px), static at rest. Hovering wags the tail on the
- * shared mark geometry while the whole mark sways; both use the same 1.6s
- * period. Decorative — hidden from the accessibility tree; reduced motion keeps
- * the static mark on hover.
- * @param props.hovering - driven by the hitbox parent's pointer state.
- * @returns the hero mark svg element.
+ * The hero Linglong badge (34px), static at rest. The hover tilt is CSS on the
+ * badge image: `.markHitbox:hover .mark` runs the sway while hover is available
+ * and motion is allowed, so a touch or reduced-motion reader keeps it still.
+ * Decorative — hidden from the accessibility tree.
+ * @returns the hero badge image.
  */
-function HeroMark({ hovering }: { hovering: boolean }) {
-  return (
-    <svg
-      className={css.mark}
-      width={34}
-      height={34}
-      viewBox={`0 0 ${String(LINGLONG_MARK_VIEWBOX.width)} ${String(LINGLONG_MARK_VIEWBOX.height)}`}
-      fill="none"
-      aria-hidden="true"
-    >
-      <g fill="currentColor">
-        {LINGLONG_MARK_PATHS.map((path, index) => (
-          <path key={path} d={path}>
-            {hovering && index === 0 && (
-              <animateTransform
-                attributeName="transform"
-                type="rotate"
-                values="0 16.2 21;5 16.2 21;0 16.2 21;-4 16.2 21;0 16.2 21"
-                keyTimes="0;0.3;0.55;0.8;1"
-                calcMode="spline"
-                keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1"
-                dur="1.6s"
-                repeatCount="indefinite"
-              />
-            )}
-          </path>
-        ))}
-      </g>
-    </svg>
-  )
+function HeroMark() {
+  return <LinglongMark size={34} className={css.mark} />
 }
 
 /**
@@ -119,24 +89,14 @@ function HeroMark({ hovering }: { hovering: boolean }) {
  * @returns the centered hero element tree.
  */
 export function HeroShell({ t, renderSlot, headline, children }: HeroShellProps) {
-  const [hovering, setHovering] = useState(false)
   return (
     <div className={css.root}>
       <div className={css.stack}>
         <div className={css.headline}>
           {/* figma 34:10412: mark 34×34 leading the headline, gap 10. */}
-          <span
-            className={css.markHitbox}
-            onPointerEnter={(event) => {
-              if (event.pointerType !== 'touch'
-                && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-                setHovering(true)
-              }
-            }}
-            onPointerLeave={() => { setHovering(false) }}
-          >
+          <span className={css.markHitbox}>
             {renderSlot('conversation.hero.brand.mark', { size: 34 }, {
-              fallback: <HeroMark hovering={hovering} />,
+              fallback: <HeroMark />,
             })}
           </span>
           <span className={css.titleGroup}>

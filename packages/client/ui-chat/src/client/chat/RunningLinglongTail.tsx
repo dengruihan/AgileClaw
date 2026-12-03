@@ -1,20 +1,56 @@
-/** Animated tail mask and static SVG fallback for the Linglong running Chat status. */
+/** Linglong badge and its running animation for the Chat status. */
+import { useEffect, useRef } from 'react'
+import badge from '../assets/linglong-badge.png'
+import badge2x from '../assets/linglong-badge@2x.png'
 import css from './ChatView.module.css'
 
-/** The Linglong tail, in the same crop the animation frames use. */
-const TAIL_PATH = 'M16.5 22.2C20.6 21.8 23.2 18.9 23.2 15.2 23.2 11.8 21.4 9.2 18.8 8.1 21 9.3 22.2 11.5 22.2 13.7 22.2 15.8 21.4 17.7 20.1 19.1 19 20.2 17.8 21.2 16.5 22.2Z'
+/** Transform tracks of the running breath: a slow tilt with a matching swell. */
+const BREATH_KEYFRAMES: Keyframe[] = [
+  { transform: 'rotate(-5deg) scale(0.97)' },
+  { transform: 'rotate(5deg) scale(1.03)' },
+  { transform: 'rotate(-5deg) scale(0.97)' },
+]
+
+/** One breath cycle; the badge is small enough that a slower turn reads as idle motion. */
+const BREATH_DURATION_MS = 3200
 
 /**
- * Render the decorative running icon; the APNG asset owns its animation timing.
- * @returns mask and static SVG selected by browser capabilities and accessibility preferences.
+ * Whether the platform asks for motion. Environments without `matchMedia`
+ * (jsdom) report no preference, so they keep the still badge.
+ */
+function prefersMotion(): boolean {
+  return typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+}
+
+/**
+ * Render the decorative running badge. The animation is driven on the image
+ * element so the stylesheet keeps owning the icon's box; reduced-motion readers
+ * keep the still badge.
+ * @returns the badge seat the status row renders.
  */
 export function RunningLinglongTail() {
+  const image = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const node = image.current
+    if (node === null || !prefersMotion()) return
+    const animation = node.animate(BREATH_KEYFRAMES, {
+      duration: BREATH_DURATION_MS,
+      iterations: Number.POSITIVE_INFINITY,
+      easing: 'ease-in-out',
+    })
+    return () => { animation.cancel() }
+  }, [])
   return (
     <span className={css.runningIcon} aria-hidden="true">
-      <span className={css.runningMarkAnimated} />
-      <svg className={css.runningMarkStill} width="100%" height="100%" viewBox="15.6 7.4 8 15.5" fill="none">
-        <path d={TAIL_PATH} fill="currentColor" />
-      </svg>
+      <img
+        ref={image}
+        src={badge}
+        srcSet={`${badge2x} 2x`}
+        alt=""
+        draggable={false}
+        style={{ display: 'block', width: '100%', height: '100%' }}
+      />
     </span>
   )
 }

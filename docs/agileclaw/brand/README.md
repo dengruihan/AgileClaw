@@ -1,5 +1,5 @@
 ---
-description: "The Linglong mascot, its palette, and every product surface that carries the redrawn brand artwork."
+description: "The Linglong mascot, its palette, and every product surface that carries the brand artwork."
 ---
 
 # Linglong brand artwork
@@ -8,14 +8,17 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Linglong (玲珑) is AgileClaw's mascot: a translucent jade-crystal fox with luminous pale-green edges, large pointed ears, a curled fluffy tail, seated on a dark ground. The Web client, the sidebar brand slots, and the chat running status all draw this artwork. This page maps each file to the surface that renders it and records how the artwork is drawn and rasterized.
+Linglong (玲珑) is AgileClaw's mascot: a pale-jade fox curled into a ring around a flat near-white jade pearl, drawn by the product owner and shipped exactly as delivered. [linglong-reference.png](linglong-reference.png) is the artwork.
 
-![Linglong, the jade-crystal fox, over a dark ground](preview/linglong-dark.png)
+**The boundary is resize and rounded corners, nothing else.** Every icon, favicon, badge and preview is the master PNG resized, with the 230/1024 launcher corner clipped where a launcher or a Client surface shows it. No keying, no re-grounding, no recolouring, no redrawing: the ground stays the artwork's own ground on every surface.
+
+![Linglong, the jade fox, curled around its jade pearl](preview/linglong-dark.png)
 
 ## Table of Contents
 
 - [Character and palette](#character-and-palette)
 - [Asset map](#asset-map)
+- [Derivative record](#derivative-record)
 - [Toolchain](#toolchain)
 - [Limitations](#limitations)
 - [Dev Note](#dev-note)
@@ -25,51 +28,65 @@ Linglong (玲珑) is AgileClaw's mascot: a translucent jade-crystal fox with lum
 <a id="character-and-palette"></a>
 ## Character and palette
 
-[linglong-reference.jpg](linglong-reference.jpg) is the only source art: a 128 × 128 photograph of the character. It stays in this directory as the visual reference; no vector original exists. The drawing works silhouette-first: the compact mark carries only the two ears, the head, the shoulders, and the tail crescent, so it stays legible at 16 px, while crystal facets, rim light, and eyes appear only where the artwork renders above 96 px.
-
-The palette is fixed to the reference photograph.
+The artwork is a 1024 × 1024 PNG: the fox ring centred near (523, 504), two flame-shaped tail tips in the upper left, the head in the upper right with a warm ivory muzzle nib, and the pearl at (500, 575) with radius 169. The fox carries mint-to-jade gradients along its body; the pearl is one flat fill. Gradients belong to the artwork; no rule here rewrites them.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Deep ground | `#07261D` | Body shadow, dark-ground preview |
-| Jade body | `#156349` | Main silhouette fill |
-| Crystal light | `#2E946E` | Upper-left body highlight |
-| Rim light | `#9BF2C9` | Luminous outer edge |
-| Highlight | `#EEFFF7` | Eyes, facet strokes |
+| Deep ground | `#062018` | The artwork's own ground; the maskable canvas fill |
+| Pale jade | `#C6EACF` | Upper-left fox |
+| Jade body | `#8FC4A6` | Mid-body |
+| Deep jade | `#2A745C` | Lower-right body |
+| Pearl | `#E8F7ED` | The pearl, one flat fill |
+| Muzzle nib | `#EBCF86` | Warm ivory under the muzzle |
 
 <a id="asset-map"></a>
 ## Asset map
 
-| Surface | File | Rendering |
+| Surface | File | Transform from the master |
 | --- | --- | --- |
-| Browser favicon | `apps/web/public/favicon.svg`, `favicon-dark.svg` | Monochrome mark, `fill="#000"` on light and `fill="#fff"` on dark, selected by `prefers-color-scheme` |
-| Install icons | `apps/web/public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | 192, 512, 512, and 180 px from the tile |
-| Icon tile source | `apps/web/assets/app-tile.svg` | 1024-unit tile; `render-app-icons.ts` crops the rounded and maskable variants |
-| Sidebar mark and official brand slot | `packages/client/ui-primitives/src/client/LinglongMark.tsx` | `currentColor`, 24 × 24 |
-| Wordmark | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | "AgileClaw" outlines beside the mark, 144 × 24 (116 × 24 without the mark) |
-| Blank-home headline | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | 34 × 34, the tail wags on hover |
-| Running status | `running-linglong@2x.png` in the ui-chat package assets | 28 × 28 alpha APNG, 60 frames of 50 ms, used as a CSS mask |
-| Vector master | `docs/agileclaw/brand/linglong.svg` | Full character on a 24-unit grid, rendered at 1024 px |
-| Compact mark | `docs/agileclaw/brand/linglong-mark.svg` | The 24-unit mark that the favicon and the React components ship |
+| Master | `docs/agileclaw/brand/linglong-reference.png` | The artwork itself |
+| Browser favicon | `apps/web/public/favicon-32.png`, `favicon-16.png` | Resize to 32 and 16 px, launcher corner clipped |
+| Install icons | `apps/web/public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Resize to 192, 512, and 180 px; the two `icon-*.png` launcher corners are clipped, the Apple icon stays square |
+| Maskable icon | `apps/web/public/icon-maskable-512.png` | Scaled to 0.82 on a `#062018` canvas |
+| Sidebar mark and brand slot | `packages/client/ui-primitives/src/client/assets/linglong-badge.png` (with `@2x`, `@3x`) | Resize to 24, 48, and 72 px, launcher corner clipped |
+| Wordmark | `packages/client/ui-primitives/src/client/BrandWordmark.tsx` | The 24 px badge beside the outlined lettering |
+| Blank-home headline | `packages/client/ui-conversation/src/client/skeleton/EmptyHero.tsx` | The 24–72 px badge at 34 px; CSS tilts it on hover |
+| Running status | `packages/client/ui-chat/src/client/assets/linglong-badge.png` (with `@2x`) | Resize to 28 and 56 px, launcher corner clipped |
+| Preview | `docs/agileclaw/brand/preview/linglong-dark.png` | The master bytes, copied verbatim |
+| Wordmark preview | `docs/agileclaw/brand/preview/wordmark.png` | The 72 px badge beside the lettering |
 
-Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than drawn brand marks, so redrawing them is a separate art task. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` only supplies the 230/1024 corner radius that the icon generator reads. The per-plugin glyph icons are functional interface symbols, not brand artwork.
+Two mascot-bearing surfaces keep their existing artwork. The blank-home click decoration in `ui-brand-official` plays a whale breach from a sampled video atlas, and the onboarding screens in `ui-settings-account` are product screenshots; both are raster animations or screenshots rather than brand marks. The onboarding feature icons (`onboarding-back.svg`, `onboarding-code.svg`, `onboarding-compact.svg`, `onboarding-detailed.svg`, `onboarding-office.svg`, `onboarding-standard.svg`) draw arrows, brackets, and checklists rather than the mascot. `apps/web/assets/app-tile-macos.svg` records the 230/1024 launcher corner that the icon generator applies. The per-plugin glyph icons are functional interface symbols, not brand artwork.
+
+<a id="derivative-record"></a>
+## Derivative record
+
+`apps/web/scripts/render-app-icons.ts` produces every raster derivative from the master and writes the badges into the packages that render them. Its transforms are the whole of the pipeline:
+
+- **Resize**: Lanczos at four times the target edge, then Lanczos down, so the 16 px favicon keeps the artwork's shading.
+- **Launcher corner**: an SVG rounded-rect mask at 230/1024 composited with `dest-in`, which leaves transparent corners on the favicons, the 192 and 512 icons, and the Client badges.
+- **Maskable**: the artwork at 0.82 of the edge, centred on the same image at full size, so the border a platform mask may crop is the artwork's own ground and the emblem stays inside the 0.4-R safe circle. No synthetic colour enters the file.
+- **Nothing else.** There is no keyed or re-grounded output: `app-icons.spec.ts` proves every committed icon, favicon, badge and the dark preview is byte-identical to what the generator writes from the master.
+
+The contact sheet compares each replaced surface at its shipped size.
 
 <a id="toolchain"></a>
 ## Toolchain
 
-The artwork is hand-authored SVG paths on a 24-unit grid. The authoring host has no `rsvg-convert`, ImageMagick, or Inkscape: `sharp` (libvips with librsvg) rasterized every PNG, Pillow assembled the animated PNG and the [contact sheet](contact-sheet.png), and the `AgileClaw` lettering is Quicksand Bold (SIL OFL) converted to outlines with fontkit. Bailian image generation was attempted for a richer hero and is unavailable on the current account (HTTP 400), so the vector master is the only artwork source.
-
-Regenerate the install icons after editing the tile:
+`sharp` (libvips with librsvg) does the resizing, the corner mask, and the maskable composition; Pillow builds the animated comparison sheet and the light re-ground key. The authoring host has no `rsvg-convert`, ImageMagick, or Inkscape.
 
 ```sh
 pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 ```
 
+The command rewrites the install icons, both favicons, and the Client badge assets from `linglong-reference.png`. Replace the master and rerun it; nothing else needs editing.
+
 <a id="limitations"></a>
 ## Limitations
 
-- The hero is flat vector art. It approximates the faceted translucency of the reference photograph without matching it pixel for pixel.
-- The mark is a silhouette. Facet detail does not survive below roughly 96 px, which is intentional.
+- The artwork is raster: derivatives upscale no better than the 1024 px master, and the 16 px favicon is a thumbnail of it rather than a purpose-drawn mark.
+- The badge keeps its deep-green ground, so it reads as a tile on light chrome rather than a transparent mark; that is the faithful rendering of the delivered artwork, and the boundary the owner set for it.
+- There is no transparent or light-ground variant. A surface that needed one would have to accept the grounded badge or the owner would have to supply new artwork.
+- Every surface derives from one PNG; a change to the artwork means replacing the master and rerunning the command, not editing any shipped file.
 
 <a id="dev-note"></a>
 ## Dev Note
@@ -77,6 +94,10 @@ pnpm --filter @agileclaw/dsh-web-frontend run render:app-icons
 <details>
 <summary>Working context for maintainers — click to expand</summary>
 
-The [contact sheet](contact-sheet.png) compares each replaced asset from the pre-redraw commit against the current file at its shipped size, with large previews and the file paths labelled. Palettes, silhouettes, and the compact-versus-hero split are recorded above; the drawing itself lives in the SVGs, which are the editable source.
+Client packages keep their images under `src/client/assets/`, import them in the component, and the shared build preset emits them under `lib/assets/` behind `/plugins/<package>/assets/…` ([package assets](../../../.agents/notes/implemented/architecture/2026-10-19-client-plugin-package-assets.md)). The badges follow that route: `LinglongMark` renders an `<img>` with a 1x/2x/3x `srcSet`, `BrandWordmark` places the same badge beside the outlined lettering, and `RunningLinglongTail` animates the badge image with the Web Animations API, guarded by `prefers-reduced-motion`.
+
+`EmptyHero` needs no badge asset of its own: it renders `LinglongMark` at 34 px inside the hero hitbox, and `HeroShell.module.css` tilts that image on hover.
+
+The install icons and favicons share one PNG source with the badges, so a stale icon is a stale master. `render-app-icons.ts` is the only writer.
 
 </details>

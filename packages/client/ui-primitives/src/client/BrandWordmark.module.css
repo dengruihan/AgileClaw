@@ -1,0 +1,12 @@
+/* Badge and lettering on one baseline; the gap matches the 4-unit slot the
+   outlined lettering leaves beside the 24px badge. */
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge {
+  display: block;
+  flex: none;
+}
