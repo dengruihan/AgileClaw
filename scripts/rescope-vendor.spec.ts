@@ -101,6 +101,8 @@ describe('product identifiers', () => {
     'docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.zh.md',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md',
     'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md',
+    'docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.md',
+    'docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.zh.md',
     'docs/user/guide/schedule.md',
     'docs/user/guide/schedule.zh.md',
     'packages/bundle/web-app/cordis.patch.yml',
@@ -120,6 +122,20 @@ describe('product identifiers', () => {
     expect(text).toMatch(/(['"`])cordis(?:\/inspect-query(?:-resolved)?)?\1/)
     expect(isRescopeExcluded(file)).toBe(false)
     expect(rescopeText(text, file)).toEqual({ text, lines: 0 })
+  })
+
+  it.each([
+    'docs/agileclaw/backbone/keep-discard.md',
+    'docs/agileclaw/backbone/keep-discard.zh.md',
+  ])('preserves the scope-stripped unit labels in %s', (file) => {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+    expect(text).toMatch(/^\| `cordis` \| `vendor\/cordis` \|/m)
+    expect(text).toMatch(/^\| `schemastery` \| `vendor\/schemastery` \|/m)
+    expect(isRescopeExcluded(file)).toBe(false)
+    expect(rescopeText(text, file)).toEqual({ text, lines: 0 })
+    // The same row outside the map is still residue, so the check stays live.
+    expect(rescopeText('| `cordis` | `vendor/cordis` |\n', 'docs/agileclaw/backbone/other.md').text)
+      .toBe('| `@agileclaw/cordis` | `vendor/cordis` |\n')
   })
 
   it('still renames other libraries in a preset consumer and reverses them', () => {
@@ -150,6 +166,19 @@ describe('product identifiers', () => {
     expect(rescopeText(scoped, file)).toEqual({ text: scoped, lines: 0 })
     expect(rescopeText(scoped, file, true)).toEqual({ text, lines: 2 })
     expect(rescopeText("ctx.emit('cordis/inspect-query')", file).text).toBe("ctx.emit('@agileclaw/cordis/inspect-query')")
+  })
+
+  it('keeps a scope directory label only where it is registered', () => {
+    const text = "await symlink(schemastery, join(scopeDir, 'schemastery'), 'junction')\n"
+    for (const file of ['apps/web/tests/client-config-sync.e2e.ts', 'apps/web/tests/input-plugin-extensions.e2e.ts']) {
+      expect(isRescopeExcluded(file)).toBe(false)
+      expect(rescopeText(text, file)).toEqual({ text, lines: 0 })
+    }
+    // An unregistered e2e file keeps failing the check for the same token.
+    expect(rescopeText(text, 'apps/web/tests/unregistered.e2e.ts')).toEqual({
+      text: "await symlink(schemastery, join(scopeDir, '@agileclaw/schemastery'), 'junction')\n",
+      lines: 1,
+    })
   })
 
   it.each([
