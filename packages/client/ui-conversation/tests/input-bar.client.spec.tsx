@@ -758,13 +758,13 @@ describe('image draft rail', () => {
 
   it('forwards dropped directories to addFiles and announces its refusal', () => {
     const addFiles = vi.fn((_files: readonly File[], directories?: ReadonlySet<File>) =>
-      directories !== undefined && directories.size > 0 ? '只有桌面端支持添加文件夹，浏览器里请添加单个文件' : null)
+      directories !== undefined && directories.size > 0 ? '浏览器中无法添加文件夹，请添加单个文件' : null)
     const result = bench({ addFiles })
     const folder = new File([], 'project')
     const note = new File([Uint8Array.of(1)], 'notes.md', { type: 'text/markdown' })
     act(() => { attachmentOwner(result.slotCalls).onAddFiles([folder, note], new Set([folder])) })
     expect(addFiles).toHaveBeenCalledWith([folder, note], new Set([folder]))
-    expect(result.view.getByRole('alert').textContent).toContain('只有桌面端支持添加文件夹')
+    expect(result.view.getByRole('alert').textContent).toContain('浏览器中无法添加文件夹')
   })
 
   it('announces server attachment rejections as product copy, other codes as developer text', () => {
