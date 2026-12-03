@@ -98,7 +98,7 @@ function HeroMark({ hovering }: { hovering: boolean }) {
               <animateTransform
                 attributeName="transform"
                 type="rotate"
-                values="0 8.8 18.8;6 8.8 18.8;0 8.8 18.8;-5 8.8 18.8;0 8.8 18.8"
+                values="0 526 503.5;2.5 526 503.5;0 526 503.5;-2 526 503.5;0 526 503.5"
                 keyTimes="0;0.3;0.55;0.8;1"
                 calcMode="spline"
                 keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1"

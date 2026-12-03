@@ -281,12 +281,13 @@ describe('product icon set', () => {
 })
 
 describe('LinglongMark', () => {
-  it('renders the fox mark in currentColor on a square canvas', () => {
+  it('renders the fox mark in currentColor cropped to the artwork bounds', () => {
     const { container } = render(<primitives.LinglongMark />)
     const svg = container.querySelector('svg')!
     expect(svg.getAttribute('width')).toBe('24')
     expect(svg.getAttribute('height')).toBe('24')
-    expect(svg.getAttribute('viewBox')).toBe('0 0 24 24')
+    // Cropped to the artwork bounds inside the 1024-unit master canvas.
+    expect(svg.getAttribute('viewBox')).toBe('148 120 756 767')
     expect(container.querySelectorAll('path')).toHaveLength(primitives.LINGLONG_MARK_PATHS.length)
     expect(container.innerHTML).toContain('currentColor')
     expect(primitives.LINGLONG_MARK_PATHS.every(path => path.startsWith('M'))).toBe(true)

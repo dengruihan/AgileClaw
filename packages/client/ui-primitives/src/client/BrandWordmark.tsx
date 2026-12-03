@@ -1,5 +1,5 @@
 import type { IconProps } from './icons/props.ts'
-import { LINGLONG_MARK_PATHS } from './LinglongMark.tsx'
+import { LINGLONG_MARK_ORIGIN, LINGLONG_MARK_PATHS, LINGLONG_MARK_VIEWBOX } from './LinglongMark.tsx'
 
 /** Display options for the official brand wordmark. */
 export interface BrandWordmarkProps extends IconProps {
@@ -35,7 +35,11 @@ export function BrandWordmark({ size = 24, className, includeMark = true }: Bran
       aria-hidden="true"
     >
       {includeMark && (
-        <g fill="currentColor">
+        <g
+          fill="currentColor"
+          transform={`scale(${String(24 / LINGLONG_MARK_VIEWBOX.height)})`
+            + ` translate(${String(-LINGLONG_MARK_ORIGIN.x)} ${String(-LINGLONG_MARK_ORIGIN.y)})`}
+        >
           {LINGLONG_MARK_PATHS.map(path => <path key={path} d={path} />)}
         </g>
       )}

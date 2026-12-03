@@ -8,27 +8,34 @@ import {
 } from '../scripts/render-app-icons.ts'
 import { pngSize } from './png-size.ts'
 
-/** Decoded edges, corner alphas, and the radius of the fox artwork within one icon. */
+/** Ground colour sampled from an opaque edge, used to separate the artwork from the tile. */
+const GROUND_SAMPLE_OFFSET = 40
+
+/** Decoded edges, corner alphas, and the radius of the emblem artwork within one icon. */
 async function measure(png: Buffer) {
   const { default: sharp } = await import('sharp')
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const size = info.width
-  const alpha = (x: number, y: number): number => data[(y * size + x) * info.channels + 3]!
-  let ink = 0
+  const channels = info.channels
+  const alpha = (x: number, y: number): number => data[(y * size + x) * channels + 3]!
+  const groundAt = (Math.floor(size / 2) * size + 2) * channels
+  const ground = [data[groundAt]!, data[groundAt + 1]!, data[groundAt + 2]!] as const
+  let artwork = 0
   let radius = 0
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
-      const at = (y * size + x) * info.channels
-      const luma = (data[at]! + data[at + 1]! + data[at + 2]!) / 3
-      if (luma >= 120 || alpha(x, y) <= 200) continue
-      ink += 1
+      if (alpha(x, y) < 251) continue
+      const at = (y * size + x) * channels
+      const distance = Math.hypot(data[at]! - ground[0], data[at + 1]! - ground[1], data[at + 2]! - ground[2])
+      if (distance <= GROUND_SAMPLE_OFFSET) continue
+      artwork += 1
       radius = Math.max(radius, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
     }
   }
   const edge = Math.floor(size / 2)
   return {
     size,
-    ink,
+    artwork,
     radius,
     corners: [alpha(0, 0), alpha(size - 1, 0), alpha(0, size - 1), alpha(size - 1, size - 1)],
     edges: [alpha(edge, 0), alpha(size - 1, edge), alpha(edge, size - 1), alpha(0, edge)],
@@ -49,15 +56,15 @@ describe('web install icons', () => {
       const corner = variant.kind === 'rounded' ? 0 : 255
       expect(image.corners, variant.file).toEqual(Array.from({ length: 4 }, () => corner))
       expect(image.edges, variant.file).toEqual(Array.from({ length: 4 }, () => 255))
-      expect(image.ink, variant.file).toBeGreaterThan(0)
+      expect(image.artwork, variant.file).toBeGreaterThan(0)
     }
   })
 
-  it('keeps the maskable artwork inside the platform safe circle and the unmasked one larger', async () => {
+  it('scales the maskable artwork inside the platform safe circle', async () => {
     const masked = await measure(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-maskable-512.png')))
     const unmasked = await measure(await readFile(join(ICON_OUTPUT_DIRECTORY, 'icon-512.png')))
     expect(masked.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * masked.size)
-    expect(unmasked.radius).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * unmasked.size)
+    expect(masked.radius / unmasked.radius).toBeCloseTo(MASKABLE_ARTWORK_SCALE, 1)
   })
 
   it('scales only the tile artwork for the maskable variant', async () => {

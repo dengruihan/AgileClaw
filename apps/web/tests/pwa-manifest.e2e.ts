@@ -9,7 +9,7 @@ import {
 
 const DIST_ROOT = fileURLToPath(new URL('../dist', import.meta.url))
 
-/** Corner alphas, opaque edge centres, and the fox artwork's radius within one icon. */
+/** Corner alphas, opaque edge centres, and the emblem artwork's radius within one icon. */
 async function pixels(page: Page, url: string, size: number) {
   return page.evaluate(async ({ url, size }) => {
     const image = new Image()
@@ -21,14 +21,19 @@ async function pixels(page: Page, url: string, size: number) {
     context.drawImage(image, 0, 0, size, size)
     const { data } = context.getImageData(0, 0, size, size)
     const alpha = (x: number, y: number): number => data[(y * size + x) * 4 + 3]!
-    let ink = 0
+    // The tile ground is sampled on an opaque edge; artwork is anything that
+    // leaves that colour by more than the gradient's own range.
+    const groundAt = (Math.floor(size / 2) * size + 2) * 4
+    const ground = [data[groundAt]!, data[groundAt + 1]!, data[groundAt + 2]!] as const
+    let artwork = 0
     let radius = 0
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
+        if (alpha(x, y) < 251) continue
         const at = (y * size + x) * 4
-        const luma = (data[at]! + data[at + 1]! + data[at + 2]!) / 3
-        if (luma >= 120 || alpha(x, y) <= 200) continue
-        ink += 1
+        const distance = Math.hypot(data[at]! - ground[0], data[at + 1]! - ground[1], data[at + 2]! - ground[2])
+        if (distance <= 40) continue
+        artwork += 1
         radius = Math.max(radius, Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2))
       }
     }
@@ -36,7 +41,7 @@ async function pixels(page: Page, url: string, size: number) {
     return {
       width: image.naturalWidth,
       height: image.naturalHeight,
-      ink,
+      artwork,
       radius,
       corners: [alpha(0, 0), alpha(size - 1, 0), alpha(0, size - 1), alpha(size - 1, size - 1)],
       edges: [alpha(edge, 0), alpha(size - 1, edge), alpha(edge, size - 1), alpha(0, edge)],
@@ -101,7 +106,7 @@ it('decodes every generated and shipped icon with its intended corner treatment'
         expect([image.width, image.height], variant.file).toEqual([variant.size, variant.size])
         expect(image.corners, variant.file).toEqual(Array.from({ length: 4 }, () => corner))
         expect(image.edges, variant.file).toEqual([255, 255, 255, 255])
-        expect(image.ink, variant.file).toBeGreaterThan(0)
+        expect(image.artwork, variant.file).toBeGreaterThan(0)
       }
       // The published icon carries the artwork the generator produces; two
       // pixels absorb rasterizer differences without accepting stale output.
@@ -119,7 +124,8 @@ it('keeps the shipped maskable artwork inside its opaque platform safe zone', as
     const unmasked = await pixels(page, pngUrl(await readFile(join(DIST_ROOT, 'icon-512.png'))), size)
     expect(masked.radius).toBeLessThanOrEqual(MASKABLE_SAFE_RADIUS_RATIO * size)
     expect(masked.corners).toEqual([255, 255, 255, 255])
-    expect(unmasked.radius).toBeGreaterThan(MASKABLE_SAFE_RADIUS_RATIO * size)
+    // The maskable variant really is the scaled-down artwork, not the tile crop.
+    expect(masked.radius).toBeLessThan(unmasked.radius * 0.9)
   } finally { await browser.close() }
 })
 
