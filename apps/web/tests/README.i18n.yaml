@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/web/tests/README.md
 /apps-web-browser-e2e:
-  en: 88e00180b920a42e
-  zh: 8ddba0f4bbb4f1f6
+  en: ddf3157bbb3f646d
+  zh: 5896873617b5fd9c
 /apps-web-browser-e2e/completion-observations:
   en: 51c147d728d11c3c
   zh: f87df1b748a0c3b3

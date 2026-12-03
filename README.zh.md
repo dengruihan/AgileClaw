@@ -44,7 +44,7 @@ pnpm run build
 pnpm agc web
 ```
 
-`pnpm run build` 会准备仓库产物。`pnpm agc web` 会直接使用这些已构建产物，不会重新构建；`pnpm dsh web` 是同一个命令。
+`pnpm run build` 会准备仓库产物。`pnpm agc web` 会直接使用这些已构建产物，不会重新构建。
 
 ## 社区与支持
 

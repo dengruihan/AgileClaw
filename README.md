@@ -40,7 +40,7 @@ pnpm run build
 pnpm agc web
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm agc web` uses those built artifacts without rebuilding; `pnpm dsh web` is the same command.
+`pnpm run build` prepares the repository artifacts. `pnpm agc web` uses those built artifacts without rebuilding.
 
 ## Community and support
 
