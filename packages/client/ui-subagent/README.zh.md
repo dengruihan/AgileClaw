@@ -1,5 +1,5 @@
 ---
-description: "dsh Web 客户端会话面板中的 subagent 对话目录、面包屑同级切换器、续接路由 UI 与 '@' 引用 source。"
+description: "AgileClaw Web 客户端会话面板中的 subagent 对话目录、面包屑同级切换器、续接路由 UI 与 '@' 引用 source。"
 kind: "package-reference"
 ---
 

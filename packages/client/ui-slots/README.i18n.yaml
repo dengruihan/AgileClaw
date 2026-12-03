@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-slots/README.md
 /:
-  en: dea425f75f7688fd
-  zh: c30bd027c1420aec
+  en: 8c9162cc0759262a
+  zh: 7a23648e9fab5dab
 /agileclaw-dsh-client-ui-slots:
   en: ba605b0449d360b9
   zh: ff8692041a7c0c3b

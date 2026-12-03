@@ -1,5 +1,5 @@
 ---
-description: "共享核心、浏览器 GUI 与一次性任务表层的现成 dsh profile 组合包。"
+description: "共享核心、浏览器 GUI 与一次性任务表层的现成 AgileClaw profile 组合包。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-本组列出 `dsh --profile` 使用的可安装 patch 层。每个包都声明 `agileclaw.bundle.patch`；启动器会叠放这些 patch 文档来组装具名 profile。`web` 与 `headless` profile 以 `dsh-base` 为基础。领域包也可以在本目录之外声明附加层。
+本组列出 `agc --profile` 使用的可安装 patch 层。每个包都声明 `agileclaw.bundle.patch`；启动器会叠放这些 patch 文档来组装具名 profile。`web` 与 `headless` profile 以 `dsh-base` 为基础。领域包也可以在本目录之外声明附加层。
 
 ## 目录
 
@@ -26,12 +26,12 @@ kind: "package-group"
 | [`web-app`](web-app/README.zh.md) | 基于 base 的浏览器应用层 | 挂载多条 Web 配置行 |
 | [`headless`](headless/README.zh.md) | 基于 base 的一次性命令行任务应用 | `headless-runner` |
 
-内置组合包从 dsh 安装目录解析；树外（out-of-tree）组合包通过 `dsh plugin --profile <name> add <package>` 安装进 profile。
+内置组合包从 AgileClaw 安装目录解析；树外（out-of-tree）组合包通过 `agc plugin --profile <name> add <package>` 安装进 profile。
 
 <a id="related-documentation"></a>
 ## 相关文档
 
-- [dsh 应用](../../apps/cli/README.zh.md)——启动 profile 的 `dsh` 命令。
+- [AgileClaw 应用](../../apps/cli/README.zh.md)——启动 profile 的 `agc` 命令。
 - [app-boot](../boot/app-boot/README.zh.md)——profile 如何解析、分层与定制。
 - [Profile 插件组合包设计笔记](../../.agents/notes/implemented/architecture/2026-08-05-profile-plugin-bundles.zh.md)——profile 与组合包的组合设计。
 - [生成组合图](../../apps/cli/composition.md)——每个随发行版交付的 profile 使用的确切组合。

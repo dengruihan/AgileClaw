@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-settings-agent-loop/README.md
 /:
-  en: 12adb999b01b035a
-  zh: 15ac17dd70c78e07
+  en: 201c12891348c7ea
+  zh: 03d0ea017989300a
 /agileclaw-dsh-client-ui-settings-agent-loop:
   en: cf6c6ee6e2428d3b
   zh: 264f717cffc6265c

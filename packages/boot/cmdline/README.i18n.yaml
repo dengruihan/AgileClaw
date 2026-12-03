@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/boot/cmdline/README.md
 /:
-  en: 29e1bbea853a5634
-  zh: ef6bc8af7a8ae1dc
+  en: ffca8e50d5a5a3ce
+  zh: 996b5b6985838333
 /agileclaw-dsh-cmdline:
   en: ab9b16de34f83ffe
   zh: f8728cd46167246e
@@ -18,11 +18,11 @@
   en: ad6f55231a2cb77d
   zh: 9039fa43deeaa458
 /agileclaw-dsh-cmdline/use-this-package/the-launcher-values:
-  en: 67d2ceaa6b4dd429
-  zh: 632d9396ba760eee
+  en: be9354de9e0f603f
+  zh: 165375f541389d70
 /agileclaw-dsh-cmdline/use-this-package/parsing-your-flags:
-  en: e88383d7638cb933
-  zh: 0d0608be857be763
+  en: d5f9c199cfb9567a
+  zh: 399f1ce0e4028827
 /agileclaw-dsh-cmdline/use-this-package/how-flags-beat-config-values:
   en: 301e1dc64b9ffdce
   zh: d2fbd70267fe7bda

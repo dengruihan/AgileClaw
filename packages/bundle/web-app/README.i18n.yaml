@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/web-app/README.md
 /:
-  en: af2e4e5296596e8f
-  zh: 70c0b5ac93209d00
+  en: 11d43f3b565a2223
+  zh: 01879c92ee0f4312
 /agileclaw-dsh-web-app:
   en: 081f7ad566c8c189
   zh: 9b121dd14df89817
 /agileclaw-dsh-web-app/summary:
-  en: 0a2a9876194543e5
-  zh: ff472776a44ae260
+  en: 2d1878e783117b4a
+  zh: 2000895ef2be236c
 /agileclaw-dsh-web-app/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -24,14 +24,14 @@
   en: 11d917201aeab46b
   zh: ba4948f5381fdedc
 /agileclaw-dsh-web-app/use-this-package/listening-trust-and-public-deployments:
-  en: 393d1613a81bc517
-  zh: d410d6aaec889013
+  en: 77cf901683675723
+  zh: 931d4c0e9997ff51
 /agileclaw-dsh-web-app/use-this-package/running-over-ssh:
-  en: df205a26b6d49168
-  zh: e46ed7cf9e06248a
+  en: 4617c1afb4248e3c
+  zh: 89220bd0cd8fd5bc
 /agileclaw-dsh-web-app/use-this-package/per-session-agent-setup:
-  en: 40caafca61f479be
-  zh: 071721b08c14a1ba
+  en: dc9c9a8ccdd48df2
+  zh: b8ec3700d89c395d
 /agileclaw-dsh-web-app/understand-the-implementation:
   en: b27b400e62836677
   zh: 76d76989ffcb4045
@@ -53,16 +53,16 @@
 /agileclaw-dsh-web-app/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
-/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill:
-  en: 276322084b9659d1
-  zh: 759aae367669520a
-/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/what-the-model-sees:
+/agileclaw-dsh-web-app/model-experience/agileclaw-documentation-skill:
+  en: 1df4fed37ea9b718
+  zh: e6c02b9019b64f13
+/agileclaw-dsh-web-app/model-experience/agileclaw-documentation-skill/what-the-model-sees:
   en: 5424de598384be21
   zh: b218ac12f252e6a6
-/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/token-effect:
+/agileclaw-dsh-web-app/model-experience/agileclaw-documentation-skill/token-effect:
   en: a639f2167f49dd3d
   zh: 7b627d16829f1c75
-/agileclaw-dsh-web-app/model-experience/dsh-documentation-skill/kv-cache-effect:
+/agileclaw-dsh-web-app/model-experience/agileclaw-documentation-skill/kv-cache-effect:
   en: f4c47481baa2ab03
   zh: 31360e2558fca7f5
 /agileclaw-dsh-web-app/model-experience/creator-persona:
@@ -102,8 +102,8 @@
   en: b3088a6ede506ed5
   zh: 7366719e0be93b5e
 /agileclaw-dsh-web-app/known-limitations-and-deferred-work:
-  en: 635c1336e2f4e821
-  zh: caabdecb02e2df14
+  en: 4de866485e667c30
+  zh: 611d3b2f01a68152
 /agileclaw-dsh-web-app/known-limitations-and-deferred-work/dev-note:
   en: 3f81b4f3beb74a0d
   zh: 2e377ca40822d093
