@@ -281,30 +281,39 @@ describe('product icon set', () => {
 })
 
 describe('LinglongMark', () => {
-  it('renders the fox mark in currentColor cropped to the artwork bounds', () => {
+  it('renders the badge bitmap at the requested size with a 2x source', () => {
     const { container } = render(<primitives.LinglongMark />)
-    const svg = container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('24')
-    expect(svg.getAttribute('height')).toBe('24')
-    // Cropped to the artwork bounds inside the 1024-unit master canvas.
-    expect(svg.getAttribute('viewBox')).toBe('148 120 756 767')
-    expect(container.querySelectorAll('path')).toHaveLength(primitives.LINGLONG_MARK_PATHS.length)
-    expect(container.innerHTML).toContain('currentColor')
-    expect(primitives.LINGLONG_MARK_PATHS.every(path => path.startsWith('M'))).toBe(true)
+    const image = container.querySelector('img')!
+    expect(container.querySelector('svg')).toBeNull()
+    expect(image.getAttribute('width')).toBe('24')
+    expect(image.getAttribute('height')).toBe('24')
+    expect(image.getAttribute('alt')).toBe('')
+    expect(image.getAttribute('aria-hidden')).toBe('true')
+    expect(image.getAttribute('src')).toContain('linglong-badge')
+    expect(image.getAttribute('srcset')).toContain('2x')
+    expect(image.getAttribute('srcset')).toContain('3x')
+  })
+
+  it('renders the badge at the caller size', () => {
+    const { container } = render(<primitives.LinglongMark size={34} />)
+    const image = container.querySelector('img')!
+    expect(image.getAttribute('width')).toBe('34')
+    expect(image.getAttribute('height')).toBe('34')
   })
 })
 
 describe('BrandWordmark', () => {
-  it('can render the name artwork with or without its leading mark', () => {
+  it('can render the name artwork with or without its leading badge', () => {
     const view = render(<primitives.BrandWordmark />)
+    expect(view.container.querySelector('img')).not.toBeNull()
     const svg = view.container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('144')
-    expect(svg.getAttribute('viewBox')).toBe('0 0 144 24')
-    expect(svg.querySelectorAll('path')).toHaveLength(primitives.LINGLONG_MARK_PATHS.length + 1)
-
-    view.rerender(<primitives.BrandWordmark includeMark={false} />)
-    expect(svg.querySelectorAll('path')).toHaveLength(1)
     expect(svg.getAttribute('width')).toBe('116')
     expect(svg.getAttribute('viewBox')).toBe('28 0 116 24')
+    expect(svg.querySelectorAll('path')).toHaveLength(1)
+    expect(svg.querySelector('path')?.getAttribute('fill')).toBe('currentColor')
+
+    view.rerender(<primitives.BrandWordmark includeMark={false} />)
+    expect(view.container.querySelector('img')).toBeNull()
+    expect(view.container.querySelectorAll('svg path')).toHaveLength(1)
   })
 })
