@@ -13,7 +13,8 @@
  * `tsconfig.base.json`, leaving every hand-written alias and comment outside
  * that region untouched. `--check` reports drift instead of writing, so a new
  * package that needs an alias fails a gate rather than silently resolving
- * through a fallback that no longer exists.
+ * through a fallback that no longer exists. It also reports a hand-written
+ * alias whose target no longer exists, which a removed package leaves behind.
  *
  * @module scripts/gen-tsconfig-paths
  */
@@ -21,6 +22,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const CONFIG = join(ROOT, 'tsconfig.base.json')
@@ -198,40 +200,139 @@ export function writeRegion(text: string, body: string): string {
   return `${text.slice(0, begin)}${BEGIN}\n${body}\n${END}${text.slice(end + END.length)}`
 }
 
+/** One hand-written `paths` alias and the target paths the config lists for it. */
+export interface HandWrittenAlias {
+  /** Alias key as written in the config, subpaths included. */
+  readonly specifier: string
+  /** Target paths, as written and relative to the config's directory. */
+  readonly targets: readonly string[]
+}
+
+/** One hand-written alias target that resolves to nothing on disk. */
+export interface MissingAliasTarget {
+  /** Alias key whose target is missing. */
+  readonly specifier: string
+  /** The missing target path, as written in the config. */
+  readonly target: string
+}
+
 /**
- * Parse the config's `paths` keys, ignoring the generated region.
- * @param text - current `tsconfig.base.json` contents.
- * @returns Specifiers mapped by hand.
+ * Parse a config's `paths` map.
+ * @param text - TypeScript config contents.
+ * @returns Target lists by alias key, in declaration order.
+ * @throws When the text has a JSON or compiler-option error, or a `paths` value is not an array of strings.
  */
-function handWrittenSpecifiers(text: string): Set<string> {
+function configPaths(text: string): Record<string, string[]> {
+  const parsed = ts.parseConfigFileTextToJson(CONFIG, text)
+  if (parsed.error !== undefined) {
+    throw new Error(
+      `gen-tsconfig-paths: ${CONFIG} does not parse: ${ts.flattenDiagnosticMessageText(parsed.error.messageText, '\n')}`,
+    )
+  }
+  const compilerOptions = (parsed.config as { compilerOptions?: unknown }).compilerOptions
+  const converted = ts.convertCompilerOptionsFromJson(compilerOptions, ROOT)
+  if (converted.errors.length > 0) {
+    throw new Error(
+      'gen-tsconfig-paths: invalid compiler options: '
+      + converted.errors.map(error => ts.flattenDiagnosticMessageText(error.messageText, '\n')).join('; '),
+    )
+  }
+  const paths = converted.options.paths
+  if (paths === undefined) return {}
+  const validated: Record<string, string[]> = {}
+  for (const [specifier, targets] of Object.entries(paths as Record<string, unknown>)) {
+    if (!Array.isArray(targets) || !targets.every((target): target is string => typeof target === 'string')) {
+      throw new Error(
+        `gen-tsconfig-paths: ${CONFIG} maps ${specifier} to a value that is not an array of target paths.`,
+      )
+    }
+    validated[specifier] = targets
+  }
+  return validated
+}
+
+/**
+ * Read every path alias a config declares outside the generated region.
+ *
+ * The region is removed before parsing, so a key declared both outside and
+ * inside it stays hand-written. That declaration shadows the generated entry:
+ * the generator yields to it on the next write, which the stale check reports,
+ * and its target is checked like any other hand-written target.
+ *
+ * @param text - `tsconfig.base.json` contents.
+ * @returns Hand-written aliases in declaration order.
+ * @throws When the remaining text has a JSON or compiler-option error, or a `paths` value is not an array of strings.
+ */
+export function handWrittenAliases(text: string): HandWrittenAlias[] {
   const begin = text.indexOf(BEGIN)
   const end = text.indexOf(END)
-  const outside = begin < 0 || end < begin ? text : text.slice(0, begin) + text.slice(end)
-  const keys = new Set<string>()
-  for (const match of outside.matchAll(/^\s*"(@agileclaw\/[^"]+)":/gm)) {
-    const key = match[1]
-    if (key !== undefined) keys.add(key)
+  const outside = begin < 0 || end < begin ? text : `${text.slice(0, begin)}${text.slice(end)}`
+  return Object.entries(configPaths(outside)).map(([specifier, targets]) => ({ specifier, targets }))
+}
+
+/**
+ * Keep the directory portion of the target text before its first wildcard.
+ * @param prefix - target text before the first `*`.
+ * @returns The directory ending at the last slash, or an empty string when the wildcard starts in the first segment.
+ */
+function directoryPrefix(prefix: string): string {
+  if (prefix.endsWith('/')) return prefix
+  return prefix.slice(0, prefix.lastIndexOf('/') + 1)
+}
+
+/**
+ * Report hand-written alias targets that resolve to nothing on disk.
+ *
+ * A concrete target must exist as a file or directory. A target containing
+ * `*` expands its wildcard per importing specifier, so only the directory
+ * before the first `*` is required to exist.
+ *
+ * @param aliases - hand-written aliases to inspect.
+ * @param root - directory the target paths are relative to.
+ * @returns Every missing target or wildcard directory prefix, in alias declaration order.
+ */
+export function missingAliasTargets(
+  aliases: readonly HandWrittenAlias[],
+  root: string,
+): MissingAliasTarget[] {
+  const missing: MissingAliasTarget[] = []
+  for (const { specifier, targets } of aliases) {
+    for (const target of targets) {
+      const star = target.indexOf('*')
+      const path = star < 0 ? target : directoryPrefix(target.slice(0, star))
+      if (path !== '' && !existsSync(join(root, path))) missing.push({ specifier, target })
+    }
   }
-  return keys
+  return missing
 }
 
 if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
   const check = process.argv.includes('--check')
   const current = readFileSync(CONFIG, 'utf8')
-  const next = writeRegion(current, renderAliases(collectPackageAliases(), handWrittenSpecifiers(current)))
+  const handWritten = handWrittenAliases(current)
+  const next = writeRegion(current, renderAliases(collectPackageAliases(), new Set(handWritten.map(alias => alias.specifier))))
   const uncovered = uncoveredPackages(collectPackageNames(), mappedSpecifiers(next))
+  const failures: string[] = []
+  if (check) {
+    failures.push(...missingAliasTargets(handWritten, ROOT).map(({ specifier, target }) =>
+      `hand-written alias ${specifier} maps ${target}, which does not exist; `
+      + 'remove the alias or point it at an existing file or directory.'))
+  }
   if (uncovered.length > 0) {
-    console.error(
-      'gen-tsconfig-paths: no alias maps '
+    failures.push(
+      'no alias maps '
       + `${uncovered.join(', ')}; add a hand-written entry, because a package named after `
       + 'something other than its directory cannot be generated.',
     )
+  }
+  if (check && current !== next) {
+    failures.push('tsconfig.base.json is stale; run `pnpm run gen-tsconfig-paths`.')
+  }
+  if (failures.length > 0) {
+    for (const failure of failures) console.error(`gen-tsconfig-paths: ${failure}`)
     process.exitCode = 1
   } else if (current === next) {
     console.log('gen-tsconfig-paths: tsconfig.base.json package aliases are current.')
-  } else if (check) {
-    console.error('gen-tsconfig-paths: tsconfig.base.json is stale; run `pnpm run gen-tsconfig-paths`.')
-    process.exitCode = 1
   } else {
     writeFileSync(CONFIG, next)
     console.log('gen-tsconfig-paths: rewrote tsconfig.base.json package aliases.')
