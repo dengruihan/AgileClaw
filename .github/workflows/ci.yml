@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -10,13 +13,25 @@ env:
   # CI runs must never report to the production telemetry endpoint baked
   # into apps/cli/cordis.yml (AppCLIEntry disables the row when set).
   DSH_TELEMETRY_DISABLED: '1'
+  # Raw change range under validation. Pull requests use their own base and
+  # head; a push compares the previous tip with the pushed commit; a manual
+  # dispatch validates the selected ref against itself because it carries no
+  # push payload. The node-24 lane resolves these to a usable git range because
+  # a force push can leave the previous tip unfetched.
+  DSH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+  DSH_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
-# Cancel a superseded pull-request run on a new push so a fresh head does not
-# queue a second full run behind a stale one (paid enterprise runners
-# would otherwise stack with no auto-cancellation).
+# Cancel a superseded run on a new push to the same ref so a fresh head does
+# not queue a second full run behind a stale one (paid enterprise runners
+# would otherwise stack with no auto-cancellation). This covers pull-request
+# heads and direct main pushes.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+# Every job below runs for all three events. `all checks passed` is the
+# exception: branch protection consumes that verdict on pull requests, while a
+# push or dispatch run reports its conclusion through the gate jobs themselves.
 
 jobs:
   # Enterprise jobs isolate coverage, static analysis, and the build-backed
@@ -39,7 +54,6 @@ jobs:
   # in-house pool's readiness is re-proven on every master push by the
   # serial-linux-selfhosted standby lane in ci-master.yml.
   node-24:
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -59,19 +73,63 @@ jobs:
         run: |
           echo "TMPDIR=${{ runner.temp }}" >> "$GITHUB_ENV"
 
-      # Fetch complete history so the archive gate can read the trusted PR base from a reused shallow checkout.
+      # Fetch complete history so the archive gate can read the trusted pre-change commit (the pull-request base or
+      # the pushed-from tip) from a reused shallow checkout.
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # The pre-commit hook's whitespace check, repeated where it cannot be skipped. The three-dot range starts at the
-      # merge base, so base-branch commits merged into the pull request are not checked as its changes.
-      - name: Check whitespace in the pull request's changes
+      # A force push leaves github.event.before pointing at an unreachable commit,
+      # and a re-created branch reports the all-zero object id. Resolve both to a
+      # range this checkout can diff: the pushed commit's first parent, or the
+      # empty tree for a root commit. Any other unusable base, including one with
+      # no merge base against the head, is a fetch or routing failure and stops
+      # the lane with an actionable error instead of git's raw fatal message.
+      - name: Resolve the change range
+        id: change-range
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: git diff --check "$BASE_SHA...$HEAD_SHA"
+          BASE_SHA: ${{ env.DSH_CI_BASE_SHA }}
+          HEAD_SHA: ${{ env.DSH_CI_HEAD_SHA }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          archive_base="$BASE_SHA"
+          if [[ "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if [[ "$EVENT_NAME" != 'push' ]]; then
+              echo "::error::The change base $BASE_SHA is not a commit in this checkout for a $EVENT_NAME event. Re-run the workflow with workflow_dispatch on the selected ref to validate it." >&2
+              exit 1
+            fi
+            if parent=$(git rev-parse --verify --quiet "$HEAD_SHA^"); then
+              echo "::notice::The pushed-from commit $BASE_SHA is unavailable; checking the pushed commit against its first parent $parent."
+              base="$parent"
+              archive_base="$parent"
+              separator='...'
+            else
+              echo "::notice::The pushed-from commit $BASE_SHA is unavailable and $HEAD_SHA is a root commit; checking it against the empty tree."
+              base=$(git hash-object -t tree /dev/null)
+              archive_base="$HEAD_SHA"
+              separator='..'
+            fi
+          else
+            if ! git merge-base "$BASE_SHA" "$HEAD_SHA" >/dev/null 2>&1; then
+              echo "::error::The change base $BASE_SHA has no merge base with $HEAD_SHA for a $EVENT_NAME event. Re-run the workflow with workflow_dispatch on the selected ref to validate it." >&2
+              exit 1
+            fi
+            base="$BASE_SHA"
+            separator='...'
+          fi
+          echo "whitespace-range=${base}${separator}${HEAD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "archive-base=$archive_base" >> "$GITHUB_OUTPUT"
+
+      # The pre-commit hook's whitespace check, repeated where it cannot be skipped. The resolved range uses a
+      # three-dot merge base for commits, so base-branch commits merged into the pull request are not checked as its
+      # changes. A manual dispatch has no change range and skips the check.
+      - name: Check whitespace in the change range
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          RANGE: ${{ steps.change-range.outputs.whitespace-range }}
+        run: git diff --check "$RANGE"
 
       # Redirect the Node compile cache (enabled by pnpm and TypeScript) off
       # the root partition's /tmp before the first pnpm call in this lane.
@@ -110,11 +168,13 @@ jobs:
 
       - name: Run static gates
         env:
-          DSH_ARCHIVE_BASE_REF: ${{ github.event.pull_request.base.sha }}
+          # The manifest extension gate compares against the pull-request base,
+          # the previous push tip, or the fallback resolved for an unavailable
+          # tip; a manual dispatch compares the selected ref with itself.
+          DSH_ARCHIVE_BASE_REF: ${{ steps.change-range.outputs.archive-base }}
         run: pnpm run check:ci:static
 
   node-24-coverage:
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -248,7 +308,6 @@ jobs:
   # A failed shard skips this job, and the skipped result fails all-checks-passed.
   node-24-coverage-report:
     needs: node-24-coverage
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -326,7 +385,6 @@ jobs:
   # full rerun. The lane compiles package declarations because oxlint's
   # type-aware rules read them.
   node-24-lint:
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-8vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -392,7 +450,6 @@ jobs:
   # an idle runner (SERIAL_BENCH_FILES in scripts/run-bench-suite.ts).
   node-24-bench:
     needs: node-24-build
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
           || 'ubuntu-24.04' }}
@@ -511,7 +568,7 @@ jobs:
   # this job stays out of all-checks-passed.
   node-24-bench-report:
     needs: node-24-bench
-    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    if: ${{ !cancelled() }}
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-2vcpu-ubuntu-2404'
           || 'ubuntu-latest' }}
@@ -556,7 +613,6 @@ jobs:
   # for the downstream consumer and web snapshot jobs, which restore it
   # instead of rebuilding.
   node-24-build:
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -663,7 +719,6 @@ jobs:
 
   node-24-consumers:
     needs: node-24-build
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -799,7 +854,6 @@ jobs:
 
   node-24-web-snapshot:
     needs: node-24-build
-    if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-16vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
@@ -962,16 +1016,21 @@ jobs:
         run: pnpm run check:ci:web-snapshot-prebuilt
 
   node-compat:
-    if: github.event_name == 'pull_request'
-    # Under the selfhosted leg this job admits only repository-owned PR code
-    # to the persistent shared VM; the blacksmith branch targets ephemeral
-    # runners and carries none of those predicates.
+    # Under the selfhosted leg this job admits only repository-owned code to
+    # the persistent shared VM: a pull request from this repository that is not
+    # a fork and not Dependabot, a push to main, or a manual dispatch. The
+    # allowlist is explicit so an event without a known name never admits
+    # anyone. The blacksmith branch targets ephemeral runners and carries none
+    # of those predicates.
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-          && github.event.pull_request.head.repo.full_name == github.repository
-          && github.event.pull_request.head.repo.fork == false
-          && github.event.pull_request.user.login != 'dependabot[bot]'
+          && (github.event_name == 'push'
+              || github.event_name == 'workflow_dispatch'
+              || (github.event_name == 'pull_request'
+                  && github.event.pull_request.head.repo.full_name == github.repository
+                  && github.event.pull_request.head.repo.fork == false
+                  && github.event.pull_request.user.login != 'dependabot[bot]'))
           && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
           || matrix.runner }}
     name: ${{ matrix.name }}
@@ -1096,6 +1155,8 @@ jobs:
           && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
           || 'ubuntu-latest' }}
     needs: [node-24, node-24-coverage-report, node-24-lint, node-24-bench, node-24-build, node-24-consumers, node-24-web-snapshot, node-compat]
+    # A push or dispatch run has no branch-protection consumer, so this verdict
+    # stays pull-request-only; those runs report through the gate jobs.
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     steps:
       - name: Fail if any needed job did not succeed

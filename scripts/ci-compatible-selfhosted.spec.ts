@@ -18,7 +18,7 @@ interface Step {
 
 interface CompatibilityJob {
   'runs-on': string
-  if: string
+  if?: string
   env: Record<string, string>
   strategy: { 'fail-fast': boolean; matrix: { include: Array<{ node: string | number; name: string; runner: string; gate_concurrency: string; build: string }> } }
   steps: Step[]
@@ -39,16 +39,29 @@ function evaluate(expression: string, context: Record<string, unknown>): unknown
   }, { timeout: 1000 })
 }
 
-function route(options: { mode?: string; author?: string; repository?: string; fork?: boolean; actor?: string } = {}): unknown {
+function route(options: {
+  mode?: string
+  eventName?: string
+  author?: string
+  repository?: string
+  fork?: boolean
+  actor?: string
+} = {}): unknown {
+  const eventName = options.eventName ?? 'pull_request'
   return evaluate(job['runs-on'], {
     vars: { DSH_CI_FAILOVER_LINUX: options.mode ?? 'selfhosted' },
     github: {
       repository: 'dengruihan/AgileClaw',
       actor: options.actor ?? 'maintainer',
-      event: { pull_request: {
-        user: { login: options.author ?? 'maintainer' },
-        head: { repo: { full_name: options.repository ?? 'dengruihan/AgileClaw', fork: options.fork ?? false } },
-      } },
+      event_name: eventName,
+      // Only a pull-request routing decision reads the payload; the other
+      // allowlisted events short-circuit before any property access.
+      event: eventName === 'pull_request'
+        ? { pull_request: {
+          user: { login: options.author ?? 'maintainer' },
+          head: { repo: { full_name: options.repository ?? 'dengruihan/AgileClaw', fork: options.fork ?? false } },
+        } }
+        : {},
     },
     matrix: { runner: 'ubuntu-latest' },
   })
@@ -65,21 +78,36 @@ describe('Node compatibility self-hosted routing', () => {
     }
   })
 
-  it('uses the Linux pool only for opted-in repository-owned PRs', () => {
+  it('uses the Linux pool only for repository-owned PRs and repository writes', () => {
     expect(route()).toEqual(labels)
     for (const mode of ['', 'hosted', 'unexpected']) expect(route({ mode })).toBe('ubuntu-latest')
     // The blacksmith value routes the compatibility legs onto Blacksmith's
     // standard Linux runner regardless of PR ownership (ephemeral runners).
     expect(route({ mode: 'blacksmith' })).toBe('blacksmith-4vcpu-ubuntu-2404')
+    // Pull-request eligibility: same repository, non-fork, non-Dependabot.
     expect(route({ author: 'dependabot[bot]', actor: 'maintainer' })).toBe('ubuntu-latest')
     expect(route({ repository: 'outsider/fork', fork: true })).toBe('ubuntu-latest')
     expect(route({ repository: 'outsider/fork', fork: false })).toBe('ubuntu-latest')
     expect(route({ fork: true })).toBe('ubuntu-latest')
     expect(route({ repository: '' })).toBe('ubuntu-latest')
+    // Repository writes are trusted and may use the persistent pool.
+    expect(route({ eventName: 'push' })).toEqual(labels)
+    expect(route({ eventName: 'workflow_dispatch' })).toEqual(labels)
+    // An event outside the allowlist never reaches the persistent pool.
+    expect(route({ eventName: 'schedule' })).toBe('ubuntu-latest')
+  })
+
+  it('names each admitted event instead of negating pull_request', () => {
+    for (const event of ['push', 'workflow_dispatch', 'pull_request']) {
+      expect(job['runs-on']).toContain(`github.event_name == '${event}'`)
+    }
+    // A negation would admit an event whose name is missing from the context.
+    expect(job['runs-on']).not.toContain('github.event_name !=')
   })
 
   it('preserves the supported version jobs and their concurrency', () => {
-    expect(job.if).toBe("github.event_name == 'pull_request'")
+    // Every gate job runs on every trigger; eligibility lives in runs-on.
+    expect(job.if).toBeUndefined()
     expect(job.strategy['fail-fast']).toBe(false)
     expect(job.strategy.matrix.include).toEqual([
       { node: '24.22.3', name: 'node 24.22.3', runner: 'ubuntu-latest', gate_concurrency: '1', build: '1' },

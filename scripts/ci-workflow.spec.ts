@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import * as yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
@@ -225,7 +226,7 @@ describe('CI workflow', () => {
     expect(steps[preparation]).not.toHaveProperty('continue-on-error', true)
   })
 
-  it.each(['ci.yml', 'ci-master.yml', 'e2e.yml', 'release.yml', 'release-vendor.yml'])(
+  it.each(['ci.yml', 'ci-master.yml', 'e2e.yml', 'sandbox.yml', 'release.yml', 'release-vendor.yml'])(
     '%s cancels superseded validation runs without crossing workflow or ref boundaries', (name) => {
       const workflow = loadWorkflow('.github/workflows/' + name)
       expect(workflow.concurrency).toEqual({
@@ -398,7 +399,9 @@ describe('CI workflow', () => {
       expect(evaluateRunsOn(benchmark['runs-on'], { vars: { DSH_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-24.04')
     }
     expect(JSON.stringify(benchmark.steps)).not.toContain('DSH_CI_FAILOVER_LINUX')
-    expect(benchmark.if).toBe("github.event_name == 'pull_request'")
+    // Benchmarks are a required gate for every trigger, not a pull-request-only
+    // check; a push or dispatch must validate the same budgets.
+    expect(benchmark.if).toBeUndefined()
     expect(benchmark.needs).toBe('node-24-build')
     expect(benchmark['continue-on-error']).toBeUndefined()
     expect(aggregate.needs).toContain('node-24-bench')
@@ -410,8 +413,41 @@ describe('CI workflow', () => {
     for (const mode of ['', 'selfhosted', 'unexpected']) {
       expect(evaluateRunsOn(report['runs-on'], { vars: { DSH_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-latest')
     }
-    expect(report.if).toBe("${{ !cancelled() && github.event_name == 'pull_request' }}")
+    // The report still renders after a failing benchmark, on every trigger.
+    expect(report.if).toBe('${{ !cancelled() }}')
     expect(JSON.stringify(report.steps)).not.toContain('pnpm install')
+  })
+
+  it('runs every gate job and step on pull requests, main pushes, and manual dispatch', () => {
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    if (!isRecord(workflow.jobs)) throw new TypeError('ci.yml must define jobs')
+    // The branch-protection verdict exists only for pull requests; the report
+    // keeps its !cancelled() guard so a failed benchmark still renders.
+    const bookkeeping = new Map<string, unknown>([
+      ['all-checks-passed', "${{ !cancelled() && github.event_name == 'pull_request' }}"],
+      ['node-24-bench-report', '${{ !cancelled() }}'],
+    ])
+    // The whitespace step deliberately skips a dispatch, which has no range.
+    const eventConditionException = 'Check whitespace in the change range'
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      if (!isRecord(job)) throw new TypeError(`${name} must define a job`)
+      if (!bookkeeping.has(name)) {
+        // An event predicate on a gate job would silently leave a main push or
+        // manual dispatch unvalidated.
+        expect(job.if, `${name} must run on every trigger`).toBeUndefined()
+      }
+      for (const step of Array.isArray(job.steps) ? job.steps : []) {
+        if (!isRecord(step) || step.name === eventConditionException) continue
+        if (typeof step.if === 'string') {
+          // A step-level event predicate can skip a gate inside an
+          // unconditional job; only the whitespace exception may carry one.
+          expect(step.if, `${name} / ${String(step.name ?? step.uses)} must not gate on the event`).not.toContain('event_name')
+        }
+      }
+    }
+    for (const [name, condition] of bookkeeping) {
+      expect(workflowJob(workflow, name).if).toBe(condition)
+    }
   })
 
   it('always restores the hosted benchmark pnpm cache', () => {
@@ -516,13 +552,21 @@ describe('CI workflow', () => {
 
     // The exact event sets are what keep master-only jobs out of the PR check
     // panel: ci-master triggers only on push(master) + workflow_dispatch and
-    // never on pull_request; ci.yml is exactly pull_request-only. Assert the
-    // full sets so losing the wrong event, or gaining an extra one, fails.
+    // never on pull_request; ci.yml runs pull requests plus main pushes and
+    // manual dispatch. Assert the full sets so losing the wrong event, or
+    // gaining an extra one, fails.
     if (!isRecord(workflow.on) || !isRecord(prWorkflow.on)) {
       throw new TypeError('both CI workflows must define on')
     }
     expect(Object.keys(workflow.on).sort()).toEqual(['push', 'workflow_dispatch'])
-    expect(Object.keys(prWorkflow.on)).toEqual(['pull_request'])
+    expect(Object.keys(prWorkflow.on)).toEqual(['pull_request', 'push', 'workflow_dispatch'])
+    expect(prWorkflow.on.push).toEqual({ branches: ['main'] })
+    expect(prWorkflow.on.workflow_dispatch).toBeNull()
+    const sandbox = loadWorkflow('.github/workflows/sandbox.yml')
+    if (!isRecord(sandbox.on)) throw new TypeError('sandbox workflow must define on')
+    expect(Object.keys(sandbox.on)).toEqual(['push', 'workflow_dispatch'])
+    expect(sandbox.on.push).toEqual({ branches: ['main'] })
+    expect(sandbox.on.workflow_dispatch).toBeNull()
     // Drills share the parent run’s supersession policy.
     for (const name of ['serial-linux-selfhosted']) {
       const job = workflow.jobs[name]
@@ -1182,27 +1226,181 @@ describe('Git hooks', () => {
     }
   })
 
-  it('repeats the pre-commit whitespace check in CI over the pull request range, with the history that range needs', () => {
+  it('repeats the pre-commit whitespace check in CI over the change range, with the history that range needs', () => {
     const preCommit = loadWorkflow('lefthook.yml')['pre-commit']
     if (!isRecord(preCommit) || !Array.isArray(preCommit.jobs)) throw new TypeError('lefthook must define pre-commit jobs')
     expect(preCommit.jobs).toContainEqual({ name: 'whitespace (staged)', run: 'git diff --cached --check' })
 
-    const { steps } = workflowJob(loadWorkflow('.github/workflows/ci.yml'), 'node-24')
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    const { steps } = workflowJob(workflow, 'node-24')
     if (!Array.isArray(steps)) throw new TypeError('node-24 must define steps')
     const names = steps.map((step: unknown) => isRecord(step) ? step.name ?? step.uses : undefined)
-    const whitespace = names.indexOf('Check whitespace in the pull request\'s changes')
-    expect(steps[whitespace]).toEqual({
-      name: 'Check whitespace in the pull request\'s changes',
+    const resolveRange = names.indexOf('Resolve the change range')
+    const resolution: unknown = steps[resolveRange]
+    expect(resolution).toMatchObject({
+      name: 'Resolve the change range',
+      id: 'change-range',
       env: {
-        BASE_SHA: '${{ github.event.pull_request.base.sha }}',
-        HEAD_SHA: '${{ github.event.pull_request.head.sha }}',
+        BASE_SHA: '${{ env.DSH_CI_BASE_SHA }}',
+        HEAD_SHA: '${{ env.DSH_CI_HEAD_SHA }}',
+        EVENT_NAME: '${{ github.event_name }}',
       },
-      run: 'git diff --check "$BASE_SHA...$HEAD_SHA"',
+    })
+    if (!isRecord(resolution) || typeof resolution.run !== 'string') {
+      throw new TypeError('Resolve the change range must define run')
+    }
+    expect(resolution.run).toContain('git cat-file -e "$BASE_SHA^{commit}"')
+    expect(resolution.run).toContain('git rev-parse --verify --quiet "$HEAD_SHA^"')
+    expect(resolution.run).toContain('git merge-base "$BASE_SHA" "$HEAD_SHA"')
+    expect(resolution.run).toContain('git hash-object -t tree /dev/null')
+    expect(resolution.run).toContain('::error::')
+    const whitespace = names.indexOf('Check whitespace in the change range')
+    expect(steps[whitespace]).toEqual({
+      name: 'Check whitespace in the change range',
+      if: "github.event_name != 'workflow_dispatch'",
+      env: { RANGE: '${{ steps.change-range.outputs.whitespace-range }}' },
+      run: 'git diff --check "$RANGE"',
+    })
+    // The archive gate reads the resolved base, so a push cannot compare
+    // against an empty pull-request field or an unavailable previous tip.
+    expect(steps.find(step => isRecord(step) && step.name === 'Run static gates')).toMatchObject({
+      env: { DSH_ARCHIVE_BASE_REF: '${{ steps.change-range.outputs.archive-base }}' },
     })
     // The merge base can be any number of commits behind either tip, and the check needs no installed dependency.
-    expect(names[whitespace - 1]).toMatch(/^actions\/checkout@/)
-    expect(steps[whitespace - 1]).toMatchObject({ with: { 'fetch-depth': 0 } })
+    expect(names[resolveRange - 1]).toMatch(/^actions\/checkout@/)
+    expect(steps[resolveRange - 1]).toMatchObject({ with: { 'fetch-depth': 0 } })
+    expect(resolveRange).toBeLessThan(whitespace)
     expect(whitespace).toBeLessThan(names.indexOf('Install (immutable)'))
+  })
+
+  it('derives a non-empty change range for pull requests, pushes, and dispatches', () => {
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    const env = workflow.env
+    if (!isRecord(env)) throw new TypeError('ci.yml must define workflow env')
+    const expression = (name: string): string => {
+      const raw = env[name]
+      if (typeof raw !== 'string' || !raw.startsWith('${{ ') || !raw.endsWith(' }}')) {
+        throw new TypeError(`${name} must be an expression`)
+      }
+      return raw.slice('${{ '.length, -' }}'.length)
+    }
+    const evaluate = (name: string, github: Record<string, unknown>): unknown =>
+      runInNewContext(expression(name), { github }, { timeout: 1000 })
+    // GitHub expressions read a property absent from the event payload as
+    // null; the nested objects keep the same expression valid under JavaScript.
+    const absent = { base: {}, head: {} }
+    const cases: Array<[string, Record<string, unknown>, string, string]> = [
+      ['pull request', {
+        event_name: 'pull_request',
+        sha: 'merge-sha',
+        event: { pull_request: { base: { sha: 'base-sha' }, head: { sha: 'head-sha' } } },
+      }, 'base-sha', 'head-sha'],
+      ['push', {
+        event_name: 'push',
+        sha: 'push-head',
+        event: { pull_request: absent, before: 'push-before' },
+      }, 'push-before', 'push-head'],
+      // A force push or a re-created branch leaves the raw value unusable;
+      // the resolution step owns the fallback, so the expression passes it on.
+      ['push without a fetched previous tip', {
+        event_name: 'push',
+        sha: 'push-head',
+        event: { pull_request: absent, before: '0'.repeat(40) },
+      }, '0'.repeat(40), 'push-head'],
+      ['dispatch', {
+        event_name: 'workflow_dispatch',
+        sha: 'dispatch-sha',
+        event: { pull_request: absent },
+      }, 'dispatch-sha', 'dispatch-sha'],
+    ]
+    for (const [label, github, base, head] of cases) {
+      expect(evaluate('DSH_CI_BASE_SHA', github), `${label} base`).toBe(base)
+      expect(evaluate('DSH_CI_HEAD_SHA', github), `${label} head`).toBe(head)
+    }
+  })
+
+  it.skipIf(process.platform === 'win32')('resolves a usable range when the pushed-from commit is unavailable', () => {
+    const job = workflowJob(loadWorkflow('.github/workflows/ci.yml'), 'node-24')
+    if (!Array.isArray(job.steps)) throw new TypeError('node-24 must define steps')
+    const step = job.steps.filter(isRecord).find(candidate => candidate.name === 'Resolve the change range')
+    if (step === undefined || typeof step.run !== 'string') throw new TypeError('node-24 must resolve the change range')
+    const script = step.run
+    const temp = mkdtempSync(join(tmpdir(), 'ci-change-range-'))
+    try {
+      const repo = join(temp, 'repo')
+      mkdirSync(repo)
+      const git = (args: string[]): ReturnType<typeof spawnSync> =>
+        spawnSync('git', ['-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8' })
+      const ok = (args: string[]): string => {
+        const result = git(args)
+        expect(result.status, `${args.join(' ')}: ${String(result.stderr)}`).toBe(0)
+        return String(result.stdout).trim()
+      }
+      ok(['init', '-q'])
+      ok(['config', 'user.email', 'probe@example.invalid'])
+      ok(['config', 'user.name', 'probe'])
+      writeFileSync(join(repo, 'f'), 'a\n')
+      ok(['add', 'f'])
+      ok(['commit', '-qm', 'one'])
+      const first = ok(['rev-parse', 'HEAD'])
+      writeFileSync(join(repo, 'f'), 'b\n')
+      ok(['commit', '-qam', 'two'])
+      const head = ok(['rev-parse', 'HEAD'])
+      const parent = ok(['rev-parse', 'HEAD^'])
+      const emptyTree = ok(['hash-object', '-t', 'tree', '/dev/null'])
+      let invocation = 0
+      const run = (base: string, eventName: string, headSha = head): {
+        status: number | null
+        output: string
+        outputs: Record<string, string>
+      } => {
+        const outputFile = join(temp, `outputs-${String(invocation++)}.env`)
+        const result = spawnSync('bash', ['-e', '-u', '-o', 'pipefail', '-c', script], {
+          cwd: repo,
+          encoding: 'utf8',
+          env: { ...process.env, BASE_SHA: base, HEAD_SHA: headSha, EVENT_NAME: eventName, GITHUB_OUTPUT: outputFile },
+        })
+        const outputs: Record<string, string> = {}
+        if (existsSync(outputFile)) {
+          for (const line of readFileSync(outputFile, 'utf8').trim().split('\n')) {
+            const separator = line.indexOf('=')
+            if (separator > 0) outputs[line.slice(0, separator)] = line.slice(separator + 1)
+          }
+        }
+        return { status: result.status, output: `${result.stdout}${result.stderr}`, outputs }
+      }
+      // An ordinary push keeps the fetched previous tip.
+      expect(run(parent, 'push')).toMatchObject({
+        status: 0,
+        outputs: { 'whitespace-range': `${parent}...${head}`, 'archive-base': parent },
+      })
+      // A zero or missing previous tip falls back to the first parent with a notice.
+      for (const base of ['0'.repeat(40), 'deadbeef'.repeat(5)]) {
+        const result = run(base, 'push')
+        expect(result.status, base).toBe(0)
+        expect(result.outputs, base).toEqual({ 'whitespace-range': `${parent}...${head}`, 'archive-base': parent })
+        expect(result.output, base).toContain('::notice::')
+      }
+      // A root commit compares against the empty tree and seals the manifest at the root.
+      const rootResult = run('0'.repeat(40), 'push', first)
+      expect(rootResult.status).toBe(0)
+      expect(rootResult.outputs).toEqual({ 'whitespace-range': `${emptyTree}..${first}`, 'archive-base': first })
+      expect(rootResult.output).toContain('::notice::')
+      // A non-push event with an unusable base fails with an actionable error.
+      const failure = run('0'.repeat(40), 'pull_request')
+      expect(failure.status).not.toBe(0)
+      expect(failure.output).toContain('::error::')
+      expect(failure.output).toContain('workflow_dispatch')
+      // A base that exists but shares no history with the head fails loudly
+      // rather than letting git print its own "no merge base" fatal.
+      const unrelated = ok(['commit-tree', `${head}^{tree}`, '-m', 'unrelated'])
+      const disconnected = run(unrelated, 'push')
+      expect(disconnected.status).not.toBe(0)
+      expect(disconnected.output).toContain('::error::')
+      expect(disconnected.output).toContain('merge base')
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
   })
 })
 
