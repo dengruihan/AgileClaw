@@ -4,7 +4,7 @@
 
 ## 概要
 
-通过 `ctx.systemPrompt.section()` 注册具名指令，已接受的 agent（智能体）步骤会首次引入指令、发送变化后的文本，并在其拥有者卸载后撤回指令。本教程假定你已有一个挂载在 `dsh` 配置中的 Cordis 插件，且配置提供 `systemPrompt`；创建插件的步骤见[包检查清单](adding-a-package.zh.md)。
+通过 `ctx.systemPrompt.section()` 注册具名指令，已接受的 agent（智能体）步骤会首次引入指令、发送变化后的文本，并在其拥有者卸载后撤回指令。本教程假定你已有一个挂载在 `agc` 配置中的 Cordis 插件，且配置提供 `systemPrompt`；创建插件的步骤见[包检查清单](adding-a-package.zh.md)。
 
 ## 目录
 

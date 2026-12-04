@@ -2,39 +2,39 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-single-dsh-application-launcher.md
-/agent-note-one-dsh-launcher-for-application-profiles:
-  en: c0b608af89f3a9b4
-  zh: 2995eef6243889d5
-/agent-note-one-dsh-launcher-for-application-profiles/problem:
-  en: 9d52ca389a96c7df
-  zh: beeca325cedfdbdb
-/agent-note-one-dsh-launcher-for-application-profiles/decision:
+/agent-note-one-agc-launcher-for-application-profiles:
+  en: af8dcd269843c61e
+  zh: f95e0a0dd37d1ede
+/agent-note-one-agc-launcher-for-application-profiles/problem:
+  en: 3f1d345b86b6f6b0
+  zh: 90dec307750a69ba
+/agent-note-one-agc-launcher-for-application-profiles/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
-/agent-note-one-dsh-launcher-for-application-profiles/decision/launch-scope:
-  en: 9cea027468d5d37c
-  zh: 359c6cb7842b8b7f
-/agent-note-one-dsh-launcher-for-application-profiles/decision/profile-applications:
-  en: f4ceac4d6b6bf886
-  zh: aca00a0076ed49ca
-/agent-note-one-dsh-launcher-for-application-profiles/decision/typescript-sdk-customization:
-  en: e7398c367e13b238
-  zh: fade281415f0e193
-/agent-note-one-dsh-launcher-for-application-profiles/decision/python-runtime:
-  en: 8a96e4fad9fef3e9
-  zh: 0c20d8d321592fb8
-/agent-note-one-dsh-launcher-for-application-profiles/decision/enforcement:
-  en: 9ce8d86b65064f38
-  zh: 27b8ad426cb319a2
-/agent-note-one-dsh-launcher-for-application-profiles/existing-decisions-and-supersession:
-  en: 53f2eea7de8df006
-  zh: 4c21060dd3bdb223
-/agent-note-one-dsh-launcher-for-application-profiles/alternatives-considered:
-  en: 763d9f86e10af3db
-  zh: e87b35f1f7425da7
-/agent-note-one-dsh-launcher-for-application-profiles/verification:
-  en: 0b883651974d3ac3
-  zh: 8ed0bb3ee97a25f8
-/agent-note-one-dsh-launcher-for-application-profiles/consequences:
-  en: 830f655f65e4e49b
-  zh: 279f553e8c6cf251
+/agent-note-one-agc-launcher-for-application-profiles/decision/launch-scope:
+  en: 69c56ab498a90942
+  zh: a8d48121e44cb43e
+/agent-note-one-agc-launcher-for-application-profiles/decision/profile-applications:
+  en: 7a7dad22e6d32749
+  zh: 41a1aa14437fa9cc
+/agent-note-one-agc-launcher-for-application-profiles/decision/typescript-sdk-customization:
+  en: c81568b4a33908e3
+  zh: 50850428ab7a5f43
+/agent-note-one-agc-launcher-for-application-profiles/decision/python-runtime:
+  en: c2535b371103be8c
+  zh: 7bae3af8db984f67
+/agent-note-one-agc-launcher-for-application-profiles/decision/enforcement:
+  en: 7e4e463f81b6f329
+  zh: 08ebd5dbe6c698d5
+/agent-note-one-agc-launcher-for-application-profiles/existing-decisions-and-supersession:
+  en: 709e7c396c7edfdc
+  zh: 8a83499ca4af2cdc
+/agent-note-one-agc-launcher-for-application-profiles/alternatives-considered:
+  en: 33c539399d604607
+  zh: 5527a228e05ffd70
+/agent-note-one-agc-launcher-for-application-profiles/verification:
+  en: 18a210ff251721fb
+  zh: 65ea88fc522f2ced
+/agent-note-one-agc-launcher-for-application-profiles/consequences:
+  en: d32ed4bd92b17191
+  zh: 1c38f108e697338d

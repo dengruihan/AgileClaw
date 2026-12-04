@@ -4,7 +4,7 @@
 
 ## 概述
 
-插件索引是一个 JSON 文件，列出可安装的 DSH 组合包（bundle）及其标题、图标、作者和版本。打开实验性的**自定义插件索引**组合包后，可以在插件页的**发现**标签页中浏览索引，并在确认后安装列出的版本。要发布索引，编写或生成一个索引文件，并把它和图标文件一起放到任意静态主机上。
+插件索引是一个 JSON 文件，列出可安装的 AgileClaw 组合包（bundle）及其标题、图标、作者和版本。打开实验性的**自定义插件索引**组合包后，可以在插件页的**发现**标签页中浏览索引，并在确认后安装列出的版本。要发布索引，编写或生成一个索引文件，并把它和图标文件一起放到任意静态主机上。
 
 ## 目录
 
@@ -20,25 +20,25 @@
 
 打开**插件**，在**实验性插件**下找到**自定义插件索引**并打开开关。**已安装**旁边会出现**发现**标签页，Creator 模式也会获得只读的 `plugin_market` 工具。关闭该组合包会再次移除这两者。
 
-DSH 不内置任何索引源。选择**发现**，点击**添加索引源**，输入一个索引文件的 URL。URL 必须使用 `http:` 或 `https:`，并且不能包含用户名、密码或 `#` 片段。网络路径上的任何人都能修改 `http:` 索引，包括其中列出的安装 spec，因此经由不受你控制的网络访问的索引应使用 `https:`。每个索引源属于当前 profile。
+AgileClaw 不内置任何索引源。选择**发现**，点击**添加索引源**，输入一个索引文件的 URL。URL 必须使用 `http:` 或 `https:`，并且不能包含用户名、密码或 `#` 片段。网络路径上的任何人都能修改 `http:` 索引，包括其中列出的安装 spec，因此经由不受你控制的网络访问的索引应使用 `https:`。每个索引源属于当前 profile。
 
 <a id="browse-and-install"></a>
 ## 浏览和安装
 
 工具栏左侧的索引菜单用于切换索引源，并可打开**管理索引源…**，其中每个索引源显示它最近一次的错误。搜索匹配名称、作者、关键词，以及所有语言的标题、描述、分类和标签，并容忍拼写错误；在你选择其他排序之前，结果按最佳匹配排序。**标签**菜单、分类按钮和**排序**菜单使用索引声明的分类、标签和排序键，**发布时间**按每个插件最新版本的时间排序。
 
-每张卡片显示插件的推荐版本：与当前运行的 DSH 兼容、且不是预发布版本的最高版本；插件没有列出任何非预发布版本时，则是兼容的最高预发布版本。**安装**会打开确认框，显示该版本的来源：npm 包和注册表，或 Git 仓库、提交和目录。确认后开始常规的插件安装，包括其中的兼容性检查和注册表检查；未经确认不会安装任何内容。
+每张卡片显示插件的推荐版本：与当前运行的 AgileClaw 兼容、且不是预发布版本的最高版本；插件没有列出任何非预发布版本时，则是兼容的最高预发布版本。**安装**会打开确认框，显示该版本的来源：npm 包和注册表，或 Git 仓库、提交和目录。确认后开始常规的插件安装，包括其中的兼容性检查和注册表检查；未经确认不会安装任何内容。
 
-选择卡片会打开插件页面。**版本**列表显示列出的每个版本及其兼容性，并为 DSH 接受的任何版本提供**安装**，包括旧版本和预发布版本。显示**已安装**、**有新版本**或**随 DSH 提供**的卡片会改为打开已安装的组合包。
+选择卡片会打开插件页面。**版本**列表显示列出的每个版本及其兼容性，并为 AgileClaw 接受的任何版本提供**安装**，包括旧版本和预发布版本。显示**已安装**、**有新版本**或**随 AgileClaw 提供**的卡片会改为打开已安装的组合包。
 
-索引是第三方内容。每个插件的标题、描述、图标、作者和来源都由索引决定；DSH 检查文件格式，但不验证这些声明。只添加你信任的索引源，并在安装前核对确认框中的来源。
+索引是第三方内容。每个插件的标题、描述、图标、作者和来源都由索引决定；AgileClaw 检查文件格式，但不验证这些声明。只添加你信任的索引源，并在安装前核对确认框中的来源。
 
 <a id="publish-an-index"></a>
 ## 发布索引
 
 索引是 UTF-8 编码的 JSON 文件，默认不超过 128 MiB，以 2xx 状态码返回且不经过重定向。把它放到任意静态主机上即可，例如 GitLab Pages、GitHub Pages，或通过 https 访问的对象存储。
 
-图标可以内联，也可以是单独的文件。内联图标是索引中的 base64 `data:` URL；它不需要额外请求，但会使索引变大。单独的图标是一个 URL。相对图标相对于索引 URL 解析，与网页中的图片相对于页面解析的方式相同：对于位于 `https://market.example/dsh/index.json` 的索引，`"icon": "icons/foo.svg"` 会加载 `https://market.example/dsh/icons/foo.svg`。因此把索引和 `icons/` 目录并排发布，在任何主机上都能使用，无需修改文件。指向其他源（协议、主机和端口）的绝对图标 URL 必须使用 `https:`。
+图标可以内联，也可以是单独的文件。内联图标是索引中的 base64 `data:` URL；它不需要额外请求，但会使索引变大。单独的图标是一个 URL。相对图标相对于索引 URL 解析，与网页中的图片相对于页面解析的方式相同：对于位于 `https://market.example/agc/index.json` 的索引，`"icon": "icons/foo.svg"` 会加载 `https://market.example/agc/icons/foo.svg`。因此把索引和 `icons/` 目录并排发布，在任何主机上都能使用，无需修改文件。指向其他源（协议、主机和端口）的绝对图标 URL 必须使用 `https:`。
 
 下面是一个最小的索引，包含一个 npm 插件和一个来自 Git monorepo 的插件：
 
@@ -48,27 +48,27 @@ DSH 不内置任何索引源。选择**发现**，点击**添加索引源**，�
   "title": { "en": "Team plugins", "zh": "团队插件" },
   "plugins": [
     {
-      "name": "dsh-plugin-foo",
+      "name": "agc-plugin-foo",
       "title": "Foo",
       "description": "Adds the foo tool",
       "icon": "icons/foo.svg",
       "author": "Jane Doe",
-      "homepage": "https://github.com/jane/dsh-plugin-foo#readme",
-      "repository": { "url": "https://github.com/jane/dsh-plugin-foo" },
+      "homepage": "https://github.com/jane/agc-plugin-foo#readme",
+      "repository": { "url": "https://github.com/jane/agc-plugin-foo" },
       "versions": [
         { "version": "1.1.0", "publishTimestamp": 1790476800, "source": { "type": "npm" }, "engines": { "dsh": ">=0.2.0-rc.2" } },
         { "version": "1.0.0", "publishTimestamp": 1788000000, "source": { "type": "npm" } }
       ]
     },
     {
-      "name": "@team/dsh-bar",
+      "name": "@team/agc-plugin-bar",
       "versions": [
         {
           "version": "0.3.0",
           "publishTimestamp": 1789000000,
           "source": {
             "type": "git",
-            "url": "https://gitlab.example.com/team/dsh-plugins",
+            "url": "https://gitlab.example.com/team/agc-plugins",
             "commit": "3f9c2e1d8a4b6c0e7f1a2b3c4d5e6f708192a3b4",
             "path": "packages/bar"
           }
@@ -79,17 +79,17 @@ DSH 不内置任何索引源。选择**发现**，点击**添加索引源**，�
 }
 ```
 
-违反下列任何一条规则时，DSH 会拒绝整个索引，并在**管理索引源…**中该索引源下方显示原因及违规值的 JSON 路径。
+违反下列任何一条规则时，AgileClaw 会拒绝整个索引，并在**管理索引源…**中该索引源下方显示原因及违规值的 JSON 路径。
 
 <a id="generate-an-index"></a>
 ## 构建索引
 
-DSH 只读取已发布的 `index.json`，不自带生成器。请用你自己的工具按下文[索引格式参考](#index-format)生成该文件，然后将它与 `icons/` 目录一起发布，并在配置索引源时填入该地址。
+AgileClaw 只读取已发布的 `index.json`，不自带生成器。请用你自己的工具按下文[索引格式参考](#index-format)生成该文件，然后将它与 `icons/` 目录一起发布，并在配置索引源时填入该地址。
 
 <a id="index-format"></a>
 ## 索引格式参考
 
-标为 `LocalizedText` 的文本字段是字符串，或以小写语言 id 为键的字符串对象，例如 `{ "en": "Foo", "zh": "甲" }`；对象必须包含 `en`。DSH 在每一层都忽略未知的对象字段。已知字段和 `source.type` 仍须具有有效值；声明映射、本地化文本映射和插件排序值映射中的键作为数据进行校验。
+标为 `LocalizedText` 的文本字段是字符串，或以小写语言 id 为键的字符串对象，例如 `{ "en": "Foo", "zh": "甲" }`；对象必须包含 `en`。AgileClaw 在每一层都忽略未知的对象字段。已知字段和 `source.type` 仍须具有有效值；声明映射、本地化文本映射和插件排序值映射中的键作为数据进行校验。
 
 | 索引字段 | 必填 | 含义 |
 |---|---|---|
@@ -119,9 +119,9 @@ DSH 只读取已发布的 `index.json`，不自带生成器。请用你自己的
 | `version` | 是 | 精确的 SemVer 版本，在插件内唯一。 |
 | `publishTimestamp` | 是 | 发布时间，Unix 秒。 |
 | `source` | 是 | `{ "type": "npm", "registry"?: url }`，或 `{ "type": "git", "url": https-url, "commit": 40 位十六进制 SHA, "path"?: 目录 }`。 |
-| `engines.dsh` | 否 | 该版本可运行的 DSH 版本的 SemVer 范围；缺省表示任意版本。 |
+| `engines.dsh` | 否 | 该版本可运行的 AgileClaw 版本的 SemVer 范围；缺省表示任意版本。 |
 
-DSH 将 npm 版本安装为 `name@version`，存在 `registry` 时先询问它；将 Git 版本安装为 `git+<url>.git#<commit>`，包位于子目录时追加 `&path:/<path>`。`engines.dsh` 应与包自身的 `engines.dsh` 一致，DSH 会在安装时再次检查；没有该字段的包改为按其 `@agileclaw/dsh*` peer 依赖检查。[格式说明](../../../.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.zh.md)定义了全部规则。
+AgileClaw 将 npm 版本安装为 `name@version`，存在 `registry` 时先询问它；将 Git 版本安装为 `git+<url>.git#<commit>`，包位于子目录时追加 `&path:/<path>`。`engines.dsh` 应与包自身的 `engines.dsh` 一致，AgileClaw 会在安装时再次检查；没有该字段的包改为按其 `@agileclaw/dsh*` peer 依赖检查。[格式说明](../../../.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.zh.md)定义了全部规则。
 
 <a id="further-exploration"></a>
 ## 延伸阅读

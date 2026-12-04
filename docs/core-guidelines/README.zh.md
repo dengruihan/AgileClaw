@@ -1,4 +1,4 @@
-# DSH 核心准则
+# AgileClaw 核心准则
 
 [English](README.md) | 中文
 

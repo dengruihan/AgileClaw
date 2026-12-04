@@ -6,11 +6,11 @@
   en: ee3515adb22d4af6
   zh: 5dfd687255f64e95
 /agent-note-plugin-market-index-format/problem:
-  en: ce5e4a362f558af6
-  zh: 29d93e0655b99217
+  en: a7ad067dfd36790b
+  zh: 766bee661b8a7dcf
 /agent-note-plugin-market-index-format/decision:
-  en: 906ac925fc53dd87
-  zh: affcc405e186b0d7
+  en: ee5c6cb572d793ec
+  zh: dfa25dde3d106c27
 /agent-note-plugin-market-index-format/decision/example:
   en: 1b1c960c966cf912
   zh: 97be87cb14893c26
@@ -21,26 +21,26 @@
   en: d083215d5f5f94b8
   zh: e0175c8869be6ff4
 /agent-note-plugin-market-index-format/decision/version-fields:
-  en: d6c0fa99e1cbb068
-  zh: 3d2a7b85299c679a
+  en: ae8acedca4722344
+  zh: 32388b4f4dca66cc
 /agent-note-plugin-market-index-format/decision/install-arguments:
-  en: c748cdc4d8ce349a
-  zh: 5740fa0d6106e637
-/agent-note-plugin-market-index-format/decision/dsh-compatibility:
-  en: 00fe507b9b5dfea7
-  zh: 55de6aaeb3865e84
+  en: dcf7886de725275d
+  zh: cab17e10421ad2c8
+/agent-note-plugin-market-index-format/decision/agileclaw-compatibility:
+  en: b66e44c5bf2e7060
+  zh: 370451299e0f7d7f
 /agent-note-plugin-market-index-format/decision/generator-obligations:
   en: 923849223cb1e70e
   zh: f3daf398bc06c81a
 /agent-note-plugin-market-index-format/decision/reader-rules:
-  en: d41a2bd38b0e3830
-  zh: 5cdf73d5bda7d596
+  en: db1232d0b763389d
+  zh: 531ae596b5e98636
 /agent-note-plugin-market-index-format/alternatives-considered:
   en: 908407ed974101d2
   zh: b4b7391c513bda60
 /agent-note-plugin-market-index-format/consequences:
-  en: 4aee5ff31901049a
-  zh: 8187b6216bb8b06b
+  en: 64db8e976329cc6a
+  zh: 30c81bb742e0f4c2
 /agent-note-plugin-market-index-format/risks:
-  en: 0a12512e138bce14
-  zh: 41295d09d575fa46
+  en: 1dee8d8f97d35ddb
+  zh: fd7a4e363bd8f8bb

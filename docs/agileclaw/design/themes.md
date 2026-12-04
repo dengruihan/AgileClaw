@@ -6,11 +6,11 @@ description: "Three proposed AgileClaw UI themes — DeepSeek blue, Codex monoch
 
 English | [中文](themes.zh.md)
 
-Status: research and design proposal v1 (2026-12-02). This page is decision material for the product owner. It changes no product code; the theme switch is a later mission.
+Status: research and design proposal v1 (2026-12-02). The default-palette question was settled the same day: the shipped DeepSeek style stays the default (PRD item AG-38). This page changes no product code; the theme switch is a later mission.
 
 ## Summary
 
-The Web client uses a DeepSeek-derived palette: blue links, a near-black send button, and a pale-blue user bubble. The product owner asked for three deliberately different looks instead — DeepSeek blue/black/white, Codex black/white, and Linglong green — and for the page design, not only the colors, to be researched. This page audits where the current tokens live, defines each theme in light and dark, and supplies the numbers a later implementation needs: token values, WCAG contrast ratios, a type scale, radii, elevation, density, and six rendered mockups of the main chat screen. It ends with a staged implementation plan and the decisions the owner must settle first.
+The Web client uses a DeepSeek-derived palette: blue links, a near-black send button, and a pale-blue user bubble. The product owner asked for three deliberately different looks instead — DeepSeek blue/black/white, Codex black/white, and Linglong green — and for the page design, not only the colors, to be researched. This page audits where the current tokens live, defines each theme in light and dark, and supplies the numbers a later implementation needs: token values, WCAG contrast ratios, a type scale, radii, elevation, density, and six rendered mockups of the main chat screen. It ends with a staged implementation plan and the remaining decisions the owner must settle.
 
 ## Table of Contents
 
@@ -354,7 +354,7 @@ The package sweep can run in parallel after step 4. Treat the estimate as sizing
 <a id="open-questions"></a>
 ## Open questions
 
-1. Which palette is the default at launch: keep DeepSeek to avoid a visual change, or launch on Linglong to establish the brand?
+1. **Settled.** The launch default keeps the shipped DeepSeek style to avoid a visual change (owner decision 2026-12-02, PRD item AG-38); the multi-palette work remains a Later PRD item.
 2. Are these three full themes — palette plus typography, radius, elevation, and density — or three palettes over the current geometry? The mockups show full themes; choosing palettes only cuts roughly 40% of the effort.
 3. Does the owner accept the AA fixes in Theme A (link `#3A6BDC`, light hover `#2E5FC9`), or preserve the shipped blue exactly?
 4. For Codex, should the product bundle an open geometric sans such as Inter, or stay on the system stack with tighter tracking? OpenAI Sans cannot be shipped.

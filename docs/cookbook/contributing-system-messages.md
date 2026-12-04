@@ -4,7 +4,7 @@ English | [中文](contributing-system-messages.zh.md)
 
 ## Summary
 
-Register named instructions with `ctx.systemPrompt.section()` so accepted agent steps introduce them, send changed text, and retire them after their owner unloads. This tutorial assumes a Cordis plugin mounted in a `dsh` profile that provides `systemPrompt`; use the [package checklist](adding-a-package.md) to create that plugin.
+Register named instructions with `ctx.systemPrompt.section()` so accepted agent steps introduce them, send changed text, and retire them after their owner unloads. This tutorial assumes a Cordis plugin mounted in an `agc` profile that provides `systemPrompt`; use the [package checklist](adding-a-package.md) to create that plugin.
 
 ## Table of Contents
 
