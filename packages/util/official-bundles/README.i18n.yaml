@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/official-bundles/README.md
 /:
-  en: 3055a574de353a82
-  zh: 026b9a73b70f5118
+  en: 2c46b8073fa854dd
+  zh: 0d3b9503d1c9f2fe
 /agileclaw-dsh-official-bundles:
   en: 246db80eef4275af
   zh: 71dc837883486e27
 /agileclaw-dsh-official-bundles/summary:
   en: 816f9858dc1f0f31
-  zh: 56b33cc4290b75ad
+  zh: 962a349db780bd75
 /agileclaw-dsh-official-bundles/table-of-contents:
   en: 80b31a934611cb4a
   zh: 05f3f7f9cb2fd881
@@ -18,8 +18,8 @@
   en: 1cb89d16a6de115c
   zh: 75925ae7a16278ad
 /agileclaw-dsh-official-bundles/use-this-package/profile-templates:
-  en: 7027b346b0826c95
-  zh: b60bfa81334c51ce
+  en: 73e080553043cea3
+  zh: fdc9d75ceda8d5ad
 /agileclaw-dsh-official-bundles/use-this-package/optional-and-retired-bundles:
   en: eb5e36128589839a
   zh: b9c80a5fcea58ace
@@ -30,8 +30,8 @@
   en: c8edc526c6bef362
   zh: d5c9bd05d9940304
 /agileclaw-dsh-official-bundles/use-this-package/connector-bundles:
-  en: 46acf798f1451e02
-  zh: 17cfe9bbb1e223af
+  en: 210c563b03dfd45d
+  zh: b0336285b300d048
 /agileclaw-dsh-official-bundles/understand-the-implementation:
   en: 7799e9dfe2a83cbe
   zh: 46064459a23d458d
@@ -42,8 +42,8 @@
   en: 16a331e64c81b2a5
   zh: abfe9b1a1294b6b3
 /agileclaw-dsh-official-bundles/known-limitations-and-deferred-work:
-  en: e578e242d43a1a01
-  zh: 115ec66d0997a44e
+  en: 9386e25ea41b31a5
+  zh: a165fdea3c067108
 /agileclaw-dsh-official-bundles/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

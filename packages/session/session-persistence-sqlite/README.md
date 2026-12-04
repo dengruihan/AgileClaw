@@ -58,7 +58,7 @@ The generated [configuration catalog](../../../docs/config-catalog.md#agileclawd
 
 ### Query the database
 
-Open `<root>/.segments/sessions.sqlite` read-only with any SQLite 3.38 or later client while DSH runs. Query the `session_*` views: a forked Session shares its parent's earlier events, and the views return each Session's complete history with that sharing resolved.
+Open `<root>/.segments/sessions.sqlite` read-only with any SQLite 3.38 or later client while AgileClaw runs. Query the `session_*` views: a forked Session shares its parent's earlier events, and the views return each Session's complete history with that sharing resolved.
 
 | View | One row per | Columns beyond `session_id` |
 |---|---|---|
@@ -78,7 +78,7 @@ SELECT sum(input_tokens), sum(output_tokens) FROM session_llm_calls WHERE sessio
 SELECT seq, data ->> 'model' FROM session_events WHERE session_id = ? AND type = 'model/selection' AND codec = 0;
 ```
 
-Times are Unix milliseconds. `data` is JSON text when `codec` is `0`, which SQLite's JSON operators read directly, and Zstandard bytes when `codec` is `1`. A database upgraded from a damaged frame layout also holds `codec` `255` rows: `type` is `storage/unreadable` and `data` is an empty blob, one row per sequence whose stored bytes could not be decoded. These rows keep the Segment's event count, appear in `session_events`, and count in `session_summary.event_count`; reading the Session that holds one fails as storage corruption. A stored value of at least 1,024 characters is compressed whenever compression shrinks it, so the largest events are the ones JSON operators cannot read: `SELECT` a `data ->> ...` expression from a filtered query, because one compressed row in the result raises `malformed JSON` and fails the whole statement. Add `AND codec = 0` to skip them, or use a derived table. The tables `llm_calls`, `tool_calls`, `tool_results` and `compactions` hold each stored event once, so use them for totals across the whole store; summing a `session_*` view over all Sessions counts a shared event once per Session that inherits it. Token columns are the usage each call reported; the `tokenUsage` projection remains the figure DSH displays.
+Times are Unix milliseconds. `data` is JSON text when `codec` is `0`, which SQLite's JSON operators read directly, and Zstandard bytes when `codec` is `1`. A database upgraded from a damaged frame layout also holds `codec` `255` rows: `type` is `storage/unreadable` and `data` is an empty blob, one row per sequence whose stored bytes could not be decoded. These rows keep the Segment's event count, appear in `session_events`, and count in `session_summary.event_count`; reading the Session that holds one fails as storage corruption. A stored value of at least 1,024 characters is compressed whenever compression shrinks it, so the largest events are the ones JSON operators cannot read: `SELECT` a `data ->> ...` expression from a filtered query, because one compressed row in the result raises `malformed JSON` and fails the whole statement. Add `AND codec = 0` to skip them, or use a derived table. The tables `llm_calls`, `tool_calls`, `tool_results` and `compactions` hold each stored event once, so use them for totals across the whole store; summing a `session_*` view over all Sessions counts a shared event once per Session that inherits it. Token columns are the usage each call reported; the `tokenUsage` projection remains the figure AgileClaw displays.
 
 The first open of a new or upgraded database analyzes it once, and each close refreshes the statistics of the tables that changed. Without them SQLite reads every result in a Segment for each tool call instead of seeking the derived index: on a store of 84,000 tool calls, `session_tools` takes 2.3 s before the analysis and 22 ms after it.
 
@@ -100,7 +100,7 @@ Back up the SQLite database and its archive directory together with all writers 
 <a id="compact-the-store"></a>
 ### Compact the store
 
-Archiving frees pages inside `sessions.sqlite` for later writes to reuse without shrinking the file on disk. To return unused pages to the filesystem, stop every DSH process using the storage root and run `sqlite3 <root>/.segments/sessions.sqlite 'VACUUM;'` when the volume has room for a database rewrite; cold archives are untouched.
+Archiving frees pages inside `sessions.sqlite` for later writes to reuse without shrinking the file on disk. To return unused pages to the filesystem, stop every AgileClaw process using the storage root and run `sqlite3 <root>/.segments/sessions.sqlite 'VACUUM;'` when the volume has room for a database rewrite; cold archives are untouched.
 
 The provider also carries an internal worker-backed `compactStorage()` method (`VACUUM` plus `PRAGMA wal_checkpoint(TRUNCATE)` while local writes wait) rather than exposing it on `ctx.sessionPersistence`; see the [cold-storage decision record](../../../.agents/notes/implemented/architecture/2026-11-26-sqlite-cold-sessions.md) for the rationale.
 

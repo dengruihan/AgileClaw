@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 每次 shell 调用都会收到什么
 
-每次调用都会收到 `AGILECLAW_HOME`（Harness 主目录的绝对路径）、`DSH_SHELL=1`，agent 调用还会收到 `DSH_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DSH_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DSH_PROFILE`（profile 名）、`DSH_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 dsh 安装目录解析）与 `DSH_INSTALL_DIR`（作为安装锚点的 `@agileclaw/dsh` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
+每次调用都会收到 `AGILECLAW_HOME`（Harness 主目录的绝对路径）、`DSH_SHELL=1`，agent 调用还会收到 `DSH_SESSION_ID`（调用方会话的 id）。不在单可执行文件应用中运行时，每次调用还会收到 `DSH_NODE_EXECUTABLE`，即运行 Harness 的可执行文件的绝对路径。Desktop 下它是 Electron 可执行文件：只有设置 `ELECTRON_RUN_AS_NODE=1` 时它才以 Node 方式运行脚本，其 Node 文件 API 能读取普通工具打不开的 `app.asar` 归档内条目。启动器提供了 profile 上下文时，每次调用还会收到 `DSH_PROFILE`（profile 名）、`DSH_PROFILE_DIR`（其绝对目录；其 `node_modules` 只存放 profile 自行安装的包，harness 自带的组合包从 AgileClaw 安装目录解析）与 `DSH_INSTALL_DIR`（作为安装锚点的 `@agileclaw/dsh` 包的绝对目录，随包发布的 `docs/` 与 `src/` 位于其中）；不带 profile 启动的组合则三者都没有。
 
 ### 添加你自己的环境事实
 

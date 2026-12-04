@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/plugin-market-index/README.md
 /:
-  en: be1a45173d5c1ce7
-  zh: a9a5a976e40e4a8a
+  en: 6870148d8f1200be
+  zh: 4b507a3d59d2c048
 /dsh-plugin-market-index:
   en: 78d8cc75e40d4e48
   zh: 9db1a93fb07d4ded
 /dsh-plugin-market-index/summary:
-  en: f68c94d63c1ec0e5
-  zh: 52db4114eef7454d
+  en: ff8897b8f4354f38
+  zh: 00802706a8a77a53
 /dsh-plugin-market-index/table-of-contents:
   en: cd2a60a905c978d6
   zh: cc71d387d0cbd442

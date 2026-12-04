@@ -129,7 +129,7 @@ None; this service does not construct or modify model requests.
 - The provider locates only the Kit installation it resolves itself; it does not search other locations or install Kit or engines.
 - Rendered images are returned as bytes. Converted and recalculated files are stored in the provider's output directory, not in the workspace; the caller copies each file to its destination.
 - Mapping a native path does not verify that the unpacked copy exists. Kit rejects missing manifests or assets instead of treating them as an absent native package.
-- Poppler runs as an ordinary process of the subprocess provider, outside the DSH sandbox and without a memory limit; only `timeoutMs` bounds it. The provider neither installs Poppler nor checks its version.
+- Poppler runs as an ordinary process of the subprocess provider, outside the AgileClaw sandbox and without a memory limit; only `timeoutMs` bounds it. The provider neither installs Poppler nor checks its version.
 - Each Poppler process receives the complete PDF on stdin, so a rendering sends the source to one `pdfinfo` process and to one `pdftoppm` process per run of consecutive pages; with SSH providers each copy crosses the SSH connection.
 - Page size limits are checked after `pdftoppm` renders a page, so an oversized page is rasterized before it is refused and briefly occupies memory in `pdftoppm` and in the provider's PNG buffer.
 - Poppler and LibreOffice rasterize PDF pages differently, so images of the same page can differ between renderers.

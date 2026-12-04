@@ -28,10 +28,10 @@ Add the **/side** command to the composer. It forks the conversation at its late
 Add the plugin to an initialized Web profile:
 
 ```sh
-dsh plugin --profile web add @agileclaw/dsh-client-ui-sidechat
+agc plugin --profile web add @agileclaw/dsh-client-ui-sidechat
 ```
 
-The [patch](cordis.patch.yml) adds the `ui-sidechat` row after the Web layers; it has no configuration. Remove it with `dsh plugin --profile web remove @agileclaw/dsh-client-ui-sidechat`; created Sessions remain available through ordinary history.
+The [patch](cordis.patch.yml) adds the `ui-sidechat` row after the Web layers; it has no configuration. Remove it with `agc plugin --profile web remove @agileclaw/dsh-client-ui-sidechat`; created Sessions remain available through ordinary history.
 
 **/side** appears in the composer's command menu and is always consumed as a command, so a typed `/side` never reaches the model as a message. It forks with the ordinary fork's omitted cut, so the Host selects the latest completed Turn and the standalone events after it; a running Turn stays with the source. The Host refuses a conversation without a completed Turn, such as a blank Session or one still in its first Turn, which the plugin reports as having no completed turn. A subagent conversation reports that it cannot start a side conversation: its child would inherit the delegated approval policy and preset without the delegation itself. Each `/side` creates its own side conversation. The side conversation opens as a tab in the right Sidebar of the conversation on screen; `/side` inside a side conversation adds the new child beside it rather than inside it. **Branch into a new conversation** keeps its existing behavior and navigates the main area to the child.
 
