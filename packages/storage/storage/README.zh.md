@@ -37,7 +37,7 @@ kind: "package-reference"
 - name: '@agileclaw/dsh-storage'
 - name: '@agileclaw/dsh-storage-json'
   config:
-    root: /var/lib/dsh/data
+    root: /var/lib/agileclaw/data
 - name: '@agileclaw/dsh-storage-domain'
   config:
     backend: json
