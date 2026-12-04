@@ -44,12 +44,12 @@ pnpm run build
 pnpm agc web
 ```
 
-`pnpm run build` 会准备仓库产物。`pnpm agc web` 会直接使用这些已构建产物，不会重新构建；`pnpm dsh web` 是同一个命令。
+`pnpm run build` 会准备仓库产物。`pnpm agc web` 会直接使用这些已构建产物，不会重新构建。
 
 ## 社区与支持
 
 - 通过 [GitHub Discussions](https://github.com/dengruihan/AgileClaw/discussions) 提交反馈或 bug 报告。
-- 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
+- 为你的插件仓库添加 [`agc-plugin`](https://github.com/topics/agc-plugin) 话题，便于被发现；改名前发布的社区插件仍可通过 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题找到。
 
 ## 参与贡献
 
