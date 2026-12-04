@@ -323,4 +323,6 @@ it('tells the agent the next step for each change outcome it can act on', async 
   expect(await outcome({ changed: false, application: 'failed' })).toContain('Report the diagnostic')
   expect(await outcome({ changed: false, application: 'failed', error: { code: 'unsupported-platform' } }))
     .toBe('This bundle cannot run on the current Host platform; ask the user to use a supported Host.')
+  expect(await outcome({ changed: false, application: 'failed', error: { code: 'stop-profile' } }))
+    .toBe('This profile runs without HMR; tell the user to stop AgileClaw and run `agc plugin --profile <profile> remove <bundle>`.')
 })
