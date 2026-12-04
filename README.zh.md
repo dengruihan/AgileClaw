@@ -49,7 +49,7 @@ pnpm agc web
 ## 社区与支持
 
 - 通过 [GitHub Discussions](https://github.com/dengruihan/AgileClaw/discussions) 提交反馈或 bug 报告。
-- 为你的插件仓库添加 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题，便于被发现。
+- 为你的插件仓库添加 [`agc-plugin`](https://github.com/topics/agc-plugin) 话题，便于被发现；改名前发布的社区插件仍可通过 [`dsh-plugin`](https://github.com/topics/dsh-plugin) 话题找到。
 
 ## 参与贡献
 

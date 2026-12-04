@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write BRAND_GUIDELINES.md
 /agileclaw-brand-asset-usage-guidelines:
-  en: 1fc1050038c2ed00
-  zh: dff6fc2a645b7fd0
+  en: a5a5f2f298aafe93
+  zh: 81c35e2f8e2331d9

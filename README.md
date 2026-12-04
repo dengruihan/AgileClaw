@@ -45,7 +45,7 @@ pnpm agc web
 ## Community and support
 
 - Submit feedback or bug reports through [GitHub Discussions](https://github.com/dengruihan/AgileClaw/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
+- Add the [`agc-plugin`](https://github.com/topics/agc-plugin) topic to your plugin repository for discoverability; community plugins published before the rename are still found under the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic.
 
 ## Contributing
 
