@@ -79,7 +79,7 @@ expect(view.getByRole('alert')).toHaveTextContent('goal/not-found')
 <a id="module-resolution"></a>
 ### Module resolution
 
-The runtime and the suites it serves import DSH Client packages from source, so their Vitest configuration resolves `@agileclaw/dsh-client-*` names and their `/client` subpaths to package sources, as the repository's tsconfig paths do. Code names `ui-slots`, `ui-primitives`, and `ui-dockkit` through their `/client` subpaths, which the tsconfig paths map to `src/client/index.ts`: their package root maps to `src`, where Vite finds the Host-only `index.js` with its empty `apply`, and their built `/client` entry is a module-loader registration script that plain Node cannot run. The runtime and a spec therefore share one module instance, including the `SlotMap` that `declare module '@agileclaw/dsh-client-ui-slots/client'` augments.
+The runtime and the suites it serves import AgileClaw Client packages from source, so their Vitest configuration resolves `@agileclaw/dsh-client-*` names and their `/client` subpaths to package sources, as the repository's tsconfig paths do. Code names `ui-slots`, `ui-primitives`, and `ui-dockkit` through their `/client` subpaths, which the tsconfig paths map to `src/client/index.ts`: their package root maps to `src`, where Vite finds the Host-only `index.js` with its empty `apply`, and their built `/client` entry is a module-loader registration script that plain Node cannot run. The runtime and a spec therefore share one module instance, including the `SlotMap` that `declare module '@agileclaw/dsh-client-ui-slots/client'` augments.
 
 ### Whole-client tier
 

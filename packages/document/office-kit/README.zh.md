@@ -129,7 +129,7 @@ Poppler 进程通过 `subprocess` 服务以 argv 启动，从不经过 shell 命
 - 提供方只定位自身解析到的 Kit 安装；不搜索其他位置，也不安装 Kit 或引擎。
 - 渲染的图片以字节返回。转换和重算后的文件存放在提供方的输出目录中，不写入工作区；由调用方把每个文件复制到目标位置。
 - 映射原生路径时不验证解包副本是否存在。Kit 会拒绝缺失的清单或资源，而不会将其视为原生包缺失。
-- Poppler 作为 subprocess 提供方的普通进程运行，不受 DSH 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
+- Poppler 作为 subprocess 提供方的普通进程运行，不受 AgileClaw 沙箱约束，也没有内存上限；只有 `timeoutMs` 约束它。提供方既不安装 Poppler，也不检查其版本。
 - 每个 Poppler 进程都从 stdin 接收完整的 PDF，因此一次渲染会把源文件发给一个 `pdfinfo` 进程，并为每段连续页码发给一个 `pdftoppm` 进程；使用 SSH 提供方时，每份副本都经过 SSH 连接。
 - 页面尺寸上限在 `pdftoppm` 渲染之后才检查，因此超限的页面会先被栅格化再被拒绝，期间短暂占用 `pdftoppm` 和提供方 PNG 缓冲区的内存。
 - Poppler 与 LibreOffice 光栅化 PDF 页面的方式不同，同一页由不同后端渲染的图片可能有差异。

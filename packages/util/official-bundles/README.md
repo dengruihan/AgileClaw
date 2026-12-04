@@ -1,5 +1,5 @@
 ---
-description: "Installation-owned lists of official dsh bundles (shipped profile templates, the default list, and the optional, on-demand, connector, and retired bundles) and the plugin manager's protected and presented packages."
+description: "Installation-owned lists of official AgileClaw bundles (shipped profile templates, the default list, and the optional, on-demand, connector, and retired bundles) and the plugin manager's protected and presented packages."
 kind: "package-library"
 ---
 
@@ -28,7 +28,7 @@ Edit this package when the installation's bundle selection or the plugin manager
 
 ### Profile templates
 
-`PROFILE_TEMPLATES` maps each shipped profile name (`web`, `headless`) to its ordered bundle layer list. App-boot initializes a missing shipped profile from its template, and `dsh --profile <name> --from-default-profile <template>` copies one into a custom profile. `DEFAULT_PROFILE_BUNDLES` is the list `dsh plugin` uses for a profile name with no template. `INSTALLATION_OWNED_PROFILE_TUPLES` names bundle lists that an earlier release wrote into a shipped profile; app-boot replaces an exact match with the current template.
+`PROFILE_TEMPLATES` maps each shipped profile name (`web`, `headless`) to its ordered bundle layer list. App-boot initializes a missing shipped profile from its template, and `agc --profile <name> --from-default-profile <template>` copies one into a custom profile. `DEFAULT_PROFILE_BUNDLES` is the list `agc plugin` uses for a profile name with no template. `INSTALLATION_OWNED_PROFILE_TUPLES` names bundle lists that an earlier release wrote into a shipped profile; app-boot replaces an exact match with the current template.
 
 ### Optional and retired bundles
 
@@ -45,7 +45,7 @@ Edit this package when the installation's bundle selection or the plugin manager
 
 ### Connector bundles
 
-`CONNECTOR_BUNDLES` names the official connector packages; the installation does not ship them, and each installs separately at the DSH version. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog. The plugin manager reads neither, so an uninstalled connector stays out of the Plugins page's own lists; plugin recommendations read the catalog to name, describe, and install connectors from conversation cards.
+`CONNECTOR_BUNDLES` names the official connector packages; the installation does not ship them, and each installs separately at the AgileClaw version. `OFFICIAL_CONNECTOR_CATALOG` embeds their package-owned localized metadata and icons in list order, maintained by the same generator and freshness check as the on-demand catalog. The plugin manager reads neither, so an uninstalled connector stays out of the Plugins page's own lists; plugin recommendations read the catalog to name, describe, and install connectors from conversation cards.
 
 -----
 
@@ -83,7 +83,7 @@ Repository checks read the lists in `src/bundles.ts` as TypeScript literals with
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Lists are compiled into the installation** — changing a list requires a new dsh release; a profile cannot extend the optional, on-demand, or connector lists.
+- **Lists are compiled into the installation** — changing a list requires a new AgileClaw release; a profile cannot extend the optional, on-demand, or connector lists.
 
 <a id="dev-note"></a>
 ### Dev Note
