@@ -39,7 +39,7 @@ The only plugin field is `root`, which holds the unit files and directories. It 
 - name: '@agileclaw/dsh-storage'
 - name: '@agileclaw/dsh-storage-json'
   config:
-    root: /var/lib/dsh/data
+    root: /var/lib/agileclaw/data
 - name: '@agileclaw/dsh-storage-domain'
   config:
     backend: json
