@@ -138,7 +138,7 @@ Merge these entries into `package.json`, retaining existing runtime exports and 
 
 Keep language files together in `locale/`, with `en.json` as the discovery entry. Fields are optional; present values must be non-empty strings. English `meta.title` and `meta.description` use sentence case: capitalize only the first word, proper nouns, and product names, as in `Git worktrees` ([rule](../../.agents/skills/dsh-prose-standard/SKILL.md#required-coverage-by-prose-location)). At runtime, missing files or fields permit fallback, while malformed JSON or invalid fields produce a per-plugin diagnostic. First-party packages and plugin templates must provide `ja.json`, `es.json`, `fr.json`, `de.json`, `ru.json`, and `pt.json` covering every field present in `en.json` or optional `zh.json`, preserving placeholders, slash commands, and API field names; detail paths may point to the existing English document. Subpath resources under `locale/<subpath>/` follow the same checks. English descriptions explain user-visible behavior and end with sentence punctuation. Run `pnpm run check:i18n` to verify JSON metadata and UI dictionary completeness; the JSON checks also run in `check:all`, CI static checks, and hygiene.
 
-Fields fall back independently before view-specific name formatting, using the existing locale language chain first:
+Fields fall back independently using the existing locale language chain first:
 
 - Title: locale `meta.title` → `package.json.name` for a package-root plugin → complete Cordis plugin name.
 - Description: locale `meta.description` → `package.json.description` for a package-root plugin → no description.
@@ -158,7 +158,7 @@ The Install view still uses npm registry information from `pnpm view`, not local
 Verify the result:
 
 1. Run `pnpm run verify-package-meta` from the repository root to check fields, resource exports, and publication coverage.
-2. Switch an installed plugin's applicable Plugin Manager and Settings entries between English and Chinese; check the title, description, per-field fallback, and Settings-only compact technical names.
+2. Switch an installed plugin's applicable Plugin Manager and Settings entries between English and Chinese; check the title, description, and per-field fallback, and confirm literal technical names stay complete.
 
 ## 6. Verify
 

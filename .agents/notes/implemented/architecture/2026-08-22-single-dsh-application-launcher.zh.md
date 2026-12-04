@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-AgileClaw 应用进程需要由同一个机制负责组合、插件解析、环境发现、关闭和用户自定义。带完整 `cordis.yml` 的专用应用 bin 会在 profile 启动之外形成第二套生命周期：安装到 profile 的插件无法到达它，行为会与 `dsh-base` 偏离，SDK 调用方还需要学习任意进程 argv，而不是产品的组合模型。
+AgileClaw 应用进程需要由同一个机制负责组合、插件解析、环境发现、关闭和用户自定义。带完整 `cordis.yml` 的专用应用 bin 会在 profile 启动之外形成第二套生命周期：安装到 profile 的插件无法到达它，行为会与 `dsh-base` 偏离，调用方还需要学习任意进程 argv，而不是产品的组合模型。
 
 较早的 Python SDK 通过四个平台 wheel 包分发原生可执行文件。其打包进程使用同一 profile 启动器，同时保留封闭的 VFS 依赖树、原生伴随文件与 installed-wheel 证据。
 
@@ -20,7 +20,7 @@ Vendor CLI、仅用于构建和测试的可执行文件以及进程内直接挂�
 
 ### Profile 应用
 
-`web` 用 `@agileclaw/dsh-base` 组合 `@agileclaw/dsh-web-app`，后者增加浏览器应用；`headless` 用 `@agileclaw/dsh-base` 组合 `@agileclaw/dsh-headless`，后者增加不启动服务器的单次运行器。两者都采用 base 层的模型、工具、持久化、settings、credentials、策略和环境行为。较早的 `@agileclaw/dsh-sdk-app` 与 `@agileclaw/dsh-acp-app` 组合包已不再属于安装内容，因此没有任何随附 profile 启动 SDK 或 ACP 协议应用；[独立 sdk-minimal profile](../../archived/architecture/2026-08-24-standalone-sdk-minimal-profile.md)记录了该已退役的替代方案。
+`web` 用 `@agileclaw/dsh-base` 组合 `@agileclaw/dsh-web-app`，后者增加浏览器应用；`headless` 用 `@agileclaw/dsh-base` 组合 `@agileclaw/dsh-headless`，后者增加不启动服务器的单次运行器。两者都采用 base 层的模型、工具、持久化、settings、策略和环境行为；`web` 使用 base 的 credentials、authorization 和 account 行，而 `headless` 为单次运行禁用这些交互行并使用启动时凭据。较早的 `@agileclaw/dsh-sdk-app` 与 `@agileclaw/dsh-acp-app` 组合包已不再属于安装内容，因此没有任何随附 profile 启动 SDK 或 ACP 协议应用；[独立 sdk-minimal profile](../../archived/architecture/2026-08-24-standalone-sdk-minimal-profile.md)记录了该已退役的替代方案。
 
 `dsh-base` 组合包在启动器提供 `profileContext` 时以启用状态插入 `hmr` 行，并设置 `root: []`：profile 配置会重载，而源码模块根目录保持按需启用。`web` 继承该 base 行；`headless` 组合包为单次运行禁用该行。需要源码模块替换的 profile 在启动前配置该行的模块根目录；没有 HMR 的组合会在重启时应用变更。
 
@@ -42,9 +42,9 @@ Python SDK 运行时不在本仓库交付；其此前的 wheel 与启动器契�
 
 [CLI 参考](../../../../apps/cli/reference/README.zh.md)说明每个 profile 的命令简写；本 Note 继续负责应用组合与生命周期的所有权。
 
-本决策取代 [profile 插件组合包](2026-08-05-profile-plugin-bundles.zh.md)、[TypeScript SDK 客户端与 SDK subagent 后端](../../archived/feature/2026-07-27-typescript-sdk-and-sdk-subagent-backend.md)、[移除 SDK 项目工具链](../../archived/simplification/2026-08-11-remove-sdk-project-toolchain.md)和[单文件 Python SDK 运行时分发](../../archived/architecture/2026-07-10-single-file-executable-sdk-runtime-distribution.md)中的应用启动与包名事实。这些 Note 对 profile 分层、客户端／协议语义、已删除的项目工具链与原生打包仍分别具有独立权威。
+本决策取代 [profile 插件组合包](2026-08-05-profile-plugin-bundles.zh.md) 中的应用启动与包名事实。已归档的 [TypeScript SDK 客户端与 SDK subagent 后端](../../archived/feature/2026-07-27-typescript-sdk-and-sdk-subagent-backend.md)、[移除 SDK 项目工具链](../../archived/simplification/2026-08-11-remove-sdk-project-toolchain.md)和[单文件 Python SDK 运行时分发](../../archived/architecture/2026-07-10-single-file-executable-sdk-runtime-distribution.md) Note 记录此前的客户端、工具链与原生打包设计，属于历史，不是当前权威。
 
-[ACP 仅自动化协议](../../archived/simplification/2026-07-23-acp-automation-only-protocol.md)继续负责 ACP 协议格式与交互范围。[添加包实操手册](../../../../docs/cookbook/adding-a-package.zh.md)负责基于角色的包名。[独立 sdk-minimal profile](../../archived/architecture/2026-08-24-standalone-sdk-minimal-profile.md)部分取代本 Note 的 base 优先规则与完整配置树替代方案，同时保留本 Note 对 launcher 所有权的决策。没有任何活跃 Note 被完全取代，也没有 Note 符合归档条件。
+已归档的 [ACP 仅自动化协议](../../archived/simplification/2026-07-23-acp-automation-only-protocol.md) Note 记录该已退役协议的协议格式与交互范围，已归档的 [独立 sdk-minimal profile](../../archived/architecture/2026-08-24-standalone-sdk-minimal-profile.md) Note 记录此前不含 base 的 SDK 组合。[添加包实操手册](../../../../docs/cookbook/adding-a-package.zh.md)负责基于角色的包名。本 Note 保留 launcher 所有权，没有任何活跃 Note 被完全取代，也没有 Note 符合归档条件。
 
 ## 考虑过的替代方案
 
@@ -58,7 +58,7 @@ Python SDK 运行时不在本仓库交付；其此前的 wheel 与启动器契�
 
 **只从 `PATH` 解析 `agc`。** 拒绝：普通 Node 进程不一定继承项目本地 `.bin` 路径。同版本包依赖可以提供确定的运行时。
 
-**在 `dsh-base` 中启用模块 HMR，再由不安全的 profile 逐一禁用。** 拒绝：共享 base 同样承载自定义 profile；默认启用会要求每个新应用都记得退出源码模块替换。base 默认禁用会让模块 HMR 成为显式的 profile 能力，同时保留启动器的配置监视。
+**在 `dsh-base` 中启用源码模块 HMR，再由不安全的 profile 逐一禁用。** 拒绝：共享 base 同样承载自定义 profile；默认启用会要求每个新应用都记得退出源码模块替换。随附的 base 只以 `root: []` 启用 `hmr`，保留配置监视，并让源码模块根目录成为需要的 profile 显式添加的能力。
 
 **热重载协议 profile。** 拒绝：替换协议服务器或其依赖可能破坏待处理协议帧与 SDK 自有 agent。进程重启是 SDK 与 ACP 配置变更的采用边界。
 
@@ -67,7 +67,7 @@ Python SDK 运行时不在本仓库交付；其此前的 wheel 与启动器契�
 ## 验证
 
 - 组合包配置测试钉住 `dsh-base` 的 `hmr` 行为空模块根目录；HMR 套件覆盖 profile 配置监视与模块重载。
-- 聚焦单元套件覆盖 profile 启动解析、profile 初始化和配置重载，并对变更后的运行时源码实现 100% 覆盖率。
+- 聚焦单元套件覆盖 profile 启动解析、profile 初始化和配置重载。
 - 真实 API 配置默认文件并行度为 4，并可由 `DSH_E2E_MAX_WORKERS` 覆盖；一个 profile e2e 文件可能拥有多个完整 `agc` 子进程树，因此有界池用于控制该资源。
 - `verify-application-entrypoints` 包含包 bin、可执行源码、直启包的 demo wrapper 与未分类 demo 等非法 fixture（测试前置数据）。
 

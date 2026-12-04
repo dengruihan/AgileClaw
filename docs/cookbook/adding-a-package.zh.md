@@ -138,7 +138,7 @@ Append-only, prefix-stable, replacing, or independent behavior, including the ex
 
 语言文件统一放在 `locale/`，并保留 `en.json` 作为发现入口。字段可选，填写时必须是非空字符串。英文 `meta.title` 和 `meta.description` 使用 sentence case：只大写首个单词、专有名词和产品名，例如 `Git worktrees`（[rule](../../.agents/skills/dsh-prose-standard/SKILL.md#required-coverage-by-prose-location)）。运行时文件或字段缺失时允许回退，JSON 损坏或字段无效时显示单插件诊断。仓库内的包和插件模板必须提供 `ja.json`、`es.json`、`fr.json`、`de.json`、`ru.json` 和 `pt.json`，覆盖 `en.json` 或可选 `zh.json` 中的全部字段并保留占位符、斜杠命令和 API 字段名；详情路径可指向现有英文文档。`locale/<subpath>/` 下的子路径资源使用相同检查。英文描述面向产品用户说明可见行为，并以句末标点结束。运行 `pnpm run check:i18n` 检查 JSON 元数据和 UI 字典完整性；JSON 检查也接入 `check:all`、CI 静态检查和 hygiene。
 
-各字段先独立回退，再按页面规则格式化技术名称；回退优先经过现有 locale 语言链：
+各字段先独立回退，回退优先经过现有 locale 语言链：
 
 - 标题：locale `meta.title` → 包根插件的 `package.json.name` → 完整 Cordis 插件名。
 - 描述：locale `meta.description` → 包根插件的 `package.json.description` → 不显示描述。
@@ -158,7 +158,7 @@ Install 界面仍使用 `pnpm view` 返回的 npm registry 信息，不用 local
 验证结果：
 
 1. 在仓库根目录运行 `pnpm run verify-package-meta`，检查字段、资源 exports 和发布文件覆盖。
-2. 对已安装插件，在适用的插件管理页与设置条目中切换中英文，检查标题、描述、逐字段回退，以及仅设置页使用的技术短名。
+2. 对已安装插件，在适用的插件管理页与设置条目中切换中英文，检查标题、描述、逐字段回退，并确认字面技术名称保持完整。
 
 ## 6. 验证
 
