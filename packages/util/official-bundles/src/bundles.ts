@@ -25,7 +25,7 @@ export const INSTALLATION_OWNED_PROFILE_TUPLES: Readonly<Record<string, readonly
 }
 
 /**
- * Bundles an earlier release shipped and the installation no longer carries; app-boot removes them from profiles.
+ * Bundles an earlier release made available and the installation no longer provides; app-boot removes them from profiles.
  * A retired name is absent from every current template and bundle list, and its source comment links the upgrade guide.
  */
 export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
@@ -36,13 +36,13 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   // The Web composition mounts personalized recommendations itself
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.2-rc.5/personalized-recommendations-bundle-retired/guide.md)).
   '@agileclaw/dsh-personalized-recommendations',
-  // The trimmed backbone no longer carries the bundles below
+  // These bundles are no longer published or shipped; loading a profile drops them
   // ([upgrade guide](../../../../docs/upgrade-guide/v0.2.3-alpha.3/removed-bundles-retired/guide.md)).
   // The ACP and SDK profile templates are gone.
   '@agileclaw/dsh-acp-app',
   '@agileclaw/dsh-sdk-app',
   '@agileclaw/dsh-sdk-minimal',
-  // The optional experimental bundles the plugin manager offered, and the separately installed IM bundle.
+  // The optional bundles the installation shipped with the Experimental badge, and the separately installed IM bundle.
   '@agileclaw/dsh-cua-bundle',
   '@agileclaw/dsh-cua-mcp',
   '@agileclaw/dsh-timeline',
