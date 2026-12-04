@@ -50,8 +50,8 @@ kind: "package-reference"
     host: 127.0.0.1
     port: 3000
     tls:
-      certFile: /etc/dsh/tls/cert.pem
-      keyFile: /etc/dsh/tls/key.pem
+      certFile: /etc/agileclaw/tls/cert.pem
+      keyFile: /etc/agileclaw/tls/key.pem
 ```
 
 `ctx.webServer.protocol` 读出所绑定监听是 `'http:'` 还是 `'https:'`，因此按传输层制定请求策略（会话 Cookie 的 `Secure` 属性、来源检查）的插件只需读一个源自配置的值，无需检查 socket，也无需信任转发头。客户端仍会校验你提供的证书：本载体不附带信任库、不做 HTTP 到 HTTPS 的重定向，也不发送 HSTS 头。

@@ -121,7 +121,7 @@ AgileClaw 只读取已发布的 `index.json`，不自带生成器。请用你自
 | `source` | 是 | `{ "type": "npm", "registry"?: url }`，或 `{ "type": "git", "url": https-url, "commit": 40 位十六进制 SHA, "path"?: 目录 }`。 |
 | `engines.dsh` | 否 | 该版本可运行的 AgileClaw 版本的 SemVer 范围；缺省表示任意版本。 |
 
-AgileClaw 将 npm 版本安装为 `name@version`，存在 `registry` 时先询问它；将 Git 版本安装为 `git+<url>.git#<commit>`，包位于子目录时追加 `&path:/<path>`。`engines.dsh` 应与包自身的 `engines.dsh` 一致，AgileClaw 会在安装时再次检查；没有该字段的包改为按其 `@agileclaw/dsh*` peer 依赖检查。[格式说明](../../../.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.zh.md)定义了全部规则。
+AgileClaw 将 npm 版本安装为 `name@version`，存在 `registry` 时先询问它；将 Git 版本安装为 `git+<url>.git#<commit>`，包位于子目录时追加 `&path:/<path>`。`engines.dsh` 应与包自身的 `engines.dsh` 一致，AgileClaw 会在安装时再次检查；没有该字段的包改为按其 `@agileclaw/dsh*` 对等依赖（peer dependency）检查。[格式说明](../../../.agents/notes/implemented/feature/2026-10-02-plugin-market-index-format.zh.md)定义了全部规则。
 
 <a id="further-exploration"></a>
 ## 延伸阅读

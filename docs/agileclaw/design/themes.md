@@ -354,7 +354,7 @@ The package sweep can run in parallel after step 4. Treat the estimate as sizing
 <a id="open-questions"></a>
 ## Open questions
 
-1. **Settled.** The launch default keeps the shipped DeepSeek style to avoid a visual change (owner decision 2026-12-02, PRD item AG-38); the multi-palette work remains a Later PRD item.
+1. **Settled.** The launch default keeps the shipped DeepSeek style: the other two palettes are not ideal and the frontend adjustments are laborious, so theme work resumes after the remaining features work (owner decision 2026-12-02, PRD item AG-38); the multi-palette work remains a Later PRD item.
 2. Are these three full themes — palette plus typography, radius, elevation, and density — or three palettes over the current geometry? The mockups show full themes; choosing palettes only cuts roughly 40% of the effort.
 3. Does the owner accept the AA fixes in Theme A (link `#3A6BDC`, light hover `#2E5FC9`), or preserve the shipped blue exactly?
 4. For Codex, should the product bundle an open geometric sans such as Inter, or stay on the system stack with tighter tracking? OpenAI Sans cannot be shipped.

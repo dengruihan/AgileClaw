@@ -65,7 +65,7 @@ export function apply() {
 
 `patch` 也接受一个有序的文件列表，例如 `["./base.patch.yml", "./web.patch.yml"]`；launcher 按该顺序把它们作为同一层应用，每个文件中的相对插件路径相对于该文件解析。没有 `agileclaw.bundle` 声明的包仍然可以安装，但只作为普通依赖：`agc plugin` 会打印警告，且不激活任何层。如果一个库供插件包 import，而不是供用户启用，就使用这种包格式。
 
-使用 `engines.agileclaw` SemVer 范围声明组合包支持的 AgileClaw 版本，例如 `"engines": { "agileclaw": ">=0.2.0 <0.3.0" }`。`engines.agileclaw` 是主拼写，`engines.dsh` 是改名前的拼写，两者都会被读取，因此市场索引与改名前的插件继续使用字面字段 `dsh`。安装和 profile 启动会拒绝当前运行的 AgileClaw 不满足该范围的组合包；两种 engines 拼写都没有时，改为检查其 `@agileclaw/dsh*` peer 依赖范围（[规则](../../../../packages/boot/app-boot/README.zh.md#profiles)）。
+使用 `engines.agileclaw` SemVer 范围声明组合包支持的 AgileClaw 版本，例如 `"engines": { "agileclaw": ">=0.2.0 <0.3.0" }`。`engines.agileclaw` 是主拼写，`engines.dsh` 是改名前的拼写，两者都会被读取，因此市场索引与改名前的插件继续使用字面字段 `dsh`。安装和 profile 启动会拒绝当前运行的 AgileClaw 不满足该范围的组合包；两种 engines 拼写都没有时，改为检查其 `@agileclaw/dsh*` 对等依赖（peer dependency）范围（[规则](../../../../packages/boot/app-boot/README.zh.md#profiles)）。
 
 ### profile manifest
 
@@ -104,11 +104,11 @@ agc plugin --profile demo add ./hello-plugin
 }
 ```
 
-通过链接安装的 checkout 保留自己的 `node_modules`。与 harness 自身的包一样，需要与宿主共享实例的 AgileClaw 包同时声明在 `peerDependencies` 与 `devDependencies` 中。在该 manifest 的查询位置，运行中 AgileClaw 的 runtime resolution 已包含的 peer 使用安装中的副本；devDependency 副本供类型检查和独立测试使用。需要独立版本的第三方依赖和无状态 AgileClaw 工具包放在 `dependencies` 中。
+通过链接安装的 checkout 保留自己的 `node_modules`。与 harness 自身的包一样，需要与宿主共享实例的 AgileClaw 包同时声明在 `peerDependencies` 与 `devDependencies` 中。在该 manifest 的查询位置，运行中 AgileClaw 的 runtime resolution 已包含的对等依赖使用安装中的副本；devDependency 副本供类型检查和独立测试使用。需要独立版本的第三方依赖和无状态 AgileClaw 工具包放在 `dependencies` 中。
 
-普通 linked import 遵循 Node 的祖先顺序，检查每个目录当前的 peer 声明。更近的物理包先于更高的 peer 声明。link 目标可以没有 `package.json`，祖先 peer 仍可生效，即使该 manifest 旁没有物理 `node_modules`。显式 `require.resolve(..., { paths })` 始终是原生查询，包括指向 profile 内的路径。npm、Desktop 与源码启动共用这些规则；规则不会使已加载模块失效，也不校验 peer 版本范围。作用域和文件查询行为见[解析规则](../../../../.agents/notes/implemented/architecture/2026-09-19-profile-resolution-lookup-order.zh.md)。
+普通 linked import 遵循 Node 的祖先顺序，检查每个目录当前的对等依赖声明。更近的物理包先于更高的对等依赖声明。link 目标可以没有 `package.json`，祖先对等依赖仍可生效，即使该 manifest 旁没有物理 `node_modules`。显式 `require.resolve(..., { paths })` 始终是原生查询，包括指向 profile 内的路径。npm、Desktop 与源码启动共用这些规则；规则不会使已加载模块失效，也不校验对等依赖版本范围。作用域和文件查询行为见[解析规则](../../../../.agents/notes/implemented/architecture/2026-09-19-profile-resolution-lookup-order.zh.md)。
 
-链接整个 checkout 不会对运行中安装自身的包目录应用 peer 拦截。目标仍位于 profile 内的链接（包括它的 pnpm store）属于 profile 自己安装的内容，不算外部 linked root。外部链接互相重叠也不改变查找顺序，每个请求仍从其 importer 所在目录开始。
+链接整个 checkout 不会对运行中安装自身的包目录应用对等依赖拦截。目标仍位于 profile 内的链接（包括它的 pnpm store）属于 profile 自己安装的内容，不算外部 linked root。外部链接互相重叠也不改变查找顺序，每个请求仍从其 importer 所在目录开始。
 
 先不启动、只验证该层，再启动：
 
