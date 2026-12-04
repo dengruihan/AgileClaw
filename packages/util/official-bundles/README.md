@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@agileclaw/dsh-official-bundles` holds the bundle package names the installation decides on: which bundles each shipped profile starts with, which bundles it ships switched off, which official bundles and connectors install on request, which bundles earlier releases shipped and profiles drop, and which packages the plugin manager protects, hides, orders, or marks experimental. [`dsh-app-boot`](../../boot/app-boot/README.md) applies these lists when loading a profile; the plugin manager, the CLI, Desktop, the image packer, and repository checks read them directly. The package holds data only, so changing a list leaves app-boot and the plugin manager untouched. Use it as a direct library dependency, not through `cordis.yml`.
+`@agileclaw/dsh-official-bundles` holds the bundle package names the installation decides on: which bundles each shipped profile starts with, which bundles it ships switched off, which official bundles and connectors install on request, which bundles earlier releases made available and profiles drop, and which packages the plugin manager protects, hides, orders, or marks experimental. [`dsh-app-boot`](../../boot/app-boot/README.md) applies these lists when loading a profile; the plugin manager, the CLI, Desktop, the image packer, and repository checks read them directly. The package holds data only: changing a list leaves app-boot and the plugin manager untouched. Use it as a direct library dependency, not through `cordis.yml`.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ Edit this package when the installation's bundle selection or the plugin manager
 
 ### Optional and retired bundles
 
-`OPTIONAL_BUNDLES` names the bundles the installation ships for a person to switch on. Each must be a runtime dependency of the `dsh` app that declares `agileclaw.bundle.patch`, an icon, and `./locale/*.json` display metadata, and no template may select it; [`verify-default-product-isolation`](../../../scripts/verify-default-product-isolation.ts) checks these rules. The [plugin manager](../../boot/plugin-manager/README.md#use-this-package) reports these bundles as `optional`. `RETIRED_BUNDLES` names bundles the installation no longer carries; app-boot removes them from a profile's bundle list when it loads the profile.
+`OPTIONAL_BUNDLES` names the bundles the installation ships for a person to switch on. Each must be a runtime dependency of the `dsh` app that declares `agileclaw.bundle.patch`, an icon, and `./locale/*.json` display metadata, and no template may select it; [`verify-default-product-isolation`](../../../scripts/verify-default-product-isolation.ts) checks these rules. The [plugin manager](../../boot/plugin-manager/README.md#use-this-package) reports these bundles as `optional`. `RETIRED_BUNDLES` names bundles an earlier release made available and the installation no longer provides; app-boot removes them from a profile's bundle list when it loads the profile. A retired name never appears in a profile template, a template tuple, or any current bundle list, and each retirement links its upgrade guide from the source comment.
 
 <a id="plugin-manager-lists"></a>
 ### Plugin manager lists
