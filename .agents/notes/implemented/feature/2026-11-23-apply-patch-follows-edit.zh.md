@@ -22,7 +22,7 @@
 
 ## 后果
 
-每个保留 `edit` 且未写 `applyPatch` 的 `tool-fs` 行都会注册 `apply_patch`，包括第三方 profile、preset 和插件中的行；[升级指南](../../../../docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.zh.md)给出关闭它所需的一个键。`dsh --dump-config` 只渲染显式写出的键，因此推导出的值只能在模型请求中看到，在输出中看不到。`tool-fs` 行开启 `edit` 而未写 `applyPatch` 的录制预期带有该工具的提示语与 schema。
+每个保留 `edit` 且未写 `applyPatch` 的 `tool-fs` 行都会注册 `apply_patch`，包括第三方 profile、preset 和插件中的行；[升级指南](../../../../docs/upgrade-guide/v0.2.3-alpha.2/apply-patch-default-on/guide.zh.md)给出关闭它所需的一个键。`agc --dump-config` 只渲染显式写出的键，因此推导出的值只能在模型请求中看到，在输出中看不到。`tool-fs` 行开启 `edit` 而未写 `applyPatch` 的录制预期带有该工具的提示语与 schema。
 
 ## 测试
 

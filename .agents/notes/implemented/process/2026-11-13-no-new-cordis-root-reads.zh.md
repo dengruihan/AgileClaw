@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-`ctx[Context.root]` 返回应用的根上下文。通过它读取属性会跳过 `inject` 检查，因为根 fiber 没有 runtime；在它上面注册的监听器会跳过 scope 过滤；它读取的是根 realm，而不是调用方所在的 isolate realm。DSH 代码用它读取未声明的服务、监听所有 Agent 的事件、作为应用级状态的键，以及调用要求根上下文的启动 API。这些用法都已有或需要一个显式声明的替代方式：`inject` 条目、监听器上的 `{ global: true }`，或负责根级操作的服务。
+`ctx[Context.root]` 返回应用的根上下文。通过它读取属性会跳过 `inject` 检查，因为根 fiber 没有 runtime；在它上面注册的监听器会跳过 scope 过滤；它读取的是根 realm，而不是调用方所在的 isolate realm。AgileClaw 代码用它读取未声明的服务、监听所有 Agent 的事件、作为应用级状态的键，以及调用要求根上下文的启动 API。这些用法都已有或需要一个显式声明的替代方式：`inject` 条目、监听器上的 `{ global: true }`，或负责根级操作的服务。
 
 仓库中的此类读取分布在 boot、host、preset、protocol、experimental 和测试等多个所有者中。在一次变更中全部替换，会把执行规则的决定与多个服务设计混在一起。
 
