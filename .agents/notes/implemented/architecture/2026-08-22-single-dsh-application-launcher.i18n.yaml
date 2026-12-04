@@ -6,35 +6,35 @@
   en: af8dcd269843c61e
   zh: f95e0a0dd37d1ede
 /agent-note-one-agc-launcher-for-application-profiles/problem:
-  en: 9d52ca389a96c7df
-  zh: beeca325cedfdbdb
+  en: b5e25ab6689a0eac
+  zh: 1f0e2b51c8d58225
 /agent-note-one-agc-launcher-for-application-profiles/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
 /agent-note-one-agc-launcher-for-application-profiles/decision/launch-scope:
-  en: 520b5d39c64109e4
-  zh: fc196706a5f71948
+  en: 69c56ab498a90942
+  zh: a8d48121e44cb43e
 /agent-note-one-agc-launcher-for-application-profiles/decision/profile-applications:
-  en: 37a9554b69dfdfa7
-  zh: 5101c3ffb104a3a8
+  en: 4711be3cfb38032a
+  zh: f615dab66e5e1300
 /agent-note-one-agc-launcher-for-application-profiles/decision/typescript-sdk-customization:
-  en: 486da7778514dcb8
-  zh: 1dd48127e870ae8e
+  en: c81568b4a33908e3
+  zh: 50850428ab7a5f43
 /agent-note-one-agc-launcher-for-application-profiles/decision/python-runtime:
-  en: 27642996cf2d4dd3
-  zh: 4e5fc46cc39ba2f5
+  en: c2535b371103be8c
+  zh: 7bae3af8db984f67
 /agent-note-one-agc-launcher-for-application-profiles/decision/enforcement:
-  en: fa264a908d76c34d
-  zh: 50c9713de3bb89f1
+  en: 7e4e463f81b6f329
+  zh: 08ebd5dbe6c698d5
 /agent-note-one-agc-launcher-for-application-profiles/existing-decisions-and-supersession:
   en: 53f2eea7de8df006
   zh: 4c21060dd3bdb223
 /agent-note-one-agc-launcher-for-application-profiles/alternatives-considered:
-  en: 4c3368d74df55c17
-  zh: b158c8a13322d5d2
+  en: c054da7c63959952
+  zh: feb0731373778baa
 /agent-note-one-agc-launcher-for-application-profiles/verification:
-  en: 4d03b5110eeb9738
-  zh: a6cafac11f625a51
+  en: 1156c7126a3a8e38
+  zh: 7ada122eeff77fc2
 /agent-note-one-agc-launcher-for-application-profiles/consequences:
-  en: 9e7f5b8ff938feb9
-  zh: 784fffaa04f2694f
+  en: d32ed4bd92b17191
+  zh: 1c38f108e697338d

@@ -6,15 +6,15 @@ English | [中文](2026-10-02-plugin-market-index-format.zh.md)
 
 ## Problem
 
-DSH installs third-party bundles only from a spec the user already knows: an npm name, a Git URL, a tarball, or a local path. Nothing lets a user browse installable bundles. No official market exists, and one may be added later, so a market mechanism must work with indexes that third parties publish.
+AgileClaw installs third-party bundles only from a spec the user already knows: an npm name, a Git URL, a tarball, or a local path. Nothing lets a user browse installable bundles. No official market exists, and one may be added later, so a market mechanism must work with indexes that third parties publish.
 
 The smallest possible index is a list of npm names or Git repository URLs, one per line. It identifies every plugin, but a client rendering it must fetch each package's manifest, locale files, and icon before it can show a list. A list page that issues one or more requests per row is slow, fails partially, and puts metadata resolution in every client.
 
-An index must therefore carry everything a list page displays: localized title and description, icon, author, available versions, compatibility, and publish time. Markets also want to publish their own data, such as categories, tags, downloads, and ratings, without DSH knowing what those values mean.
+An index must therefore carry everything a list page displays: localized title and description, icon, author, available versions, compatibility, and publish time. Markets also want to publish their own data, such as categories, tags, downloads, and ratings, without AgileClaw knowing what those values mean.
 
 ## Decision
 
-The **index** is separate from the **index generator**. DSH defines and reads one JSON index format. How an index is produced, and from which source list, belongs to the generator. [`dsh-plugin-market-index`](../../../../packages/util/plugin-market-index/README.md) is the executable rule set; the [Discover Agent Note](2026-10-02-plugin-market-discover.md) records how DSH reads and presents indexes. Indexes list [profile plugin bundles](../../implemented/architecture/2026-08-05-profile-plugin-bundles.md) and install them through [guided plugin installation](../../implemented/architecture/2026-09-15-guided-plugin-installation.md).
+The **index** is separate from the **index generator**. AgileClaw defines and reads one JSON index format. How an index is produced, and from which source list, belongs to the generator. [`dsh-plugin-market-index`](../../../../packages/util/plugin-market-index/README.md) is the executable rule set; the [Discover Agent Note](2026-10-02-plugin-market-discover.md) records how AgileClaw reads and presents indexes. Indexes list [profile plugin bundles](../../implemented/architecture/2026-08-05-profile-plugin-bundles.md) and install them through [guided plugin installation](../../implemented/architecture/2026-09-15-guided-plugin-installation.md).
 
 The market reuses npm's package names, versions, ranges, distribution tags, and person declarations. Readers and generators use maintained npm parsers and validators. Additional fields or changed meanings require a plugin-market requirement that npm does not meet.
 
@@ -24,7 +24,7 @@ The market reuses npm's package names, versions, ranges, distribution tags, and 
 {
   "format": 1,
   "title": { "en": "Example Market", "zh": "示例市场" },
-  "description": { "en": "Community DSH bundles", "zh": "社区 DSH bundle" },
+  "description": { "en": "Community AgileClaw bundles", "zh": "社区 AgileClaw bundle" },
   "metadata": {
     "categories": {
       "productivity": { "title": { "en": "Productivity", "zh": "效率" } }
@@ -39,13 +39,13 @@ The market reuses npm's package names, versions, ranges, distribution tags, and 
   },
   "plugins": [
     {
-      "name": "@example/dsh-auto-review",
+      "name": "@example/agc-plugin-auto-review",
       "title": { "en": "Auto Review", "zh": "自动审查" },
       "description": { "en": "Per-tool LLM authorization review", "zh": "逐工具 LLM 授权审查" },
       "icon": "icons/auto-review.svg",
       "author": "Example Labs",
-      "homepage": "https://example.com/dsh-auto-review",
-      "repository": { "url": "https://github.com/example/dsh-plugins", "directory": "auto-review" },
+      "homepage": "https://example.com/agc-plugin-auto-review",
+      "repository": { "url": "https://github.com/example/agc-plugins", "directory": "auto-review" },
       "metadata": {
         "category": "productivity",
         "labels": ["official"],
@@ -69,7 +69,7 @@ The market reuses npm's package names, versions, ranges, distribution tags, and 
       ]
     },
     {
-      "name": "dsh-plugin-foo",
+      "name": "agc-plugin-foo",
       "title": "Foo",
       "icon": "https://example.com/foo.png",
       "dist-tags": { "latest": "1.0.0" },
@@ -79,7 +79,7 @@ The market reuses npm's package names, versions, ranges, distribution tags, and 
           "publishTimestamp": 1788000000,
           "source": {
             "type": "git",
-            "url": "https://github.com/author/dsh-plugins",
+            "url": "https://github.com/author/agc-plugins",
             "commit": "3f9c2e1d8a4b6c0e7f1a2b3c4d5e6f708192a3b4",
             "path": "packages/foo"
           },
@@ -143,25 +143,25 @@ Recommended standardized definitions for optional metadata keys are `github_star
 | `publishTimestamp` | yes | Integer Unix timestamp in seconds, in `[0, 10^11)`. |
 | `source` | yes | Where `version` is installed from; see below. |
 | `engines` | yes | Object containing `dsh`. |
-| `engines.dsh` | yes | Non-blank valid npm SemVer range declared in the source manifest; copied unchanged. `*` explicitly declares support for any DSH version. |
+| `engines.dsh` | yes | Non-blank valid npm SemVer range declared in the source manifest; copied unchanged. `*` explicitly declares support for any AgileClaw version. |
 
-A relative `icon` reference resolves against the index URL, as an HTML image reference resolves against its page. For an index at `https://market.example/dsh/index.json`, `"icon": "icons/foo.svg"` names `https://market.example/dsh/icons/foo.svg`. A generator can therefore publish the index and its icon files as one directory on any static host without knowing the final URL. Absolute icon URLs on other origins must use `https:`; the same-origin allowance lets an `http:` index on a loopback or intranet host serve its own icons. Readers resolve the reference when they read the index, so clients receive absolute URLs.
+A relative `icon` reference resolves against the index URL, as an HTML image reference resolves against its page. For an index at `https://market.example/agc/index.json`, `"icon": "icons/foo.svg"` names `https://market.example/agc/icons/foo.svg`. A generator can therefore publish the index and its icon files as one directory on any static host without knowing the final URL. Absolute icon URLs on other origins must use `https:`; the same-origin allowance lets an `http:` index on a loopback or intranet host serve its own icons. Readers resolve the reference when they read the index, so clients receive absolute URLs.
 
 `source` takes one of two forms, and readers reject any other `type`:
 
-- `{ "type": "npm", "registry"?: string }`. `registry` is an `http:` or `https:` URL without credentials, query, or fragment; `http:` is admitted for intranet mirrors, as in DSH's [install registries](../../implemented/architecture/2026-09-18-plugin-install-registries.md).
+- `{ "type": "npm", "registry"?: string }`. `registry` is an `http:` or `https:` URL without credentials, query, or fragment; `http:` is admitted for intranet mirrors, as in AgileClaw's [install registries](../../implemented/architecture/2026-09-18-plugin-install-registries.md).
 - `{ "type": "git", "url": string, "commit": string, "path"?: string }`. `url` is a canonical `https:` URL (equal to its WHATWG URL serialization) with at least two non-empty path segments and no trailing slash, without credentials, query, or fragment, and not ending in `.tgz` or `.tar.gz`. `commit` is a lowercase 40-hex-digit SHA. `path` is a `/`-separated relative directory whose segments contain only ASCII letters, digits, and `._@+-`, and are neither `.` nor `..`; absent means the repository root.
 
 ### Install arguments
 
 A client installs one version with exactly these pnpm arguments:
 
-- npm: the spec `<name>@<version>`. Without `registry`, the client asks its configured registries as it does for any install. With `registry`, the client follows DSH's [registry plan](../../implemented/architecture/2026-09-18-plugin-install-registries.md): it asks `registry` first and falls back to its other configured registries only when `registry` is one of them; any other `registry` is asked alone, so a private registry never falls through to a public one that may publish a different package under the same name and version.
+- npm: the spec `<name>@<version>`. Without `registry`, the client asks its configured registries as it does for any install. With `registry`, the client follows AgileClaw's [registry plan](../../implemented/architecture/2026-09-18-plugin-install-registries.md): it asks `registry` first and falls back to its other configured registries only when `registry` is one of them; any other `registry` is asked alone, so a private registry never falls through to a public one that may publish a different package under the same name and version.
 - git: the spec `git+<url>.git#<commit>`, without doubling a trailing `.git`, followed by `&path:/<path>` when `path` is present. The `git+` prefix makes pnpm treat URLs with more than two path segments, such as GitLab subgroups, as Git repositories.
 
-### DSH compatibility
+### AgileClaw compatibility
 
-Every market-listed version must declare valid `engines.dsh`. The reader and market-origin installation evaluate that range against the running DSH version with npm's `node-semver` and `includePrerelease: true`. There is no peer fallback or range synthesis. npm package peer resolution remains outside market host compatibility.
+Every market-listed version must declare valid `engines.dsh`. The reader and market-origin installation evaluate that range against the running AgileClaw version with npm's `node-semver` and `includePrerelease: true`. There is no peer fallback or range synthesis. npm package peer resolution remains outside market host compatibility.
 
 Installation rechecks the source manifest before accepting a market-origin package. An exact local `name@version` exemption may permit a valid range that rejects the runtime; it cannot make a missing or invalid declaration eligible. Exemptions are not published in the index.
 
@@ -187,7 +187,7 @@ Tag names must parse as registry tag specs under npm's maintained `npm-package-a
 
 Categories, labels, and sort keys are opaque: a reader filters and sorts by them, displays their `title`, and never interprets an id. Readers display declarations in the order of their localized `title`. When sorting plugins, a plugin without a value for the selected sort key follows all plugins with a value in either direction, and equal values keep the index order. Sorting by publish time uses a plugin's greatest `publishTimestamp`.
 
-A reader evaluates the required `engines.dsh` range under DSH compatibility. Versions use npm's `node-semver.rsort()` order, retaining index order for ties. Exact tag targets, not this display order, select installation versions.
+A reader evaluates the required `engines.dsh` range under AgileClaw compatibility. Versions use npm's `node-semver.rsort()` order, retaining index order for ties. Exact tag targets, not this display order, select installation versions.
 
 The initial channel is `latest`. Its exact target is the publisher- or market-selected version. Clients install that recorded version or commit, never `name@latest`. Missing or incompatible `latest` requires explicit version or channel selection; clients do not switch automatically. Installation confirmation identifies the version, selected channel if any, prerelease status, index URL, and source.
 
@@ -226,7 +226,7 @@ The initial channel is `latest`. Its exact target is the publisher- or market-se
 ## Consequences
 
 - A validator accepts the example above and rejects one violation of each rule in Root fields, Plugin fields, Version fields, and the `source` forms, with a diagnostic naming the JSON path.
-- Install arguments built from every example version are accepted by DSH's install-spec parser and by pnpm.
+- Install arguments built from every example version are accepted by AgileClaw's install-spec parser and by pnpm.
 - A validator ignores unknown members at every level.
 - Generator and validator refuse missing, blank, and invalid `engines.dsh`; omitted versions leave no dangling tag target. Index and market-origin installation agree on valid ranges, including hyphen ranges, prereleases, and valid ranges that reject the runtime. Exemptions never bypass the declaration requirement.
 - Exact tag targets select the same source after equally ranked Git build versions are reordered. Missing targets are rejected; absent or incompatible `latest` causes no automatic switch.
@@ -234,9 +234,9 @@ The initial channel is `latest`. Its exact target is the publisher- or market-se
 
 ## Risks
 
-- An index is unsigned. Titles, authors, labels, and scores are market claims; an `official` label is not DSH verification. Clients must show the index URL and each version's `source`.
+- An index is unsigned. Titles, authors, labels, and scores are market claims; an `official` label is not AgileClaw verification. Clients must show the index URL and each version's `source`.
 - A Git version's `name`, `version`, and `engines.dsh` are claims about the repository. A repository can claim any name, including an `@agileclaw/dsh-` name, and the installed manifest decides what is actually installed.
 - An npm version's `source.registry` is equally a claim: it directs the install of any `name`, including an `@agileclaw/dsh-` name, to a registry the market chooses, and that registry decides what is installed.
 - URL icons disclose the user's IP address to image hosts.
 - Pinned versions and distribution tags stay stale until the index is regenerated.
-- Market text reaches users, and models through any client tool that lists plugins, without review by DSH.
+- Market text reaches users, and models through any client tool that lists plugins, without review by AgileClaw.
