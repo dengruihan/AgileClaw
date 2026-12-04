@@ -37,7 +37,7 @@ Restart the profile after changing its patch. The patch targets the `tool-sessio
 From a source checkout, the same patch is available in [session-control.overlay.yml](../../apps/cli/config/examples/session-control.overlay.yml). Inspect its effect without starting the Web server:
 
 ```sh
-pnpm dsh --profile web --patch apps/cli/config/examples/session-control.overlay.yml --dump-config
+pnpm agc --profile web --patch apps/cli/config/examples/session-control.overlay.yml --dump-config
 ```
 
 The composed `tool-session-control` row has `disabled: false`. Keep the overlay when launching that profile, or keep the patch in the profile file above. The [profile reference](../../apps/cli/README.md#profiles) explains patch precedence and configuration inspection.

@@ -12,7 +12,7 @@
 |---|---|---|
 | HTTP 字段名 | 使用小写 kebab-case。用户、会话、压缩标头与插件注册的标头统一使用 `x-deepseek-harness-` 前缀。HTTP 匹配字段名时不区分大小写。 | `user-agent`, `x-deepseek-harness-session-id`, `x-deepseek-harness-session-type` |
 | DeepSeek 请求正文扩展字段 | 使用保留 `dsh_` 前缀的 snake case | `dsh_plugin_packages`, `dsh_session_log` |
-| DSH 持有的嵌套 JSON 成员 | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
+| AgileClaw 持有的嵌套 JSON 成员 | Camel case | `afterSeq`, `throughSeq`, `sessionId` |
 | 带标签的值 | 使用 kebab-case 字符串；持久事件采用 `domain/action` | `session-log-deepseek/delivery-accepted` |
 
 每个正文扩展独立持有自身的 `version`。版本仅适用于包含该字段的对象；不同字段的版本之间不存在兼容或排序关系。JSON 成员顺序不属于协议。

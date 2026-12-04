@@ -2,39 +2,39 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-single-dsh-application-launcher.md
-/agent-note-one-dsh-launcher-for-application-profiles:
-  en: c0b608af89f3a9b4
-  zh: 2995eef6243889d5
-/agent-note-one-dsh-launcher-for-application-profiles/problem:
+/agent-note-one-agc-launcher-for-application-profiles:
+  en: af8dcd269843c61e
+  zh: f95e0a0dd37d1ede
+/agent-note-one-agc-launcher-for-application-profiles/problem:
   en: 9d52ca389a96c7df
   zh: beeca325cedfdbdb
-/agent-note-one-dsh-launcher-for-application-profiles/decision:
+/agent-note-one-agc-launcher-for-application-profiles/decision:
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
-/agent-note-one-dsh-launcher-for-application-profiles/decision/launch-scope:
-  en: 9cea027468d5d37c
-  zh: 359c6cb7842b8b7f
-/agent-note-one-dsh-launcher-for-application-profiles/decision/profile-applications:
-  en: f4ceac4d6b6bf886
-  zh: aca00a0076ed49ca
-/agent-note-one-dsh-launcher-for-application-profiles/decision/typescript-sdk-customization:
-  en: e7398c367e13b238
-  zh: fade281415f0e193
-/agent-note-one-dsh-launcher-for-application-profiles/decision/python-runtime:
-  en: 8a96e4fad9fef3e9
-  zh: 0c20d8d321592fb8
-/agent-note-one-dsh-launcher-for-application-profiles/decision/enforcement:
-  en: 9ce8d86b65064f38
-  zh: 27b8ad426cb319a2
-/agent-note-one-dsh-launcher-for-application-profiles/existing-decisions-and-supersession:
+/agent-note-one-agc-launcher-for-application-profiles/decision/launch-scope:
+  en: 520b5d39c64109e4
+  zh: fc196706a5f71948
+/agent-note-one-agc-launcher-for-application-profiles/decision/profile-applications:
+  en: 37a9554b69dfdfa7
+  zh: 5101c3ffb104a3a8
+/agent-note-one-agc-launcher-for-application-profiles/decision/typescript-sdk-customization:
+  en: 486da7778514dcb8
+  zh: 1dd48127e870ae8e
+/agent-note-one-agc-launcher-for-application-profiles/decision/python-runtime:
+  en: 27642996cf2d4dd3
+  zh: 4e5fc46cc39ba2f5
+/agent-note-one-agc-launcher-for-application-profiles/decision/enforcement:
+  en: fa264a908d76c34d
+  zh: 50c9713de3bb89f1
+/agent-note-one-agc-launcher-for-application-profiles/existing-decisions-and-supersession:
   en: 53f2eea7de8df006
   zh: 4c21060dd3bdb223
-/agent-note-one-dsh-launcher-for-application-profiles/alternatives-considered:
-  en: 763d9f86e10af3db
-  zh: e87b35f1f7425da7
-/agent-note-one-dsh-launcher-for-application-profiles/verification:
-  en: 0b883651974d3ac3
-  zh: 8ed0bb3ee97a25f8
-/agent-note-one-dsh-launcher-for-application-profiles/consequences:
-  en: 830f655f65e4e49b
-  zh: 279f553e8c6cf251
+/agent-note-one-agc-launcher-for-application-profiles/alternatives-considered:
+  en: 4c3368d74df55c17
+  zh: b158c8a13322d5d2
+/agent-note-one-agc-launcher-for-application-profiles/verification:
+  en: 4d03b5110eeb9738
+  zh: a6cafac11f625a51
+/agent-note-one-agc-launcher-for-application-profiles/consequences:
+  en: 9e7f5b8ff938feb9
+  zh: 784fffaa04f2694f

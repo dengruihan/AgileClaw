@@ -1,5 +1,5 @@
 ---
-description: "把 DSH 页面或弹窗作为整体审查，按设计原则说明问题，并验证有依据的修改。"
+description: "把 AgileClaw 页面或弹窗作为整体审查，按设计原则说明问题，并验证有依据的修改。"
 ---
 
 # Cookbook：审查 UI 设计

@@ -64,7 +64,7 @@ The repository uses isolated Host and Client aggregates. An ordinary package is 
 | `tsconfig.base.json` | Shared compilerOptions and the source `paths` map. Also the resolution facade the vitest configs point vite-tsconfig-paths at: it has no `include`, so its `paths` apply to every importer. | No |
 | `tsconfig.base.client.json` | Browser compiler settings (`jsx`, DOM libs, `types: []`) extended by the Client aggregate and every `packages/client/*` package. | No |
 
-Host and Client aggregate type checks run with an 8 GiB Node old-space limit. This is a per-compiler limit; concurrent build steps need additional memory. `pnpm run build:official --serial` prevents build steps from overlapping, even with `DSH_GATE_CONCURRENCY` set; the DSH publication workflow uses this option.
+Host and Client aggregate type checks run with an 8 GiB Node old-space limit. This is a per-compiler limit; concurrent build steps need additional memory. `pnpm run build:official --serial` prevents build steps from overlapping, even with `DSH_GATE_CONCURRENCY` set; the AgileClaw publication workflow uses this option.
 
 Host and Client stay two aggregate programs because both sides declaration-merge the cordis `Context` interface under the same keys with different services; one program seeing both merges reports a collision. The collision exists only inside a `ts.Program` — module resolution never triggers it — which is why the solution may reference both aggregates and one paths facade may span both sides. Three disciplines follow:
 
@@ -130,7 +130,7 @@ DEEPSEEK_API_KEY=sk-...
 DEEPSEEK_BASE_URL=https://... # optional
 ```
 
-`DEEPSEEK_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `DSH_SNAPSHOT=record`, load the root `.env` themselves; `pnpm dsh` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `DEEPSEEK_BASE_URL`, so export that variable or put it in `$AGILECLAW_HOME/.env` for those launches. Never commit real credentials. The real-API e2e suites self-skip when `DEEPSEEK_API_KEY` is not set.
+`DEEPSEEK_BASE_URL` is optional and defaults to the public API. The e2e and Web Vitest configurations, and the snapshot configuration when `DSH_SNAPSHOT=record`, load the root `.env` themselves; `pnpm agc` and `pnpm run demo:ptc` launched from the repository root read it as a project `.env`, which may not set `DEEPSEEK_BASE_URL`, so export that variable or put it in `$AGILECLAW_HOME/.env` for those launches. Never commit real credentials. The real-API e2e suites self-skip when `DEEPSEEK_API_KEY` is not set.
 
 ### Git integrations
 
@@ -175,7 +175,7 @@ pnpm run build
 The one-shot Headless coding agent needs `DEEPSEEK_API_KEY` in the environment or repo-root `.env`:
 
 ```sh
-pnpm dsh --profile headless "summarize this workspace"
+pnpm agc --profile headless "summarize this workspace"
 ```
 
 The PTC mode demo runs the same headless profile with code presentation enabled:
@@ -189,13 +189,13 @@ pnpm run demo:ptc -- "summarize this workspace"
 The Web commands pair a launch with a build. `start:*` launches the artifacts of a prior `pnpm run build` or `build:artifacts`; `dev:*` runs `build:artifacts` first and then launches. Web additionally keeps client bundles rebuilt on source edits, because its Host runs from source while the browser loads built bundles:
 
 ```sh
-pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm dsh web)
+pnpm run start:web       # serve built Web artifacts through the source launcher (the same launch as pnpm agc web)
 pnpm run dev:web         # build, serve, and rebuild Web client bundles on source edits
 ```
 
-Arguments after a Web command reach `dsh web`, for example `pnpm run dev:web --no-open --port 3081`; `dev:web` also accepts `--skip-build` to reuse the existing artifact tree and `--no-serve` to run only the rebuild watchers beside a server started elsewhere. To test [Client package isolation](../packages/client/modules/README.md#script-isolated-packages), pass `--isolate <entry-id>[:mode]` once per Loader entry. A bare entry id selects `script`; use `--isolate=ui-schedule:style` for scoped styles only, or `scriptandstyle` for both. Its temporary overlay is the last `--patch`; a missing entry logs `patch: entry "<id>" not found` and remains unpatched. The Web commands use the normal Harness home. The root `Makefile` names the same commands as `make web`, `make dev-web`, and `make build`; `ARGS='--no-open'` forwards options.
+Arguments after a Web command reach `agc web`, for example `pnpm run dev:web --no-open --port 3081`; `dev:web` also accepts `--skip-build` to reuse the existing artifact tree and `--no-serve` to run only the rebuild watchers beside a server started elsewhere. To test [Client package isolation](../packages/client/modules/README.md#script-isolated-packages), pass `--isolate <entry-id>[:mode]` once per Loader entry. A bare entry id selects `script`; use `--isolate=ui-schedule:style` for scoped styles only, or `scriptandstyle` for both. Its temporary overlay is the last `--patch`; a missing entry logs `patch: entry "<id>" not found` and remains unpatched. The Web commands use the normal Harness home. The root `Makefile` names the same commands as `make web`, `make dev-web`, and `make build`; `ARGS='--no-open'` forwards options.
 
-`pnpm dsh`, `start:web`, and `dev:web` start the source launcher with `--heapsnapshot-near-heap-limit=1` and `--report-on-fatalerror`. A process that exhausts its V8 heap writes one `Heap.*.heapsnapshot` as the heap approaches its limit and a `report.*.json` diagnostic report when it aborts, both in the repository root, which Git ignores. Writing a snapshot of a multi-gigabyte heap blocks the process for tens of seconds, needs free memory beyond the heap, and occupies about as much disk as the heap; open it in Chrome DevTools under Memory. Both files contain process memory, including credentials such as `DEEPSEEK_API_KEY` and Session content, so keep them on trusted machines and do not attach them to Issues or chats.
+`pnpm agc`, `start:web`, and `dev:web` start the source launcher with `--heapsnapshot-near-heap-limit=1` and `--report-on-fatalerror`. A process that exhausts its V8 heap writes one `Heap.*.heapsnapshot` as the heap approaches its limit and a `report.*.json` diagnostic report when it aborts, both in the repository root, which Git ignores. Writing a snapshot of a multi-gigabyte heap blocks the process for tens of seconds, needs free memory beyond the heap, and occupies about as much disk as the heap; open it in Chrome DevTools under Memory. Both files contain process memory, including credentials such as `DEEPSEEK_API_KEY` and Session content, so keep them on trusted machines and do not attach them to Issues or chats.
 
 ### TODO markers
 

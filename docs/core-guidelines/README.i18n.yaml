@@ -2,18 +2,18 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/core-guidelines/README.md
-/dsh-core-guidelines:
-  en: 98cc70438bfa7733
-  zh: 2d295d0026eae37c
-/dsh-core-guidelines/summary:
+/agileclaw-core-guidelines:
+  en: 48d69ff8a7327917
+  zh: 1acd3dd179b0b102
+/agileclaw-core-guidelines/summary:
   en: 33ef238bb3b5abef
   zh: f40e0c9b91a64de1
-/dsh-core-guidelines/sections:
+/agileclaw-core-guidelines/sections:
   en: 197cab9cb11feebb
   zh: d9288f6511768d87
-/dsh-core-guidelines/status-and-scope:
+/agileclaw-core-guidelines/status-and-scope:
   en: 87d632b77b87227b
   zh: d779618a9e3941c0
-/dsh-core-guidelines/introduction:
+/agileclaw-core-guidelines/introduction:
   en: 14e77288589b5eb1
   zh: bd17d56e47447076
