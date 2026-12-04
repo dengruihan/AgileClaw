@@ -16,11 +16,11 @@ Write a bundle directory in the workspace with exactly two files, then install i
 
 ```json
 {
-  "name": "@local/dsh-review-preset",
+  "name": "@local/agc-plugin-review-preset",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "agileclaw": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
 ```
 

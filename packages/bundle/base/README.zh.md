@@ -35,7 +35,7 @@ kind: "package-bundle"
 {
   "name": "my-profile",
   "private": true,
-  "dsh": {
+  "agileclaw": {
     "profile": {
       "bundles": ["@agileclaw/dsh-base"]
     }
