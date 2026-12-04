@@ -19,7 +19,7 @@ const ERROR_STEPS: Record<ManagementError['code'], string> = {
   'ambiguous-install': 'The dependency change named no single package; call list_bundles to see what was installed.',
   'not-bundle': 'The package declares no dsh.bundle and cannot be managed as a plugin; install an AgileClaw plugin bundle instead.',
   'not-removable': 'Call list_bundles; only bundles marked removable can be removed.',
-  'stop-profile': 'This profile runs without HMR; tell the user to stop AgileClaw and run `dsh plugin --profile <profile> remove <bundle>`.',
+  'stop-profile': 'This profile runs without HMR; tell the user to stop AgileClaw and run `agc plugin --profile <profile> remove <bundle>`.',
   'bundle-in-use': 'Call list_plugins, disable the entries from other layers that still use this bundle, then retry.',
   'stale-approval': 'Call install_bundle again without approvedBuilds to read the current pendingBuilds.',
   'incompatible-version': 'Install a version compatible with the running AgileClaw. A version exemption needs the user\'s explicit acceptance of crash and data-loss risk.',
