@@ -22,7 +22,7 @@ Status: implemented
 
 ### `client-store` 是静态链接的库
 
-`@agileclaw/dsh-client-store` 是 `staticLinked` 库，由 Web 外壳连同 Zustand 和 Immer 一起打包，并预置进模块表；仓库代码按包根 import 它，它也不 import 任何 DSH 包。`ui-slots` 和 `ui-primitives` 按包根 import 它，它们的动态 bundle 像对待其他基座模块一样把它留给模块表。如果需要 store service，那将是一个新包，而不是对这个包的转换。
+`@agileclaw/dsh-client-store` 是 `staticLinked` 库，由 Web 外壳连同 Zustand 和 Immer 一起打包，并预置进模块表；仓库代码按包根 import 它，它也不 import 任何 AgileClaw 包。`ui-slots` 和 `ui-primitives` 按包根 import 它，它们的动态 bundle 像对待其他基座模块一样把它留给模块表。如果需要 store service，那将是一个新包，而不是对这个包的转换。
 
 ### 包根：带 `./client` 类型的 Host 入口
 
@@ -40,7 +40,7 @@ Status: implemented
 
 ### 兼容承诺
 
-已发布包的根与 `./client` 是同一个声明文件，所以仓库外的代码可以使用任一写法，也可以混用。对按包根编写的代码，DSH 用测试守住两条承诺：
+已发布包的根与 `./client` 是同一个声明文件，所以仓库外的代码可以使用任一写法，也可以混用。对按包根编写的代码，AgileClaw 用测试守住两条承诺：
 
 | 承诺 | 由谁保证 |
 | --- | --- |
@@ -71,7 +71,7 @@ Status: implemented
 
 **仓库内扩展包根，并拒绝 `/client` 扩展。** 它需要上面那个转发声明文件，而且把仓库固定在不推荐的写法上。
 
-**把 `client-store` 也一并转换。** `client-store` 是不 import 任何 DSH 包的叶子库；它继续静态链接，如果需要 store service，将是一个有自己生命周期的新包，而不是对这个包的转换。
+**把 `client-store` 也一并转换。** `client-store` 是不 import 任何 AgileClaw 包的叶子库；它继续静态链接，如果需要 store service，将是一个有自己生命周期的新包，而不是对这个包的转换。
 
 ## Consequences
 

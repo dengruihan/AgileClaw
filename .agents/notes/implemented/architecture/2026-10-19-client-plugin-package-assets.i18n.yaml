@@ -20,9 +20,6 @@
 /agent-note-client-plugin-package-assets-served-by-url/decision/host-route:
   en: 151b7300f5b27a9f
   zh: fae9adff942c2ce8
-/agent-note-client-plugin-package-assets-served-by-url/decision/webworker-preview:
-  en: db1c7b2a0b916804
-  zh: 0edf4123667d8e2e
 /agent-note-client-plugin-package-assets-served-by-url/decision/changes-and-package-manifests:
   en: eedff52d04763c50
   zh: 203bfcf81242b8fe
@@ -30,11 +27,11 @@
   en: c3a4201627d742bb
   zh: 03fa25c637a2a803
 /agent-note-client-plugin-package-assets-served-by-url/alternatives-considered:
-  en: 98960e10634ee536
-  zh: f0fdb0b0cdf9511c
+  en: 2229465145dea5dd
+  zh: 7ed9def401cb88a6
 /agent-note-client-plugin-package-assets-served-by-url/consequences:
-  en: 898262f39c0243ae
-  zh: e30f2161f5b669fe
+  en: e3446026f7cb300d
+  zh: d1f96cec1017d6c7
 /agent-note-client-plugin-package-assets-served-by-url/testing:
   en: 6027d984c927ed32
   zh: 82736a6713d88e7f

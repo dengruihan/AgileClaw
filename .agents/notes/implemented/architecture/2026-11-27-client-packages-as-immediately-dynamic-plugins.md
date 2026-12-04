@@ -22,7 +22,7 @@ They differ from the other `immediately` packages in two ways. Their package roo
 
 ### `client-store` is a statically linked library
 
-`@agileclaw/dsh-client-store` is a `staticLinked` library that the Web shell bundles with Zustand and Immer and seeds into the module table; repository code imports it by package root, and it imports no DSH package. `ui-slots` and `ui-primitives` import it by package root, and their dynamic bundles leave it to the module table like every other baseline module. A store service, if one is needed, is a new package, not a conversion of this one.
+`@agileclaw/dsh-client-store` is a `staticLinked` library that the Web shell bundles with Zustand and Immer and seeds into the module table; repository code imports it by package root, and it imports no AgileClaw package. `ui-slots` and `ui-primitives` import it by package root, and their dynamic bundles leave it to the module table like every other baseline module. A store service, if one is needed, is a new package, not a conversion of this one.
 
 ### The package root: a Host entry with the `./client` types
 
@@ -40,7 +40,7 @@ Repository code imports values and types from, and augments, `<package>/client`;
 
 ### Compatibility commitments
 
-Published packages give the root and `./client` one declaration file, so code outside the repository may use either spelling or mix them. DSH tests two commitments for code written against the package root:
+Published packages give the root and `./client` one declaration file, so code outside the repository may use either spelling or mix them. AgileClaw tests two commitments for code written against the package root:
 
 | Commitment | Enforced by |
 | --- | --- |
@@ -71,7 +71,7 @@ A dynamic bundle that imports either specifier emits a module-table `require` an
 
 **Augment the package root in the repository and reject `/client` augmentations.** It needs the forwarding declaration file above and fixes the repository on the specifier that is not recommended.
 
-**Convert `client-store` as well.** `client-store` is a leaf library that imports no DSH package; it stays statically linked, and a store service, if one is needed, becomes a new package with its own lifecycle rather than a conversion of this one.
+**Convert `client-store` as well.** `client-store` is a leaf library that imports no AgileClaw package; it stays statically linked, and a store service, if one is needed, becomes a new package with its own lifecycle rather than a conversion of this one.
 
 ## Consequences
 

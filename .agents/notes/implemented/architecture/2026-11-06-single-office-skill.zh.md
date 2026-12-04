@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-[Office 提供者](../../../../packages/skill/skill-office/README.zh.md)曾列出四个技能：`office` 路由，以及 `office-docx`、`office-pptx` 和 `office-xlsx` 三个创作技能。每次请求都携带四条目录摘要，而格式技能只有在路由选中之后才有用。每个格式技能都重复"加载 `office` 以获得 Office 工具"的指示，提供者把同一段 Python 环境说明追加到三个正文中，而且格式正文大多是限制模型做法的分步流程要求与示例，而非模型无法自行获知的非显而易见 harness 事实。若把这些格式正文拆成按需读取的独立文件，仍会多出一步 `read` 调用，并依赖 Host 文件系统访问。目录应只标识一次 Office 能力，并在一步之内仅加载 DSH 特有事实与静默数据丢失易错点。
+[Office 提供者](../../../../packages/skill/skill-office/README.zh.md)曾列出四个技能：`office` 路由，以及 `office-docx`、`office-pptx` 和 `office-xlsx` 三个创作技能。每次请求都携带四条目录摘要，而格式技能只有在路由选中之后才有用。每个格式技能都重复"加载 `office` 以获得 Office 工具"的指示，提供者把同一段 Python 环境说明追加到三个正文中，而且格式正文大多是限制模型做法的分步流程要求与示例，而非模型无法自行获知的非显而易见 harness 事实。若把这些格式正文拆成按需读取的独立文件，仍会多出一步 `read` 调用，并依赖 Host 文件系统访问。目录应只标识一次 Office 能力，并在一步之内仅加载 AgileClaw 特有事实与静默数据丢失易错点。
 
 ## Decision
 

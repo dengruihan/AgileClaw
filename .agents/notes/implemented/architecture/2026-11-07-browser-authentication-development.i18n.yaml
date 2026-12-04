@@ -12,8 +12,8 @@
   en: a15c7c13f167e5ac
   zh: a15c7c13f167e5ac
 /agent-note-authentication-provider-integration/decision/register-a-provider-and-own-its-peer:
-  en: 7305dc1791116cf6
-  zh: f23cd0b8161522ee
+  en: 36962b1605dbee66
+  zh: 650f1c4d612cbd27
 /agent-note-authentication-provider-integration/decision/declare-route-admission-and-consume-the-selected-peer:
   en: e2b17a8dff46e81c
   zh: 2391ed8fdf502a30
@@ -24,8 +24,8 @@
   en: 59235b955e65e342
   zh: 76d9314d0a738438
 /agent-note-authentication-provider-integration/decision/let-webapp-publish-complete-entry-urls:
-  en: 0676f301d5aec364
-  zh: 0ef43eba7bfe2f01
+  en: 579eead98aadadbb
+  zh: b95d8b5158b43ed2
 /agent-note-authentication-provider-integration/testing:
   en: 052b2dc2b254eb2a
   zh: f99f156d4220f9f5

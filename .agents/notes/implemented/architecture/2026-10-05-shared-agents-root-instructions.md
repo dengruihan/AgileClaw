@@ -6,7 +6,7 @@ English | [中文](2026-10-05-shared-agents-root-instructions.zh.md)
 
 ## Problem
 
-DSH loads one user-global instruction file, `$AGILECLAW_HOME/AGENTS.md`. People who run several agent tools keep the instructions they share across those tools in the shared agent configuration root (`~/.agents/AGENTS.md`, or `$DSH_AGENTS_HOME`) that `dsh-skill-filesystem` already scans for skills. Those instructions reached DSH only when the person copied or symlinked them into the harness home, which duplicates one source of truth into DSH-owned data and leaves no way to tell which copy a session loaded.
+AgileClaw loads one user-global instruction file, `$AGILECLAW_HOME/AGENTS.md`. People who run several agent tools keep the instructions they share across those tools in the shared agent configuration root (`~/.agents/AGENTS.md`, or `$DSH_AGENTS_HOME`) that `dsh-skill-filesystem` already scans for skills. Those instructions reached AgileClaw only when the person copied or symlinked them into the harness home, which duplicates one source of truth into AgileClaw-owned data and leaves no way to tell which copy a session loaded.
 
 ## Decision
 
@@ -20,9 +20,9 @@ A user-global scope directory is an internal reconciliation key, so it stays out
 
 ## Alternatives considered
 
-**Replace the harness-home file with the shared root.** The harness home owns DSH-specific configuration, and its `AGENTS.md` is the user-global file the package documents, tests, and renders today. Removing it would drop a DSH-only layer for anyone who shares instructions across tools, and sessions that recorded `user-global` state would lose their referent.
+**Replace the harness-home file with the shared root.** The harness home owns AgileClaw-specific configuration, and its `AGENTS.md` is the user-global file the package documents, tests, and renders today. Removing it would drop an AgileClaw-only layer for anyone who shares instructions across tools, and sessions that recorded `user-global` state would lose their referent.
 
-**Load the shared root only when the harness-home file is absent.** The two files then alternate as the session-visible user-global file, which makes a DSH-specific file silently suppress the shared one instead of composing with it.
+**Load the shared root only when the harness-home file is absent.** The two files then alternate as the session-visible user-global file, which makes an AgileClaw-specific file silently suppress the shared one instead of composing with it.
 
 **Load the shared file as a second candidate name in the harness home.** `instructionFileCandidates` names files within one directory; the two roots are different directories, so the option cannot express this chain without redefining candidate semantics.
 

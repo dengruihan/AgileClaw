@@ -49,12 +49,12 @@ With one writer, an append plus flush has a median of 0.190 ms without derived t
 - **Refuse databases of the frame layout.** Rejected. Two alpha releases wrote that layout.
 - **Write a successor database file instead of rewriting in place.** Rejected. It doubles disk use during the upgrade and needs a publication step for the file swap and the routing records that name the database; one transaction gives the same all-or-nothing result, and the upgrade guide asks for a backup.
 - **A separate read-model plugin with its own database, like the full-text query provider.** Rejected for these facts. It re-reads and decompresses every event the store just wrote, trails the log, and needs its own change detection; rows written beside their events need none of that. Full-text search stays in that separate provider because its index is large and optional.
-- **Session projections as the owner of these facts.** Not replaced. Projections fold one Session's log in memory and remain the authority for what DSH displays, such as `tokenUsage`. They cannot answer across Sessions without opening each log, which is the question the tables serve.
+- **Session projections as the owner of these facts.** Not replaced. Projections fold one Session's log in memory and remain the authority for what AgileClaw displays, such as `tokenUsage`. They cannot answer across Sessions without opening each log, which is the question the tables serve.
 - **A service through which other plugins register derivations.** Deferred. No plugin needs one yet, and `Derivation` stays internal until one does.
 
 ## Consequences
 
-Events, token usage, tool calls, and compactions are queryable with ordinary SQL while DSH runs, per Session and across the store, and tail and point reads no longer decode a frame. The store is 44% larger than frames and 49% larger than JSONL on the measured corpus, and an append is about 0.04 ms slower at the median than without derived tables.
+Events, token usage, tool calls, and compactions are queryable with ordinary SQL while AgileClaw runs, per Session and across the store, and tail and point reads no longer decode a frame. The store is 44% larger than frames and 49% larger than JSONL on the measured corpus, and an append is about 0.04 ms slower at the median than without derived tables.
 
 Another SQLite client cannot read `data` stored with `codec` 1 without a Zstandard function; every other column, the derived tables, and small events remain readable. Derived tables exist only under this provider, so a consumer that needs their facts under JSONL still folds the log.
 
