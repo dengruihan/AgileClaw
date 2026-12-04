@@ -398,7 +398,9 @@ describe('CI workflow', () => {
       expect(evaluateRunsOn(benchmark['runs-on'], { vars: { DSH_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-24.04')
     }
     expect(JSON.stringify(benchmark.steps)).not.toContain('DSH_CI_FAILOVER_LINUX')
-    expect(benchmark.if).toBe("github.event_name == 'pull_request'")
+    // Benchmarks are a required gate for every trigger, not a pull-request-only
+    // check; a push or dispatch must validate the same budgets.
+    expect(benchmark.if).toBeUndefined()
     expect(benchmark.needs).toBe('node-24-build')
     expect(benchmark['continue-on-error']).toBeUndefined()
     expect(aggregate.needs).toContain('node-24-bench')
@@ -410,8 +412,30 @@ describe('CI workflow', () => {
     for (const mode of ['', 'selfhosted', 'unexpected']) {
       expect(evaluateRunsOn(report['runs-on'], { vars: { DSH_CI_FAILOVER_LINUX: mode } })).toBe('ubuntu-latest')
     }
-    expect(report.if).toBe("${{ !cancelled() && github.event_name == 'pull_request' }}")
+    // The report still renders after a failing benchmark, on every trigger.
+    expect(report.if).toBe('${{ !cancelled() }}')
     expect(JSON.stringify(report.steps)).not.toContain('pnpm install')
+  })
+
+  it('runs every gate job on pull requests, main pushes, and manual dispatch', () => {
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    if (!isRecord(workflow.jobs)) throw new TypeError('ci.yml must define jobs')
+    // The branch-protection verdict exists only for pull requests; the report
+    // keeps its !cancelled() guard so a failed benchmark still renders.
+    const bookkeeping = new Map<string, unknown>([
+      ['all-checks-passed', "${{ !cancelled() && github.event_name == 'pull_request' }}"],
+      ['node-24-bench-report', '${{ !cancelled() }}'],
+    ])
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      if (!isRecord(job)) throw new TypeError(`${name} must define a job`)
+      if (bookkeeping.has(name)) continue
+      // An event predicate on a gate job would silently leave a main push or
+      // manual dispatch unvalidated.
+      expect(job.if, `${name} must run on every trigger`).toBeUndefined()
+    }
+    for (const [name, condition] of bookkeeping) {
+      expect(workflowJob(workflow, name).if).toBe(condition)
+    }
   })
 
   it('always restores the hosted benchmark pnpm cache', () => {
@@ -516,13 +540,16 @@ describe('CI workflow', () => {
 
     // The exact event sets are what keep master-only jobs out of the PR check
     // panel: ci-master triggers only on push(master) + workflow_dispatch and
-    // never on pull_request; ci.yml is exactly pull_request-only. Assert the
-    // full sets so losing the wrong event, or gaining an extra one, fails.
+    // never on pull_request; ci.yml runs pull requests plus main pushes and
+    // manual dispatch. Assert the full sets so losing the wrong event, or
+    // gaining an extra one, fails.
     if (!isRecord(workflow.on) || !isRecord(prWorkflow.on)) {
       throw new TypeError('both CI workflows must define on')
     }
     expect(Object.keys(workflow.on).sort()).toEqual(['push', 'workflow_dispatch'])
-    expect(Object.keys(prWorkflow.on)).toEqual(['pull_request'])
+    expect(Object.keys(prWorkflow.on)).toEqual(['pull_request', 'push', 'workflow_dispatch'])
+    expect(prWorkflow.on.push).toEqual({ branches: ['main'] })
+    expect(prWorkflow.on.workflow_dispatch).toBeNull()
     // Drills share the parent run’s supersession policy.
     for (const name of ['serial-linux-selfhosted']) {
       const job = workflow.jobs[name]
@@ -1182,27 +1209,73 @@ describe('Git hooks', () => {
     }
   })
 
-  it('repeats the pre-commit whitespace check in CI over the pull request range, with the history that range needs', () => {
+  it('repeats the pre-commit whitespace check in CI over the change range, with the history that range needs', () => {
     const preCommit = loadWorkflow('lefthook.yml')['pre-commit']
     if (!isRecord(preCommit) || !Array.isArray(preCommit.jobs)) throw new TypeError('lefthook must define pre-commit jobs')
     expect(preCommit.jobs).toContainEqual({ name: 'whitespace (staged)', run: 'git diff --cached --check' })
 
-    const { steps } = workflowJob(loadWorkflow('.github/workflows/ci.yml'), 'node-24')
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    const { steps } = workflowJob(workflow, 'node-24')
     if (!Array.isArray(steps)) throw new TypeError('node-24 must define steps')
     const names = steps.map((step: unknown) => isRecord(step) ? step.name ?? step.uses : undefined)
-    const whitespace = names.indexOf('Check whitespace in the pull request\'s changes')
+    const whitespace = names.indexOf('Check whitespace in the change range')
     expect(steps[whitespace]).toEqual({
-      name: 'Check whitespace in the pull request\'s changes',
+      name: 'Check whitespace in the change range',
+      if: "github.event_name != 'workflow_dispatch'",
       env: {
-        BASE_SHA: '${{ github.event.pull_request.base.sha }}',
-        HEAD_SHA: '${{ github.event.pull_request.head.sha }}',
+        BASE_SHA: '${{ env.DSH_CI_BASE_SHA }}',
+        HEAD_SHA: '${{ env.DSH_CI_HEAD_SHA }}',
       },
       run: 'git diff --check "$BASE_SHA...$HEAD_SHA"',
+    })
+    // The archive gate reads the same derived base, so a push cannot compare
+    // against an empty pull-request field.
+    expect(steps.find(step => isRecord(step) && step.name === 'Run static gates')).toMatchObject({
+      env: { DSH_ARCHIVE_BASE_REF: '${{ env.DSH_CI_BASE_SHA }}' },
     })
     // The merge base can be any number of commits behind either tip, and the check needs no installed dependency.
     expect(names[whitespace - 1]).toMatch(/^actions\/checkout@/)
     expect(steps[whitespace - 1]).toMatchObject({ with: { 'fetch-depth': 0 } })
     expect(whitespace).toBeLessThan(names.indexOf('Install (immutable)'))
+  })
+
+  it('derives a non-empty change range for pull requests, pushes, and dispatches', () => {
+    const workflow = loadWorkflow('.github/workflows/ci.yml')
+    const env = workflow.env
+    if (!isRecord(env)) throw new TypeError('ci.yml must define workflow env')
+    const expression = (name: string): string => {
+      const raw = env[name]
+      if (typeof raw !== 'string' || !raw.startsWith('${{ ') || !raw.endsWith(' }}')) {
+        throw new TypeError(`${name} must be an expression`)
+      }
+      return raw.slice('${{ '.length, -' }}'.length)
+    }
+    const evaluate = (name: string, github: Record<string, unknown>): unknown =>
+      runInNewContext(expression(name), { github }, { timeout: 1000 })
+    // GitHub expressions read a property absent from the event payload as
+    // null; the nested objects keep the same expression valid under JavaScript.
+    const absent = { base: {}, head: {} }
+    const cases: Array<[string, Record<string, unknown>, string, string]> = [
+      ['pull request', {
+        event_name: 'pull_request',
+        sha: 'merge-sha',
+        event: { pull_request: { base: { sha: 'base-sha' }, head: { sha: 'head-sha' } } },
+      }, 'base-sha', 'head-sha'],
+      ['push', {
+        event_name: 'push',
+        sha: 'push-head',
+        event: { pull_request: absent, before: 'push-before' },
+      }, 'push-before', 'push-head'],
+      ['dispatch', {
+        event_name: 'workflow_dispatch',
+        sha: 'dispatch-sha',
+        event: { pull_request: absent },
+      }, 'dispatch-sha', 'dispatch-sha'],
+    ]
+    for (const [label, github, base, head] of cases) {
+      expect(evaluate('DSH_CI_BASE_SHA', github), `${label} base`).toBe(base)
+      expect(evaluate('DSH_CI_HEAD_SHA', github), `${label} head`).toBe(head)
+    }
   })
 })
 
