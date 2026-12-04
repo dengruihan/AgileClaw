@@ -16,7 +16,7 @@ Status: implemented
 
 ## 决策
 
-[CI](../../../../.github/workflows/ci.yml) 在拉取请求、每次向 `main` 推送以及手动触发时运行；[CI master](../../../../.github/workflows/ci-master.yml) 保留合并后的 standby 演练和手动运行器基准测试。拉取请求与默认分支运行共用 Linux 门禁作业；推送从 `github.event.before`..`github.sha` 推导变更范围，手动触发则校验所选 ref，而 `all checks passed` 仍仅用于拉取请求，因为它是为分支保护而存在的。同一 ref 上更新的运行会取消被取代的运行。向默认分支推送时，启用的参考作业是公司自有 `vm-backup` 池上的 `serial / linux (self-hosted standby)`——持续验证[故障切换手册](2026-07-26-ci-failover-runbook.zh.md)所描述切换目标的热备演练。不存在标准托管的 `serial / linux` 定义；标准托管的 `serial / macos` 仍处于禁用状态，并由 `TODO(hosted-serial-ci)` 标记，直到其可移植容量恢复。各自独立的作业定义有意显式保留简短的代码检出、运行时设置和依赖锁定的安装步骤，而不是用矩阵或可复用工作流隐藏操作系统差异。在 `ci-master.yml` 中，`workflow_dispatch` 用于选择两个运行器基准测试之一。
+[CI](../../../../.github/workflows/ci.yml) 在拉取请求、每次向 `main` 推送以及手动触发时运行；[Sandbox](../../../../.github/workflows/sandbox.yml) 工作流在相同的 main 推送和手动触发时运行其真实内核矩阵。基准测试套件与发布保持手动触发。[CI master](../../../../.github/workflows/ci-master.yml) 在其 `master` 推送触发器上保留合并后的 standby 演练，以及两个手动运行器基准测试。拉取请求与 main 推送共用 Linux 门禁作业；推送从 `github.event.before`..`github.sha` 推导变更范围，手动触发则校验所选 ref，而 `all checks passed` 仍仅用于拉取请求，因为它是为分支保护而存在的。同一 ref 上更新的运行会取消被取代的运行。向 `master` 推送时，启用的参考作业是公司自有 `vm-backup` 池上的 `serial / linux (self-hosted standby)`——持续验证[故障切换手册](2026-07-26-ci-failover-runbook.zh.md)所描述切换目标的热备演练。不存在标准托管的 `serial / linux` 定义；标准托管的 `serial / macos` 仍处于禁用状态，并由 `TODO(hosted-serial-ci)` 标记，直到其可移植容量恢复。各自独立的作业定义有意显式保留简短的代码检出、运行时设置和依赖锁定的安装步骤，而不是用矩阵或可复用工作流隐藏操作系统差异。在 `ci-master.yml` 中，`workflow_dispatch` 用于选择两个运行器基准测试之一。
 
 每个参考作业均在不设置任何分片选择器的情况下运行 `pnpm run check:ci`。`DSH_GATE_CONCURRENCY=1` 使顶层聚合每次只执行一个已经就绪的门禁；覆盖率、快照回放、built-bin 冒烟测试和发布验证的 worker 数量也设为 1。各参考作业可以彼此并行，但每台主机上的仓库门禁都串行运行且完整执行。Linux 在回放快照前安装 bubblewrap，Windows 则在安装采用符号链接的工作区前启用开发人员模式。
 

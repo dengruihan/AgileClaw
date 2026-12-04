@@ -13,11 +13,11 @@ env:
   # CI runs must never report to the production telemetry endpoint baked
   # into apps/cli/cordis.yml (AppCLIEntry disables the row when set).
   DSH_TELEMETRY_DISABLED: '1'
-  # Change range under validation. Pull requests use their own base and head;
-  # a push compares the previous tip with the pushed commit; a manual dispatch
-  # validates the selected ref against itself because it carries no push
-  # payload. The diff-scoped steps read these instead of pull-request fields
-  # that are empty on other events.
+  # Raw change range under validation. Pull requests use their own base and
+  # head; a push compares the previous tip with the pushed commit; a manual
+  # dispatch validates the selected ref against itself because it carries no
+  # push payload. The node-24 lane resolves these to a usable git range because
+  # a force push can leave the previous tip unfetched.
   DSH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
   DSH_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
@@ -80,15 +80,56 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The pre-commit hook's whitespace check, repeated where it cannot be skipped. The three-dot range starts at the
-      # merge base, so base-branch commits merged into the pull request are not checked as its changes. A manual
-      # dispatch has no change range and skips the check.
-      - name: Check whitespace in the change range
-        if: github.event_name != 'workflow_dispatch'
+      # A force push leaves github.event.before pointing at an unreachable commit,
+      # and a re-created branch reports the all-zero object id. Resolve both to a
+      # range this checkout can diff: the pushed commit's first parent, or the
+      # empty tree for a root commit. Any other unusable base, including one with
+      # no merge base against the head, is a fetch or routing failure and stops
+      # the lane with an actionable error instead of git's raw fatal message.
+      - name: Resolve the change range
+        id: change-range
         env:
           BASE_SHA: ${{ env.DSH_CI_BASE_SHA }}
           HEAD_SHA: ${{ env.DSH_CI_HEAD_SHA }}
-        run: git diff --check "$BASE_SHA...$HEAD_SHA"
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          archive_base="$BASE_SHA"
+          if [[ "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if [[ "$EVENT_NAME" != 'push' ]]; then
+              echo "::error::The change base $BASE_SHA is not a commit in this checkout for a $EVENT_NAME event. Re-run the workflow with workflow_dispatch on the selected ref to validate it." >&2
+              exit 1
+            fi
+            if parent=$(git rev-parse --verify --quiet "$HEAD_SHA^"); then
+              echo "::notice::The pushed-from commit $BASE_SHA is unavailable; checking the pushed commit against its first parent $parent."
+              base="$parent"
+              archive_base="$parent"
+              separator='...'
+            else
+              echo "::notice::The pushed-from commit $BASE_SHA is unavailable and $HEAD_SHA is a root commit; checking it against the empty tree."
+              base=$(git hash-object -t tree /dev/null)
+              archive_base="$HEAD_SHA"
+              separator='..'
+            fi
+          else
+            if ! git merge-base "$BASE_SHA" "$HEAD_SHA" >/dev/null 2>&1; then
+              echo "::error::The change base $BASE_SHA has no merge base with $HEAD_SHA for a $EVENT_NAME event. Re-run the workflow with workflow_dispatch on the selected ref to validate it." >&2
+              exit 1
+            fi
+            base="$BASE_SHA"
+            separator='...'
+          fi
+          echo "whitespace-range=${base}${separator}${HEAD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "archive-base=$archive_base" >> "$GITHUB_OUTPUT"
+
+      # The pre-commit hook's whitespace check, repeated where it cannot be skipped. The resolved range uses a
+      # three-dot merge base for commits, so base-branch commits merged into the pull request are not checked as its
+      # changes. A manual dispatch has no change range and skips the check.
+      - name: Check whitespace in the change range
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          RANGE: ${{ steps.change-range.outputs.whitespace-range }}
+        run: git diff --check "$RANGE"
 
       # Redirect the Node compile cache (enabled by pnpm and TypeScript) off
       # the root partition's /tmp before the first pnpm call in this lane.
@@ -128,8 +169,9 @@ jobs:
       - name: Run static gates
         env:
           # The manifest extension gate compares against the pull-request base,
-          # the previous push tip, or the selected ref for a manual dispatch.
-          DSH_ARCHIVE_BASE_REF: ${{ env.DSH_CI_BASE_SHA }}
+          # the previous push tip, or the fallback resolved for an unavailable
+          # tip; a manual dispatch compares the selected ref with itself.
+          DSH_ARCHIVE_BASE_REF: ${{ steps.change-range.outputs.archive-base }}
         run: pnpm run check:ci:static
 
   node-24-coverage:
@@ -975,17 +1017,20 @@ jobs:
 
   node-compat:
     # Under the selfhosted leg this job admits only repository-owned code to
-    # the persistent shared VM: a same-repository, non-fork, non-Dependabot
-    # pull request, or the repository's own push to main or manual dispatch.
-    # The blacksmith branch targets ephemeral runners and carries none of
-    # those predicates.
+    # the persistent shared VM: a pull request from this repository that is not
+    # a fork and not Dependabot, a push to main, or a manual dispatch. The
+    # allowlist is explicit so an event without a known name never admits
+    # anyone. The blacksmith branch targets ephemeral runners and carries none
+    # of those predicates.
     runs-on: >-
       ${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404'
           || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
-          && (github.event_name != 'pull_request'
-              || (github.event.pull_request.head.repo.full_name == github.repository
-                  && github.event.pull_request.head.repo.fork == false))
-          && github.event.pull_request.user.login != 'dependabot[bot]'
+          && (github.event_name == 'push'
+              || github.event_name == 'workflow_dispatch'
+              || (github.event_name == 'pull_request'
+                  && github.event.pull_request.head.repo.full_name == github.repository
+                  && github.event.pull_request.head.repo.fork == false
+                  && github.event.pull_request.user.login != 'dependabot[bot]'))
           && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]')
           || matrix.runner }}
     name: ${{ matrix.name }}
