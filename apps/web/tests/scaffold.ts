@@ -11,7 +11,7 @@
 // rewrites goldens). A first-run option keeps the real adapter mounted while
 // masking its credential, without making a model call.
 //
-// Composition divergences from `dsh web`, all deliberate, all via include
+// Composition divergences from `agc web`, all deliberate, all via include
 // patches after the shipped bundle layers, over the SAME tree (never a
 // second yml): temp persistenceRoot; host-level skill roots confined to the
 // temp workspace while project skill discovery remains real; agent-instructions
@@ -104,12 +104,12 @@ function appBoot(): AppBoot {
 }
 
 // Host-side web e2e cannot import a browser package: doing so would pull that
-// package's complete TS project into this graph. Mirrored from
-// packages/client/ui-settings-models/src/onboarding-copy.ts; drift makes the
-// default pre-acknowledgement stop suppressing the notice and fails loudly.
+// package's complete TS project into this graph. The namespace, version, and
+// acknowledgement field mirror packages/client/ui-settings-models/src/onboarding-copy.ts;
+// the copy mirrors that package's client/locales.ts welcome fields. Drift makes
+// the default pre-acknowledgement stop suppressing the notice and fails loudly.
 // import {
-//   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE,
-//   WELCOME_NOTICE_VERSION, WELCOME_NOTICE_COPY,
+//   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE, WELCOME_NOTICE_VERSION,
 // } from '@agileclaw/dsh-client-ui-settings-models'
 export const WELCOME_NOTICE_SETTINGS_NAMESPACE = 'ui-settings-general'
 /** The installed bundle carrying the scaffold's deployment defaults; the plugin manager lists it beside fixture bundles. */
@@ -761,7 +761,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
         throw new Error(`web scaffold extra install anchor has no package name: ${anchor}`)
       }
       const packageDir = dirname(anchor)
-      // A real profile already has each bundle installed by `dsh plugin add`.
+      // A real profile already has each bundle installed by `agc plugin add`.
       // Reproduce that link so a private bundle can import its own plugin.
       const installedLink = join(profileDir, 'node_modules', manifest.name)
       await mkdir(dirname(installedLink), { recursive: true })
@@ -788,7 +788,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     let profileContext: ProfileContext
     {
       // A real profile: the shipped web bundles plus each fixture package,
-      // installed the way `dsh plugin add` leaves them.
+      // installed the way `agc plugin add` leaves them.
       const dependencies: Record<string, string> = {}
       const bundles = ['@agileclaw/dsh-base', '@agileclaw/dsh-web-app', ...options.profile?.bundles ?? []]
       for (const entry of options.profile?.packages ?? []) {
@@ -809,14 +809,14 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
       initProfile(profileDir, bundles)
       // Process-specific rows load like a `--patch` file, so profile reads see the launcher's overlay layer.
       await writeFile(overlayPath, stringifyEntryYaml(processOverlays))
-      const manifest = readProfileManifest('dsh', profileDir)
+      const manifest = readProfileManifest('agc', profileDir)
       manifest.dependencies = dependencies
       await writeFile(join(profileDir, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
       profileContext = {
         name: 'scaffold', dir: profileDir, patchPath: profile.patchPath, installAnchor: INSTALL_ANCHOR,
         ...options.profile?.packageManager === undefined ? {} : { packageManager: options.profile.packageManager },
         cwd: workspaceCwd, home: harnessHome,
-        startedBundles: loadProfileDirectory('dsh', profileDir, INSTALL_ANCHOR).layers.map(layer => layer.packageName),
+        startedBundles: loadProfileDirectory('agc', profileDir, INSTALL_ANCHOR).layers.map(layer => layer.packageName),
         overlayPaths: [overlayPath], telemetryDisabledEnv: undefined,
       }
       // HMR gates file-driven reloads on application readiness, which the
@@ -837,7 +837,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
       },
     })
     // Like the launcher, resolve the dependencies of every selected bundle, not only the extra install anchors.
-    const selectedLayers = loadProfileDirectory('dsh', profileDir, INSTALL_ANCHOR).layers
+    const selectedLayers = loadProfileDirectory('agc', profileDir, INSTALL_ANCHOR).layers
     const resolution = await createRuntimeResolution({
       ...resolutionOptions, profile: { ...profile, layers: [...profile.layers, ...selectedLayers] },
     })
@@ -845,7 +845,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
       resolution,
     })
     await ctx.plugin(Loader)
-    await mountRootInclude(ctx, rootConfig, readProfilePatches('dsh', profileContext))
+    await mountRootInclude(ctx, rootConfig, readProfilePatches('agc', profileContext))
     await ctx.loader.await()
     await auditStartupEntries(ctx, 'web e2e scaffold')
     const advertised = new URL(ctx.webApp.getAdvertisedUrl())

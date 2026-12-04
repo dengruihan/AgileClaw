@@ -36,7 +36,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 |---|---|---|
 | `@agileclaw/dsh-config-editor` | no | Persist plugin configuration through profile patches and Loader reconciliation |
 | `@agileclaw/dsh-hmr` | yes | Coordinated module and profile configuration hot reload |
-| `@agileclaw/dsh-plugin-manager` | yes | Current-profile plugin and bundle management shared by dsh CLI, Web and agent tools |
+| `@agileclaw/dsh-plugin-manager` | yes | Current-profile plugin and bundle management shared by the agc CLI, Web, and agent tools |
 | `@agileclaw/dsh-plugin-market` | yes | Configured plugin market indexes for the Web Discover page and the plugin_market agent tool |
 
 ## browser-use
@@ -49,8 +49,8 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@agileclaw/dsh-headless` | yes | The dsh one-shot bundle: a direct core Agent/Session runner over dsh-base with no Host, HTTP, or browser layer |
-| `@agileclaw/dsh-web-app` | yes | The dsh browser-surface bundle: the web patch layer over dsh-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line) |
+| `@agileclaw/dsh-headless` | yes | The AgileClaw one-shot bundle: a direct core Agent/Session runner over dsh-base with no Host, HTTP, or browser layer |
+| `@agileclaw/dsh-web-app` | yes | The AgileClaw browser-surface bundle: the web patch layer over dsh-base plus the runtime glue plugin (frontend dist serving, bash runtime variables, URL line) |
 
 ## client
 
@@ -62,7 +62,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@agileclaw/dsh-client-hmr` | yes | Web client graph and rebuilt-bundle delivery over an authenticated Remote stream |
 | `@agileclaw/dsh-client-locale` | no | Locale plugin: Host-backed preference, extensible language catalog, browser fallback, and typed built-in dictionaries |
 | `@agileclaw/dsh-client-modules` | no | Client module system, dual-face: node half composes the __DSH_BOOT__ entry graph (incremental dsh.client scan, bundle route, index tap, webPlugins service); browser half is the lazy-CJS module table the vendored cordis Loader consumes as its internal seam |
-| `@agileclaw/dsh-client-product-analytics` | yes | Desktop product event collection and authenticated Host reporting |
+| `@agileclaw/dsh-client-product-analytics` | yes | Product event collection and authenticated Host reporting |
 | `@agileclaw/dsh-client-remote-connection` | yes | QR login, private login links, and owner-approved browser pairing |
 | `@agileclaw/dsh-client-resources` | no | Unified client resource model: protocol-registered providers turn URL addresses into live values, consumed through the useResource global standard hook |
 | `@agileclaw/dsh-client-script-realm` | no | Direct-reference script environments and Cordis-owned provider registration |
@@ -92,9 +92,9 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@agileclaw/dsh-client-ui-model-selection` | no | Model selection over the shared model catalog, Session projection, and session.selectModel |
 | `@agileclaw/dsh-client-ui-permission-presets` | no | Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection |
 | `@agileclaw/dsh-client-ui-plan` | no | Plan mode controls, persistent transcript plan cards, and sidebar Markdown previews |
-| `@agileclaw/dsh-client-ui-plugin-manager` | yes | Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages |
-| `@agileclaw/dsh-client-ui-plugin-market` | no | Discover tab of the dsh web Plugins page: browse configured plugin market indexes and install their bundles |
-| `@agileclaw/dsh-client-ui-primitives` | no | Pure React atoms for the dsh web UI: controls, icons, markdown, and JSON inspectors (zero cordis) |
+| `@agileclaw/dsh-client-ui-plugin-manager` | yes | Plugin management for the AgileClaw Web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages |
+| `@agileclaw/dsh-client-ui-plugin-market` | no | Discover tab of the AgileClaw Web Plugins page: browse configured plugin market indexes and install their bundles |
+| `@agileclaw/dsh-client-ui-primitives` | no | Pure React atoms for the AgileClaw Web UI: controls, icons, markdown, and JSON inspectors (zero cordis) |
 | `@agileclaw/dsh-client-ui-reference` | no | Unified Web @file and @session reference source |
 | `@agileclaw/dsh-client-ui-renderer` | no | Browser UI renderer: React slot bindings, ctx.uiRenderer, and the assembled application root |
 | `@agileclaw/dsh-client-ui-responsive` | no | Window media-query answers and mobile-device detection for every Web Client Slot component |
@@ -105,13 +105,13 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@agileclaw/dsh-client-ui-session-status` | no | Client Session status table over Host reading records: running state, the effective pending interaction, and read or unread reminders shared by clients of one Host |
 | `@agileclaw/dsh-client-ui-settings` | no | Settings domain base plugin: shared configuration forms and the canonical settings slot-type contract |
 | `@agileclaw/dsh-client-ui-settings-account` | yes | Manage DeepSeek login and open Platform billing pages |
-| `@agileclaw/dsh-client-ui-settings-agent-loop` | no | Settings page of the agent loop on the dsh web client's Plugins page: the parallel tool-call cap of the agent-loop namespace |
+| `@agileclaw/dsh-client-ui-settings-agent-loop` | no | Settings page of the agent loop on the AgileClaw Web client's Plugins page: the parallel tool-call cap of the agent-loop namespace |
 | `@agileclaw/dsh-client-ui-settings-general` | no | Settings ownerless-copy and product onboarding plugin: the General section, shell trigger/header chrome content, settings dictionaries, and the versioned welcome notice |
 | `@agileclaw/dsh-client-ui-settings-models` | yes | Models settings and shared product-onboarding dialogs over existing settings and credential joins |
 | `@agileclaw/dsh-client-ui-settings-session-log` | no | General settings control for Session-log upload with DeepSeek API requests |
-| `@agileclaw/dsh-client-ui-settings-shell` | no | Settings page of the shell executor on the dsh web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace |
-| `@agileclaw/dsh-client-ui-settings-subagent` | no | Settings page of Subagent delegation on the dsh web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents |
-| `@agileclaw/dsh-client-ui-settings-web-search` | no | Settings page for web search and fetch on the dsh web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings |
+| `@agileclaw/dsh-client-ui-settings-shell` | no | Settings page of the shell executor on the AgileClaw Web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace |
+| `@agileclaw/dsh-client-ui-settings-subagent` | no | Settings page of Subagent delegation on the AgileClaw Web client's Plugins page: recursion depth, parallel capacity, the default Subagent model, and the models agents may choose for subagents |
+| `@agileclaw/dsh-client-ui-settings-web-search` | no | Settings page for web search and fetch on the AgileClaw Web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings |
 | `@agileclaw/dsh-client-ui-shortcuts` | no | Keyboard shortcut reference, recording, and local preference editing |
 | `@agileclaw/dsh-client-ui-sidebar` | no | Sidebar plugin: session multi-level tree, search, grouping, state dots |
 | `@agileclaw/dsh-client-ui-sidebar-browser` | no | Sandboxed Web browser tabs for the right Sidebar |
@@ -125,7 +125,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | `@agileclaw/dsh-client-ui-tool` | no | Client Tool call-tree renderer and keyed per-tool presentation slot |
 | `@agileclaw/dsh-client-ui-trajectory` | yes | Trajectory event ledger and timing overview with live tool-result inspection |
 | `@agileclaw/dsh-client-ui-user-questions` | no | Web ask_user_question composer takeover and plan-review presentation UI |
-| `@agileclaw/dsh-client-ui-workflow-run` | no | Durable workflow-run Conversation Node and nested member disclosure for dsh web |
+| `@agileclaw/dsh-client-ui-workflow-run` | no | Durable workflow-run Conversation Node and nested member disclosure for the AgileClaw Web client |
 | `@agileclaw/dsh-client-ui-workspace` | no | Workspace picker plugin: one WorkspacePicker registered into the sidebar and empty-state workspace slots |
 
 ## compaction

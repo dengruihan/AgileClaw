@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/runtime-text-uses-agc/guide.md
+/:
+  en: 1d22b7ea219f9d53
+  zh: f83ca048247d8ec8
+/runtime-text-uses-the-agc-command-name:
+  en: a0feebdd813559c3
+  zh: 26a0c98d48b87e8d
+/runtime-text-uses-the-agc-command-name/change:
+  en: 272d54f6a6a1cf07
+  zh: 1e0256ab9297c939
+/runtime-text-uses-the-agc-command-name/migration:
+  en: 47a5ba1158acdafd
+  zh: 80c209c76ebe3584

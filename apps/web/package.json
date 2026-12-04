@@ -1,6 +1,6 @@
 {
   "name": "@agileclaw/dsh-web-frontend",
-  "description": "Web application entry: vite build over the @agileclaw/dsh-client-web shell library; dist/ served by apps/cli's dsh web",
+  "description": "Web application entry: vite build over the @agileclaw/dsh-client-web shell library; dist/ served by apps/cli's agc web",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"

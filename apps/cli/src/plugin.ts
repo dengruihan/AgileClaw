@@ -14,7 +14,7 @@ function requireDesktopProfile(dir: string): void {
   }
 }
 
-/** Parse only DSH-owned commands; all other arguments remain pnpm's responsibility. */
+/** Parse only agc-owned commands; all other arguments remain pnpm's responsibility. */
 async function versionCommand(profile: string, args: readonly string[]): Promise<number | undefined> {
   const [command, ...rest] = args
   if (command !== 'allow-version' && command !== 'revoke-version' && command !== 'version-exemptions') return undefined
@@ -64,7 +64,7 @@ async function versionCommand(profile: string, args: readonly string[]): Promise
 
 /** Run package management for a profile.
  * @param profile Profile name; Desktop's reserved profile must already be initialized by the application.
- * @param args DSH exemption command or pnpm arguments relative to the invoking directory.
+ * @param args Version-exemption command or pnpm arguments relative to the invoking directory.
  * @param packageManager Installation-owned executable and environment for pnpm operations.
  * @returns Zero on success; nonzero on invalid approval or package-manager failure.
  */

@@ -1,6 +1,6 @@
 {
   "name": "@agileclaw/dsh-client-ui-settings-web-search",
-  "description": "Settings page for web search and fetch on the dsh web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings",
+  "description": "Settings page for web search and fetch on the AgileClaw Web client's Plugins page: the Search and Fetch provider menus, the DeepSeek Search API result count, DeepSeek Search and Fetch API billing, and legacy Messages search settings",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"

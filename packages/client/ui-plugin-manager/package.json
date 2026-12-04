@@ -1,6 +1,6 @@
 {
   "name": "@agileclaw/dsh-client-ui-plugin-manager",
-  "description": "Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
+  "description": "Plugin management for the AgileClaw Web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
   "version": "0.2.3-alpha.3",
   "publishConfig": {
     "access": "public"

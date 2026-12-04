@@ -12,7 +12,7 @@ help:
 	@echo "make web          pnpm run start:web       serve the built Web artifacts from source"
 	@echo "make dev-web      pnpm run dev:web         build, serve, and rebuild Web on source edits"
 	@echo "ARGS='--no-open --port 3081' forwards options to the launched application;"
-	@echo "the Web commands accept dsh web flags."
+	@echo "the Web commands accept agc web flags."
 
 build:
 	$(PNPM) run build
