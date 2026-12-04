@@ -16,7 +16,7 @@ Status: implemented
 
 ## 决策
 
-[CI](../../../../.github/workflows/ci.yml) 在拉取请求、每次向 `main` 推送以及手动触发时运行；[Sandbox](../../../../.github/workflows/sandbox.yml) 工作流在相同的 main 推送和手动触发时运行其真实内核矩阵。基准测试套件与发布保持手动触发。[CI master](../../../../.github/workflows/ci-master.yml) 在其 `master` 推送触发器上保留合并后的 standby 演练，以及两个手动运行器基准测试。拉取请求与 main 推送共用 Linux 门禁作业；推送从 `github.event.before`..`github.sha` 推导变更范围，手动触发则校验所选 ref，而 `all checks passed` 仍仅用于拉取请求，因为它是为分支保护而存在的。同一 ref 上更新的运行会取消被取代的运行。向 `master` 推送时，启用的参考作业是公司自有 `vm-backup` 池上的 `serial / linux (self-hosted standby)`——持续验证[故障切换手册](2026-07-26-ci-failover-runbook.zh.md)所描述切换目标的热备演练。不存在标准托管的 `serial / linux` 定义；标准托管的 `serial / macos` 仍处于禁用状态，并由 `TODO(hosted-serial-ci)` 标记，直到其可移植容量恢复。各自独立的作业定义有意显式保留简短的代码检出、运行时设置和依赖锁定的安装步骤，而不是用矩阵或可复用工作流隐藏操作系统差异。在 `ci-master.yml` 中，`workflow_dispatch` 用于选择两个运行器基准测试之一。
+[CI](../../../../.github/workflows/ci.yml) 在拉取请求、每次向 `main` 推送以及手动触发时运行；[Sandbox](../../../../.github/workflows/sandbox.yml) 工作流在相同的 main 推送和手动触发时运行其真实内核矩阵。两个 `ci-master.yml` 运行器基准测试与发布保持手动触发；`ci.yml` 中必需的 `node-24-bench` 作业在每次触发时运行。[CI master](../../../../.github/workflows/ci-master.yml) 在其 `master` 推送触发器上保留合并后的 standby 演练，以及两个手动运行器基准测试。拉取请求与 main 推送共用 Linux 门禁作业；推送从 `github.event.before`..`github.sha` 推导变更范围，手动触发则校验所选 ref，而 `all checks passed` 仍仅用于拉取请求，因为它是为分支保护而存在的。同一 ref 上更新的运行会取消被取代的运行。向 `master` 推送时，启用的参考作业是公司自有 `vm-backup` 池上的 `serial / linux (self-hosted standby)`——持续验证[故障切换手册](2026-07-26-ci-failover-runbook.zh.md)所描述切换目标的热备演练。不存在标准托管的 `serial / linux` 定义；标准托管的 `serial / macos` 仍处于禁用状态，并由 `TODO(hosted-serial-ci)` 标记，直到其可移植容量恢复。各自独立的作业定义有意显式保留简短的代码检出、运行时设置和依赖锁定的安装步骤，而不是用矩阵或可复用工作流隐藏操作系统差异。在 `ci-master.yml` 中，`workflow_dispatch` 用于选择两个运行器基准测试之一。
 
 每个参考作业均在不设置任何分片选择器的情况下运行 `pnpm run check:ci`。`DSH_GATE_CONCURRENCY=1` 使顶层聚合每次只执行一个已经就绪的门禁；覆盖率、快照回放、built-bin 冒烟测试和发布验证的 worker 数量也设为 1。各参考作业可以彼此并行，但每台主机上的仓库门禁都串行运行且完整执行。Linux 在回放快照前安装 bubblewrap，Windows 则在安装采用符号链接的工作区前启用开发人员模式。
 
@@ -35,7 +35,7 @@ macOS 参考流程使用 fork 进程运行常规 Vitest 项目。macOS arm64 上
 - **将每个超时值设为相应延迟目标**：不予采纳，因为调度波动会中止原本正确的执行，并使诊断回归所需的证据无法产生。
 - **仅信任并发执行的主门禁清单**：不予采纳，因为调度逻辑与校验逻辑共享实现假设；串行聚合流程是一项独立的完整性检查。
 - **在每个拉取请求上运行串行参考作业**：不予采纳，因为这些作业会重复完整的跨平台聚合流程，并为每项改动增加 macOS 工作；必需作业已经执行阻塞性的 Linux 和原生 Windows 检查，而其它原生作业提供完整的 Windows 结果。
-- **在每个拉取请求上运行真实内核 Sandbox 矩阵**：不予采纳，因为它的状态不参与分支保护，而重复安装、Landlock 构建以及为保持平台一致而运行的 macOS 单元测试会消耗运行器容量，却不会改变合并裁决。master 上的运行保留平台与已安装 launcher 的信号。
+- **在每个拉取请求上运行真实内核 Sandbox 矩阵**：不予采纳，因为它的状态不参与分支保护，而重复安装、Landlock 构建以及为保持平台一致而运行的 macOS 单元测试会消耗运行器容量，却不会改变合并裁决。`main` 推送上的运行保留平台与已安装 launcher 的信号。
 - **使用一个操作系统矩阵**：不予采纳，因为三个具名作业无需另一套选择机制，就能让参考流程的构成清晰可见。
 - **在大型运行器上运行串行参考流程**：不予采纳，因为当组织自有运行器池无法分配作业时，必需 CI 及其独立参考流程都必须仍可运行。
 

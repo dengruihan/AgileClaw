@@ -1236,7 +1236,7 @@ describe('Git hooks', () => {
     if (!Array.isArray(steps)) throw new TypeError('node-24 must define steps')
     const names = steps.map((step: unknown) => isRecord(step) ? step.name ?? step.uses : undefined)
     const resolveRange = names.indexOf('Resolve the change range')
-    const resolution = steps[resolveRange]
+    const resolution: unknown = steps[resolveRange]
     expect(resolution).toMatchObject({
       name: 'Resolve the change range',
       id: 'change-range',
@@ -1367,7 +1367,7 @@ describe('Git hooks', () => {
             if (separator > 0) outputs[line.slice(0, separator)] = line.slice(separator + 1)
           }
         }
-        return { status: result.status, output: `${String(result.stdout)}${String(result.stderr)}`, outputs }
+        return { status: result.status, output: `${result.stdout}${result.stderr}`, outputs }
       }
       // An ordinary push keeps the fetched previous tip.
       expect(run(parent, 'push')).toMatchObject({
