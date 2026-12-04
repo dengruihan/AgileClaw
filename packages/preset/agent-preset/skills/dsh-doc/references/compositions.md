@@ -20,7 +20,7 @@ Write a bundle directory in the workspace with exactly two files, then install i
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "agileclaw": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
 }
 ```
 
