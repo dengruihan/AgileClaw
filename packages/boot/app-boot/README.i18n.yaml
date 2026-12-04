@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/boot/app-boot/README.md
 /:
-  en: f283a05478ad9d3e
-  zh: 65a54338a843d9a8
+  en: 7974c587a13e2ff3
+  zh: 82f91e49cf11377d
 /agileclaw-dsh-app-boot:
   en: 9ff2deaf7b80e5cd
   zh: 2323de62e4884397
 /agileclaw-dsh-app-boot/summary:
-  en: 671125e493f1d873
-  zh: 77b349f3f3ae582e
+  en: 6584f21f376144aa
+  zh: bc3215fef6bb0334
 /agileclaw-dsh-app-boot/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,14 +18,14 @@
   en: 9a710b58d22e6b8c
   zh: aef47c28c131d2dd
 /agileclaw-dsh-app-boot/use-this-package/when-to-use-it:
-  en: 2fdfe02f2ed4a258
-  zh: d748228ece579c4a
+  en: 562726a540df2919
+  zh: 74e255b320d796b0
 /agileclaw-dsh-app-boot/use-this-package/starting-the-app:
   en: 4c003f6ecf3b285c
   zh: a0cf6a18db9a672b
 /agileclaw-dsh-app-boot/use-this-package/profiles:
-  en: 6d42ec54403fc39a
-  zh: eac394ab9ad87271
+  en: 0394a643e6efe57b
+  zh: 3c325da6fc16d348
 /agileclaw-dsh-app-boot/use-this-package/previewing-the-effective-configuration:
   en: 646a0ccdd7881ad1
   zh: e3696acb1573dd7b
@@ -42,8 +42,8 @@
   en: f4a2695cb4c8a570
   zh: 89837235d2f376cf
 /agileclaw-dsh-app-boot/understand-the-implementation/design-notes:
-  en: c7d52a748d78cc82
-  zh: e741f5d6a842fca3
+  en: aaba35c9dfd37aa1
+  zh: 308c759c57bdbba0
 /agileclaw-dsh-app-boot/understand-the-implementation/helper-behavior:
   en: 6fa850d1bb000d0e
   zh: aa83a40a9d3db295
@@ -51,8 +51,8 @@
   en: 541700d5c39e0ab4
   zh: 7522dbd9cd68c930
 /agileclaw-dsh-app-boot/further-exploration:
-  en: 401269cc5ea8593e
-  zh: cd337c356b320565
+  en: 94757b729a5cafc8
+  zh: fd1fe2e3761cc0ed
 /agileclaw-dsh-app-boot/model-experience:
   en: d2d0a21502d88c50
   zh: 82a60c7a490a6834
@@ -60,8 +60,8 @@
   en: 5a1d9344c8fdc790
   zh: 0b32579f658b2ca1
 /agileclaw-dsh-app-boot/known-limitations-and-deferred-work:
-  en: d1abaadd169b14ae
-  zh: dfc7ed3818a88e55
+  en: 6d022052a0cf0b31
+  zh: c68393936464bc57
 /agileclaw-dsh-app-boot/known-limitations-and-deferred-work/dev-note:
   en: d2f0d68fe29fb750
   zh: 323d21ee73a9e3f6

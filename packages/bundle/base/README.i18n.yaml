@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/base/README.md
 /:
-  en: 21c1b63e74134d34
-  zh: 78c69828d5930a86
+  en: ac80780f55fceb52
+  zh: 914b8d40ec5eb547
 /agileclaw-dsh-base:
   en: 7206110553ef856c
   zh: 91446a1c4c5e3c2c
 /agileclaw-dsh-base/summary:
-  en: 6cced268dba20e7e
-  zh: f3593308db3a1f06
+  en: 9e15bc69ae55878b
+  zh: 262d7e4d7cb6ba33
 /agileclaw-dsh-base/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /agileclaw-dsh-base/use-this-package:
-  en: a8724cab0f4b5c31
-  zh: 17c2fd91d95ce49b
+  en: 4f0b3e8dff7059f9
+  zh: 7361f055eed92abf
 /agileclaw-dsh-base/use-this-package/a-minimal-custom-profile:
-  en: dd6e5eb64cf6b588
-  zh: c9e62338b4eda920
+  en: 9b147b5951574c12
+  zh: 2da1efaa6d6eefec
 /agileclaw-dsh-base/use-this-package/what-you-get:
   en: 2be4427d168b5bf1
   zh: cdb6481a466c32f6

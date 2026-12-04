@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-renderer/README.md
 /:
-  en: 06bd9d926c743736
-  zh: 39acdcb577fd8c6d
+  en: b345793a5e1299af
+  zh: c1480b275c208fd6
 /agileclaw-dsh-client-ui-renderer:
   en: 9d87a9716feb1c28
   zh: b1bb470557ec298e
 /agileclaw-dsh-client-ui-renderer/summary:
-  en: 1ba1a4112d222f62
-  zh: c1b7601dfe949711
+  en: 83e271f2645c0499
+  zh: 46ba7f3285ba94a4
 /agileclaw-dsh-client-ui-renderer/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb

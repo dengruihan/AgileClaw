@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-trajectory/README.md
 /:
-  en: b9065ee3da8927c2
-  zh: 36a38fa86d552b46
+  en: 196a1e78fd74883e
+  zh: b71addf6870565e7
 /agileclaw-dsh-client-ui-trajectory:
   en: 77217293e2132799
   zh: be86b5eb58033c76

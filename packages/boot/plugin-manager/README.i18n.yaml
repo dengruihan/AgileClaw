@@ -15,20 +15,20 @@
   en: 87679c51aa3693f5
   zh: 11684a48a5806afb
 /agileclaw-dsh-plugin-manager/use-this-package:
-  en: 8293d6301851da00
-  zh: aea997438070acd9
+  en: 8d569f01e61b2b1f
+  zh: ca82bf79607d6a3c
 /agileclaw-dsh-plugin-manager/use-this-package/version-compatibility-and-exemptions:
-  en: e95e967838cf4019
-  zh: 9a92c80d43485af0
+  en: 688bc4dc34bef121
+  zh: bd4302de84397637
 /agileclaw-dsh-plugin-manager/use-this-package/configuration:
-  en: ccec56c785b3ca28
-  zh: b945f933888fc7cb
+  en: 5b31228af4a7a487
+  zh: 7b55feb4998f2d50
 /agileclaw-dsh-plugin-manager/use-this-package/bundle-detail-documents:
   en: 99b084ff497011d2
   zh: 6c047796c1991784
 /agileclaw-dsh-plugin-manager/understand-the-implementation:
-  en: 28bcd3150d5252c8
-  zh: b2bfc398ea28e56f
+  en: d3b53785de1fec6f
+  zh: 14e8d61fb15ea7bd
 /agileclaw-dsh-plugin-manager/further-exploration:
   en: b151a14acbf93f00
   zh: f304e2ea5c7c7d0f
@@ -60,11 +60,11 @@
   en: 749f36747c9e0f91
   zh: d8f3920a3da2947d
 /agileclaw-dsh-plugin-manager/known-limitations-and-deferred-work:
-  en: 6ac5376855f976b2
-  zh: e8cc45b78ff0c577
+  en: ec8e4a285bd730cf
+  zh: 4c2de02a3a9e4141
 /agileclaw-dsh-plugin-manager/known-limitations-and-deferred-work/failure-behavior:
-  en: f10e3a838b7be2a0
-  zh: f432b6860e3b4ac7
+  en: 7ed91b0af75f296a
+  zh: 80f20e4d959de179
 /agileclaw-dsh-plugin-manager/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98
