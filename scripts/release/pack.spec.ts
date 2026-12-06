@@ -323,7 +323,7 @@ describe('release pack CLI', () => {
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'rejects nonexact DSH %s in the produced tarball before recording publication', async (section) => {
+    'rejects nonexact AgileClaw %s in the produced tarball before recording publication', async (section) => {
       const root = fixture()
       packageFixture(root, 'packages/util/probe', '@agileclaw/dsh-probe', { [section]: { '@agileclaw/dsh-library': '^1.2.3' } })
       write(join(root, 'apps/web/dist/index.html'), '<main></main>')

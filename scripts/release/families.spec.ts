@@ -248,7 +248,7 @@ describe('release families', () => {
   })
 
   it.each(['dependencies', 'optionalDependencies', 'peerDependencies'])(
-    'requires exact packed DSH %s while preserving external ranges', (section) => {
+    'requires exact packed AgileClaw %s while preserving external ranges', (section) => {
       const pkg = member('packages/example/provider', '@agileclaw/dsh-provider')
       const family = releaseFamily('dsh')
       const manifest = { name: pkg.name, version: pkg.version, [section]: { '@agileclaw/dsh-tools': pkg.version, external: '^4.0.0' } }

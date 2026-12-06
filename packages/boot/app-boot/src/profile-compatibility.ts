@@ -12,7 +12,7 @@ export const PROFILE_COMPATIBILITY_FILENAME = 'compatibility.json'
 /** Published and scoped npm package names, as npm accepts them in a manifest dependency key. */
 const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/
 
-/** Whether a decoded record accepts only exact DSH versions. */
+/** Whether a decoded record accepts only exact AgileClaw versions. */
 function isVersionList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(version => typeof version === 'string' && isExactPluginVersion(version))
 }
@@ -28,7 +28,7 @@ export function isExactPluginVersion(value: string): boolean {
 
 /** Validate one explicit exemption without granting it.
  * @param packageVersion Exact npm package-name@version, never an installation spec or range.
- * @param runtimeVersion Exact DSH version, including prerelease and build metadata.
+ * @param runtimeVersion Exact AgileClaw version, including prerelease and build metadata.
  * @throws When either identity is not canonical.
  */
 export function validatePluginVersionExemption(packageVersion: string, runtimeVersion: string): void {
@@ -41,7 +41,7 @@ export function validatePluginVersionExemption(packageVersion: string, runtimeVe
 
 /** What one profile's compatibility file currently authorizes, and what is wrong with it. */
 export interface ProfileCompatibility {
-  /** Accepted exact package-name@version keys mapped to their allowed DSH versions. */
+  /** Accepted exact package-name@version keys mapped to their allowed AgileClaw versions. */
   readonly exemptions: Record<string, string[]>
   /** Human-readable problems; empty when every record was accepted. */
   readonly warnings: string[]
@@ -94,7 +94,7 @@ export function readProfileCompatibility(profileDir: string): ProfileCompatibili
 
 /** Read only the accepted exemptions of a profile.
  * @param profileDir Absolute profile directory.
- * @returns Exact package-name@version keys mapped to their allowed DSH versions.
+ * @returns Exact package-name@version keys mapped to their allowed AgileClaw versions.
  */
 export function readProfileVersionExemptions(profileDir: string): Record<string, string[]> {
   return readProfileCompatibility(profileDir).exemptions
@@ -103,7 +103,7 @@ export function readProfileVersionExemptions(profileDir: string): Record<string,
 /** Persist one informed grant or revocation under the compatibility file's own lock.
  * @param profileDir Profile directory; no package manifest is created or modified.
  * @param packageVersion Exact manifest package-name@version.
- * @param runtimeVersion Exact DSH version; grants must name the current runtime, revocations may name historical ones.
+ * @param runtimeVersion Exact AgileClaw version; grants must name the current runtime, revocations may name historical ones.
  * @param enabled Whether to grant rather than revoke.
  * @param acceptRisk Required true for grants after explicit acknowledgement of possible crashes or data loss.
  * @returns After the atomic write. Existing plugin instances are not reloaded by this operation.
