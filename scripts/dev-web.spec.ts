@@ -215,7 +215,9 @@ it('discovers client-preset packages the shell links, excluding loader-delivered
 
     // Linked by the compile shell: client preset, no loader-delivered half.
     await write('packages/client/linked', {}, clientPreset)
-    // Loader-delivered: discoverPluginDirs owns it, so it must not appear twice.
+    // Loader-delivered under the primary key: discoverPluginDirs owns it, so it must not appear twice.
+    await write('packages/client/delivered-primary', { agileclaw: { client: { platform: 'web' } } }, clientPreset)
+    // Loader-delivered under the pre-rename key: discoverPluginDirs owns it too.
     await write('packages/client/delivered', { dsh: { client: { platform: 'web' } } }, clientPreset)
     // Test infrastructure builds through the preset but never enters the shell graph.
     await write('packages/test-support/harness', {}, clientPreset)

@@ -138,7 +138,7 @@ Capacity and rate limits must account for recurring guest requests, client-side 
 | No policy match | `code = 0`, `biz_code = 0`, `biz_data = null` |
 | Policy match | Top-level `40005`, direct content and page under `data` |
 | Changed or omitted query parameters | Same decision for otherwise identical conditions |
-| Equal prerelease Desktop/dsh versions, fixed Nightly | Full SemVer matching, no downgrade or channel-switch requirement |
+| Equal prerelease Desktop/AgileClaw versions, fixed Nightly | Full SemVer matching, no downgrade or channel-switch requirement |
 | Client no longer matches, including after upgrading | No-force success; does not invalidate updater artifacts |
 | Unavailable resolving release, page, or applicable feed | Policy activation rejected |
 | Invalid required fields or service failure | Explicit error, not false no-force success |

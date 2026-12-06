@@ -138,7 +138,7 @@ x-client-bundled-dsh-version: 0.1.3-rc.2
 | 不命中策略 | `code = 0`、`biz_code = 0`、`biz_data = null` |
 | 命中策略 | 顶层 `40005`，文案与页面直接位于 `data` 下 |
 | 改变或省略 query 参数 | 其他条件相同时判定一致 |
-| 相等的 Desktop/dsh 预发布版本、固定 Nightly | 完整 SemVer 匹配，不要求降级或切换通道 |
+| 相等的 Desktop/AgileClaw 预发布版本、固定 Nightly | 完整 SemVer 匹配，不要求降级或切换通道 |
 | 客户端不再命中，包括升级后 | 返回无强制成功，不作废 updater 产物 |
 | 可解除要求的发布、页面或适用 feed 不可用 | 拒绝启用策略 |
 | 必填字段非法或服务失败 | 明确错误，不伪装为无强制成功 |
