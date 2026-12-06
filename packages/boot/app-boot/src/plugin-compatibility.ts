@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import semver from 'semver'
 import { LEGACY_MANIFEST_KEY, MANIFEST_KEY } from './manifest-keys.ts'
 
-/** Unmet dsh requirements and the exact plugin/runtime exemption decision. */
+/** Unmet AgileClaw requirements and the exact plugin/runtime exemption decision. */
 export interface PluginCompatibility {
   name: string
   version: string
@@ -24,7 +24,7 @@ function objectOf(value: unknown, field: string): Record<string, unknown> {
 
 function runtimeVersionOf(value: unknown): string {
   if (typeof value !== 'string' || semver.valid(value) === null) {
-    throw new Error(`Invalid dsh runtime version: ${JSON.stringify(value)}; expected a semantic version`)
+    throw new Error(`Invalid AgileClaw runtime version: ${JSON.stringify(value)}; expected a semantic version`)
   }
   return value
 }
@@ -32,7 +32,7 @@ function runtimeVersionOf(value: unknown): string {
 function identityField(manifest: Record<string, unknown>, field: 'name' | 'version'): string {
   const value = Object.hasOwn(manifest, field) ? manifest[field] : undefined
   if (typeof value !== 'string' || value.trim() === '') {
-    throw new Error(`Plugin manifest ${field} must be a non-empty string when dsh requirements are unmet`)
+    throw new Error(`Plugin manifest ${field} must be a non-empty string when AgileClaw requirements are unmet`)
   }
   return value
 }
@@ -84,7 +84,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
 }
 
 /**
- * Check the plugin's dsh requirements against the runtime. An own `engines.agileclaw`
+ * Check the plugin's AgileClaw requirements against the runtime. An own `engines.agileclaw`
  * range, else a legacy `engines.dsh` range, decides alone and peerDependencies are
  * ignored; otherwise every @agileclaw/dsh or @agileclaw/dsh-* peer, and the same name under the pre-rename scope,
  * must match.
@@ -92,7 +92,7 @@ function unmetRequirements(fields: Record<string, unknown>, runtimeVersion: stri
  * the current runtime; other empty or invalid ranges, including any workspace: engine range, are unmet.
  * @param manifest - parsed plugin package.json; inherited fields are ignored.
  * @param exemptions - exact plugin name@version keys mapped to exact runtime versions.
- * @param runtimeVersion - running dsh version, defaulting to this app-boot package.
+ * @param runtimeVersion - running AgileClaw version, defaulting to this app-boot package.
  * @returns unmet requirements and exemption status, or undefined when every requirement is met.
  * @throws for malformed manifest engines or peer fields, invalid runtime versions, or missing identity on a mismatch.
  */
@@ -121,9 +121,9 @@ export function evaluatePluginCompatibility(
  */
 export function pluginCompatibilityWarning(issue: PluginCompatibility): string {
   const key = `${issue.name}@${issue.version}`
-  return `Plugin ${key} is incompatible with dsh ${issue.runtimeVersion}: requirements ${JSON.stringify(issue.requirements)}. `
+  return `Plugin ${key} is incompatible with AgileClaw ${issue.runtimeVersion}: requirements ${JSON.stringify(issue.requirements)}. `
     + 'Running it may cause crashes or data loss. '
-    + 'Update the plugin or install a plugin version compatible with this dsh runtime. '
-    + `To accept this risk explicitly, grant the exact-version exemption for ${key} on dsh ${issue.runtimeVersion} with \`agc plugin allow-version\` or the plugin manager, then retry the installation or restart dsh. `
+    + 'Update the plugin or install a plugin version compatible with this AgileClaw runtime. '
+    + `To accept this risk explicitly, grant the exact-version exemption for ${key} on AgileClaw ${issue.runtimeVersion} with \`agc plugin allow-version\` or the plugin manager, then retry the installation or restart agc. `
     + `Exact-version exemption: ${issue.exempted ? 'active' : 'not active'}.`
 }

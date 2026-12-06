@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 it('mounts, requests, and cancels pairing from the source-launched classic script', async ({ task }) => {
-  // The dsh source launcher applies tsx name preservation that Vitest's transform does not.
+  // The agc source launcher applies tsx name preservation that Vitest's transform does not.
   const entry = pathToFileURL(resolve(import.meta.dirname, '../src/anonymous/index.ts')).href
   const generated = spawnSync(process.execPath, ['--import', 'tsx/esm', '--input-type=module', '--eval',
     `import { renderPairingScript } from ${JSON.stringify(entry)}; process.stdout.write(renderPairingScript(${JSON.stringify(recovery)}))`,
