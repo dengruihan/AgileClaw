@@ -179,20 +179,25 @@ it('samples one local environment at startup without validating watcher outputs'
   }
 })
 
-it('discovers dsh.client packages with sibling roles', async () => {
+it('discovers agileclaw.client packages and the pre-rename dsh.client spelling', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-discovery-'))
   try {
     const current = join(root, 'packages', 'client', 'current')
     await mkdir(current, { recursive: true })
     await writeFile(join(current, 'package.json'), JSON.stringify({
-      dsh: {
+      agileclaw: {
         bundle: { patch: './cordis.patch.yml' },
         client: { platform: 'web' },
         profile: { bundles: [] },
       },
     }))
+    const legacy = join(root, 'packages', 'client', 'legacy')
+    await mkdir(legacy, { recursive: true })
+    await writeFile(join(legacy, 'package.json'), JSON.stringify({
+      dsh: { client: { platform: 'web' } },
+    }))
 
-    expect(discoverPluginDirs(root)).toEqual(['packages/client/current'])
+    expect(discoverPluginDirs(root)).toEqual(['packages/client/current', 'packages/client/legacy'])
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -210,7 +215,9 @@ it('discovers client-preset packages the shell links, excluding loader-delivered
 
     // Linked by the compile shell: client preset, no loader-delivered half.
     await write('packages/client/linked', {}, clientPreset)
-    // Loader-delivered: discoverPluginDirs owns it, so it must not appear twice.
+    // Loader-delivered under the primary key: discoverPluginDirs owns it, so it must not appear twice.
+    await write('packages/client/delivered-primary', { agileclaw: { client: { platform: 'web' } } }, clientPreset)
+    // Loader-delivered under the pre-rename key: discoverPluginDirs owns it too.
     await write('packages/client/delivered', { dsh: { client: { platform: 'web' } } }, clientPreset)
     // Test infrastructure builds through the preset but never enters the shell graph.
     await write('packages/test-support/harness', {}, clientPreset)

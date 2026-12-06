@@ -1,4 +1,4 @@
-/** The bundle package names the dsh installation selects, offers, installs on demand, or retires. */
+/** The bundle package names the AgileClaw installation selects, offers, installs on demand, or retires. */
 
 /** Installation-owned defaults used when a shipped profile is first opened. */
 export interface ProfileTemplate {
@@ -75,11 +75,11 @@ export const RETIRED_BUNDLES: ReadonlySet<string> = new Set([
   '@agileclaw/dsh-subagent-codex',
 ])
 
-/** The bundle list a `dsh plugin` init uses for a name with no shipped template. */
+/** The bundle list an `agc plugin` init uses for a name with no shipped template. */
 export const DEFAULT_PROFILE_BUNDLES: readonly string[] = ['@agileclaw/dsh-base']
 
 /**
- * The bundles the dsh installation ships for a person to switch on: each a
+ * The bundles the AgileClaw installation ships for a person to switch on: each a
  * runtime dependency of the installation that declares `dsh.bundle.patch`,
  * an `icon`, and `./locale/*.json` display metadata, selected by no shipped
  * template, and offered switched off by the plugin manager when listed
@@ -92,13 +92,13 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
 ]
 
 /**
- * Public DSH release members available through the ordinary on-demand bundle
+ * Public AgileClaw release members available through the ordinary on-demand bundle
  * installer. The mechanism stays; no shipped release member uses it now.
  */
 export const ON_DEMAND_BUNDLES: readonly string[] = []
 
 /**
- * The official connector bundles: public DSH release members published at the DSH version and installed separately.
+ * The official connector bundles: public AgileClaw release members published at the AgileClaw version and installed separately.
  * The installation does not ship them, and the plugin manager does not list one until a profile installs it.
  * `OFFICIAL_CONNECTOR_CATALOG` embeds their metadata in this order.
  */

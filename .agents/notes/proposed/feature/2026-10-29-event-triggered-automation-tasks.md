@@ -71,10 +71,10 @@ Configuration has two layers. Provider code decides what can be observed and how
 
 ### Event triggers as infrastructure
 
-The trigger layer is shared infrastructure for DSH, not a feature of the automation page. A feature that watches something and hands changes to an agent becomes a task on this layer instead of building its own polling, state, and records.
+The trigger layer is shared infrastructure for AgileClaw, not a feature of the automation page. A feature that watches something and hands changes to an agent becomes a task on this layer instead of building its own polling, state, and records.
 
-- **DSH's own state as sources**: a Session turn ending in an error, a background job settling, and, once memory lands, a memory consolidation pass finishing or memory entries changing.
-- **Features on those sources**: plugin recommendations, where a workflow the user repeats by hand shows up after consolidation and the agent proposes a plugin, and task recommendations, where a review of the day's Sessions proposes follow-up work. Each is a template task with a DSH source and an instruction. The plugin recommendations package, which proposes cards from conversation turns today, can move onto such a source once consolidation lands.
+- **AgileClaw's own state as sources**: a Session turn ending in an error, a background job settling, and, once memory lands, a memory consolidation pass finishing or memory entries changing.
+- **Features on those sources**: plugin recommendations, where a workflow the user repeats by hand shows up after consolidation and the agent proposes a plugin, and task recommendations, where a review of the day's Sessions proposes follow-up work. Each is a template task with an AgileClaw source and an instruction. The plugin recommendations package, which proposes cards from conversation turns today, can move onto such a source once consolidation lands.
 - **What every consumer keeps**: change detection and condition matching in code, run records, Session modes, and one delivery path for every source.
 
 ### Delivery order
@@ -82,7 +82,7 @@ The trigger layer is shared infrastructure for DSH, not a feature of the automat
 1. Task–Session decoupling with the three Session modes.
 2. The trigger layer with time as its first provider and the task-domain migration; existing scheduled tasks behave as before.
 3. The GitHub provider for pull request checks, reviews, and comments.
-4. Mail and IM providers and official templates, then DSH's own sources.
+4. Mail and IM providers and official templates, then AgileClaw's own sources.
 
 ## Alternatives considered
 
