@@ -5,7 +5,7 @@
  * activate, against that plugin context) and the entry `disabled` field (at
  * every mount decision, against the loader context). Every other entry
  * metadata field stays static, so an expression there remains truthy data and
- * silently changes composition. Shipped and test-only agc overlays resolve
+ * silently changes composition. Shipped and test-only AgileClaw overlays resolve
  * named plugins from the CLI application's owning manifest; package-owned
  * Loader fixtures resolve from their package manifest.
  */
@@ -34,7 +34,7 @@ export interface PluginReference {
 }
 
 const root = resolve(import.meta.dirname, '..')
-// These overlays are consumed by the built agc app, so their bare specifiers
+// These overlays are consumed by the built AgileClaw app, so their bare specifiers
 // resolve from apps/cli.
 const appOverlayFiles = new Set([
   ...globSync('apps/cli/config/examples/**/*.yml', { cwd: root }),
@@ -246,7 +246,7 @@ function validateAppResolution(): string[] {
   const violations: string[] = []
   const bundleManifests = bundleManifestPaths()
   // App overlays (and any config left under apps/cli/config) resolve from the
-  // agc app's own dependency surface — the runtime resolution mirrors it.
+  // AgileClaw app's own dependency surface — the runtime resolution mirrors it.
   const appManifest = readManifest('apps/cli/package.json')
   const appDependencies = {
     ...appManifest.dependencies,

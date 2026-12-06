@@ -179,20 +179,25 @@ it('samples one local environment at startup without validating watcher outputs'
   }
 })
 
-it('discovers agileclaw.client packages with sibling roles', async () => {
+it('discovers agileclaw.client packages and the pre-rename dsh.client spelling', async () => {
   const root = await mkdtemp(join(tmpdir(), 'dsh-dev-web-discovery-'))
   try {
     const current = join(root, 'packages', 'client', 'current')
     await mkdir(current, { recursive: true })
     await writeFile(join(current, 'package.json'), JSON.stringify({
-      dsh: {
+      agileclaw: {
         bundle: { patch: './cordis.patch.yml' },
         client: { platform: 'web' },
         profile: { bundles: [] },
       },
     }))
+    const legacy = join(root, 'packages', 'client', 'legacy')
+    await mkdir(legacy, { recursive: true })
+    await writeFile(join(legacy, 'package.json'), JSON.stringify({
+      dsh: { client: { platform: 'web' } },
+    }))
 
-    expect(discoverPluginDirs(root)).toEqual(['packages/client/current'])
+    expect(discoverPluginDirs(root)).toEqual(['packages/client/current', 'packages/client/legacy'])
   } finally {
     await rm(root, { recursive: true, force: true })
   }

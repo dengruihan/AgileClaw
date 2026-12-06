@@ -390,7 +390,7 @@ function packageDirFromPatch(source: string, packageName: string): string | unde
  */
 function linkProfilePackage(source: string, cwd: string, profile: string, packageName: string): void {
   const packageDir = packageDirFromPatch(source, packageName)
-  // The package may instead belong to the agc installation; profile boot heals those links.
+  // The package may instead belong to the AgileClaw installation; profile boot heals those links.
   if (packageDir === undefined) return
   const link = join(cwd, '.dsh', 'profiles', profile, 'node_modules', packageName)
   mkdirSync(dirname(link), { recursive: true })

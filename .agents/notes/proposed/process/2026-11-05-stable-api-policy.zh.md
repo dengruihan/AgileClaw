@@ -6,7 +6,7 @@ Status: proposed
 
 ## Problem
 
-DSH 的所有公开 API 都处于预稳定（pre-stable）阶段：根目录 `AGENTS.md` 要求 API 变化时同步更新每个消费方。这条规则在仓库内部可行，但外部插件现在从 npm 和插件市场安装，作者无法判断哪些 API 可以依赖。所有发布的包共用一个锁步版本，包版本无法说明哪个 API 变了。唯一的兼容检查是 [plugin-compatibility.ts](../../../../packages/boot/app-boot/src/plugin-compatibility.ts) 中的 `evaluatePluginCompatibility`，它把插件的 `engines.agileclaw` 范围（没有时改用 `@agileclaw/dsh` 和 `@agileclaw/dsh-*` peer 范围）与整个运行时版本比较；`workspace:` peer 范围视为当前运行版本。
+AgileClaw 的所有公开 API 都处于预稳定（pre-stable）阶段：根目录 `AGENTS.md` 要求 API 变化时同步更新每个消费方。这条规则在仓库内部可行，但外部插件现在从 npm 和插件市场安装，作者无法判断哪些 API 可以依赖。所有发布的包共用一个锁步版本，包版本无法说明哪个 API 变了。唯一的兼容检查是 [plugin-compatibility.ts](../../../../packages/boot/app-boot/src/plugin-compatibility.ts) 中的 `evaluatePluginCompatibility`，它把插件的 `engines.agileclaw` 范围（没有时改用 `@agileclaw/dsh` 和 `@agileclaw/dsh-*` peer 范围）与整个运行时版本比较；`workspace:` peer 范围视为当前运行版本。
 
 源码中没有区分 stable 与 unstable API 的标记。导出不带 `@public`、`@beta`、`@stable` 或 `@since` 标签；`@internal` 出现约十次且含义不一，不带日期的 `@deprecated` 出现约十几次。唯一严格的兼容规则针对数据格式（[Session 格式状态](../../../../docs/session-format-status.zh.md)、SQLite schema 版本、持久化类型变更确认）和 [upgrade guide](../../../skills/dsh-create-upgrade-guide/SKILL.md)。
 
@@ -63,7 +63,7 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 
 ### 插件依赖声明
 
-插件可以声明所需的 seam 版本，例如 `"dsh": { "requires": { "agent": "^1.0.0" } }`。seam 检查是附加的：`evaluatePluginCompatibility` 仍然检查 `engines.agileclaw` 或 DSH peer 范围，同时把列出的每个 seam 范围与当前 Host 的 API 报告中记录的 seam 版本比较。声明了 seam 范围的插件可以把 `engines.agileclaw` 放宽到它支持的所有运行时。插件市场索引条目和 registry 更新检查读取同一声明，使发现、安装和更新得出相同结论。按约定，插件还列出它使用的 unstable seam；Host 无法验证这份列表，插件管理页把它显示为风险。该声明不限制插件能导入或访问什么：Cordis 插件在 Host 进程内运行，可以导入任意包或访问 `ctx` 上的任意服务。
+插件可以声明所需的 seam 版本，例如 `"dsh": { "requires": { "agent": "^1.0.0" } }`。seam 检查是附加的：`evaluatePluginCompatibility` 仍然检查 `engines.agileclaw` 或 AgileClaw peer 范围，同时把列出的每个 seam 范围与当前 Host 的 API 报告中记录的 seam 版本比较。声明了 seam 范围的插件可以把 `engines.agileclaw` 放宽到它支持的所有运行时。插件市场索引条目和 registry 更新检查读取同一声明，使发现、安装和更新得出相同结论。按约定，插件还列出它使用的 unstable seam；Host 无法验证这份列表，插件管理页把它显示为风险。该声明不限制插件能导入或访问什么：Cordis 插件在 Host 进程内运行，可以导入任意包或访问 `ctx` 上的任意服务。
 
 ### 兼容层
 
@@ -80,7 +80,7 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 ### 待决问题
 
 - `dsh.apis` 和 `dsh.requires` 成员的名称。
-- DSH 1.0 之前按时间计算的弃用期长度。
+- AgileClaw 1.0 之前按时间计算的弃用期长度。
 - Python SDK 方法、SDK JSON-RPC 协议和 `cordis.yml` 配置字段是否纳入同一套级别，以及协议是否需要独立版本。
 - 报告生成方式：API Extractor，还是基于 [scripts/verify-export-jsdoc.ts](../../../../scripts/verify-export-jsdoc.ts) 的导出遍历和 [scripts/jsdoc.ts](../../../../scripts/jsdoc.ts) 的标签解析生成的转储。
 - lint 工具形式：基于同一导出遍历的独立发布检查器、非类型感知的近似实现，或上游 oxlint 规则。
@@ -91,9 +91,9 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 
 **每次发布手工维护带版本的列表。** 插件作者有明确的参考，但为一千多个导出子路径和一百多个服务手工维护不现实，而且整个列表只有一个版本，任何 seam 的破坏性变更都会波及所有插件。保留为生成的报告，而不是手工维护的产物。
 
-**整个平台一个 API 版本**（Android API level、VS Code `engines`）。对插件作者最简单，但 DSH 发布频繁，各 seam 独立演进；单一版本号要么随每次破坏性变更增长，要么抑制必要的破坏性变更。
+**整个平台一个 API 版本**（Android API level、VS Code `engines`）。对插件作者最简单，但 AgileClaw 发布频繁，各 seam 独立演进；单一版本号要么随每次破坏性变更增长，要么抑制必要的破坏性变更。
 
-**每个 npm 包独立 semver，取消锁步版本。** [npm 发布序列](../../implemented/process/2026-08-10-npm-release-sequences.zh.md)决策让所有 DSH 包使用同一版本，以保持发布和 peer 范围一致。包版本还会因不涉及任何插件所用 API 的内部重构而变化。seam 版本描述 API 兼容性，不改变包的发布方式。
+**每个 npm 包独立 semver，取消锁步版本。** [npm 发布序列](../../implemented/process/2026-08-10-npm-release-sequences.zh.md)决策让所有 AgileClaw 包使用同一版本，以保持发布和 peer 范围一致。包版本还会因不涉及任何插件所用 API 的内部重构而变化。seam 版本描述 API 兼容性，不改变包的发布方式。
 
 **按包目录而不是 seam 分组。** `fs/` 等分组混合了独立演进的 Service Definition、provider 和工具。seam 本来就是架构使用的单位，维护成本最低。
 
@@ -101,7 +101,7 @@ stable 签名可以引用其他 seam 的类型，例如 `SessionId` 或 `Scoped`
 
 **一开始就提供兼容层。** 每保留一个旧版本，都需要单独的转换代码和测试。在任何 seam 稳定、且外部插件依赖旧主版本之前，这项成本没有收益。
 
-**按发布次数计算弃用期。** DSH 发布频率不固定，按次数计算给插件作者的时间不可预测。从首次记录弃用的发布开始按时间计算，结果可预测，并且可以从归档的报告中算出。
+**按发布次数计算弃用期。** AgileClaw 发布频率不固定，按次数计算给插件作者的时间不可预测。从首次记录弃用的发布开始按时间计算，结果可预测，并且可以从归档的报告中算出。
 
 ## Acceptance criteria
 
