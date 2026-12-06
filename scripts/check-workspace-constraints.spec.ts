@@ -232,7 +232,7 @@ describe('experimental workspace constraints', () => {
     },
   )
 
-  it('allows the agc installation to ship the optional bundles the launcher names, and nothing else experimental', () => {
+  it('allows the AgileClaw installation to ship the optional bundles the launcher names, and nothing else experimental', () => {
     const listed = { '@agileclaw/dsh-experimental-prototype': 'workspace:^' }
     const installation = { dir: 'apps/cli', manifest: { name: '@agileclaw/dsh', dependencies: listed } } satisfies WorkspaceManifest
     expect(checkExperimentalDependencyIsolation([experimental, installation], ['@agileclaw/dsh-experimental-prototype'])).toEqual([])

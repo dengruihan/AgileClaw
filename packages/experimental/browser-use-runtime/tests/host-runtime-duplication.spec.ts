@@ -1,5 +1,5 @@
 /**
- * Issue #4573: a profile install of this package sits beside the dsh
+ * Issue #4573: a profile install of this package sits beside the AgileClaw
  * installation and installs its own copy of `@agileclaw/dsh-scope`, so two
  * scope module instances coexist in one host process. `dsh-scope` mints its
  * scope-tag symbol per module instance, so the copy's `createScope` writes a

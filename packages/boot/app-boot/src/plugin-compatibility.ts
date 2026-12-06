@@ -10,7 +10,7 @@ export interface PluginCompatibility {
   name: string
   version: string
   runtimeVersion: string
-  /** Only requirements the running dsh version does not satisfy: `engines.dsh`, or dsh peer package names. */
+  /** Only requirements the running AgileClaw version does not satisfy: `engines.dsh`, or AgileClaw peer package names. */
   requirements: Record<string, string>
   exempted: boolean
 }
