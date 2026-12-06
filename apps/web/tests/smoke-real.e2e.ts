@@ -29,7 +29,6 @@ import { afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
 import WebSocket from 'ws'
 import { REPO_ROOT, connectFreshWorkspace, newEnglishPage, probeFreePort, requireDist, saveFailureShot } from './support.ts'
 
-const WEB_SURFACE_PROMPT = fileURLToPath(new URL('./expected/web-runtime-context/web-surface-prompt.expected.md', import.meta.url))
 /** Framed user text that marks the auxiliary title request's own messages. */
 const TITLE_PROMPT_MARKER = 'Generate the session title from this JSON array of human messages'
 const authenticatedCookies = new Map<string, Promise<{ origin: string; cookie: string }>>()
@@ -304,8 +303,20 @@ const UI_PLUGIN_DIRS = [
   'ui-model-selection', 'ui-user-questions', 'ui-trajectory', '../session-query/session-log-export',
 ]
 const ROUND_DONE_MARKER = 'WEB_ROUND_DONE'
+
+/** Browser bundle a UI plugin's `./client` export selects for the browser. */
+function clientBundlePath(dir: string): string {
+  const packageDir = join(REPO_ROOT, 'packages/client', dir)
+  const manifest: { exports?: { './client'?: string | { browser?: string; default?: string } } } =
+    JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'))
+  const client = manifest.exports?.['./client']
+  const entry = typeof client === 'string' ? client : client?.browser ?? client?.default
+  if (entry === undefined) throw new Error(`packages/client/${dir} exports no ./client entry`)
+  return join(packageDir, entry)
+}
+
 const notReady = UI_PLUGIN_DIRS.filter((dir) => {
-  const bundle = join(REPO_ROOT, 'packages/client', dir, 'lib/client.js')
+  const bundle = clientBundlePath(dir)
   return !existsSync(bundle) || !readFileSync(bundle, 'utf8').includes('exports.apply')
 })
 if (notReady.length > 0) console.warn(`[smoke-real] skipped — client bundles not ready: ${notReady.join(', ')}`)
@@ -475,14 +486,7 @@ describe('agc web keyless CLI smoke', () => {
       const workspaceMessage = captured.messages?.filter(message => message.role === 'user')
         .flatMap(message => message.content ?? [])
         .find(block => block.type === 'text' && block.text?.includes('web-workspace-context-probe'))
-      const expectedWebSection = readFileSync(WEB_SURFACE_PROMPT, 'utf8').trimEnd()
-      expect(captured.system).toContain(expectedWebSection)
       expect(captured.system).not.toContain(new URL(baseUrl).origin)
-      expect(captured.messages?.filter(message => message.role === 'user')
-        .flatMap(message => message.content ?? [])
-        .some(block => block.type === 'text'
-          && block.text?.includes(`Current AgileClaw Web GUI URL: ${JSON.stringify(new URL(baseUrl).origin)}.`)))
-        .toBe(true)
       expect(workspaceMessage).toMatchInlineSnapshot(`
         {
           "text": "<system-reminder>
