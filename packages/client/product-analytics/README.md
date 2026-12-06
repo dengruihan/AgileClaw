@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-A composition that mounts this package reports selected interactions through the existing OTel product exporter by default, without a user-facing control. The shipped Web profile mounts neither the collection service nor the exporter; other compositions must opt in. Missing login identity is omitted.
+The plugin's `enabled` Config field defaults to `false`, so a composition that mounts it collects nothing until its row sets `enabled: true`. When enabled, it reports selected interactions through the existing OTel product exporter without a user-facing control. The shipped Web profile mounts neither the collection service nor the exporter, and the only shipped row that sets `enabled: true` stays disabled unless the profile is `desktop` and `DSH_PRODUCT_ANALYTICS_OTLP_URL` is set; after the desktop shell was removed no shipped profile provides that combination. Missing login identity is omitted.
 
 ## Table of Contents
 
@@ -21,9 +21,9 @@ A composition that mounts this package reports selected interactions through the
 <a id="use-this-package"></a>
 ## Use this package
 
-A native-shell composition mounts Analytics and its required Telemetry exporter. The `product-analytics` settings namespace owns the live `enabled` field, which defaults to `true`; configure it through the existing Cordis Config / settings mechanism. There is no user-facing control. Other compositions mount neither service. Disabled collection starts no environment queries, reads no analytics identity and accepts no new events; the exporter remains mounted and may finish exporting records already queued. Session-feedback telemetry has its own policy.
+A composition mounts Analytics and its required Telemetry exporter. The plugin's `enabled` field is a volatile Config boolean whose schema default is `false`; the plugin exposes no user-facing settings control, so a deployment opts in by setting `enabled: true` on its row. The shipped Web patch declares the analytics row with `enabled: true` but disables it unless the profile is `desktop` and `DSH_PRODUCT_ANALYTICS_OTLP_URL` is set; no shipped profile is `desktop` after the desktop shell was removed, so the shipped Web profile collects nothing. Disabled collection starts no environment queries, reads no analytics identity and accepts no new events; the exporter remains mounted and may finish exporting records already queued. Session-feedback telemetry has its own policy.
 
-The shell's renderer subscribes to the Host policy through the existing authenticated stream, including reconnection. It also reads the initial policy before native launch reporting, and its welcome page obtains the current policy over IPC. The Host checks its current volatile configuration again at event intake and after environment and identity lookup. `DSH_PRODUCT_ANALYTICS_OTLP_URL` overrides the export destination for isolated collectors. The [exporter](../../host/product-telemetry-otel/README.md) owns batching, retry, and shutdown delivery.
+A Client composition that provides the native preload marker subscribes to the Host policy through the existing authenticated stream, including reconnection. The Host checks its current volatile configuration again at event intake and after environment and identity lookup. `DSH_PRODUCT_ANALYTICS_OTLP_URL` overrides the export destination for isolated collectors. The [exporter](../../host/product-telemetry-otel/README.md) owns batching, retry, and shutdown delivery.
 
 Every product event carries available `device_id`, `user_id`, and `app_version` plus the static fields below. Identity reuses the existing login record without creating an identifier and is read for each event through `deepseekAccount.getDeviceIdentity()`. Static environment collection is independent of identity lookup. No separate environment event is emitted; API keys, account tokens, prompts, responses, hostnames, and machine UUIDs are excluded.
 

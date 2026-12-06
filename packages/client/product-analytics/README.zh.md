@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-挂载本包后，组合默认通过现有 OTel 产品导出器上报指定交互，不提供用户操作入口。随附的 Web profile 不装配采集服务或导出器；其他组合需自行选择启用。缺失的登录身份字段会省略。
+插件的 `enabled` Config 字段默认 `false`，因此挂载本包的组合在其行设置 `enabled: true` 之前不会采集。启用后，它通过现有 OTel 产品导出器上报指定交互，不提供用户操作入口。随附的 Web profile 不装配采集服务或导出器；唯一将 `enabled` 设为 `true` 的随附行仅在 profile 为 `desktop` 且设置了 `DSH_PRODUCT_ANALYTICS_OTLP_URL` 时启用；桌面外壳移除后，已没有随附 profile 提供这一组合。缺失的登录身份字段会省略。
 
 ## 目录
 
@@ -21,9 +21,9 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-原生外壳组合同时装配 Analytics 与必需的 Telemetry 导出器。`product-analytics` settings 命名空间持有动态 `enabled` 字段，默认 `true`，通过现有 Cordis Config / settings 机制配置，暂不提供用户操作入口。其他组合不装配这两个服务。关闭后不启动环境查询、不读取埋点身份、不接收新事件；导出器仍保持挂载，已入队事件可以继续导出。会话反馈遥测采用独立策略。
+组合同时装配 Analytics 与必需的 Telemetry 导出器。插件的 `enabled` 字段是 volatile Config 布尔值，schema 默认值为 `false`；插件不提供面向用户的设置入口，部署通过在其行中设置 `enabled: true` 选择启用。随附的 Web patch 在声明埋点行时设置 `enabled: true`，但除非 profile 为 `desktop` 且设置了 `DSH_PRODUCT_ANALYTICS_OTLP_URL`，该行处于禁用状态；桌面外壳移除后已没有随附 profile 是 `desktop`，因此随附的 Web profile 不采集任何内容。关闭后不启动环境查询、不读取埋点身份、不接收新事件；导出器仍保持挂载，已入队事件可以继续导出。会话反馈遥测采用独立策略。
 
-外壳的渲染端通过现有认证流订阅 Host 策略变化及重连后的值；它还会在原生启动上报前读取初始策略，欢迎页通过 IPC 获取当前策略。Host 在接收事件及读取环境和身份后都检查当前 volatile 配置。`DSH_PRODUCT_ANALYTICS_OTLP_URL` 可覆盖导出目的地，用于隔离的接收端。[导出器](../../host/product-telemetry-otel/README.zh.md)负责批量发送、重试和退出时的交付。
+提供原生 preload 标识的 Client 组合通过现有认证流订阅 Host 策略变化及重连后的值。Host 在接收事件及读取环境和身份后都检查当前 volatile 配置。`DSH_PRODUCT_ANALYTICS_OTLP_URL` 可覆盖导出目的地，用于隔离的接收端。[导出器](../../host/product-telemetry-otel/README.zh.md)负责批量发送、重试和退出时的交付。
 
 每条产品事件携带可用的 `device_id`、`user_id` 和 `app_version`，以及下表中的静态字段。身份复用现有登录记录，不创建设备标识；每条事件通过 `deepseekAccount.getDeviceIdentity()` 读取身份。静态环境采集独立于身份读取。不发送单独的环境事件；排除 API key、账户令牌、提示词、模型回复、主机名和机器 UUID。
 

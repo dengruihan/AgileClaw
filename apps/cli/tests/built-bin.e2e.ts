@@ -328,7 +328,7 @@ function startStartupProfile(fixture: StartupFixture, args: readonly string[]) {
   })
 }
 
-describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', () => {
+describe.skipIf(!existsSync(dshBin))('agc BUILT bin (node lib/bin.js, no tsx)', () => {
   testProfileResolution('lib')
 
   it.runIf(process.platform === 'win32')('resolves the installed entry before loading CLI dependencies', async () => {

@@ -14,6 +14,6 @@ The command itself is unchanged. `dsh` remains installed as an alias of `agc` an
 
 ## Migration
 
-1. Match the new prefix in anything that parses diagnostics: replace `^dsh:` with `^agc:` and `dsh web: ` with `agc web: `. A supervisor that must accept output from both commands should match either prefix, because the alias no longer announces itself as `dsh`.
+1. Match the new prefix in anything that parses diagnostics: replace `^dsh:` with `^agc:` and `dsh web: ` with `agc web: `. A supervisor that must accept output from both commands needs only `^agc:`, because both now print it. Matching either prefix is needed only while consuming the previous release's output.
 2. Continue invoking `dsh` where an existing integration cannot change; it still works and still prints the `agc` prefix. Prefer `agc` for new scripts and service units.
-3. Confirm the command name with `agc --version` and check one diagnostic line with `agc --profile headless --help`.
+3. Confirm the command name with `agc --version` and confirm the usage text with `agc --profile headless --help`.
