@@ -12,6 +12,6 @@ description: "首次工作区默认父目录改为 <Documents>/agileclaw，主�
 
 ## 迁移
 
-1. 把调用 `dsh` 的脚本、service 单元、容器与文档改为调用 `agc`。只有当第三方集成暂时无法修改时才保留 `dsh`；两个名字由同一个包提供。
+1. 把调用 `dsh` 的脚本、服务单元、容器与文档改为调用 `agc`。只有当第三方集成暂时无法修改时才保留 `dsh`；两个名字由同一个包提供。
 2. 现有工作区不需要迁移：在 Web 界面选中一次即可，其绝对路径不变，已注册的工作区仍可打开。若希望新机器继续使用旧的首次默认目录，请在首次启动前把 `<Documents>/deepseek-harness` 重命名或移动到 `<Documents>/agileclaw`，或在旧路径创建工作区并选中它。
 3. 用 `agc --version` 与 `dsh --version` 确认两个名字都能解析并共享同一版本，并用 `agc --profile headless --help` 确认用法行使用 `agc`。

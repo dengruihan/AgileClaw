@@ -18,5 +18,5 @@ Host 进程内的服务同样写 `agc:`。Profile bundle 解析报告 `agc: cann
 
 1. 把所有匹配 `dsh:` 的解析器和日志过滤器改为匹配 `agc:`：headless stderr 与启动器写出的行（部分形式为 `Error: agc: ...`）、profile bundle 解析与兼容性拒绝、包操作输出、HMR 与配置编辑器失败，以及无效 profile 名的行。Web 启动行把 `dsh web: ` 换成 `agc web: `。监管进程只需要 `agc` 的形式；只有消费上一版本的输出时才需要同时匹配两种前缀。
 2. 更新插件兼容性警告的匹配逻辑：它现在写 `incompatible with AgileClaw <version>`，点名 AgileClaw 运行时，并提示用户重试安装或重启 `agc`。插件名、版本、要求与豁免事实保持不变。
-3. 既有集成暂时无法修改时，可以继续调用 `dsh`；它仍可运行，并在这些界面同样打印 `agc` 前缀。新脚本和 service 单元应优先使用 `agc`。
+3. 既有集成暂时无法修改时，可以继续调用 `dsh`；它仍可运行，并在这些界面同样打印 `agc` 前缀。新脚本和服务单元应优先使用 `agc`。
 4. 用 `agc --version` 与 `dsh --version` 确认两个名字都能解析，并用 `agc --profile headless --help` 确认用法文本。
