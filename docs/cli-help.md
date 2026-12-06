@@ -85,7 +85,7 @@ Options:
 Invocations: `agc headless --help`, `agc --profile headless --help`
 
 ```text
-Usage: dsh --profile headless [options] [task...]
+Usage: agc --profile headless [options] [task...]
 
 Answer one task and exit; the answer goes to stdout and diagnostics to stderr.
 
@@ -107,11 +107,11 @@ Options:
   -h, --help                  show this help
 
 Examples:
-  dsh --profile headless "run the tests"          answer one task and exit
-  echo "run the tests" | dsh --profile headless   read the task from stdin
-  dsh --profile headless --json "run the tests"   emit machine-readable run events
-  dsh --profile headless --session-id session-… "continue"   resume an existing Session
-  dsh --profile headless --permission-mode workspace-write --add-dir /repo/.git "commit the fix"
+  agc --profile headless "run the tests"          answer one task and exit
+  echo "run the tests" | agc --profile headless   read the task from stdin
+  agc --profile headless --json "run the tests"   emit machine-readable run events
+  agc --profile headless --session-id session-… "continue"   resume an existing Session
+  agc --profile headless --permission-mode workspace-write --add-dir /repo/.git "commit the fix"
                                                         grant shared Git metadata for this task
 
 ```
@@ -122,7 +122,7 @@ Examples:
 Invocations: `agc web --help`, `agc --profile web --help`
 
 ```text
-Usage: dsh --profile web [options]
+Usage: agc --profile web [options]
 
 Serve AgileClaw browser UI.
 
@@ -145,13 +145,13 @@ Options:
   -h, --help                     show this help
 
 Examples:
-  dsh --profile web                          serve on the composed host and port
-  dsh --profile web --no-open                serve without opening a browser
-  dsh --profile web --port 8080              serve on another port
-  dsh --profile web --host 10.0.0.7          bind one local interface address
-  dsh --profile web --public-url https://app.example/ui/ --trusted-host app.example
+  agc --profile web                          serve on the composed host and port
+  agc --profile web --no-open                serve without opening a browser
+  agc --profile web --port 8080              serve on another port
+  agc --profile web --host 10.0.0.7          bind one local interface address
+  agc --profile web --public-url https://app.example/ui/ --trusted-host app.example
                                              advertise a prefix-stripping HTTPS proxy entry and admit its authority
-  dsh --profile web --tls-cert ./server-chain.pem --tls-key ./server-key.pem
+  agc --profile web --tls-cert ./server-chain.pem --tls-key ./server-key.pem
                                              serve HTTPS with an existing certificate and key
 
 ```

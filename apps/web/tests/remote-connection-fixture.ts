@@ -31,7 +31,7 @@ async function stop(child: ChildProcess, closed: Promise<void>): Promise<void> {
 }
 
 /**
- * Launch the built `dsh web` profile; browsers map qr-login.test to its loopback listener.
+ * Launch the built `agc web` profile; browsers map qr-login.test to its loopback listener.
  * The fixture certificate is self-signed and deliberately accepted only by test browser contexts.
  * @param secure - whether the actual listener uses TLS; false exercises HTTP login and cookies.
  * @param ticketLifetimeMs - invitation lifetime for expiry scenarios; omitted keeps the shipped default.
@@ -106,7 +106,7 @@ export async function launchRemoteConnectionFixture(secure: boolean, ticketLifet
       processHandle.stderr.setEncoding('utf8')
       processHandle.stdout.on('data', (chunk: string) => {
         output += chunk
-        const published = /dsh web: (https?:\/\/qr-login\.test:\d+\/[^\s]*)/.exec(output)?.[1]
+        const published = /agc web: (https?:\/\/qr-login\.test:\d+\/[^\s]*)/.exec(output)?.[1]
         if (published !== undefined) settle(published)
       })
       processHandle.stderr.on('data', (chunk: string) => { output += chunk })

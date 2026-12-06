@@ -874,7 +874,7 @@ describe('web e2e: plugin manager', () => {
   it('enables a default-hidden shipped bundle by name without adding a profile dependency', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-bundled-enable'))
     const profileDir = join(scaffold.harnessHome, 'profiles', 'scaffold')
-    const before = readProfileManifest('dsh', profileDir).dependencies
+    const before = readProfileManifest('agc', profileDir).dependencies
     for (const [name, title] of [
       ['@agileclaw/dsh-experimental-session-search', '会话搜索'],
     ] as const) {
@@ -892,7 +892,7 @@ describe('web e2e: plugin manager', () => {
       const card = panel.locator(`[data-plugin-package="${name}"]`)
       await card.waitFor()
       expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(true)
-      expect(readProfileManifest('dsh', profileDir).dependencies).toEqual(before)
+      expect(readProfileManifest('agc', profileDir).dependencies).toEqual(before)
       await card.getByRole('switch', { name: `启用 ${title}`, exact: true }).click()
       await card.waitFor({ state: 'hidden' })
       expect((await scaffold.ctx.pluginManager.listBundles()).find(bundle => bundle.name === name)?.enabled).toBe(false)

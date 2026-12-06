@@ -3,26 +3,26 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/product-analytics/README.md
 /:
-  en: 385fffb5f6f81222
-  zh: ea1d23fccd3b2b84
+  en: 1f555d06bd17415b
+  zh: 0d50dd7818cec563
 /agileclaw-dsh-client-product-analytics:
   en: 28dc9ef006cfb3c7
   zh: ffaa83b08256a434
 /agileclaw-dsh-client-product-analytics/summary:
-  en: 4b48b9e5de3a0e97
-  zh: cc06154eef4c4f6a
+  en: d570ef50332fa1f5
+  zh: a70f69aac00462dd
 /agileclaw-dsh-client-product-analytics/table-of-contents:
   en: 2fee9973f19f9401
   zh: 8ab4b55413cb8408
 /agileclaw-dsh-client-product-analytics/use-this-package:
-  en: 1968870e603f46ab
-  zh: 7b0ad31d3ee3cc25
+  en: c258699da1d263f0
+  zh: 10eecea640bd185e
 /agileclaw-dsh-client-product-analytics/use-this-package/navigation-preset-and-new-session-events:
   en: f3671bd903637bf4
   zh: 1f0ad4d68ed8d744
 /agileclaw-dsh-client-product-analytics/understand-the-implementation:
-  en: 96b1169d78f4c761
-  zh: 475df4ea6ed1cb06
+  en: 783e00bf0456e591
+  zh: b23b89699b7642bd
 /agileclaw-dsh-client-product-analytics/model-experience:
   en: 291751b16b8a37e7
   zh: 3b38008f4364ec41
@@ -30,8 +30,8 @@
   en: 1f5125831808e7a9
   zh: 97566fdde332df39
 /agileclaw-dsh-client-product-analytics/known-limitations-and-deferred-work:
-  en: 47bd8bf635e5edbb
-  zh: defee1a5d6764bfe
+  en: 3a7c7a9a581008b4
+  zh: 8997fce0f78289c8
 /agileclaw-dsh-client-product-analytics/known-limitations-and-deferred-work/dev-note:
   en: 0a1253c6f7b5e8b9
   zh: 9f56528562c7c914
