@@ -8,7 +8,7 @@ English | [中文](guide.zh.md)
 
 ## Change
 
-The headless app and the Web surface now name the primary command `agc` instead of its alias `dsh`. Headless runs write `agc:` where they previously wrote `dsh:`: the reasoning heading is `agc: reasoning:`, a failed turn is `agc: <code>: <message>`, and a direct-driver failure is `agc: <message>`. The Web surface publishes its entry as `agc web: <url>` instead of `dsh web: <url>`; its plain-HTTP warning, browser-open notice, startup audit label, and the unauthenticated-browser response use the same `agc web` wording. Help output and usage errors show `agc --profile ...` examples, and a freshly written profile root comment reads `# agc profile root`.
+The headless app and the Web surface now name the primary command `agc` instead of its alias `dsh`. Headless runs write `agc:` where they previously wrote `dsh:`: the reasoning heading is `agc: reasoning:`, a failed turn is `agc: <code>: <message>`, and a direct-driver failure is `agc: <message>`. The Web surface publishes its entry as `agc web: <url>` instead of `dsh web: <url>`; its plain-HTTP warning, browser-open notice, browser-open failure diagnostic, and the unauthenticated-browser response now use `agc web` instead of `dsh web`. Help output and usage errors show `agc --profile ...` examples, and a freshly written profile root comment reads `# agc profile root`.
 
 Other diagnostics keep the `dsh:` prefix in this release: profile-bundle resolution, package operations, HMR, the config editor, and plugin compatibility still name `dsh`. A follow-up release completes that rename and updates this guide.
 
