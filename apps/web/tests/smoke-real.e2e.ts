@@ -307,8 +307,9 @@ const ROUND_DONE_MARKER = 'WEB_ROUND_DONE'
 /** Browser bundle a UI plugin's `./client` export selects for the browser. */
 function clientBundlePath(dir: string): string {
   const packageDir = join(REPO_ROOT, 'packages/client', dir)
-  const manifest: { exports?: { './client'?: string | { browser?: string; default?: string } } } =
-    JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'))
+  const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as {
+    exports?: { './client'?: string | { browser?: string; default?: string } }
+  }
   const client = manifest.exports?.['./client']
   const entry = typeof client === 'string' ? client : client?.browser ?? client?.default
   if (entry === undefined) throw new Error(`packages/client/${dir} exports no ./client entry`)
