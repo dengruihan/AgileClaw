@@ -17,7 +17,7 @@ export const PROBE = 'cordis:probe'
 export const WAITING = 'cordis:waiting'
 
 /** The profile patch of a new profile: the header comment above an empty patch list. */
-export const TEMPLATE = `# Your patch layer for this dsh profile, applied after every bundle layer:
+export const TEMPLATE = `# Your patch layer for this agc profile, applied after every bundle layer:
 # a top-level YAML array of loader patch entries (id-targeted config
 # overrides, disables, and insert lists; \`!!js\` expressions allowed).
 []

@@ -60,7 +60,7 @@ export class ConfigEditor extends Service {
    */
   configuration(): Array<{ entry: Entry; inherited: Record<string, unknown>; override: Record<string, unknown>; inserted: boolean }> {
     const profile = this.ownerContext.profileContext
-    const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
+    const loaded = loadProfileDirectory('agc', profile.dir, profile.installAnchor)
     const entries = this.entries()
     // An own config key can replace inherited config even when its value is undefined.
     const overridden = new Set(loaded.patches.filter(patch => patch.insert === undefined && Object.hasOwn(patch, 'config')).map(patch => patch.id))
@@ -132,7 +132,7 @@ export class ConfigEditor extends Service {
    */
   async insert(row: { id: string; name: string; config: Record<string, unknown> }): Promise<void> {
     await this.exclusive(async () => {
-      const beforePatches = readProfilePatches('dsh', this.ownerContext.profileContext)
+      const beforePatches = readProfilePatches('agc', this.ownerContext.profileContext)
       await this.reconcile(beforePatches)
       if (flatten(composeEntries([beforePatches])).some(existing => existing.id === row.id)) {
         throw new Error(`Configuration entry "${row.id}" already exists`)
@@ -184,7 +184,7 @@ export class ConfigEditor extends Service {
       const id = entry.options.id
       const current = structuredClone((entry.options.config ?? {}) as Record<string, unknown>)
       const profile = this.ownerContext.profileContext
-      const inherited = this.inherited(entry, loadProfileDirectory('dsh', profile.dir, profile.installAnchor))
+      const inherited = this.inherited(entry, loadProfileDirectory('agc', profile.dir, profile.installAnchor))
       const next = change(current, inherited)
       const fiber = entry.fiber
       if (fiber?.state === FiberState.ACTIVE) fiber.resolveConfig(next)
@@ -220,7 +220,7 @@ export class ConfigEditor extends Service {
    */
   private async synchronize(entry: Entry): Promise<PatchOptions[]> {
     if (!this.entries().includes(entry)) throw new Error('Configuration entry is no longer available')
-    const patches = readProfilePatches('dsh', this.ownerContext.profileContext)
+    const patches = readProfilePatches('agc', this.ownerContext.profileContext)
     await this.reconcile(patches)
     if (!this.entries().includes(entry)) throw new Error('Configuration entry changed during reload')
     return patches
@@ -228,7 +228,7 @@ export class ConfigEditor extends Service {
 
   /** Apply a complete patch list to the running Loader tree; a row in `requiredIds` that is switched on must be active afterwards. */
   private async reconcile(patches: PatchOptions[], requiredIds: readonly string[] = []): Promise<void> {
-    await reconcileProfilePatches(this.ownerContext[Context.root], patches, 'dsh', requiredIds)
+    await reconcileProfilePatches(this.ownerContext[Context.root], patches, 'agc', requiredIds)
   }
 
   /** Rewrite the profile patch, refuse a config that a higher layer overrides, and reconcile the Loader. After a
@@ -266,8 +266,8 @@ export class ConfigEditor extends Service {
       return expression
     } })
     const profile = this.ownerContext.profileContext
-    const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
-    const patches = readProfilePatches('dsh', profile, { ...loaded, patches: parseEntryYaml(String(document)) as PatchOptions[] })
+    const loaded = loadProfileDirectory('agc', profile.dir, profile.installAnchor)
+    const patches = readProfilePatches('agc', profile, { ...loaded, patches: parseEntryYaml(String(document)) as PatchOptions[] })
     const effective = flatten(composeEntries([patches]))
     for (const [id, config] of expected) {
       if (!isDeepStrictEqual(effective.find(row => row.id === id)?.config ?? {}, config)) {
