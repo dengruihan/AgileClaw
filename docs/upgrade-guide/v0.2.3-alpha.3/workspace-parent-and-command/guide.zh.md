@@ -8,7 +8,7 @@ description: "首次工作区默认父目录改为 <Documents>/agileclaw，主�
 
 ## 变更
 
-两个外部可见的默认值一并改变。首次创建工作区现在位于 `<Documents>/agileclaw/default-workspace`，不再是 `<Documents>/deepseek-harness/default-workspace`，因此全新安装会创建另一个目录，也不会沿用旧目录。对外发布的命令是 `agc`：启动 profile、管理插件的功能与以前相同，帮助仍列出相同的命令、选项与 profile，但用法行与示例现在使用 `agc`（完整列表见 [Headless 与 Web 运行时文本使用 `agc` 命令名](../runtime-text-uses-agc/guide.zh.md)）。`dsh` 仍作为同一入口点的别名安装，行为完全相同，包括 `--version`、`--help` 与所有 profile 参数。
+两个外部可见的默认值一并改变。首次创建工作区现在位于 `<Documents>/agileclaw/default-workspace`，不再是 `<Documents>/deepseek-harness/default-workspace`，因此全新安装会创建另一个目录，也不会沿用旧目录。对外发布的命令是 `agc`：启动 profile、管理插件的功能与以前相同，仍在发布的各个命令保持各自的选项不变，用法行与示例现在使用 `agc`（见 [Headless 与 Web 运行时文本使用 `agc` 命令名](../runtime-text-uses-agc/guide.zh.md)）。`acp`、`sdk` 与 `sdk-minimal` 三个 profile 模板已退役，不再列出（见 [已移除的组合包从 profile 中退役](../removed-bundles-retired/guide.zh.md)）。`dsh` 仍作为同一入口点的别名安装，行为完全相同，包括 `--version`、`--help` 与所有 profile 参数。
 
 ## 迁移
 

@@ -8,9 +8,9 @@ description: "Headless 的 stderr 诊断与 Web 启动入口标签现在使用�
 
 ## 变更
 
-Headless 应用与 Web 界面现在使用主命令 `agc`，而不是别名 `dsh`。Headless 运行原先写 `dsh:` 的位置现在写 `agc:`：推理标题为 `agc: reasoning:`，失败的回合为 `agc: <code>: <message>`，直接驱动失败为 `agc: <message>`。Web 界面发布的入口为 `agc web: <url>`，不再是 `dsh web: <url>`；其明文 HTTP 警告、打开浏览器的提示、打开浏览器失败的诊断以及未认证浏览器的响应现在使用 `agc web`，不再是 `dsh web`。帮助输出与用法错误中的示例显示为 `agc --profile ...`，新写入的 profile 根注释为 `# agc profile root`。
+Headless 应用与 Web 界面现在使用主命令 `agc`，而不是别名 `dsh`。Headless 运行原先写 `dsh:` 的位置现在写 `agc:`：推理标题为 `agc: reasoning:`，失败的回合为 `agc: <code>: <message>`，直接驱动失败为 `agc: <message>`。Web 界面发布的入口为 `agc web: <url>`，不再是 `dsh web: <url>`；其明文 HTTP 警告、打开浏览器的提示、打开浏览器失败的诊断以及未认证浏览器的响应现在使用 `agc web`，不再是 `dsh web`。帮助输出与用法错误中的示例显示为 `agc --profile ...`，新写入的 profile 根注释为 `# agc profile root`。插件管理器有一行随之改变：诊断投递失败时记录 `agc plugin-manager: operation diagnostic delivery failed`。
 
-本版本中其他诊断仍使用 `dsh:` 前缀：profile bundle 解析、包操作、HMR、配置编辑器与插件兼容性提示仍使用 `dsh`。后续版本会完成这次重命名并更新本指南。
+本版本中其他诊断仍使用 `dsh:` 前缀：profile bundle 解析、其余的包操作诊断、HMR、配置编辑器与插件兼容性提示仍使用 `dsh`。后续版本会完成这次重命名并更新本指南。
 
 命令本身没有变化。`dsh` 仍作为 `agc` 的别名安装，行为完全相同，但由于两个名字共享同一个入口点，它现在也在这两个界面打印这些 `agc` 文本。JSON 运行事件、会话数据、配置键、环境变量、包名和 profile id 均保持不变。
 
