@@ -16,7 +16,7 @@ Status: implemented
 
 Connection 插件提供独立嵌套服务 `connection.authentication`。Provider 插件同时注入 `connection` 和 `connection.authentication`：前者创建 Peer，后者拥有注册与凭据验证。该访问路径是真正的 Cordis 服务，不是构造临时注册表对象的 getter。
 
-下面的完整函数插件示例由 Host 提供可信进程内验证器和 principal。其中 `Config.verify` 是示例的应用输入，不是新 DSH API，也不代替具体凭据算法的实现。
+下面的完整函数插件示例由 Host 提供可信进程内验证器和 principal。其中 `Config.verify` 是示例的应用输入，不是新 AgileClaw API，也不代替具体凭据算法的实现。
 
 ```ts
 import type { Context } from '@agileclaw/cordis'

@@ -6,13 +6,13 @@ Status: implemented
 
 ## 问题
 
-从注册表安装的第三方组合包没有更新途径。插件页只为官方组合包提供 **更新**，其目标是当前运行的 DSH 版本，因此用户只能在 DSH 之外得知第三方新版本，并通过卸载再安装来替换。有 HMR 时，安装到已安装的包之上会被拒绝；手动移除后安装失败，插件就处于未安装状态。从 Git 安装的组合包同样没有更新途径：Git 仓库不发布版本列表；从插件索引把较新的提交安装到已安装副本之上时，包会解析到另一个目录，HMR 无法在运行中替换，因此改动要等到重启，安装失败时也没有任何机制重新安装旧提交。
+从注册表安装的第三方组合包没有更新途径。插件页只为官方组合包提供 **更新**，其目标是当前运行的 AgileClaw 版本，因此用户只能在 AgileClaw 之外得知第三方新版本，并通过卸载再安装来替换。有 HMR 时，安装到已安装的包之上会被拒绝；手动移除后安装失败，插件就处于未安装状态。从 Git 安装的组合包同样没有更新途径：Git 仓库不发布版本列表；从插件索引把较新的提交安装到已安装副本之上时，包会解析到另一个目录，HMR 无法在运行中替换，因此改动要等到重启，安装失败时也没有任何机制重新安装旧提交。
 
 ## 决策
 
 **版本通过在 profile 目录中运行 `pnpm view` 读取。** `listVersions` 按与 `inspect` 相同的注册表计划运行 `pnpm view <name> versions time dist-tags`，因此安装所用的 `.npmrc` 链、代理与认证同样决定列表显示什么，连不上的注册表会使查询转向下一个。pnpm 对范围查询只打印最高的匹配版本，因此每个列出的版本在作答的注册表上单独运行一次 `pnpm view <name>@<version> name version engines peerDependencies deprecated dsh`。`versionListLimit` 限制读取的新版本个数，`versionLookupConcurrency` 限制同时运行的子进程个数。兼容性复用 `evaluatePluginCompatibility` 与 profile 的豁免，因此列表与安装以同样方式判断 peer。
 
-**更新及其恢复由 Host 负责。** 对注册表副本，`updateBundle` 先查询目标版本，在任何改动之前拒绝不存在的版本、未声明组合包的版本，以及 `engines.agileclaw` 或 DSH peer 拒绝当前运行版本的版本。有 HMR 时，它随后调用 `removeBundle` 与 `installBundle(name@version, { saveExact, registry, enabled, expected })`，其中 `expected` 让安装在装入的不是 `version` 版本的 `name` 时连同模块一起撤销自身；该安装失败、被取消，或已安装但无法启动时，先移除仍留下的目标版本，再从被移除版本原来的注册表重新安装它，没有记录时按配置的计划安装。重新安装不带请求 id，因此取消更新无法中止它。没有 HMR 时，它直接安装在运行中的版本之上，`installBundle` 在这种情况下允许这样做并报告 `restart-required`。`plugin-manager/update-state` 通告每一步，供对话框的进度列表使用。
+**更新及其恢复由 Host 负责。** 对注册表副本，`updateBundle` 先查询目标版本，在任何改动之前拒绝不存在的版本、未声明组合包的版本，以及 `engines.agileclaw` 或 AgileClaw peer 拒绝当前运行版本的版本。有 HMR 时，它随后调用 `removeBundle` 与 `installBundle(name@version, { saveExact, registry, enabled, expected })`，其中 `expected` 让安装在装入的不是 `version` 版本的 `name` 时连同模块一起撤销自身；该安装失败、被取消，或已安装但无法启动时，先移除仍留下的目标版本，再从被移除版本原来的注册表重新安装它，没有记录时按配置的计划安装。重新安装不带请求 id，因此取消更新无法中止它。没有 HMR 时，它直接安装在运行中的版本之上，`installBundle` 在这种情况下允许这样做并报告 `restart-required`。`plugin-manager/update-state` 通告每一步，供对话框的进度列表使用。
 
 **更新资格是列出的事实。** 以自身包名、按注册表 spec 保存（不是 `npm:` 别名）的第三方 profile 依赖，其 `BundleInfo.update` 为 `registry`；按固定到完整提交的 Git spec 保存的为 `git`，其重新安装能恢复被移除的版本；两者都要求 semver 版本且不承载插件管理。页面只为 `registry` 组合包显示版本区块，`listVersions` 拒绝其他所有组合包，`updateBundle` 拒绝所有没有 `update` 的组合包。没有更新操作的 `plugin_manager` 工具省略该字段。
 
@@ -24,7 +24,7 @@ Status: implemented
 
 **通过 HTTP 获取精简 packument。** 一次请求即可返回每个版本的 `peerDependencies` 与 `deprecated`，但 Host 必须自行从 `.npmrc` 链解析注册表、scope、认证与代理设置，并保持与 pnpm 的解析一致。来自 pnpm 不会从中安装的注册表的列表，会显示无法安装的版本。
 
-**`pnpm outdated`。** 它只报告 current、wanted 与 latest，不判断 DSH peer，而在确切版本保存下 wanted 等于 current。
+**`pnpm outdated`。** 它只报告 current、wanted 与 latest，不判断 AgileClaw peer，而在确切版本保存下 wanted 等于 current。
 
 **在浏览器中编排移除与安装。** 官方组合包的更新就是这样做的。浏览器在两次调用之间关闭或断开连接时，包已被移除且无人重新安装，而移除前的目标检查会成为 Host 规则的第二份、可被绕过的副本。
 
@@ -47,7 +47,7 @@ Status: implemented
 - 移除与安装分别获取 profile 锁，其他操作可能在两者之间运行；安装被拒绝（例如锁等待超时）时，同样会触发重新安装。
 - 依赖需要新的构建脚本批准的版本会安装失败，并重新安装为原版本；其脚本通过普通安装批准。
 - 重新安装也失败时，包处于未安装状态，对话框会如实说明。
-- 提交不存在、未声明组合包、拒绝当前运行 DSH，或安装了另一个包或版本的 Git 目标，只有在已安装副本被移除之后才会被发现；重新安装可以恢复，代价是插件停止一次并多安装一次。
+- 提交不存在、未声明组合包、拒绝当前运行 AgileClaw，或安装了另一个包或版本的 Git 目标，只有在已安装副本被移除之后才会被发现；重新安装可以恢复，代价是插件停止一次并多安装一次。
 - URL 中带凭据保存的 Git 副本，从已保存的 spec 重新安装时不带这些凭据，因此私有仓库需要 Git 凭据助手。
 - 以分支、标签或范围保存的 Git 副本，或其插件已迁移到另一个仓库的 Git 副本，只能通过先卸载再安装来更新。
 

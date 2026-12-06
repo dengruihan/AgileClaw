@@ -6,7 +6,7 @@ Status: implemented
 
 ## Problem
 
-profile 把多个 bundle 层组合成一棵根配置树，Loader 按名字从这棵树唯一的基地址（profile 目录）导入每一行。对 profile 内发出的请求，runtime resolution 先读 profile 目录里的物理副本，再读拦截层上的条目（[查找顺序](2026-09-19-profile-resolution-lookup-order.zh.md)）。profile 用平铺布局安装，三方插件在 `dependencies` 里写死某个 DSH 包的旧版本时，旧副本落在 `<profile>/node_modules`，`@agileclaw/dsh-base` 插入的同名行就加载这份旧副本。兼容性准入随后禁用该行，依赖它的服务一直等待，DSH 仍然照常启动（#8476）。
+profile 把多个 bundle 层组合成一棵根配置树，Loader 按名字从这棵树唯一的基地址（profile 目录）导入每一行。对 profile 内发出的请求，runtime resolution 先读 profile 目录里的物理副本，再读拦截层上的条目（[查找顺序](2026-09-19-profile-resolution-lookup-order.zh.md)）。profile 用平铺布局安装，三方插件在 `dependencies` 里写死某个 AgileClaw 包的旧版本时，旧副本落在 `<profile>/node_modules`，`@agileclaw/dsh-base` 插入的同名行就加载这份旧副本。兼容性准入随后禁用该行，依赖它的服务一直等待，AgileClaw 仍然照常启动（#8476）。
 
 请求到达拦截时只带行名和 importer，不带插入这一行的 bundle。计算 resolution 时这项信息是齐的：`profile.layers` 里每个 bundle 层都带着解析好的 patch 和它自己的包目录，层与层之间有先后。
 
@@ -37,9 +37,9 @@ bundle 为自己声明为依赖的包插入的行，加载的是该 bundle 自�
 | bundle 声明了这个包名，包名还没有绑定 | 把包名绑定到这个 bundle 的目录 |
 | bundle 声明了这个包名，包名已绑定到另一个 bundle | 保留先绑定的。两个 bundle 声明的版本范围相同时，视为够到同一份副本。范围不同、并且两个 bundle 够到不同的真实目录时，记一条警告，内容是包名、两个 bundle、两个目录和两个版本；不抛错 |
 
-声明为依赖表示这份副本是 bundle 自己选的。声明为 peer 表示包由宿主提供，[发布指南](../../../../docs/user/develop/basic/publish.zh.md)要求插件这样声明 DSH 的包；只插入 Host 行而不声明这个包的 bundle 则没有表态。对这些包名，bundle 的目录说明不了这一行用哪一份，所以这一行沿用现有查找。
+声明为依赖表示这份副本是 bundle 自己选的。声明为 peer 表示包由宿主提供，[发布指南](../../../../docs/user/develop/basic/publish.zh.md)要求插件这样声明 AgileClaw 的包；只插入 Host 行而不声明这个包的 bundle 则没有表态。对这些包名，bundle 的目录说明不了这一行用哪一份，所以这一行沿用现有查找。
 
-绑定时不查找任何包：每个 bundle 层只读一次 manifest（元数据清单）。只有被两个 bundle 绑定、且两边声明的版本范围不同的包名，才从两边各解析一次，用来比较副本。警告记在 `ProfileRuntimeResolution.bundlePluginWarnings` 上。计算 resolution 时不打印；`dsh` 启动器每次启动时通过 `reportBundlePluginWarnings` 打印一次。
+绑定时不查找任何包：每个 bundle 层只读一次 manifest（元数据清单）。只有被两个 bundle 绑定、且两边声明的版本范围不同的包名，才从两边各解析一次，用来比较副本。警告记在 `ProfileRuntimeResolution.bundlePluginWarnings` 上。计算 resolution 时不打印；`agc` 启动器每次启动时通过 `reportBundlePluginWarnings` 打印一次。
 
 ### 匹配
 

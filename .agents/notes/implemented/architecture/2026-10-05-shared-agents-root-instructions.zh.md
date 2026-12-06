@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-DSH 只加载一个用户全局指令文件：`$AGILECLAW_HOME/AGENTS.md`。同时使用多个 agent 工具的人，会把跨工具共享的指令放在共享 agent 配置根目录（`~/.agents/AGENTS.md`，或 `$DSH_AGENTS_HOME`）——`dsh-skill-filesystem` 已经在该根目录下扫描 skill。这些指令只有被复制或 symlink 到 harness home 之后才能进入 DSH，这会把唯一真源复制进 DSH 自有数据，也让人无法判断会话加载的是哪一份。
+AgileClaw 只加载一个用户全局指令文件：`$AGILECLAW_HOME/AGENTS.md`。同时使用多个 agent 工具的人，会把跨工具共享的指令放在共享 agent 配置根目录（`~/.agents/AGENTS.md`，或 `$DSH_AGENTS_HOME`）——`dsh-skill-filesystem` 已经在该根目录下扫描 skill。这些指令只有被复制或 symlink 到 harness home 之后才能进入 AgileClaw，这会把唯一真源复制进 AgileClaw 自有数据，也让人无法判断会话加载的是哪一份。
 
 ## 决策
 
@@ -20,9 +20,9 @@ DSH 只加载一个用户全局指令文件：`$AGILECLAW_HOME/AGENTS.md`。同�
 
 ## 备选方案
 
-**用共享根目录替换 harness home 文件。** harness home 存放 DSH 专有配置，其 `AGENTS.md` 是该包当前记录、测试并渲染的用户全局文件。移除它会剥夺跨工具共享指令者的 DSH 专有层，也会让记录了 `user-global` 状态的会话失去指涉对象。
+**用共享根目录替换 harness home 文件。** harness home 存放 AgileClaw 专有配置，其 `AGENTS.md` 是该包当前记录、测试并渲染的用户全局文件。移除它会剥夺跨工具共享指令者的 AgileClaw 专有层，也会让记录了 `user-global` 状态的会话失去指涉对象。
 
-**仅当 harness home 文件不存在时才加载共享根目录。** 这样两个文件会轮流充当会话可见的用户全局文件，使 DSH 专有文件静默压制共享文件，而不是与之组合。
+**仅当 harness home 文件不存在时才加载共享根目录。** 这样两个文件会轮流充当会话可见的用户全局文件，使 AgileClaw 专有文件静默压制共享文件，而不是与之组合。
 
 **把共享文件作为 harness home 中的第二个候选名加载。** `instructionFileCandidates` 命名的是同一个目录内的文件；这两个根目录是不同目录，因此该选项无法表达这条指令链，除非重新定义候选语义。
 

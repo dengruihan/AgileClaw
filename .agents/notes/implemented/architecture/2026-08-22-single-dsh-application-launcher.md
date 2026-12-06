@@ -75,4 +75,4 @@ The archived [ACP automation-only protocol](../../archived/simplification/2026-0
 
 - A user changes an application's plugin composition through a named profile and ordered patches, using the same installation and resolution model as every other AgileClaw application.
 - A profile receives configuration reloads through the base `hmr` row and opts into source-module replacement by adding module roots.
-- `web` and `headless` share the complete base application and one set of policy and tools; snapshots present intentional assembled differences.
+- `web` and `headless` share the base model, tools, persistence, and policy rows; `web` additionally runs the interactive credentials, authorization, and account rows that `headless` disables, and snapshots present the intentional assembled differences.

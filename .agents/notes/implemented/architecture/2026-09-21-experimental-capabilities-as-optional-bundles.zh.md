@@ -12,7 +12,7 @@ Status: implemented
 
 `OPTIONAL_BUNDLES` 管理安装随附且默认关闭的选项，包括维护中的可选能力与实验性能力。每个 bundle 声明 `icon`，并导出带 `meta.title` 与 `meta.description` 的 `./locale/*.json`；[插件管理页](../../../../packages/client/ui-plugin-manager/README.zh.md#use-this-package)为符合展示条件的组合包显示这些元数据，并保留默认隐藏项的显式启用入口。Bundle 的展示方式不决定其[实验性状态](../../../../packages/experimental/README.zh.md#status)。隔离检查校验准入，并继续拒绝非实验 bundle 的实验性依赖。
 
-可选 bundle 的依赖随每次 `dsh` 安装下载。会话检索与自定义插件索引只会增加少量实验包，不引入第三方运行时依赖。因此准入需要考虑安装成本，以及开关能否在不增加配置表单的情况下提供可用组合。浏览器提供方仍使用显式组合，因为它们会增加较大的运行时或要求外部可执行文件。事件 webhook 不进入名单，因为部署要自带规则。
+可选 bundle 的依赖随每次 AgileClaw 安装下载。会话检索与自定义插件索引只会增加少量实验包，不引入第三方运行时依赖。因此准入需要考虑安装成本，以及开关能否在不增加配置表单的情况下提供可用组合。浏览器提供方仍使用显式组合，因为它们会增加较大的运行时或要求外部可执行文件。事件 webhook 不进入名单，因为部署要自带规则。
 
 Bundle 插入普通 Host 行；可选模型工具注册到全局工具层，因此包括 minimal 在内的所有预设都会获得它们。插件管理、profile 组合与重载无需针对 bundle 的特殊行为。会话检索在 Host 组内提供自己的隔离服务，并按需打开一个内存索引；Host 搜索策略保持不变。切换 bundle 会为运行中的 Agent 注册或移除其工具，后续用户 patch 层继续优先。
 

@@ -16,7 +16,7 @@ The [Provider decision](2026-11-07-browser-authentication-providers.md) owns the
 
 The Connection plugin provides the independent nested `connection.authentication` Service. A Provider plugin injects both `connection` and `connection.authentication`: the former creates Peers, while the latter owns registration and credential verification. The access path is a real Cordis service, not a getter constructing a temporary registry object.
 
-This complete function-plugin example receives a trusted in-process verifier and principal from its Host. Its `Config.verify` is an illustrative application input, not a new DSH API or a substitute for implementing the credential algorithm.
+This complete function-plugin example receives a trusted in-process verifier and principal from its Host. Its `Config.verify` is an illustrative application input, not a new AgileClaw API or a substitute for implementing the credential algorithm.
 
 ```ts
 import type { Context } from '@agileclaw/cordis'

@@ -34,7 +34,7 @@ Poppler 通过 `ctx.subprocess` 以 argv 启动短生命周期子进程，不占
 
 ## 后果
 
-在装有 Poppler 的环境中，PDF 渲染不再启动 LibreOffice 转换器，内存随每个进程结束而释放。Poppler 进程在 DSH 沙箱之外运行，除操作系统外没有内存上限，只有 `timeoutMs` 约束它们；提供方既不安装 Poppler，也不检查其版本。使用 SSH 提供方时，Poppler 必须装在 SSH 主机上，PDF 每启动一个进程就经过连接传输一次。每次渲染启动一个读取页数的 `pdfinfo`，并为每段连续页码各启动一个 `pdftoppm`，每个进程都接收完整的 PDF。由于页面尺寸在渲染后才检查，超限的页面会先被栅格化再被拒绝，其图片在 `pdftoppm` 和提供方的 PNG 缓冲区中短暂占用内存，上限是剩余的 `maxBytes`。Poppler 与 LibreOffice 的栅格化方式不同，因此同一请求的图片取决于 Poppler 是否可用；结果中的 `renderer` 字段和文本让这种差异可见。
+在装有 Poppler 的环境中，PDF 渲染不再启动 LibreOffice 转换器，内存随每个进程结束而释放。Poppler 进程在 AgileClaw 沙箱之外运行，除操作系统外没有内存上限，只有 `timeoutMs` 约束它们；提供方既不安装 Poppler，也不检查其版本。使用 SSH 提供方时，Poppler 必须装在 SSH 主机上，PDF 每启动一个进程就经过连接传输一次。每次渲染启动一个读取页数的 `pdfinfo`，并为每段连续页码各启动一个 `pdftoppm`，每个进程都接收完整的 PDF。由于页面尺寸在渲染后才检查，超限的页面会先被栅格化再被拒绝，其图片在 `pdftoppm` 和提供方的 PNG 缓冲区中短暂占用内存，上限是剩余的 `maxBytes`。Poppler 与 LibreOffice 的栅格化方式不同，因此同一请求的图片取决于 Poppler 是否可用；结果中的 `renderer` 字段和文本让这种差异可见。
 
 Office 套件的测试用带 stdin 和 stdout 流的脚本化子进程提供方覆盖后端顺序与退回、显式请求与不可用请求、连续页段拆分、文档属性伪造的 `Pages:` 行、跨多次读取的 PNG 切分、图片数不符、格式错误或被截断的 PNG 流、渲染后的像素和尺寸上限（等于与超出）、数量和字节上限（等于与超出）、读取缓慢和写入失败的 stdin、退出码映射、超时、取消和卸载时的终止、按后端缓存，以及配置校验。另有一个测试在本机 subprocess 提供方能找到两个可执行文件时，通过它用真实 Poppler 渲染生成的 PDF，其中一个的标题伪造了更小的页数。工具测试覆盖 `renderer` 参数、对非 PDF 输入的拒绝、结果文本和不可用提示。
 

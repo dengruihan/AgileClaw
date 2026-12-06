@@ -75,4 +75,4 @@ Python SDK 运行时不在本仓库交付；其此前的 wheel 与启动器契�
 
 - 用户通过具名 profile 与有序 patch 更改应用的插件组合，使用与其他所有 AgileClaw 应用相同的安装与解析模型。
 - profile 通过 base 的 `hmr` 行获得配置重载，并通过添加模块根目录按需启用源码模块替换。
-- `web` 与 `headless` 共享完整 base 应用和同一份策略与工具；快照会呈现这些刻意采用的组装差异。
+- `web` 与 `headless` 共享 base 的模型、工具、持久化与策略行；`web` 额外运行 `headless` 禁用的交互式 credentials、authorization 与 account 行，快照会呈现这些刻意采用的组装差异。
