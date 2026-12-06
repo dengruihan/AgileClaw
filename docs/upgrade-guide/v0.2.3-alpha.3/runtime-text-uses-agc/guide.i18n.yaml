@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.3-alpha.3/runtime-text-uses-agc/guide.md
 /:
-  en: 0ef39197465db1a4
-  zh: 66dbbf498b76db67
+  en: 36d211bd748beb81
+  zh: 93eea0bf4c8953d1
 /headless-and-web-runtime-text-use-the-agc-command-name:
   en: 717bd0e0815ae9d7
   zh: 504f815c1ec86254
 /headless-and-web-runtime-text-use-the-agc-command-name/change:
-  en: 0d0d9a0e2496ef51
-  zh: de251d925bfa813c
+  en: 539cf514b817b3c8
+  zh: 9fd0069afb21914e
 /headless-and-web-runtime-text-use-the-agc-command-name/migration:
-  en: 7444066da280358b
-  zh: 3738ffb23860eb61
+  en: 625b6e4c6c8996ae
+  zh: 6659962efb14ad6e
