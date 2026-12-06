@@ -107,7 +107,7 @@ Upgrade 为该连接固定 Peer，后续 HTTP 请求重新认证。Token 的浏�
 
 WebApp 保留 `publicUrl`、`printUrl` 和 `openBrowser`，两个输出开关默认均为 true。Loader 装配结束并完成启动审计后，它发出 `webserver/entry-url`，传入自己的 WebServer subject、普通基地址和初始为空的 `WebEntryUrl[]`。每条入口包含 `label`、完整 `url` 和布尔值 `open`。
 
-Token 不读取 WebApp 服务，只贡献带签名的 `dsh web` URL。没有用户入口的 Provider 不贡献条目，其他产品可以贡献自己的 label 和完整 URL。启用打印时，WebApp 逐行输出 `label: url`；启用浏览器打开且不在 SSH 下时，只打开首个 `open: true` 条目。空列表不产生输出或浏览器打开。即使接线未公开原始 Token getter，进程凭据仍是敏感信息。
+Token 不读取 WebApp 服务，只贡献带签名的 `agc web` URL。没有用户入口的 Provider 不贡献条目，其他产品可以贡献自己的 label 和完整 URL。启用打印时，WebApp 逐行输出 `label: url`；启用浏览器打开且不在 SSH 下时，只打开首个 `open: true` 条目。空列表不产生输出或浏览器打开。即使接线未公开原始 Token getter，进程凭据仍是敏感信息。
 
 Desktop 父进程为每个 Host 进程持有新私有凭据，并在 ready 前交付。Desktop Provider 创建 Peer，通过相同认证服务注册验证。Electron 使用本地组装的 `authenticationCookie`；runtime smoke 等父进程消费者不使用普通 ready URL 尝试 Token 交换。Renderer 启动数据和 wire ready 消息不含私有凭据。
 
