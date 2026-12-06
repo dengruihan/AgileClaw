@@ -47,7 +47,7 @@ Status: proposed
 
 ## 验收标准
 
-- 从任意目录启动 `dsh` 都读写同一份 `$AGILECLAW_HOME/storages/*.json`（默认 `~/.agileclaw/storages`）——已由 overlay 表达式满足，按行覆盖走个人 config.yaml patch 层；后端对相对根在构造时 resolve 一次（待做）。
+- 从任意目录启动 `agc` 都读写同一份 `$AGILECLAW_HOME/storages/*.json`（默认 `~/.agileclaw/storages`）——已由 overlay 表达式满足，按行覆盖走个人 config.yaml patch 层；后端对相对根在构造时 resolve 一次（待做）。
 - `session_projcache.json` 被截断、版本 bump 或 schema 漂移时，组装干净启动：一条警告命名被丢弃的介质，文件消失，缓存经正常运转重建，冷列表列随会话重新 checkpoint 逐步回归。
 - 同样的损坏发生在 `workspace.json` 上仍大声拒绝启动。
 - facility 测试覆盖：每个损坏类恰好重置一次 `'reset'` 域；非损坏失败在 `'reset'` 域上保持大声；`'reject'` 域传播一切失败；`destroy` 在两个出厂后端上都移除介质。

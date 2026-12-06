@@ -5,7 +5,7 @@
  * activate, against that plugin context) and the entry `disabled` field (at
  * every mount decision, against the loader context). Every other entry
  * metadata field stays static, so an expression there remains truthy data and
- * silently changes composition. Shipped and test-only dsh overlays resolve
+ * silently changes composition. Shipped and test-only agc overlays resolve
  * named plugins from the CLI application's owning manifest; package-owned
  * Loader fixtures resolve from their package manifest.
  */
@@ -34,7 +34,7 @@ export interface PluginReference {
 }
 
 const root = resolve(import.meta.dirname, '..')
-// These overlays are consumed by the built dsh app, so their bare specifiers
+// These overlays are consumed by the built agc app, so their bare specifiers
 // resolve from apps/cli.
 const appOverlayFiles = new Set([
   ...globSync('apps/cli/config/examples/**/*.yml', { cwd: root }),
@@ -246,7 +246,7 @@ function validateAppResolution(): string[] {
   const violations: string[] = []
   const bundleManifests = bundleManifestPaths()
   // App overlays (and any config left under apps/cli/config) resolve from the
-  // dsh app's own dependency surface — the runtime resolution mirrors it.
+  // agc app's own dependency surface — the runtime resolution mirrors it.
   const appManifest = readManifest('apps/cli/package.json')
   const appDependencies = {
     ...appManifest.dependencies,
@@ -426,7 +426,7 @@ export function resolvesToPackageSource(packageDirectory: string, resolvedFileNa
 
 /**
  * Every configured specifier of a local workspace package must resolve through
- * the tsconfig `paths` facade into that package's `src/`. The `dsh` source
+ * the tsconfig `paths` facade into that package's `src/`. The `agc` source
  * launch (tsx) and vitest resolve in the source plane; without a `paths` match
  * they fall back to package `exports`, which reach built `lib/` — present on a
  * built dev tree, absent on a clean one — so a missing mapping boots locally
