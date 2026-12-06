@@ -6,11 +6,11 @@ Status: implemented
 
 ## 问题
 
-根 `engines.node` 范围承诺安装后的工作区支持其允许的每一个运行时。其下限必须覆盖 DSH 使用的运行时 API 和所安装依赖声明的要求。否则，严格安装可能会在 DSH 启动前拒绝一个受支持的版本。
+根 `engines.node` 范围承诺安装后的工作区支持其允许的每一个运行时。其下限必须覆盖 AgileClaw 使用的运行时 API 和所安装依赖声明的要求。否则，严格安装可能会在 AgileClaw 启动前拒绝一个受支持的版本。
 
 ## 决策
 
-将 `engines.node` 设为 `^24.22.3 || >=26.13.1`。Node 24.22.3 是 DSH 及其开发载体在 Node 24 上的下限，也允许实验性 OAR 子代理集成使用要求 Node 24 的 `@botiverse/oar` 库。它是 Node 安全版本，也是 Electron 44.11.4 及之后版本内嵌的 Node 版本，因此源码、npm、桌面应用和 Python SDK 可执行文件安装都运行同一个最低 Node 版本。Node 24.22.3 内置 undici 7.30.2；Node 26.13.1 是第一个内置 undici（8.12.4）包含同一批安全修复的 Node 26 版本，因此该范围排除更早的 Node 26 版本。Python SDK 可执行文件在 `scripts/build-exe-for-python-sdk.ts` 中精确固定此版本，桌面主运行时在 `scripts/primary-runtime/lock.json` 中固定此版本。此决策取代 [Node 22.19 下限](../../archived/process/2026-07-06-node-engine-floor.md)；Node 23 仍被排除，下文的声明策略也仍比运行时下限更窄。迁移说明见 [Node 24.9 升级指南](../../../../docs/upgrade-guide/v0.2.1-rc.2/node-24/guide.zh.md)和 [Node 24.22.3 升级指南](../../../../docs/upgrade-guide/v0.2.3-alpha.1/node-24-22-3/guide.zh.md)。
+将 `engines.node` 设为 `^24.22.3 || >=26.13.1`。Node 24.22.3 是 AgileClaw 及其开发载体在 Node 24 上的下限，也允许实验性 OAR 子代理集成使用要求 Node 24 的 `@botiverse/oar` 库。它是 Node 安全版本，也是 Electron 44.11.4 及之后版本内嵌的 Node 版本，因此源码、npm、桌面应用和 Python SDK 可执行文件安装都运行同一个最低 Node 版本。Node 24.22.3 内置 undici 7.30.2；Node 26.13.1 是第一个内置 undici（8.12.4）包含同一批安全修复的 Node 26 版本，因此该范围排除更早的 Node 26 版本。Python SDK 可执行文件在 `scripts/build-exe-for-python-sdk.ts` 中精确固定此版本，桌面主运行时在 `scripts/primary-runtime/lock.json` 中固定此版本。此决策取代 [Node 22.19 下限](../../archived/process/2026-07-06-node-engine-floor.md)；Node 23 仍被排除，下文的声明策略也仍比运行时下限更窄。迁移说明见 [Node 24.9 升级指南](../../../../docs/upgrade-guide/v0.2.1-rc.2/node-24/guide.zh.md)和 [Node 24.22.3 升级指南](../../../../docs/upgrade-guide/v0.2.3-alpha.1/node-24-22-3/guide.zh.md)。
 
 主要的 Node 24 任务负责完整的类型检查和单元测试覆盖率。聚焦的兼容性任务在固定的 Node 24.22.3 和 Node 26 上运行。固定 24.22.3 能验证这个已验证的下限；主要任务跟随最新的 Node 24。浮动的 `24` 兼容性任务会重复主要任务的覆盖，并停止验证下限。所有受支持的 Node 24 版本都使用 24.12.0 引入的 v2 私有模块加载器；`app-boot` 和 `hmr` 中的 v1 加载器适配代码在受支持的运行时上已不可达。
 
@@ -20,7 +20,7 @@ Node 24.22.3 兼容性任务还构建产物，并检查随产品提供的 Web CL
 
 ## 后果
 
-- 使用 Node 22、24.22.3 之前的 Node 24 版本或 26.13.1 之前的 Node 26 版本的安装必须先升级，才能运行 DSH。内嵌运行时的打包应用不要求升级系统 Node。
+- 使用 Node 22、24.22.3 之前的 Node 24 版本或 26.13.1 之前的 Node 26 版本的安装必须先升级，才能运行 AgileClaw。内嵌运行时的打包应用不要求升级系统 Node。
 - 受支持的运行时无需启用标志即可使用 `node:sqlite` 和原生 TypeScript 类型剥离。源码 CLI 仍使用声明的 `tsx/esm` 启动器。
 - 兼容性任务图只验证 v2 私有加载器接口；不可达的 v1 适配代码可以删除。
 - 后续提升运行时下限时，必须一起更新 `engines.node`、兼容性任务、当前文档、本文和升级指南。

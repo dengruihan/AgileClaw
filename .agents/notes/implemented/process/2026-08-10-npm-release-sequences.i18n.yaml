@@ -6,26 +6,26 @@
   en: 176f873a6b094838
   zh: 9baeba69cbaea9cf
 /agent-note-private-npm-publication-as-three-independent-sequences/problem:
-  en: 82f37c43faa8e18a
-  zh: d4648501c1f51fed
+  en: 4199eed742d197fc
+  zh: 51e931d473e38170
 /agent-note-private-npm-publication-as-three-independent-sequences/decision:
   en: a15c7c13f167e5ac
   zh: 63bcc2ef60c2f344
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/three-independent-sequences:
-  en: 25beea5047ebadbb
-  zh: 0340791bd79b8e21
+  en: 2839ddc060422779
+  zh: 1ba3cfba15a595d4
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/versions-land-in-the-repository-from-a-local-command-ci-only-checks-and-uploads:
-  en: 71d4cda384013bfb
-  zh: 909d853c18496925
+  en: 3aedcc6f89d6fe5b
+  zh: 6021d4836ccd26bf
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/vendor-advance-the-complete-family-with-per-package-tags:
   en: 425077df006169a1
   zh: 38c41b284b809d13
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/publication-runs-only-on-github-and-the-registry-decides-what-goes-out:
-  en: 8c8cd90e6eabe07d
-  zh: 7035b71a6eeeb379
+  en: 1e62b43880783111
+  zh: 97eca03300eeaa8d
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workspace-internal-references-use-the-workspace-protocol:
-  en: 82a7925d449fc283
-  zh: 653358a1ffbad80a
+  en: 55872ed743394068
+  zh: 0f36ee00806914dc
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/published-dependency-faces-use-an-explicit-policy:
   en: 30a64e0e919a27c0
   zh: 19729d7ebee35439
@@ -33,17 +33,17 @@
   en: d83f6cf38529c5b5
   zh: 4df5659b2154d3b7
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/release-family-objects:
-  en: e0cdaa5aaa1f7d25
-  zh: 645f0a0e43a37ddd
+  en: deb377723a7c4421
+  zh: 62fcf019b05f844b
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/workflow-shape-pack-on-pr-push-publish-from-a-manual-dispatch-workflow:
-  en: ea0acc6409da4d5c
-  zh: ac0bd2fe41f4fe67
+  en: 2df36a4f6d3e3dc4
+  zh: d495acd4fb05b0b1
 /agent-note-private-npm-publication-as-three-independent-sequences/decision/repository-changes-this-carried:
-  en: c505237cad2c4128
-  zh: 55364ba462536680
+  en: 7c72d5582c361c84
+  zh: 386743abc98783b5
 /agent-note-private-npm-publication-as-three-independent-sequences/alternatives-considered:
   en: 6d265bf9aeaf4c2c
   zh: 114a79762b4d0670
 /agent-note-private-npm-publication-as-three-independent-sequences/consequences:
-  en: 46f82110175ea3f7
-  zh: 1cdd1c99bfb88440
+  en: d0b35f73773f5867
+  zh: cbae4b4f559a3a91

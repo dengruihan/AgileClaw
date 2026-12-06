@@ -12,11 +12,11 @@
   en: 23161d001b2254b7
   zh: b59096f4aa75dcf3
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/scaffold-apps-web-tests-scaffold-ts:
-  en: 3d09cd693966a674
-  zh: 4cda02850961f8d0
+  en: 27c2b9b77485cc58
+  zh: 4a0743bf54244ff4
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/determinism-rules:
-  en: 41790d8d79b7ada3
-  zh: 1fc7e85a1accd806
+  en: 7d98a7f5ed92cc32
+  zh: 87c0131d848b01c4
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/decision/expected-outputs:
   en: ca1ae9ccbeab8c01
   zh: 662cd5d98ee20ccc
@@ -33,8 +33,8 @@
   en: 7472e212043721dd
   zh: 61dd9f5a8e12730b
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/alternatives-considered:
-  en: 5bd57b3dbacd8380
-  zh: a154f27d93930f77
+  en: 526adb7eb30113a8
+  zh: 4b683fa3302cf10b
 /agent-note-keyless-browser-e2e-lane-for-the-web-gui/testing:
   en: f4459a24f56c9cfe
   zh: a15bdc45785ed7e8
