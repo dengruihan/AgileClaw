@@ -22,11 +22,11 @@ export interface DshPackageManifest {
   optionalDependencies?: Record<string, string>
   /** Compatible versions of packages supplied by the consuming project. */
   peerDependencies?: Record<string, string>
-  /** Runtime requirements; DSH compatibility is declarative until a reader enforces it. */
+  /** Runtime requirements; AgileClaw compatibility is declarative until a reader enforces it. */
   engines?: DshEnginesManifest
   /** Author declarations under the current product name; takes precedence over {@link dsh}. */
   agileclaw?: DshManifest
-  /** DSH-specific author declarations, the pre-rename spelling kept readable for existing packages. */
+  /** AgileClaw-specific author declarations, the pre-rename spelling kept readable for existing packages. */
   dsh?: DshManifest
 }
 
@@ -59,7 +59,7 @@ export interface PluginLocalizedMeta {
 
 /** Runtime version requirements under `package.json.engines`. */
 export interface DshEnginesManifest {
-  /** Compatible DSH versions as a SemVer range, including an exact version. */
+  /** Compatible AgileClaw versions as a SemVer range, including an exact version. */
   dsh?: string
   /** Compatible Node.js versions. */
   node?: string

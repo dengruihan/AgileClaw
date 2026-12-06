@@ -16,8 +16,8 @@ function manifestAt(file: string): WorkspaceManifest {
  * identified by the real CLI manifest and its unpacked workspace dependencies, including Desktop's
  * development symlink. An incomplete checkout is an error, never a registry fallback.
  * @param name - Official catalog package name.
- * @param installAnchor - Running application's DSH package.json, possibly reached through a symlink.
- * @param version - Running DSH version used by its release family.
+ * @param installAnchor - Running application's AgileClaw package.json, possibly reached through a symlink.
+ * @param version - Running AgileClaw version used by its release family.
  * @returns An ordinary package-manager spec and its package version.
  * @throws when a source installation lacks its workspace package, bundle patch, or built runtime.
  */
