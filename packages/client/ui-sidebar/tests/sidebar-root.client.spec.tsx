@@ -292,7 +292,7 @@ describe('SidebarRoot shell', () => {
 
     expect(screen.getByText('AgileClaw Local Build')).toBeTruthy()
     expect(screen.getByText('1.2.3-rc.4-0123456-dirty')).toBeTruthy()
-    expect(container.querySelector('svg')).not.toBeNull()
+    expect(container.querySelector('img[src*="linglong-badge"]')).not.toBeNull()
   })
 
   it.each([
@@ -362,7 +362,7 @@ describe('SidebarRoot shell', () => {
     // The fallback mark copies too, and its click still reaches document.
     const documentClick = vi.fn()
     document.addEventListener('click', documentClick)
-    const mark = screen.getByText('AgileClaw Local Build').closest('[aria-hidden]')!.querySelector('svg')!
+    const mark = screen.getByText('AgileClaw Local Build').closest('[aria-hidden]')!.querySelector('img')!
     await act(async () => { fireEvent.click(mark) })
     document.removeEventListener('click', documentClick)
     expect(documentClick).toHaveBeenCalledOnce()
