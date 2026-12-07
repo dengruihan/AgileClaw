@@ -1,6 +1,7 @@
 # Agent Note: Windows sandbox delete confinement: mandatory integrity plus an ambient-delete deny
 
 Status: implemented
+Archived: 2026-12-07
 
 English | [中文](2026-09-19-windows-acl-mandatory-integrity-confinement.zh.md)
 

@@ -1,6 +1,7 @@
 # Agent Note: Windows 沙箱删除约束：强制完整性 + 环境性删除拒绝
 
 Status: implemented
+Archived: 2026-12-07
 
 [English](2026-09-19-windows-acl-mandatory-integrity-confinement.md) | 中文
 
