@@ -54,8 +54,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "@agileclaw/dsh-client-ui-conversation": "workspace:*",
-    "@agileclaw/dsh-client-ui-slots": "workspace:*",
-    "@agileclaw/dsh-client-test-runtime": "workspace:*"
+    "@agileclaw/dsh-client-ui-slots": "workspace:*"
   },
   "files": [
     "locale/*.json",

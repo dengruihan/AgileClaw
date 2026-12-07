@@ -1,4 +1,4 @@
-/** Include's YAML dialect exports used by DSH configuration tools. */
+/** Include's YAML dialect exports used by AgileClaw configuration tools. */
 import { entryYamlErrorPosition, parseEntryYaml, stringifyEntryYaml } from '@agileclaw/cordis-plugin-include'
 import { describe, expect, it } from 'vitest'
 

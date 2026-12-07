@@ -1,4 +1,4 @@
-// Web e2e scenario: a turn closed because DSH stopped mid-turn. Borrow the
+// Web e2e scenario: a turn closed because AgileClaw stopped mid-turn. Borrow the
 // seeded-history recording, end its turn with the `interrupted` reason that
 // restart recovery writes, and pin the stopped summary and notice without any
 // model call.
@@ -23,7 +23,7 @@ const PROMPT = 'Use the read tool twice in one assistant message: read a.txt and
 const COMPLETED_END = '{"type":"turn/end","data":{"turn":1,"reason":{"kind":"completed"}}}'
 const INTERRUPTED_END = '{"type":"turn/end","data":{"turn":1,"reason":{"kind":"interrupted"}}}'
 
-describe.skipIf(MODE === 'record')('web e2e: turn interrupted by a DSH stop', () => {
+describe.skipIf(MODE === 'record')('web e2e: turn interrupted by an AgileClaw stop', () => {
   let scaffold: WebScaffold
   let browser: Browser
   let page: Page

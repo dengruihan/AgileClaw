@@ -183,7 +183,7 @@ it('keeps vendor publication manual and entirely hosted', () => {
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   for (const job of Object.values(publish.jobs)) expect(job['runs-on']).toBe(hosted)
 })
-it('keeps DSH publication manual and entirely hosted', () => {
+it('keeps AgileClaw publication manual and entirely hosted', () => {
   const publish = workflow('release-publish.yml')
   expect(Object.keys(publish.on)).toEqual(['workflow_dispatch'])
   expect(publish.on['workflow_dispatch']).toMatchObject({ inputs: { 'skip-tag-check': {

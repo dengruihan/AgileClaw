@@ -82,7 +82,7 @@ describe('Official bundle catalog generation', () => {
     if (kind === 'not-bundle') updateManifest(root, name, { dsh: {} })
     if (kind === 'missing') rmSync(join(root, directory(name)), { recursive: true })
     if (kind === 'duplicate') write(root, 'packages/bundle/duplicate/package.json', { name })
-    expect(() => generateOfficialBundleCatalog(root, ON_DEMAND)).toThrow(/public DSH bundle|duplicate workspace/)
+    expect(() => generateOfficialBundleCatalog(root, ON_DEMAND)).toThrow(/public AgileClaw bundle|duplicate workspace/)
   })
 
   it('embeds the package platform declaration and detects changes before providers are installed', () => {
@@ -107,7 +107,7 @@ describe('Official bundle catalog generation', () => {
     const name = ON_DEMAND[0]!
     write(root, 'apps/cli/package.json', { name: '@agileclaw/dsh', dependencies: { [indirect ? '@agileclaw/dsh-layer' : name]: '*' } })
     if (indirect) write(root, 'packages/bundle/layer/package.json', { name: '@agileclaw/dsh-layer', dependencies: { [name]: '*' } })
-    expect(() => generateOfficialBundleCatalog(root, ON_DEMAND)).toThrow('must not be installed by the DSH distribution')
+    expect(() => generateOfficialBundleCatalog(root, ON_DEMAND)).toThrow('must not be installed by the AgileClaw distribution')
   })
 
   it('requires distinct catalog admission and admits an empty catalog', () => {
