@@ -148,12 +148,13 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
                 class="copyVersion"
                 data-copy-version="true"
               >
-                <svg
+                <img
+                  alt=""
                   aria-hidden="true"
-                  data-content="1c3692c7"
-                  fill="none"
+                  draggable="false"
                   height="24"
-                  viewBox="0 0 24 24"
+                  src="/packages/client/ui-primitives/src/client/assets/linglong-badge.png"
+                  srcset="/packages/client/ui-primitives/src/client/assets/linglong-badge@2x.png 2x, /packages/client/ui-primitives/src/client/assets/linglong-badge@3x.png 3x"
                   width="24"
                 />
               </span>
@@ -315,12 +316,13 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
             data-slot="sidebar.brand.mark"
             style="display: contents;"
           >
-            <svg
+            <img
+              alt=""
               aria-hidden="true"
-              data-content="1c3692c7"
-              fill="none"
+              draggable="false"
               height="24"
-              viewBox="0 0 24 24"
+              src="/packages/client/ui-primitives/src/client/assets/linglong-badge.png"
+              srcset="/packages/client/ui-primitives/src/client/assets/linglong-badge@2x.png 2x, /packages/client/ui-primitives/src/client/assets/linglong-badge@3x.png 3x"
               width="24"
             />
           </div>
@@ -453,12 +455,13 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
                 class="copyVersion"
                 data-copy-version="true"
               >
-                <svg
+                <img
+                  alt=""
                   aria-hidden="true"
-                  data-content="1c3692c7"
-                  fill="none"
+                  draggable="false"
                   height="24"
-                  viewBox="0 0 24 24"
+                  src="/packages/client/ui-primitives/src/client/assets/linglong-badge.png"
+                  srcset="/packages/client/ui-primitives/src/client/assets/linglong-badge@2x.png 2x, /packages/client/ui-primitives/src/client/assets/linglong-badge@3x.png 3x"
                   width="24"
                 />
               </span>
@@ -626,12 +629,13 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
                 class="copyVersion"
                 data-copy-version="true"
               >
-                <svg
+                <img
+                  alt=""
                   aria-hidden="true"
-                  data-content="1c3692c7"
-                  fill="none"
+                  draggable="false"
                   height="24"
-                  viewBox="0 0 24 24"
+                  src="/packages/client/ui-primitives/src/client/assets/linglong-badge.png"
+                  srcset="/packages/client/ui-primitives/src/client/assets/linglong-badge@2x.png 2x, /packages/client/ui-primitives/src/client/assets/linglong-badge@3x.png 3x"
                   width="24"
                 />
               </span>
