@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sandbox/README.md
 /:
-  en: 93824c4cf9c185e3
-  zh: 08ab94b5ab4e1ca9
+  en: 7469953dc9f27833
+  zh: b55dbef22279e4f1
 /packages-sandbox:
   en: 41d85aba1c7b5de0
   zh: 7fb27a52e4c36aca
@@ -18,8 +18,8 @@
   en: 78ddc951124e482d
   zh: 34543e567a034bcd
 /packages-sandbox/related-documentation:
-  en: a481c65ceada997b
-  zh: ec5c2dc808711544
+  en: b2e2a5acc1baadea
+  zh: 4a51980db7ecc741
 /packages-sandbox/dev-note:
   en: 5de1d6304e00c58f
   zh: 8d8225361cfa29e5

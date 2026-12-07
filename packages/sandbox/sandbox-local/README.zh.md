@@ -70,7 +70,7 @@ Seatbelt、bwrap 和 Landlock 在 `workspace-write` 下包含策略显式指定�
 
 ### runner 选择
 
-选择按平台优先、探测其次：每个平台都有 runner 链（`linux`：`bwrap` 再 Landlock；`darwin`：Seatbelt；`win32`：ACL 受限令牌 runner）。唯一候选直接选择、不探测；竞争候选按链序各执行一次功能探测，首个可用结论在提供方生命周期内缓存。没有链的平台、或链上所有探测都失败时，平台不可用，`confine()` 会拒绝执行。
+选择按平台优先、探测其次：每个平台都有 runner 链（`linux`：`bwrap` 再 Landlock；`darwin`：Seatbelt）。唯一候选直接选择、不探测；竞争候选按链序各执行一次功能探测，首个可用结论在提供方生命周期内缓存。没有链的平台、或链上所有探测都失败时，平台不可用，`confine()` 会拒绝执行。
 
 ### 平台 profile
 
@@ -102,7 +102,7 @@ Seatbelt profile 默认允许，带 `(deny file-write*)` 与来自共享 `writab
 <a id="further-exploration"></a>
 ## 进一步探索
 
-先从子系统参考文档了解共享词汇，再看 seam 约定、消费方与 win32 档。
+先从子系统参考文档了解共享词汇，再看 seam 约定、消费方。
 
 - [进程沙箱子系统](../../../docs/subsystems/sandbox.zh.md)——模式、逐调用策略与分类方言。
 - [沙箱 seam 包](../sandbox/README.zh.md)——本提供方实现的服务约定。

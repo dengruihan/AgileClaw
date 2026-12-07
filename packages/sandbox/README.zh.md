@@ -1,5 +1,5 @@
 ---
-description: "进程沙箱包组：隔离 seam、各平台后端、共享策略解析器与 Windows 写入限制档。"
+description: "进程沙箱包组：隔离 seam、各平台后端、共享策略解析器。"
 kind: "package-group"
 ---
 
@@ -40,7 +40,6 @@ kind: "package-group"
 - [进程沙箱子系统](../../docs/subsystems/sandbox.zh.md)——模式、逐调用策略、包装 argv 方言与故障关闭错误。
 - [历史子进程沙箱决策](../../.agents/notes/archived/feature/2026-07-06-sandbox.md)——能力边界、升权编排与延期阶段。
 - [跨家族文件沙箱参考](../fs/fs-sandbox/README.zh.md)——统一的共享策略归属与沙箱化文件系统提供方。
-- [Windows ACL 受限令牌沙箱决策](../../.agents/notes/archived/feature/2026-08-08-windows-acl-restricted-token-sandbox.md)——为何选择原始 ACL 受限令牌而非 mxc 与 AppContainer。
 
 <a id="dev-note"></a>
 ## 开发备注

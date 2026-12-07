@@ -307,7 +307,7 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
-| `@agileclaw/dsh-sandbox-local` | yes | Local process-sandbox backends for AgileClaw sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt, or the Windows ACL restricted-token runner — functionally probed, fail-closed |
+| `@agileclaw/dsh-sandbox-local` | yes | Local process-sandbox backends for AgileClaw sandbox seam: bwrap, the npm-distributed landlock-run launcher, macOS Seatbelt — functionally probed, fail-closed |
 | `@agileclaw/dsh-sandbox-policy` | yes | Per-call sandbox policy resolver and current model context: deployment fallbacks plus each session's mode and workspace root, shared by every enforcing capability family |
 
 ## schedule
