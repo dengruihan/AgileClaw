@@ -82,7 +82,7 @@ Seatbelt profile 默认允许，带 `(deny file-write*)` 与来自共享 `writab
 
 
 
-私有 runner 入口从源码运行时，源码启动将 `tsx/esm` 加载器和 TypeScript 路径映射固定到本安装目录。命令的工作目录和环境中的 `TSX_TSCONFIG_PATH` 无法选择 runner 的源码依赖。
+私有 runner 入口从源码运行时，源码启动将 `tsx/esm` loader 和 TypeScript 路径映射固定到本安装目录。命令的工作目录和环境中的 `TSX_TSCONFIG_PATH` 无法选择 runner 的源码依赖。
 
 ### 拒绝与 runner 失败方言
 
