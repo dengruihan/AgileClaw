@@ -149,7 +149,7 @@ These limits define when the seam is a poor fit or leaves work to its consumers.
 
 - **SDK-managed spawns remain outside** — a transport that owns its internal spawn (MCP) cannot route that call through this service; it can still import `scrubbedParentEnv` so environment policy stays single-sourced.
 - **Teardown ladders are consumer-owned** — the seam ships signalling verbs and the managed-range wait, not a canned quiesce sequence; each out-of-process consumer encodes its child's cooperation shape itself (a protocol peer's stdin-EOF-first ladder is the in-repo template).
-- **Observability is provider-specific** — native providers may own escaped descendants through systemd scopes or Windows Jobs, while fallback providers expose weaker process-group, tree, or session visibility. The seam adds no continuous process-table monitor.
+- **Observability is provider-specific** — native providers may own escaped descendants through systemd scopes, while fallback providers expose weaker process-group, tree, or session visibility. The seam adds no continuous process-table monitor.
 
 <a id="dev-note"></a>
 ### Dev Note
