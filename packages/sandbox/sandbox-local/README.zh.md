@@ -82,7 +82,7 @@ Seatbelt profile 默认允许，带 `(deny file-write*)` 与来自共享 `writab
 
 
 
-构建后的 ACL runner 缺失时，源码启动将 `tsx/esm/api` 加载器和 TypeScript 路径映射固定到本安装目录。命令的工作目录和环境中的 `TSX_TSCONFIG_PATH` 无法选择 runner 的源码依赖。
+私有 runner 入口从源码运行时，源码启动将 `tsx/esm` 加载器和 TypeScript 路径映射固定到本安装目录。命令的工作目录和环境中的 `TSX_TSCONFIG_PATH` 无法选择 runner 的源码依赖。
 
 ### 拒绝与 runner 失败方言
 
@@ -92,7 +92,7 @@ Seatbelt profile 默认允许，带 `(deny file-write*)` 与来自共享 `writab
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | 插件入口：runner 链选择、功能探测、逐调用包装、ACL 授权生命周期 |
+| [`src/index.ts`](src/index.ts) | 插件入口：runner 链选择、功能探测、逐调用包装 |
 | [`src/profiles.ts`](src/profiles.ts) | 各平台 profile 构建器：bwrap 挂载、Landlock 授权、Seatbelt SBPL |
 
 </details>

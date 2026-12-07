@@ -80,7 +80,7 @@ The `@agileclaw/node-addon-system/landlock-run` API supplies the platform launch
 
 The Seatbelt profile is allow-default with `(deny file-write*)` plus write allow-lists derived from the shared `writableRoots` helper, so exactly the mode's promised file effects are governed; every root is canonicalized because Seatbelt matches resolved paths (`/tmp` IS `/private/tmp`).
 
-When the built ACL runner is absent, source launch pins the `tsx/esm/api` loader and TypeScript path mapping to this installation. The command's working directory and ambient `TSX_TSCONFIG_PATH` cannot select the runner's source dependencies.
+When the private runner entry runs from source, source launch pins the `tsx/esm` loader and TypeScript path mapping to this installation. The command's working directory and ambient `TSX_TSCONFIG_PATH` cannot select the runner's source dependencies.
 
 ### Denial and runner-failure dialects
 
@@ -90,7 +90,7 @@ Each runner's kernel speaks its own denial dialect, carried on every wrap as `de
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | Plugin entry: runner chain selection, functional probes, per-call wrap, ACL grant lifecycle |
+| [`src/index.ts`](src/index.ts) | Plugin entry: runner chain selection, functional probes, per-call wrap |
 | [`src/profiles.ts`](src/profiles.ts) | Per-platform profile builders: bwrap mounts, Landlock grants, Seatbelt SBPL |
 
 </details>
