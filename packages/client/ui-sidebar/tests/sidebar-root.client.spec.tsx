@@ -292,7 +292,7 @@ describe('SidebarRoot shell', () => {
 
     expect(screen.getByText('AgileClaw Local Build')).toBeTruthy()
     expect(screen.getByText('1.2.3-rc.4-0123456-dirty')).toBeTruthy()
-    expect(container.querySelector('svg')).not.toBeNull()
+    expect(container.querySelector('img[src*="linglong-badge"]')).not.toBeNull()
   })
 
   it.each([
