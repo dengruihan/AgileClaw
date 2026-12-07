@@ -84,7 +84,7 @@ it('disables the buttons while a call is pending or the Host stream is down', as
   expect(disabled()).toEqual([true])
 })
 
-it('asks before a button that changes the account outside DSH and starts it only after the user accepts', async () => {
+it('asks before a button that changes the account outside AgileClaw and starts it only after the user accepts', async () => {
   const props = sectionOf({
     phase: 'connected', status: '已连接', notes: [],
     buttons: [{ label: '退出登录', command: { kind: 'start', operation: 'sign-out' }, confirm: { title: '退出演示？', body: '终端也会退出。', label: '确认退出' } }],

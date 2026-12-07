@@ -3494,9 +3494,6 @@ importers:
       '@agileclaw/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
-      '@agileclaw/dsh-client-test-runtime':
-        specifier: workspace:*
-        version: link:../../test-support/client-runtime
       '@agileclaw/dsh-client-ui-conversation':
         specifier: workspace:*
         version: link:../ui-conversation
